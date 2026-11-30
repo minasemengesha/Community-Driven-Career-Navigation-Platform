@@ -7,83 +7,83 @@ First and foremost, we give thanks to God for granting us the strength, patience
 
 ## Table of Contents
 
-### Title Page & Front Matter-------------------------------------------------------01-82
-
-  Acknowledgement-------------------------------------------------------------------04-07
-
-  Table of Contents-----------------------------------------------------------------08-77
-
-  Executive Summary-----------------------------------------------------------------78-82
-
-### Chapter One: Introduction------------------------------------------------------083-296
-
-  1.1. Understanding the Problem Background and Knowing the Exact Problem----------084-114
-
-    1.1.1. Background of the Problem-----------------------------------------------085-091
-
-    1.1.2. The Real Environment----------------------------------------------------099-102
-
-    1.1.3. Root Causes of the Problem----------------------------------------------103-110
-
-    1.1.4. Impact on Target Users--------------------------------------------------111-117
-
-    1.1.5. The Exact Problem-------------------------------------------------------118-121
-
-1.2. Objectives (General and Specific)---------------------------------------------122-
-
-1.3. Methodology and Process Model (Elicitation, Hybrid Agile / Kanban + Milestones)
-
-1.4. Scope and Limitations
-
-1.5. Domain Glossary
-
-1.6. Development Tools, Cost Estimation, and Team Organization
-
-### Chapter Two: System Requirements Analysis--------------------------------------297-471
-
-2.1. Current System and Problem Analysis
-
-2.2. Proposed System Overview
-
-2.3. Business Rules (BR-01–BR-18)
-
-2.4. Functional Requirements (FR-01–FR-20)
-
-2.5. Non-Functional Requirements (NFR-01–NFR-18)
-
-2.6. Actors, Use Cases, and System Models (Use Case, Activity, Class Diagrams)
-
-### Chapter Three: Database Design-------------------------------------------------472-
-
-3.1. Conceptual Design (Entities, Attributes, Relationships, ERD)
-
-3.2. Logical Design (ER-to-Table Mapping, 1NF/2NF/3NF Normalization, Relational Schema)
-
-### Chapter Four: System Architecture and Detailed Design
-
-4.1. System Architecture and Subsystem Decomposition
-
-4.2. User Interface Standards, Design Tokens, and Layout Conventions
-
-4.3. Backend Endpoints and Project Folder Map
-
-4.4. Security, Validation, and Access Control Design
-
-4.5. Requirements Traceability Matrix
-
-### Chapter Five: Implementation and Testing
-
-5.1. Implementation Overview (Frontend, Backend API, Database)
-
-5.2. Test Plan, Test Cases, and Results
-
-5.3. User Manual / Operational Guide
-
-### Chapter Six: Conclusion and Future Recommendations
-
-6.1. Conclusion
-
-6.2. Recommendations and Future Enhancements
+Acknowledgement
+Executive Summary
+Chapter One: Introduction
+  1.1 Understanding the Problem Background and Knowing the Exact Problem
+    1.1.1. Background of the Problem
+    1.1.2. The Real Environment
+    1.1.3. Root Causes of the Problem
+    1.1.4. Impact on Target Users
+    1.1.5. The Exact Problem
+  1.2. Objectives of the project
+    1.2.1. General objective
+    1.2.2. Specific objectives
+  1.3. Methodologies
+    1.3.1. Requirement Elicitation Methodology
+    1.3.2. Requirement analysis and Modeling
+    1.3.3. Software Process Model and Management Strategy
+  1.4. Scope and Limitation of the Project
+    1.4.1. Project Scope
+    1.4.2. Limitation
+  1.5. Domain Vocabulary and Glossary
+  1.6. Development Tools
+  1.7. Team Organization
+  1.8. Project Cost and Resource Estimation
+Chapter Two: Requirement Analysis and Specifications
+  2.1. Description of the Current System
+  2.2. Proposed System
+    2.2.1. Overview
+    2.2.2. Business Rule
+    2.2.3. Functional Requirements
+    2.2.4. Non-Functional Requirements
+    2.2.5. Actor and Use case Identification
+    2.2.6. System Model
+      2.2.6.1. Use case Model
+      2.2.6.2. Activity Diagrams
+      2.2.6.3. Class Diagram
+Chapter Three: Database Design
+  3.1 Conceptual Database Design of The new System
+    3.1.1 Entities identification and Description
+    3.1.2 Attributes Identification and Description
+    3.1.3 Relationship Identification and Description
+    3.1.4. ER Diagram
+  3.2. Logical Database Design of the New System
+    3.2.1. ER to Table Mapping
+    3.2.2. Validate Model using Normalization
+      3.2.2.1. First Normal Form (1NF)
+      3.2.2.2. Second Normal Form (2NF)
+      3.2.2.3. Third Normal form (3NF)
+    3.2.3. Relational Schema with Referential Integrity after normalization
+Chapter Four: System Design
+  4.1. Introduction
+  4.2. Software Architecture
+    4.2.1. Subsystem Decomposition
+    4.2.2. Component Diagram
+  4.3. Design, Engineering, and Execution Standards
+    4.3.1. Visual Design Tokens and UI Components
+    4.3.2. Page Structure and Layout Conventions
+    4.3.3. Language, Terminology, and Label Standards
+    4.3.4. Shared Data Schema, Naming Conventions, and Access Permissions
+    4.3.5. Delivery Sequence, MVP Scope, and Quality Assurance Rules
+  4.4. Backend Route / Endpoint & Folder Map
+    4.4.1. Project Folder Map
+    4.4.2. Endpoint Design Conventions
+    4.4.3. Backend Endpoint Specification Table
+    4.4.4. Path Resolution & Deployment Notes
+  4.5. Security & Input Validation Rules
+    4.5.1. Input & File Upload Validation
+    4.5.2. Authentication, Session & Role Enforcement
+    4.5.3. Database & Output Protection
+    4.5.4. Data Privacy & Auditability
+  4.6. Traceability Matrix
+    4.6.1. Role-Based Access Matrix
+Chapter Five: Implementation and Testing
+  5.1. Test Procedure
+  5.2. User Manual Preparation
+Chapter Six: Conclusion and Recommendation
+  6.1. Conclusion
+  6.2. Recommendation
 
 ## Executive Summary
 
