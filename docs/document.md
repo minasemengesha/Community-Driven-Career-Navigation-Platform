@@ -7,87 +7,110 @@ First and foremost, we give thanks to God for granting us the strength, patience
 
 ## Table of Contents
 
-### Title Page & Front Matter-------------------------------------------------------01-82
-
-  Acknowledgement-------------------------------------------------------------------04-07
-
-  Table of Contents-----------------------------------------------------------------08-77
-
-  Executive Summary-----------------------------------------------------------------78-82
-
-### Chapter One: Introduction------------------------------------------------------083-296
-
-  1.1. Understanding the Problem Background and Knowing the Exact Problem----------084-114
-
-    1.1.1. Background of the Problem-----------------------------------------------085-091
-
-    1.1.2. The Real Environment----------------------------------------------------099-102
-
-    1.1.3. Root Causes of the Problem----------------------------------------------103-110
-
-    1.1.4. Impact on Target Users--------------------------------------------------111-117
-
-    1.1.5. The Exact Problem-------------------------------------------------------118-121
-
-1.2. Objectives (General and Specific)---------------------------------------------122-
-
-1.3. Methodology and Process Model (Elicitation, Hybrid Agile / Kanban + Milestones)
-
-1.4. Scope and Limitations
-
-1.5. Domain Glossary
-
-1.6. Development Tools, Cost Estimation, and Team Organization
-
-### Chapter Two: System Requirements Analysis--------------------------------------297-471
-
-2.1. Current System and Problem Analysis
-
-2.2. Proposed System Overview
-
-2.3. Business Rules (BR-01–BR-18)
-
-2.4. Functional Requirements (FR-01–FR-20)
-
-2.5. Non-Functional Requirements (NFR-01–NFR-18)
-
-2.6. Actors, Use Cases, and System Models (Use Case, Activity, Class Diagrams)
-
-### Chapter Three: Database Design-------------------------------------------------472-
-
-3.1. Conceptual Design (Entities, Attributes, Relationships, ERD)
-
-3.2. Logical Design (ER-to-Table Mapping, 1NF/2NF/3NF Normalization, Relational Schema)
-
-### Chapter Four: System Architecture and Detailed Design
-
-4.1. System Architecture and Subsystem Decomposition
-
-4.2. User Interface Standards, Design Tokens, and Layout Conventions
-
-4.3. Backend Endpoints and Project Folder Map
-
-4.4. Security, Validation, and Access Control Design
-
-4.5. Requirements Traceability Matrix
-
-### Chapter Five: Implementation and Testing
-
-5.1. Implementation Overview (Frontend, Backend API, Database)
-
-5.2. Test Plan, Test Cases, and Results
-
-5.3. User Manual / Operational Guide
-
-### Chapter Six: Conclusion and Future Recommendations
-
-6.1. Conclusion
-
-6.2. Recommendations and Future Enhancements
+Acknowledgement
+Executive Summary
+Chapter One: Introduction
+  1.1 Understanding the Problem Background and Knowing the Exact Problem
+    1.1.1. Background of the Problem
+    1.1.2. The Real Environment
+    1.1.3. Root Causes of the Problem
+    1.1.4. Impact on Target Users
+    1.1.5. The Exact Problem
+  1.2. Objectives of the project
+    1.2.1. General objective
+    1.2.2. Specific objectives
+  1.3. Methodologies
+    1.3.1. Requirement Elicitation Methodology
+    1.3.2. Requirement analysis and Modeling
+    1.3.3. Software Process Model and Management Strategy
+  1.4. Scope and Limitation of the Project
+    1.4.1. Project Scope
+    1.4.2. Limitation
+  1.5. Domain Vocabulary and Glossary
+  1.6. Development Tools
+  1.7. Team Organization
+  1.8. Project Cost and Resource Estimation
+Chapter Two: Requirement Analysis and Specifications
+  2.1. Description of the Current System
+  2.2. Proposed System
+    2.2.1. Overview
+    2.2.2. Business Rule
+    2.2.3. Functional Requirements
+    2.2.4. Non-Functional Requirements
+    2.2.5. Actor and Use case Identification
+    2.2.6. System Model
+      2.2.6.1. Use case Model
+      2.2.6.2. Activity Diagrams
+      2.2.6.3. Class Diagram
+Chapter Three: Database Design
+  3.1 Conceptual Database Design of The new System
+    3.1.1 Entities identification and Description
+    3.1.2 Attributes Identification and Description
+    3.1.3 Relationship Identification and Description
+    3.1.4. ER Diagram
+  3.2. Logical Database Design of the New System
+    3.2.1. ER to Table Mapping
+    3.2.2. Validate Model using Normalization
+      3.2.2.1. First Normal Form (1NF)
+      3.2.2.2. Second Normal Form (2NF)
+      3.2.2.3. Third Normal form (3NF)
+    3.2.3. Relational Schema with Referential Integrity after normalization
+Chapter Four: System Design
+  4.1. Introduction
+  4.2. Software Architecture
+    4.2.1. Subsystem Decomposition
+    4.2.2. Component Diagram
+  4.3. Design, Engineering, and Execution Standards
+    4.3.1. Visual Design Tokens and UI Components
+    4.3.2. Page Structure and Layout Conventions
+    4.3.3. Language, Terminology, and Label Standards
+    4.3.4. Shared Data Schema, Naming Conventions, and Access Permissions
+    4.3.5. Delivery Sequence, MVP Scope, and Quality Assurance Rules
+  4.4. Backend Route / Endpoint & Folder Map
+    4.4.1. Project Folder Map
+    4.4.2. Endpoint Design Conventions
+    4.4.3. Backend Endpoint Specification Table
+    4.4.4. Path Resolution & Deployment Notes
+  4.5. Security & Input Validation Rules
+    4.5.1. Input & File Upload Validation
+    4.5.2. Authentication, Session & Role Enforcement
+    4.5.3. Database & Output Protection
+    4.5.4. Data Privacy & Auditability
+  4.6. Traceability Matrix
+    4.6.1. Role-Based Access Matrix
+Chapter Five: Implementation and Testing
+  5.1. Test Procedure
+  5.2. User Manual Preparation
+Chapter Six: Conclusion and Recommendation
+  6.1. Conclusion
+  6.2. Recommendation
 
 ## Executive Summary
 
 RightGuide is a community-driven web platform built with pure HTML, CSS, JavaScript, PHP, and MySQL that helps learners discover reliable websites and YouTube channels for learning specific programming languages—starting with five core programming languages, with frequent expansion to additional languages and topics over time—through peer recommendations and community voting. Instead of struggling with scattered search results and unverified links, users simply select a target programming language to view curated free and paid learning sources ranked by community feedback. To encourage active participation and trustworthy curation, registered contributors earn reward points for approved recommendations—unlocking promotional placements upon reaching a 20-point threshold—while promoters can submit paid promotion requests verified manually by support agents, and administrators moderate submissions to prevent duplicates and maintain content quality.
+
+### Requirements Clarification Update
+
+This document is aligned with the currently confirmed system behavior described below.
+
+- Learning resources are classified as:
+  - Website or YouTube channel
+  - Free or paid
+  - Certificate available or no certificate
+- Registered users can submit recommendations and receive points only after administrator approval.
+- Guests can submit recommendations and vote, but do not receive points.
+- Existing resources receive votes; new resources are submitted for administrator review.
+- Users can request programming languages or topics that are not currently available.
+- Promoters can submit promotions after viewing the promotion requirements, promotion formats, prices, and payment instructions.
+- Paid promotion payments use manual bank-transfer verification by a Customer Support Agent.
+- Promotions may appear in a language-resource list, in a pop-up window, or as a full-page placement for a defined duration.
+- Recommendations and promotions remain visibly and operationally distinct. An approved recommendation is an organic community listing; a promotion is a paid or point-redeemed featured advertisement.
+- The platform provides About, Help, and Contact pages.
+- The system has six user groups: Guest, Registered User, Promoter, System Owner, Administrator, and Customer Support Agent.
+- Consultation and payment verification are manual.
+- Recommendations are limited by language and resource-information criteria.
+
+The exact five launch languages, number of points awarded for each approved recommendation, promotion prices, placement durations, and payment account information are configuration values that must be approved before implementation.
 
 
 ## Chapter One: Introduction
@@ -145,7 +168,8 @@ To define and deliver RightGuide within a strict 60-day academic timeline, a lig
 
 #### 1.3.2. Requirement analysis and Modeling
 
-1. Requirement AnalysisRightGuide is designed to systematically curate, rank, and recommend programming learning resources (websites and YouTube channels) across starting with five core programming languages, with frequent expansion to additional languages and topics over time through community participation while balancing frictionless browsing with strict quality control.
+1. Requirement Analysis
+RightGuide is designed to systematically curate, rank, and recommend programming learning resources (websites and YouTube channels) across starting with five core programming languages, with frequent expansion to additional languages and topics over time through community participation while balancing frictionless browsing with strict quality control.
 
 The functional scope is organized across five core subsystems:
 - Authentication & Access Control: Supports public registration for Registered Users/Creators and Promoters, pre-configured logins for internal staff (Customer Support, Administrator, System Owner), password recovery, and on-demand guestToken generation triggered strictly when an anonymous visitor votes or submits a resource.
@@ -315,6 +339,14 @@ Currently, learners seeking programming resources rely on scattered, ad-hoc web 
 RightGuide is a community-driven web platform designed to systematically curate, rank, and recommend high-quality programming learning resources—specifically websites and YouTube channels—across starting with five core programming languages, with frequent expansion to additional languages and topics over time at launch, with an expandable structure to add new languages frequently as community demand grows. The system pairs frictionless, on-demand guest tokenization (guestToken) for anonymous voting and submissions with a dual-track recommendation and referral point system for registered users, unlocking free promotional placements at a 20-point threshold. Supported by automated duplicate-URL detection, manual administrator verification for referrals and resource submissions, manual customer support verification for bank-transfer promotions, and role-based dashboards, RightGuide provides a reliable, structured ecosystem for technical skill acquisition.
 
 #### 2.2.2. Business Rule
+
+- BR-CERT — Resource Certificate Classification: Every listed resource shall indicate whether it offers a certificate. Certificate availability shall be recorded as `Certificate Available` or `No Certificate`. A language description shall include the available certificate, fee, and free-access details for resources in that language.
+- BR-PROMO — Promotion Requirements and Packages: Before a promoter submits a promotion and makes a payment, the system shall display the promotion requirements, all available placement types, the fee for each type, the available payment method, and the bank account number and account-holder name. Promotion types shall include an in-list language-directory listing, a pop-up placement, and a full-page placement for a specified duration.
+- BR-DISTINCT — Recommended and Promoted Content: A recommended item is added and ranked through community submissions and votes. A promoted item is a clearly identified paid or point-redeemed placement. Recommended and promoted items shall not change ranking solely because an item has been promoted.
+- BR-GUEST — Guest Recommendations and Points: Guest users may browse, vote, submit recommendations, and request language or topic additions. Guest actions do not earn points.
+- BR-POINT — Registered-User Point Rewards: A registered user earns reward points only after an Administrator approves their submitted recommendation. The number of points per recommendation and the 20-point qualification rule shall be implemented only after the project team confirms the configured values.
+- BR-PAY — Manual Promotion Payment: A promoter selects a promotion package and payment method, receives the configured bank-transfer details, completes the transfer, and uploads payment confirmation. A Customer Support Agent manually verifies the screenshot before the promotion is activated.
+- BR-MANUAL — Administrative Distinction Process: Administrators shall manually verify submitted resources and distinguish approved community recommendations from paid or point-redeemed promoted content.
 
 - BR-01 — User Registration Rule (FR-01, FR-02): Public visitors who want to join as Registered Users or Content Creators, or who want to promote resources as Promoters, register using a unique email address and valid credentials. Staff roles—Customer Support Agents, Administrators, and the System Owner—are pre-configured directly in the system and do not go through public registration.
 - BR-02 — User Login & Session Rule (FR-02, FR-03, NFR-03, NFR-10): Both registered public users and pre-configured staff members must sign in with valid credentials to open their role-specific workspace and carry out permitted actions.
@@ -530,6 +562,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | Entity | Description |
 |---|---|
 | PromotionRequest | Stores requests submitted by promoters for paid or eligible promotional services. |
+| PromotionPackage | Stores the promotion requirements, advertisement format, duration, and configured fee for each available package. |
 | PaymentEvidence | Stores references to transaction screenshots uploaded by promoters. |
 | PaymentVerification | Records the manual verification decision made by a Customer Support Agent. |
 | PromotionPlacement | Records the placement of approved promoted resources on the platform. |
@@ -614,6 +647,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | access_type | Whether the resource is Free or Paid/subscription |
 | resource_rank | Administrator-assigned relative position of the resource within a listing |
 | is_featured | Whether the resource is selected for prominent display on main pages |
+| certificate_status | Whether the resource provides a certificate: `Certificate Available` or `No Certificate` |
 
 ### C. Recommendation and community entities
 
