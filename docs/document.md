@@ -89,6 +89,29 @@ Chapter Six: Conclusion and Recommendation
 
 RightGuide is a community-driven web platform built with pure HTML, CSS, JavaScript, PHP, and MySQL that helps learners discover reliable websites and YouTube channels for learning specific programming languages—starting with five core programming languages, with frequent expansion to additional languages and topics over time—through peer recommendations and community voting. Instead of struggling with scattered search results and unverified links, users simply select a target programming language to view curated free and paid learning sources ranked by community feedback. To encourage active participation and trustworthy curation, registered contributors earn reward points for approved recommendations—unlocking promotional placements upon reaching a 20-point threshold—while promoters can submit paid promotion requests verified manually by support agents, and administrators moderate submissions to prevent duplicates and maintain content quality.
 
+### Requirements Clarification Update
+
+This document is aligned with the currently confirmed system behavior described below.
+
+- Learning resources are classified as:
+  - Website or YouTube channel
+  - Free or paid
+  - Certificate available or no certificate
+- Registered users can submit recommendations and receive points only after administrator approval.
+- Guests can submit recommendations and vote, but do not receive points.
+- Existing resources receive votes; new resources are submitted for administrator review.
+- Users can request programming languages or topics that are not currently available.
+- Promoters can submit promotions after viewing the promotion requirements, promotion formats, prices, and payment instructions.
+- Paid promotion payments use manual bank-transfer verification by a Customer Support Agent.
+- Promotions may appear in a language-resource list, in a pop-up window, or as a full-page placement for a defined duration.
+- Recommendations and promotions remain visibly and operationally distinct. An approved recommendation is an organic community listing; a promotion is a paid or point-redeemed featured advertisement.
+- The platform provides About, Help, and Contact pages.
+- The system has six user groups: Guest, Registered User, Promoter, System Owner, Administrator, and Customer Support Agent.
+- Consultation and payment verification are manual.
+- Recommendations are limited by language and resource-information criteria.
+
+The exact five launch languages, number of points awarded for each approved recommendation, promotion prices, placement durations, and payment account information are configuration values that must be approved before implementation.
+
 
 ## Chapter One: Introduction
 ### 1.1 Understanding the Problem Background and Knowing the Exact Problem
@@ -145,7 +168,8 @@ To define and deliver RightGuide within a strict 60-day academic timeline, a lig
 
 #### 1.3.2. Requirement analysis and Modeling
 
-1. Requirement AnalysisRightGuide is designed to systematically curate, rank, and recommend programming learning resources (websites and YouTube channels) across starting with five core programming languages, with frequent expansion to additional languages and topics over time through community participation while balancing frictionless browsing with strict quality control.
+1. Requirement Analysis
+RightGuide is designed to systematically curate, rank, and recommend programming learning resources (websites and YouTube channels) across starting with five core programming languages, with frequent expansion to additional languages and topics over time through community participation while balancing frictionless browsing with strict quality control.
 
 The functional scope is organized across five core subsystems:
 - Authentication & Access Control: Supports public registration for Registered Users/Creators and Promoters, pre-configured logins for internal staff (Customer Support, Administrator, System Owner), password recovery, and on-demand guestToken generation triggered strictly when an anonymous visitor votes or submits a resource.
@@ -315,6 +339,14 @@ Currently, learners seeking programming resources rely on scattered, ad-hoc web 
 RightGuide is a community-driven web platform designed to systematically curate, rank, and recommend high-quality programming learning resources—specifically websites and YouTube channels—across starting with five core programming languages, with frequent expansion to additional languages and topics over time at launch, with an expandable structure to add new languages frequently as community demand grows. The system pairs frictionless, on-demand guest tokenization (guestToken) for anonymous voting and submissions with a dual-track recommendation and referral point system for registered users, unlocking free promotional placements at a 20-point threshold. Supported by automated duplicate-URL detection, manual administrator verification for referrals and resource submissions, manual customer support verification for bank-transfer promotions, and role-based dashboards, RightGuide provides a reliable, structured ecosystem for technical skill acquisition.
 
 #### 2.2.2. Business Rule
+
+- BR-CERT — Resource Certificate Classification: Every listed resource shall indicate whether it offers a certificate. Certificate availability shall be recorded as `Certificate Available` or `No Certificate`. A language description shall include the available certificate, fee, and free-access details for resources in that language.
+- BR-PROMO — Promotion Requirements and Packages: Before a promoter submits a promotion and makes a payment, the system shall display the promotion requirements, all available placement types, the fee for each type, the available payment method, and the bank account number and account-holder name. Promotion types shall include an in-list language-directory listing, a pop-up placement, and a full-page placement for a specified duration.
+- BR-DISTINCT — Recommended and Promoted Content: A recommended item is added and ranked through community submissions and votes. A promoted item is a clearly identified paid or point-redeemed placement. Recommended and promoted items shall not change ranking solely because an item has been promoted.
+- BR-GUEST — Guest Recommendations and Points: Guest users may browse, vote, submit recommendations, and request language or topic additions. Guest actions do not earn points.
+- BR-POINT — Registered-User Point Rewards: A registered user earns reward points only after an Administrator approves their submitted recommendation. The number of points per recommendation and the 20-point qualification rule shall be implemented only after the project team confirms the configured values.
+- BR-PAY — Manual Promotion Payment: A promoter selects a promotion package and payment method, receives the configured bank-transfer details, completes the transfer, and uploads payment confirmation. A Customer Support Agent manually verifies the screenshot before the promotion is activated.
+- BR-MANUAL — Administrative Distinction Process: Administrators shall manually verify submitted resources and distinguish approved community recommendations from paid or point-redeemed promoted content.
 
 - BR-01 — User Registration Rule (FR-01, FR-02): Public visitors who want to join as Registered Users or Content Creators, or who want to promote resources as Promoters, register using a unique email address and valid credentials. Staff roles—Customer Support Agents, Administrators, and the System Owner—are pre-configured directly in the system and do not go through public registration.
 - BR-02 — User Login & Session Rule (FR-02, FR-03, NFR-03, NFR-10): Both registered public users and pre-configured staff members must sign in with valid credentials to open their role-specific workspace and carry out permitted actions.
@@ -530,6 +562,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | Entity | Description |
 |---|---|
 | PromotionRequest | Stores requests submitted by promoters for paid or eligible promotional services. |
+| PromotionPackage | Stores the promotion requirements, advertisement format, duration, and configured fee for each available package. |
 | PaymentEvidence | Stores references to transaction screenshots uploaded by promoters. |
 | PaymentVerification | Records the manual verification decision made by a Customer Support Agent. |
 | PromotionPlacement | Records the placement of approved promoted resources on the platform. |
@@ -614,6 +647,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | access_type | Whether the resource is Free or Paid/subscription |
 | resource_rank | Administrator-assigned relative position of the resource within a listing |
 | is_featured | Whether the resource is selected for prominent display on main pages |
+| certificate_status | Whether the resource provides a certificate: `Certificate Available` or `No Certificate` |
 
 ### C. Recommendation and community entities
 
