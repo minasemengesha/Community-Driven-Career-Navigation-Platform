@@ -7,29 +7,29 @@ First and foremost, we give thanks to God for granting us the strength, patience
 
 ## Table of Contents
 
-### Title Page & Front Matter------------------------------------------------------------------------------01-82
+### Title Page & Front Matter-------------------------------------------------------01-82
 
-  Acknowledgement------------------------------------------------------------------------------------------04-07
+  Acknowledgement-------------------------------------------------------------------04-07
 
-  Table of Contents----------------------------------------------------------------------------------------08-77
+  Table of Contents-----------------------------------------------------------------08-77
 
-  Executive Summary----------------------------------------------------------------------------------------78-82
+  Executive Summary-----------------------------------------------------------------78-82
 
-### Chapter One: Introduction------------------------------------------------------------------------------083-296
+### Chapter One: Introduction------------------------------------------------------083-296
 
-  1.1. Understanding the Problem Background and Knowing the Exact Problem----------------------------------084-114
+  1.1. Understanding the Problem Background and Knowing the Exact Problem----------084-114
 
-    1.1.1. Background of the Problem-----------------------------------------------------------------------085-091
+    1.1.1. Background of the Problem-----------------------------------------------085-091
 
-    1.1.2. The Real Environment----------------------------------------------------------------------------099-102
+    1.1.2. The Real Environment----------------------------------------------------099-102
 
-    1.1.3. Root Causes of the Problem----------------------------------------------------------------------103-110
+    1.1.3. Root Causes of the Problem----------------------------------------------103-110
 
-    1.1.4. Impact on Target Users--------------------------------------------------------------------------111-117
+    1.1.4. Impact on Target Users--------------------------------------------------111-117
 
-    1.1.5. The Exact Problem-------------------------------------------------------------------------------118-121
+    1.1.5. The Exact Problem-------------------------------------------------------118-121
 
-1.2. Objectives (General and Specific)---------------------------------------------------------------------122-
+1.2. Objectives (General and Specific)---------------------------------------------122-
 
 1.3. Methodology and Process Model (Elicitation, Hybrid Agile / Kanban + Milestones)
 
@@ -39,7 +39,7 @@ First and foremost, we give thanks to God for granting us the strength, patience
 
 1.6. Development Tools, Cost Estimation, and Team Organization
 
-### Chapter Two: System Requirements Analysis--------------------------------------------------------------297-471
+### Chapter Two: System Requirements Analysis--------------------------------------297-471
 
 2.1. Current System and Problem Analysis
 
@@ -53,7 +53,7 @@ First and foremost, we give thanks to God for granting us the strength, patience
 
 2.6. Actors, Use Cases, and System Models (Use Case, Activity, Class Diagrams)
 
-### Chapter Three: Database Design-------------------------------------------------------------------------472-
+### Chapter Three: Database Design-------------------------------------------------472-
 
 3.1. Conceptual Design (Entities, Attributes, Relationships, ERD)
 
