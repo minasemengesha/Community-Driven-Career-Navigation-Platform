@@ -886,16 +886,152 @@ Stores announcements created by authorized administrators and displayed on the p
 ## Chapter Four: System Design
 ### 4.1. Introduction
 
+This chapter presents the design of the Community-Driven Career Navigation Platform and explains how the system
+will work. It describes the overall structure of the system, its main subsystems, and the components needed to
+perform different activities. The design is based on the six identified actors and nineteen use cases. To make the
+system well organized and easier to manage, its functions are divided into different parts, such as user
+management, educational resource management, recommendations, promotion, payment, notifications, and
+reporting. This design will help make the system easier to develop, maintain, and improve in the future.
 
 ### 4.2. Software Architecture
 
+The Community-Driven Career Navigation Platform will follow a three-tier architecture. This architecture divides
+the system into three main layers, where each layer has its own responsibility. The layers work together to allow
+users to access the platform, perform different activities, and store information properly.
+The three main layers are:
+•  Presentation Layer: This is the part of the system that users interact with. It provides the web or mobile interface
+for guests, registered content creators, promoters, administrators, customer support agents, and the system owner.
+•  Application Layer: This layer handles the main operations of the system. It processes user requests, checks
+information, applies system rules, and manages activities such as registration, resource management,
+recommendations, and payments.
+•  Data Layer: This layer is responsible for storing and retrieving the information used by the system. It manages
+data related to user accounts, educational resources, recommendations, promotions, payments, reports, and
+announcements.
+These three layers work together to provide the required services and keep the system organized.
 
 #### 4.2.1. Subsystem Decomposition
 
+Subsystem decomposition means dividing the entire system into smaller parts based on their responsibilities.
+Instead of developing and managing all system functions together, related activities are grouped into separate
+subsystems. Each subsystem handles a particular task but works with other subsystems when necessary.
+Based on the identified use cases and actors, the Community-Driven Career Navigation Platform is divided into the
+following eight subsystems.
+1. User Management Subsystem
+This subsystem handles user accounts and controls how different users access the platform. It allows new users to
+register, existing users to log in, and users who forget their passwords to recover their accounts. It also provides
+access for guests who want to explore the platform without creating an account.
+Main activities:
+•  User registration
+•  User login
+•  Password recovery
+•  Guest access
+•  User authentication
+Related use cases: Register, Login, RecoverPassword, GuestAuthentication.
+Related actors: Guest, Registered Content Creator, Promoter, Admin, Customer Support Agent, System Owner.
+2. Educational Resource Management Subsystem
+This subsystem focuses on managing educational topics and learning resources available on the platform. Users
+can browse different learning materials, search for specific resources, and request new topics. It also allows the
+administrator to manage the educational content provided by the platform.
+Main activities:
+•  Browse educational resources
+•  Search for learning resources
+•  Request new topics or titles
+•  Manage educational content
+Related use cases: Browse, SearchResource, Request title, ManageContent.
+Related actors: Guest, Registered Content Creator, Admin.
+3. Recommendation and Voting Subsystem
+This subsystem allows users to share and recommend useful educational resources with others. It also gives users
+the opportunity to vote for recommended resources. Based on user feedback and votes, the system can organize
+and rank recommendations to make useful learning materials easier to find.
+Main activities:
+•  Submit resource recommendations
+•  Vote for recommended resources
+•  Organize recommendations
+•  Rank resources based on user feedback
+Related use cases: Vote, Recommend, OrganizeRecommendations.
+Related actors: Registered Content Creator, Admin.
+4. Promotion and Payment Management Subsystem
+This subsystem is used to manage promotional activities on the platform. It allows promoters to submit promotion
+requests and check their progress. It also handles payment information and allows the administrator to review and
+verify submitted payments before approving promotional activities.
+Main activities:
+•  Submit promotion requests
+•  Track promotion status
+•  Verify submitted payments
+•  Manage payment information
+Related use cases: Promote, TrackPromotion, Verify payment.
+Related actors: Promoter, Admin.
+5. Content and System Administration Subsystem
+This subsystem helps the administrator manage and control the main activities of the platform. It is responsible for
+maintaining educational content, updating static pages, publishing announcements, and managing important system
+information. It also helps the system owner oversee the general operation of the platform.
+Main activities:
+•  Manage educational content
+•  Manage static pages
+•  Publish announcements
+•  Manage system information
+Related use cases: ManageContent, ViewStaticPages, Announcement.
+Related actors: Admin, System Owner.
+6. Notification and Communication Subsystem
+This subsystem keeps users informed about important activities and updates on the platform. It is responsible for
+sending notifications and supporting communication between users and the customer support agent. This helps
+users receive important information and get assistance when they need it.
+Main activities:
+•  Send notifications to users
+•  Provide customer support
+•  Receive and respond to support requests
+Related use cases: Notify.
+Related actors: Guest, Registered Content Creator, Promoter, Customer Support Agent, Admin.
+7. Reporting and Reward Management Subsystem
+This subsystem helps the administrator and system owner monitor the activities of the platform. It generates reports
+about system operations and manages reward points earned by users. The information provided by this subsystem
+can help in understanding platform activities and managing user participation.
+Main activities:
+•  Generate system reports
+•  Manage user reward points
+•  Monitor platform activities
+Related use cases: Report, ManagePoints.
+Related actors: Admin, System Owner.
+8. Static Information and Public Access Subsystem
+This subsystem provides general information about the platform that visitors can access without registering. It
+includes pages such as About, Help, Contact, and other public information. It also allows guests to explore available
+educational resources before creating an account.
+Main activities:
+•  Display public information
+•  Provide access to static pages
+•  Allow guests to browse educational resources
+Related use cases: ViewStaticPages, Browse, GuestAuthentication.
+Related actors: Guest, Admin.
+B. Subsystem Decomposition Diagram
+   Subsystem                             Included functions
+1. User Management                      Register; Login; RecoverPassword
+2. Educational Resource Management      Browse; SearchResource; Request title
+3. Recommendation and Voting            Vote; Recommend; OrganizeRecommendations
+4. Promotion and Payment                Promote; TrackPromotion; Verify payment
+5. Content and Administration           ManageContent; Announcement
+6. Notification and Communication       Notify; Customer Support
+7. Reporting and Rewards                Report; ManagePoints
+8. Static Information and Public Access ViewStaticPages; Guest access
 
 #### 4.2.2. Component Diagram
 
-![Component Diagram](image/diagrams/component-diagram.png)
+![Component Diagram](image/diagrams/component-diagram.jpg)
+
+##### Main Components and Their Responsibilities
+
+Component                      Responsibility
+User Interface                  Provides the interface through which all actors access and use the system.
+Authentication Component        Manages user registration, login, and password recovery.
+Resource Management Component   Handles educational topics and learning resources.
+Recommendation Component        Manages resource recommendations, voting, and ranking.
+Promotion Component             Handles promotion requests and allows promoters to track their status.
+Payment Component               Manages payment information and payment verification.
+Administration Component        Allows administrators to manage content, users, and announcements.
+Notification Component          Sends important messages and updates to users.
+Reporting Component             Generates reports about system activities.
+Reward Management Component     Manages reward points earned by users.
+Support Component               Handles customer support requests and communication.
+Database Component              Stores and retrieves the information required by the system.
 
 ### 4.3. Design, Engineering, and Execution Standards
 #### 4.3.1. Visual Design Tokens and UI Components

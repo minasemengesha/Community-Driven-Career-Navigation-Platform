@@ -3,74 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn about RightGuide, its mission, vision, and objectives.">
     <title>About Us | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
 </head>
 <body>
-
-     <header>
-        <a href="index.html">back</a>
-        <h1>Right Guide</h1>
-     <header>
-
-    <!-- About Section -->
-    <section class="about">
-        <h2>About Right Guide</h2>
-
-        <p>
-            Community-Driven Career Navigation Platform is a website recommendation platform
-            designed to help users discover useful websites
-            based on their personal interests and needs.
-        </p>
-
-        <p>
-            Our platform makes it easier for users to find
-            appropriate online resources without wasting
-            time searching through many websites.
-        </p>
-    </section>
-
-    
-    <section class="mission">
-        <h2>Our Mission</h2>
-
-        <p>
-            Our mission is to guide users toward useful,
-            reliable, and relevant websites that support
-            their learning, creativity, and personal growth.
-        </p>
-    </section>
-
-    
-    <section class="vision">
-        <h2>Our Vision</h2>
-
-        <p>
-            Our vision is to become a helpful platform
-            where everyone can easily discover the right
-            online resources according to their interests.
-        </p>
-    </section>
-
-    
-    <section class="objectives">
-        <h2>Our Objectives</h2>
-
-        <ul>
-            <li>Help users find websites based on their interests.</li>
-            <li>Save users' time when searching online.</li>
-            <li>Provide different website categories.</li>
-            <li>Improve access to useful online resources.</li>
-        </ul>
-    </section>
-
-    <footer>
-        <nav>
-            <a href="about.html">About</a>
-            <a href="privacy.html">privacy</a>
-            <a href="contact.html">Contact</a>
+    <header class="rg-navbar">
+        <a href="../../index.html" class="rg-brand">RightGuide</a>
+        <nav aria-label="Main navigation">
+            <ul class="rg-nav-links">
+                <li><a href="../../index.html" class="rg-nav-link">Home</a></li>
+                <li><a href="about.html" class="rg-nav-link is-active" aria-current="page">About</a></li>
+                <li><a href="help.html" class="rg-nav-link">Help</a></li>
+                <li><a href="contact.html" class="rg-nav-link">Contact</a></li>
+            </ul>
         </nav>
-        <p>&copy; 2026 Right Guide. All Rights Reserved.</p>
-    </footer>
+        <a href="../../index.html" class="rg-btn rg-btn-secondary">Back</a>
+    </header>
 
+    <div class="rg-page-shell">
+        <section class="rg-hero-banner" aria-labelledby="about-heading">
+            <span class="rg-badge rg-badge--info">About RightGuide</span>
+            <h1 id="about-heading">Discover the right learning resources</h1>
+            <p>RightGuide is a community-driven platform that helps learners find useful educational websites and YouTube channels.</p>
+        </section>
+
+        <main>
+            <section class="rg-card" aria-labelledby="about-us-heading" style="margin-bottom: var(--space-6);">
+                <h2 id="about-us-heading" class="rg-section-title">About RightGuide</h2>
+                <p class="rg-card-body">
+                    RightGuide is a resource discovery platform designed to help users
+                    find learning materials based on programming languages and topics
+                    they are interested in.
+                </p>
+                <p class="rg-card-body">
+                    The platform makes it easier to find relevant online resources
+                    without spending time searching across many websites. Community
+                    recommendations and votes help learners discover resources, while
+                    submitted resources are reviewed before being added to the collection.
+                </p>
+            </section>
+
+            <section class="rg-card" aria-labelledby="mission-heading" style="margin-bottom: var(--space-6);">
+                <h2 id="mission-heading" class="rg-section-title">Our mission</h2>
+                <p class="rg-card-body">
+                    Our mission is to guide users toward useful, reliable, and relevant
+                    learning resources that support their education, creativity, and
+                    personal growth.
+                </p>
+            </section>
+
+            <section class="rg-card" aria-labelledby="vision-heading" style="margin-bottom: var(--space-6);">
+                <h2 id="vision-heading" class="rg-section-title">Our vision</h2>
+                <p class="rg-card-body">
+                    Our vision is to become a helpful platform where everyone can easily
+                    discover the right online learning resources for their interests
+                    and goals.
+                </p>
+            </section>
+
+            <section class="rg-card" aria-labelledby="objectives-heading">
+                <h2 id="objectives-heading" class="rg-section-title">Our objectives</h2>
+                <ul class="rg-topic-list">
+                    <li class="rg-alert">Help users find learning resources relevant to their interests.</li>
+                    <li class="rg-alert">Save learners time when searching for online resources.</li>
+                    <li class="rg-alert">Organize learning resources by programming language and topic.</li>
+                    <li class="rg-alert">Improve access to useful websites and YouTube channels through community participation.</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <footer class="rg-footer">
+        <p style="margin: 0;">© 2026 Community-Driven Career Navigation Platform</p>
+        <div class="rg-footer-links">
+            <a href="help.html">Help</a>
+            <a href="terms.html">Terms</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contact.html">Contact</a>
+            <a href="support.html">Support</a>
+        </div>
+    </footer>
 </body>
 </html>

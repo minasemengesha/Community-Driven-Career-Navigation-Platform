@@ -3,71 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find answers to common questions about using RightGuide.">
     <title>Help Center | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
 </head>
 <body>
-    
-<header>
-    <nav>
-        <a href="home.html">Back</a>
-    </nav>
-</header>
+    <header class="rg-navbar">
+        <a href="../../index.html" class="rg-brand">RightGuide</a>
+        <nav aria-label="Main navigation">
+            <ul class="rg-nav-links">
+                <li><a href="../../index.html" class="rg-nav-link">Home</a></li>
+                <li><a href="#faq" class="rg-nav-link">FAQs</a></li>
+                <li><a href="support.html" class="rg-nav-link">Support</a></li>
+                <li><a href="contact.html" class="rg-nav-link">Contact</a></li>
+            </ul>
+        </nav>
+        <a href="../../index.html" class="rg-btn rg-btn-secondary">Back</a>
+    </header>
 
-<div class="container">
-    <h1>Help Center</h1>
+    <div class="rg-page-shell">
+        <section class="rg-hero-banner" aria-labelledby="help-heading">
+            <span class="rg-badge rg-badge--info">Help Center</span>
+            <h1 id="help-heading">How can we help?</h1>
+            <p>Find answers to common questions about using the Community-Driven Career Navigation Platform.</p>
+        </section>
 
-    <p>Find answers to common questions about our
-    Community-Driven Career Navigation Platform.</p>
+        <main>
+            <section id="faq" class="rg-card" aria-labelledby="faq-heading">
+                <h2 id="faq-heading" class="rg-section-title">Frequently asked questions</h2>
 
-    <div class="card">
-        <h2>1. What is this platform?</h2>
-        <p>It is a platform that helps users discover educational
-        resources and career development opportunities.</p>
+                <details class="rg-faq-item">
+                    <summary>What is this platform?</summary>
+                    <p>RightGuide helps users discover educational resources and career development opportunities.</p>
+                </details>
+
+                <details class="rg-faq-item">
+                    <summary>How can I find learning resources?</summary>
+                    <p>You can explore programming languages and topics to find related websites, YouTube channels, courses, and certifications.</p>
+                </details>
+
+                <details class="rg-faq-item">
+                    <summary>Can I find free courses?</summary>
+                    <p>Yes. The platform helps users discover both free and paid learning resources.</p>
+                </details>
+
+                <details class="rg-faq-item">
+                    <summary>Can I share learning resources?</summary>
+                    <p>Users can recommend useful educational resources to support other learners. Recommendations are reviewed before they are added to the collection.</p>
+                </details>
+
+                <details class="rg-faq-item">
+                    <summary>Who can use this platform?</summary>
+                    <p>Students, beginners, professionals, and anyone interested in learning and career development can use RightGuide.</p>
+                </details>
+
+                <details class="rg-faq-item">
+                    <summary>How can I get support?</summary>
+                    <p>Visit the Support or Contact page for assistance with your account, learning resources, promotions, or payments.</p>
+                </details>
+            </section>
+
+            <section class="rg-card" aria-labelledby="contact-heading" style="margin-top: var(--space-6);">
+                <h2 id="contact-heading" class="rg-section-title">Still have questions?</h2>
+                <p class="rg-card-body">Contact our team for additional information or help.</p>
+                <p class="rg-alert rg-alert--info" style="margin-top: var(--space-3);">
+                    Phone: <a href="tel:+251938303334">+251938303334</a>
+                </p>
+                <a href="contact.html" class="rg-btn rg-btn-primary">Contact us</a>
+            </section>
+        </main>
     </div>
 
-    <div class="card">
-        <h2>2. How can I find learning resources?</h2>
-        <p>You can explore topics and find related websites,
-        YouTube channels, courses, and certifications.</p>
-    </div>
-
-    <div class="card">
-        <h2>3. Can I find free courses?</h2>
-        <p>Yes. The platform is designed to help users discover
-        both free and paid learning resources.</p>
-    </div>
-
-    <div class="card">
-        <h2>4. Can I share resources?</h2>
-        <p>Users can contribute useful educational resources
-        to support other learners.</p>
-    </div>
-
-    <div class="card">
-        <h2>5. How can I get support?</h2>
-        <p>Visit our Support or Contact page for assistance.</p>
-    </div>
-
-    <div class="card">
-        <h2>6. Who can use this platform?</h2>
-        <p>Students, beginners, professionals, and anyone
-        interested in learning and career development.</p>
-    </div>
-
-    <h2>Still Have Questions?</h2>
-    <p>Contact us for additional information.</p>
-
-    <a href="contact.html">
-        <button>+251938303334</button>
-    </a>
-</div>
-
-<footer>
-    <p>© 2026 Community-Driven Career Navigation Platform</p>
-    <a href="terms.html">Terms</a>
-    <a href="privacy.html">Privacy</a>
-    <a href="contact.html">Contact</a>
-</footer>
-
+    <footer class="rg-footer">
+        <p style="margin: 0;">© 2026 Community-Driven Career Navigation Platform</p>
+        <div class="rg-footer-links">
+            <a href="support.html">Support</a>
+            <a href="terms.html">Terms</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+        </div>
+    </footer>
 </body>
 </html>
