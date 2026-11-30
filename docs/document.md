@@ -1014,6 +1014,9 @@ B. Subsystem Decomposition Diagram
 8. Static Information and Public Access ViewStaticPages; Guest access
 
 #### 4.2.2. Component Diagram
+
+![Component Diagram](image/diagrams/component-diagram.jpg)
+
 ##### Main Components and Their Responsibilities
 
 Component                      Responsibility
@@ -1028,8 +1031,7 @@ Notification Component          Sends important messages and updates to users.
 Reporting Component             Generates reports about system activities.
 Reward Management Component     Manages reward points earned by users.
 Support Component               Handles customer support requests and communication.
-
-![Component Diagram](image/diagrams/component-diagram.jpg)
+Database Component              Stores and retrieves the information required by the system.
 
 ### 4.3. Design, Engineering, and Execution Standards
 #### 4.3.1. Visual Design Tokens and UI Components
