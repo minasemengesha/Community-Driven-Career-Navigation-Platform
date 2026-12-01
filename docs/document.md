@@ -943,28 +943,181 @@ A clear delivery sequence, bounded MVP scope, and practical quality assurance ru
 - Pre-Merge Review Checklist: Confirm clean folder/file naming (kebab-case, no typos), no hardcoded style values bypassing design tokens, and clear error/empty states before merging changes into the shared repository.
 
 ### 4.4. Backend Route / Endpoint & Folder Map
+
 #### 4.4.1. Project Folder Map
 
-- Root & Frontend Assets (`index.html`, `css/`, `js/`, `pages/`)
-- Backend Endpoints (`api/` organized by domain/subsystem: `config/`, `auth/`, `resources/`, `votes/`, `referrals/`, `promotions/`, `support/`, `admin/`, `notifications/`, `analytics/`)
-- File Storage (`uploads/` for validated bank-transfer payment proofs)
+- **Root & Frontend Assets** — `index.html`, `css/`, `js/`, `pages/`
+- **Backend Endpoints** — `api/` organized by domain/subsystem: `config/`, `auth/`, `resources/`, `votes/`, `recommendations/`, `promotions/`, `support/`, `admin/`, `notifications/`, `analytics/`
+- **File Storage** — `uploads/` for validated bank-transfer payment proofs
+
+```text
+rightguide/
+├── index.html
+├── css/
+│   ├── tokens.css
+│   └── layout-pages.css
+├── js/
+│   ├── search.js
+│   ├── vote.js
+│   └── duplicate-prompt.js
+├── pages/
+│   ├── static-pages/          about.html, help.html, contact.html , privacy.html ,support.html , terms.html
+│   ├── authentication-pages/  register.html, login.html, recover-password.html
+│   ├── resources-pages/       browse.html, search.html, resource-details.html
+│   ├── community-pages/       recommend.html, topic-request.html
+│   ├── promotion-pages/       promote.html, payment.html, upload-evidence.html, my-promotions.html
+│   ├── support-pages/         submit-ticket.html, manage-tickets.html, verify-payments.html
+│   ├── admin-pages/           moderation.html, organize-recommendations.html, points.html, announcements.html
+│   ├── owner-pages/           reports.html
+│   └── dashboard-pages/       creator-dashboard.html, promoter-dashboard.html
+├── api/
+│   ├── config/
+│   │   └── db.php
+│   ├── auth/
+│   │   ├── register.php
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   ├── recover-password.php
+│   │   ├── guest-token.php
+│   │   └── session-status.php
+│   ├── resources/
+│   │   ├── fetch-resources.php
+│   │   ├── search-resources.php
+│   │   ├── resource-details.php
+│   │   └── request-topic.php
+│   ├── votes/
+│   │   └── vote.php
+│   ├── recommendations/
+│   │   └── recommend.php
+│   ├── promotions/
+│   │   ├── create-promotion.php
+│   │   ├── upload-evidence.php
+│   │   ├── track-promotion.php
+│   │   ├── verify-payment.php
+│   │   ├── place-promotion.php
+│   │   └── redeem-points.php
+│   ├── support/
+│   │   ├── submit-ticket.php
+│   │   └── manage-tickets.php
+│   ├── admin/
+│   │   ├── moderate-resource.php
+│   │   ├── organize-recommendations.php
+│   │   ├── allocate-points.php
+│   │   ├── manage-topic-requests.php
+│   │   └── manage-announcement.php
+│   ├── notifications/
+│   │   ├── dispatch-notification.php
+│   │   ├── list-notifications.php
+│   │   └── mark-notification.php
+│   └── analytics/
+│       └── owner-reports.php
+├── includes/
+│   ├── auth.php
+│   ├── access.php
+│   ├── guest.php
+│   ├── notification-helpers.php
+│   └── helpers.php
+└── uploads/
+    └── payment-evidence/
+```
+
+Key division: the `pages/` directory contains the pages users visit and view. The `api/` directory contains the endpoints that receive requests, process them, and return responses. All files and folders use lowercase names with hyphens where necessary.
 
 #### 4.4.2. Endpoint Design Conventions
 
-- Request & Response Format (`GET` vs. `POST`, `application/json` vs. `multipart/form-data`, standard success/error structure)
-- Session, `guestToken`, and Role Enforcement Rules
-- Input & File Validation Summary
+**Request & Response Format**
+
+- `GET` is used to read data without changing it (browsing, searching, tracking, reports).
+- `POST` is used for every operation that creates or changes data (register, vote, recommend, upload, verify, moderate).
+- Standard requests use form posts or query strings; `api/promotions/upload-evidence.php` uses `multipart/form-data` because it carries a file.
+- All endpoints return `application/json` with a standard success structure:
+
+```json
+{
+  "success": true,
+  "message": "Vote recorded.",
+  "data": { "vote_count": 27 }
+}
+```
+
+- Error responses use the same shape with `"success": false`, a human-readable `message`, and no internal details such as SQL errors.
+
+**Session, guestToken, and Role Enforcement Rules**
+
+- Every protected endpoint first verifies the session through `includes/auth.php`, then the role through `includes/access.php`. Hiding a button in the interface is never treated as security.
+- `api/auth/guest-token.php` creates the guest token only when an anonymous visitor begins a vote or recommendation, and stores it as a cookie and a `guest_identifier` record. General browsing stays stateless.
+- `api/votes/vote.php` and `api/recommendations/recommend.php` resolve the submitter exactly once: a logged-in user is stored by `user_id`, an anonymous visitor by `guest_id` — never both, never neither. The one-vote-per-resource rule and duplicate-submission rules are enforced by database UNIQUE constraints, so they hold even if the interface is bypassed.
+- Payment verification is performed by Customer Support Agents. An Administrator may also perform verification as a fallback when no support agent is available, and each verification record identifies the staff member who performed it. The System Owner does not perform verification; the Owner accesses reports only, maintaining separation between operational duties and oversight.
+- One promotion request may have multiple placement records to preserve placement history, but only one placement may be active for a given request at any moment. When a new placement is recorded, any previously active placement for the same request is automatically marked as ended. This preserves an audit trail while preventing a resource from being displayed twice concurrently for one paid request.
+- Each resource is associated with exactly one LearningTopic and one ResourceCategory, representing its primary subject and format. Resources spanning multiple subjects are classified under their primary topic, and users may propose new cross-cutting topics through the topic request mechanism. Multi-topic classification can be considered in future work.
+- Password recovery is handled manually through the support workflow. A registered user submits a password-recovery ticket; a Customer Support Agent verifies the requester's identity using the registered email address and account records, resets the password, and records the action in the activity log. The user is notified through the internal notification system when the reset is complete. This avoids automated email dispatching, which is outside the project scope, and follows the same manual verification approach used for payment verification.
+- Promotion tiers, fees, and point balances are validated on the server; values submitted by the browser are never trusted. The minimum eligibility threshold for points-based free promotion is 20 points.
+
+**Input & File Validation Summary**
+
+- All inputs are validated server-side (required, type, length, format) before any database access.
+- All database operations use prepared statements, as described in Section 4.5.
+- Uploaded payment proofs accept JPG, PNG, and WebP only, with a maximum file size enforced in the endpoint; files are renamed on storage and the original filename is never trusted.
+- The `uploads/` directory contains image files only and must not execute PHP.
+- URLs are normalized through `normalize_url()` before duplicate comparison so that different versions of the same address, such as a version with or without a trailing slash or with different letter casing, are treated as one resource.
+
+**Support ticket design**
+
+The system uses one `support_tickets` table to store promotion-related complaints, payment inquiries, and password-recovery requests. Promotion-related tickets connect to a specific promotion request through the optional `promotion_request_id` foreign key. Only registered users may submit tickets; guests cannot, because ticket resolution assumes an accountable requester with a notification inbox and verifiable account records.
 
 #### 4.4.3. Backend Endpoint Specification Table
 
-| Endpoint Path | Method | Related FR / BR | Key Input Parameters | Required Access / Role | Output / Behavior |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| ... | ... | ... | ... | ... | ... |
+| Endpoint Path | Method | Key Input Parameters | Required Access / Role | Output / Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| api/auth/register.php | POST | full_name, email, password, confirm_password, intended_role | Public | Creates a user account and assigns the selected role in user_role; returns success or field errors. |
+| api/auth/login.php | POST | email, password | Public | Authenticates registered users and pre-configured staff; starts the session and returns the role for dashboard routing. |
+| api/auth/logout.php | POST | none | Logged-in users | Destroys the session and clears login state. |
+| api/auth/recover-password.php | POST | email, identity confirmation details | Public | Creates a password-recovery ticket for manual processing by a Customer Support Agent, as defined in the password recovery decision above. |
+| api/auth/guest-token.php | POST | existing guest cookie, if available | Public | Creates or retrieves a guest token on demand; updates last_seen_at; sets the cookie. |
+| api/auth/session-status.php | GET | none | Public | Returns current session state as JSON so the interface can adapt vote and recommend controls. |
+| api/resources/fetch-resources.php | GET | category_id, topic_id, access_type, page | Public | Returns a filtered, paginated list of approved resources with vote counts. |
+| api/resources/search-resources.php | GET | query, category_id (optional) | Public | Returns matching resources and identifies possible duplicates to prompt voting instead of new submissions. |
+| api/resources/resource-details.php | GET | resource_id | Public | Returns one resource with its details and vote count. |
+| api/resources/request-topic.php | POST | topic_name, description | Registered users | Stores a new topic request for administrator review. |
+| api/votes/vote.php | POST | resource_id | Public; guest token generated when needed | Records one vote per resource per user or guest token; rejects duplicates; returns the updated vote count. |
+| api/recommendations/recommend.php | POST | submitted_title, submitted_url, description, category_id, topic_id | Public; guest token generated when needed | Stores a recommendation from a registered creator or a guest; checks duplicate URLs; links to an existing resource when matched. |
+| api/promotions/create-promotion.php | POST | resource_id, promotion_tier | Promoter | Creates a paid promotion request; tier and fee validated on the server. |
+| api/promotions/upload-evidence.php | POST | promotion_request_id, evidence_file (multipart) | Promoter who owns the request | Validates and stores the payment screenshot; records it in payment_evidence. |
+| api/promotions/track-promotion.php | GET | none (read from session) | Promoter | Returns the promoter's promotion requests with payment, verification, and placement statuses. |
+| api/promotions/verify-payment.php | POST | evidence_id, verification_status, verification_note | Customer Support Agent; Administrator as fallback | Records the manual verification decision with the verifying staff member's identity; updates the promotion request status; notifies the promoter. |
+| api/promotions/place-promotion.php | POST | promotion_request_id, placement_location, start_date, end_date | Administrator | Records where and when an approved promotion is displayed; automatically ends any previously active placement for the same request. |
+| api/promotions/redeem-points.php | POST | resource_id, points_used | Registered user with at least 20 points | Creates a points-based promotion request and records the redemption; deducts points in point_transactions. |
+| api/support/submit-ticket.php | POST | ticket_type, subject, description, promotion_request_id (optional) | Registered users only | Stores a promotion-related complaint, payment inquiry, or password-recovery request in support_tickets. |
+| api/support/manage-tickets.php | POST | ticket_id, status, resolution_note | Customer Support Agent | Updates and resolves submitted tickets; password-recovery tickets include the manual identity verification and reset step, recorded in the activity log. |
+| api/admin/moderate-resource.php | POST | target, target_id, action, resource_rank (optional) | Administrator | Approves, rejects, edits, ranks, or deletes a resource or recommendation; notifies the submitter. |
+| api/admin/organize-recommendations.php | POST | recommendation_ids, resource_id | Administrator | Groups duplicate-URL recommendations into one resource while preserving the recommendation count. |
+| api/admin/allocate-points.php | POST | user_id, recommendation_id, points, description | Administrator | Awards points for a valid creator recommendation; records a point transaction and notifies the creator. |
+| api/admin/manage-topic-requests.php | POST | request_id, action | Administrator | Approves or rejects topic requests; approval creates a LearningTopic. |
+| api/admin/manage-announcement.php | POST | announcement_id (for editing), title, content, status | Administrator | Creates, edits, publishes, or archives announcements. |
+| api/notifications/dispatch-notification.php | POST | user_id, title, message | Administrator or system events | Creates an internal notification for a user. |
+| api/notifications/list-notifications.php | GET | page | Logged-in users | Returns the signed-in user's notifications. |
+| api/notifications/mark-notification.php | POST | notification_id or mark_all | Owner of the notification | Marks one or all notifications as read. |
+| api/analytics/owner-reports.php | GET | report_type, date_from, date_to | System Owner only | Generates revenue, user growth, performance, and top-recommendation reports from existing records. |
+
+Coverage check: every functional requirement has a planned endpoint. Static pages (About, Help, Contact) require no endpoint, because they are plain page files. Reports are generated from existing database records rather than stored as separate report entities.
 
 #### 4.4.4. Path Resolution & Deployment Notes
 
-- Relative Path Rules Across Subdirectories (`../../css/`, `../...`, and `pages/...` structure)[cite: 1]
-- Local Apache vs. InfinityFree Hosting Path Considerations[cite: 1]
+**Relative Path Rules Across Subdirectories**
+
+- All page files link shared assets using relative paths from the `pages/` subdirectories: `../../css/tokens.css`, `../../css/layout-pages.css`, and `../../js/…` for pages nested two levels deep.
+- Static pages follow the `pages/…` structure defined in Section 4.3.2; folder names must stay free of typos so `../../` links never break when files move.
+- Backend endpoints include shared code with `__DIR__`-based paths, for example `require __DIR__ . '/../config/db.php'`, which is independent of how the browser reaches the endpoint.
+- All paths use forward slashes and lowercase names so links behave identically on local Apache and on hosting.
+
+**Local Apache vs. InfinityFree Hosting Path Considerations**
+
+- The local Apache document root is the `rightguide/` folder; on InfinityFree, the same folder is placed inside `htdocs/` (or `public_html/`). Because all links are relative, no path needs rewriting between environments.
+- Local Windows development is case-insensitive, but InfinityFree runs on Linux and is case-sensitive; file names must match the folder map exactly.
+- Database credentials in `api/config/db.php` differ between the local MySQL instance and the InfinityFree database; credentials stay in this single file so no other code changes per environment.
+- The `uploads/payment-evidence/` directory must be configured, through hosting settings or `.htaccess`, to serve images only and never execute PHP, on both local and hosted environments.
+- Before deployment, the team verifies every relative asset link and endpoint path by navigating the full site on the local Apache server first, then repeating the check on the hosted site.
+
 
 ### 4.5. Security & Input Validation Rules
 
