@@ -40,7 +40,7 @@
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
         <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="pages/new-title/add-new-title.html">Add New Title</a>
+        <a class="drawer-link" href="#newLanguageSection">Add New Title</a>
         <a class="drawer-link" href="#featured">Promoted channels</a>
         <a class="drawer-link" href="pages/recommendations/submit-recommendation.html">Add a recommendation</a>
         <span class="drawer-label">Your community</span>
@@ -68,7 +68,7 @@
                 <h1 id="hero-title">Find your path.<br>Build what’s next.</h1>
                 <p>Find a YouTube channel or website, explore learner-recommended resources, and share a new one with the community.</p>
                 <div class="hero-actions">
-                    <a class="hero-primary" href="pages/new-title/add-new-title.html">Add New Title <span aria-hidden="true">&nbsp;→</span></a>
+                    <a class="hero-primary" href="#newLanguageSection">Add New Title <span aria-hidden="true">&nbsp;→</span></a>
                     <a class="hero-secondary" href="#recommendSection">Add Your Recommendation</a>
                 </div>
             </div>
@@ -168,6 +168,26 @@
                     <div class="recommend-submit-actions form-wide">
                         <button class="rg-btn rg-btn-primary" id="recommendSubmit" type="submit">Check and recommend channel</button>
                         <p class="form-status" id="recommendationStatus" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+            </section>
+            <section class="recommend-submit" id="newLanguageSection" aria-labelledby="newLanguageHeading">
+                <div class="recommend-submit-heading">
+                    <span class="recommend-submit-mark" aria-hidden="true">+</span>
+                    <div>
+                        <p class="section-kicker">Grow the language list</p>
+                        <h3 id="newLanguageHeading">Add a New Programming Language</h3>
+                        <p>Suggest a programming language to include in the platform.</p>
+                    </div>
+                </div>
+                <form class="recommend-form" id="languageTitleForm">
+                    <label class="control-field form-wide">
+                        <span>Programming language title</span>
+                        <input id="languageTitle" name="languageTitle" type="text" required maxlength="80" placeholder="e.g. Rust">
+                    </label>
+                    <div class="recommend-submit-actions form-wide">
+                        <button class="rg-btn rg-btn-primary" type="submit">Submit language title</button>
+                        <p class="form-status" id="languageTitleStatus" role="status" aria-live="polite"></p>
                     </div>
                 </form>
             </section>
