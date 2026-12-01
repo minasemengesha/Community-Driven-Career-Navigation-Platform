@@ -13,6 +13,10 @@
     const recommendationStatus = document.getElementById("recommendationStatus");
     const recommendHeading = document.getElementById("recommendHeading");
     const recommendSubmit = document.getElementById("recommendSubmit");
+    const recommendationAuthDialog = document.getElementById("recommendationAuthDialog");
+    const recommendationAuthClose = document.getElementById("recommendationAuthClose");
+    const pendingRecommendationSummary = document.getElementById("pendingRecommendationSummary");
+    const continueRecommendationAsGuest = document.getElementById("continueRecommendationAsGuest");
     const languageTitleForm = document.getElementById("languageTitleForm");
     const languageTitleStatus = document.getElementById("languageTitleStatus");
     const languageSuggestionList = document.getElementById("languageSuggestionList");
@@ -259,6 +263,7 @@
     let languageSuggestionStorageAvailable = true;
     let storageAvailable = true;
     let pendingResourceId = null;
+    let pendingRecommendation = null;
     let guestToken = null;
     let voteState = { counts: {}, voters: {} };
 
@@ -673,11 +678,43 @@
             return;
         }
 
+        if (!recommendationAuthDialog) {
+            setFormStatus("This preview cannot submit recommendations because the sign-in options are unavailable.", "is-error");
+            return;
+        }
+
+        pendingRecommendation = {
+            title: document.getElementById("resourceName").value.trim(),
+            kind: selectedResourceKind(),
+            language: languageNames[document.getElementById("recommendLanguage").value]
+        };
+        pendingRecommendationSummary.textContent =
+            pendingRecommendation.title + " · " + pendingRecommendation.language;
+        recommendationAuthDialog.showModal();
+    });
+
+    if (continueRecommendationAsGuest) continueRecommendationAsGuest.addEventListener("click", function () {
+        if (!pendingRecommendation) return;
+        const title = pendingRecommendation.title;
+        pendingRecommendation = null;
+        recommendationAuthDialog.close();
         setFormStatus(
-            "No existing match found. This suggestion is ready for review, but this preview is not connected to the submission server, so it has not been sent.",
+            title + " is ready, but this preview is not connected to a submission service, so it was not sent.",
             "is-preview"
         );
     });
+
+    if (recommendationAuthClose && recommendationAuthDialog) {
+        recommendationAuthClose.addEventListener("click", function () {
+            recommendationAuthDialog.close();
+        });
+        recommendationAuthDialog.addEventListener("click", function (event) {
+            if (event.target === recommendationAuthDialog) recommendationAuthDialog.close();
+        });
+        recommendationAuthDialog.addEventListener("close", function () {
+            pendingRecommendation = null;
+        });
+    }
 
     if (resourceGrid) resourceGrid.addEventListener("click", function (event) {
         const target = event.target;

@@ -294,7 +294,7 @@
 
         dialog { width: min(760px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 25px 80px rgba(15,24,43,.24); }
         dialog::backdrop { background: rgba(15,24,43,.55); backdrop-filter: blur(3px); }
-        #voteDialog { max-width: 520px; }
+        #voteDialog, #recommendationAuthDialog { max-width: 520px; }
         .dialog-content { padding: 27px; }
         .dialog-close-row { display: flex; justify-content: flex-end; }
         .dialog-close { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #6e7a90; cursor: pointer; font-size: 18px; }

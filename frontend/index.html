@@ -26,7 +26,7 @@
         </nav>
         <div class="header-actioLns">
             <a class="login-link" href="pages/auth/login.html">Log in</a>
-            <a class="join-link" href="pages/auth/registration.html">Sign up</a>
+            <a class="join-link" href="pages/auth/register.html">Sign up</a>
         </div>
     </header>
 
@@ -50,7 +50,7 @@
         <a class="drawer-link" href="pages/static/about.html">About us</a>
         <a class="drawer-link" href="pages/static/help.html">Help Center</a>
         <a class="drawer-link" href="pages/static/contact.html">Contact</a>
-        <a class="drawer-link" href="pages/static/support.html">Promoter Support</a>
+        <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
         <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
         <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>
         <span class="drawer-label">Dashboards</span>
@@ -139,7 +139,7 @@
                     <div>
                         <p class="section-kicker">Share with the community</p>
                         <h3 id="recommendHeading">Recommend a New Channel</h3>
-                        <p>Provide the resource name, URL, programming language, and a short description.</p>
+                        <p>Provide the resource name and URL. A short description is optional.</p>
                     </div>
                 </div>
                 <form class="recommend-form" id="recommendationForm">
@@ -164,7 +164,7 @@
                     </label>
                     <label class="control-field form-wide">
                         <span>Short description</span>
-                        <textarea id="resourceDescription" rows="3" required placeholder="What does this resource teach well?"></textarea>
+                        <textarea id="resourceDescription" rows="3" placeholder="What does this resource teach well? (optional)"></textarea>
                     </label>
                     <div class="recommend-submit-actions form-wide">
                         <button class="rg-btn rg-btn-primary" id="recommendSubmit" type="submit">Check and recommend channel</button>
@@ -239,6 +239,22 @@
             </div>
         </section>
     </main>
+
+    <dialog id="recommendationAuthDialog" aria-labelledby="recommendationAuthTitle">
+        <div class="dialog-content vote-dialog-content">
+            <div class="dialog-close-row"><button class="dialog-close" id="recommendationAuthClose" type="button" aria-label="Close sign-in options">&times;</button></div>
+            <p class="section-kicker">Share with the community</p>
+            <h2 id="recommendationAuthTitle">Continue your recommendation</h2>
+            <p id="pendingRecommendationSummary" class="pending-vote-resource"></p>
+            <p>Log in, create an account, or continue as a guest to submit this recommendation.</p>
+            <div class="vote-auth-options">
+                <a class="rg-btn rg-btn-secondary" href="pages/auth/login.html">Log in</a>
+                <a class="rg-btn rg-btn-secondary" href="pages/auth/registration.html">Register</a>
+                <button class="rg-btn rg-btn-primary" id="continueRecommendationAsGuest" type="button">Continue as guest</button>
+            </div>
+            <p class="form-status" id="recommendationAuthStatus" role="status" aria-live="polite"></p>
+        </div>
+    </dialog>
 
     <dialog id="voteDialog" aria-labelledby="voteDialogTitle">
         <div class="dialog-content vote-dialog-content">
