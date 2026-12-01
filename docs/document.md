@@ -504,21 +504,20 @@ The system shall provide the System Owner with analytical reports (Report) summa
 ![Use Case](image/diagrams/use-case.png)
 
 ##### 2.2.6.2. Activity Diagrams
-###### Activity Diagrams for use case ..
-
+###### Activity Diagrams for use case Promote, Verify Payment and Manage Points
 ![Activity Diagram-1](image/diagrams/activity-diagram-1.jpg)
 
-###### Activity Diagrams for use case ..
+###### Activity Diagrams for use case Manage Content and Organize Recommendations
 
 ![Activity Diagram-2](image/diagrams/activity-diagram-2.jpg)
 
-###### Activity Diagrams for use case ..
+###### Activity Diagrams for use case Guest Authentication and Vote
 
-![Activity Diagram-3](image/diagrams/activity-diagram-3.png)
+![Activity Diagram-3](image/diagrams/activity-diagram-3.jpg)
 
-###### Activity Diagrams for use case ..
+###### Activity Diagrams for use case Search Resource and Recommend
 
-![Activity Diagram-4](image/diagrams/activity-diagram-4.png)
+![Activity Diagram-4](image/diagrams/activity-diagram-4.jpg)
 
 ##### 2.2.6.3. Class Diagram
 
