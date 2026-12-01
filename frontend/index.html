@@ -26,7 +26,7 @@
         </nav>
         <div class="header-actioLns">
             <a class="login-link" href="pages/auth/login.html">Log in</a>
-            <a class="join-link" href="pages/auth/registration.html">Join free</a>
+            <a class="join-link" href="pages/auth/registration.html">Sign up</a>
         </div>
     </header>
 
@@ -177,16 +177,18 @@
                     <div>
                         <p class="section-kicker">Grow the language list</p>
                         <h3 id="newLanguageHeading">Add a New Programming Language</h3>
-                        <p>Suggest a programming language to include in the platform.</p>
+                        <p>These community suggestions are not published yet. Vote for an existing suggestion or add a new one.</p>
                     </div>
                 </div>
+                <p class="demo-note">Suggested languages are awaiting review. Preview votes are saved in this browser only.</p>
+                <div class="recommendation-grid" id="languageSuggestionList" aria-live="polite"></div>
                 <form class="recommend-form" id="languageTitleForm">
                     <label class="control-field form-wide">
                         <span>Programming language title</span>
                         <input id="languageTitle" name="languageTitle" type="text" required maxlength="80" placeholder="e.g. Rust">
                     </label>
                     <div class="recommend-submit-actions form-wide">
-                        <button class="rg-btn rg-btn-primary" type="submit">Submit language title</button>
+                        <button class="rg-btn rg-btn-primary" type="submit">Suggest language</button>
                         <p class="form-status" id="languageTitleStatus" role="status" aria-live="polite"></p>
                     </div>
                 </form>
