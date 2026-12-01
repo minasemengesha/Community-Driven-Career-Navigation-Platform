@@ -1,0 +1,37 @@
+.recommendation-landing-card {
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff 35%, #f6f7ff);
+}
+.recommendation-landing-card h3 { margin: 0; font-size: 19px; }
+.recommendation-landing-card p:last-child { max-width: 650px; margin: 8px 0 0; color: var(--color-text-muted); font-size: 13px; line-height: 1.65; }
+.recommendation-landing-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.recommendations-page { padding-bottom: 32px; }
+.recommendations-page .resource-language { color: #35415a; font-size: 12px; font-weight: 800; }
+.recommendation-page-heading { padding: 30px 0 8px; }
+.recommendation-page-heading h1 { margin: 0; color: var(--color-text-primary); font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.5px; }
+.recommendation-page-heading p:last-child { max-width: 720px; margin: 10px 0 0; color: var(--color-text-muted); line-height: 1.65; }
+.recommendation-page-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 18px; }
+.description-page { max-width: 850px; padding-bottom: 42px; }
+.choice-panel { margin: 20px 0; padding: 22px; border: 1px solid var(--color-border); border-radius: 16px; background: #fff; }
+.choice-panel legend { padding: 0 6px; color: var(--color-text-primary); font-weight: 750; }
+.choice-panel > button { margin-top: 16px; }
+.choice-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.choice-options .type-choice { min-height: 44px; padding: 0 15px; font-size: 13px; }
+.description-step[hidden] { display: none; }
+.description-step { margin-top: 20px; }
+.description-page .back-link { display: inline-flex; margin: 8px 0 18px; color: var(--color-primary-hover); font-size: 13px; font-weight: 700; text-decoration: none; }
+.description-page .back-link:hover { text-decoration: underline; }
+.description-status { display: block; min-height: 18px; margin-top: 8px; }
+
+@media (max-width: 640px) {
+    .recommendation-landing-card { align-items: flex-start; flex-direction: column; padding: 19px; }
+    .recommendation-landing-actions { width: 100%; }
+    .recommendation-landing-actions .rg-btn { width: 100%; }
+    .choice-panel { padding: 18px; }
+}
