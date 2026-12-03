@@ -3,171 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-<style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background-color: #f2f0f2;
-            color: #111;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 35px;
-        }
-
-        header h1 {
-            font-size: 42px;
-            font-weight: normal;
-            margin: 0;
-        }
-
-        .container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .registration {
-            width: 100%;
-            max-width: 550px;
-            border: 2px solid #b33c42;
-            border-radius: 7px;
-            padding: 15px 12px;
-        }
-
-        .registration h2 {
-            font-size: 32px;
-            font-weight: normal;
-            margin: 0 0 25px;
-        }
-
-        .form-row {
-            display: flex;
-            align-items: center;
-            margin-bottom: 18px;
-            gap: 8px;
-        }
-
-        .form-row label {
-            width: 100px;
-            flex-shrink: 0;
-            font-size: 20px;
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            min-width: 0;
-            padding: 10px 7px;
-            font-family: Arial, sans-serif;
-            font-size: 15px;
-            border: 1px solid #999;
-            border-radius: 5px;
-            background-color: white;
-        }
-
-        textarea {
-            height: 85px;
-            resize: vertical;
-        }
-
-        .contact-row {
-            align-items: flex-start;
-        }
-
-        .contact-row label {
-            padding-top: 8px;
-        }
-
-        .form-bottom {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            margin-top: 10px;
-        }
-
-        button {
-            background-color: #367eaa;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 12px;
-            font-size: 20px;
-            cursor: pointer;
-        }
-
-        .form-label {
-            font-size: 36px;
-        }
-
-        @media (max-width: 750px) {
-            header h1 {
-                font-size: 30px;
-            }
-
-            .search {
-                position: static;
-                width: 100%;
-                margin-top: 10px;
-            }
-
-            .registration h2 {
-                font-size: 27px;
-            }
-        }
-    </style>
+    <meta name="description" content="Sign in to your RightGuide account.">
+    <title>Log in | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
 </head>
-
-<body>
-    <nav>
-        <a href="contact.html">help</a>
-    </nav>
-    <!-- User Registration Form -->
-    <header>
-        <h1>User Login Portal</h1>
+<body class="auth-page">
+    <header class="rg-navbar site-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../promotions/promotion-choose.html">Promotions</a>
+            <a href="../../index.html#featured">Featured channels</a>
+            <a href="../static/about.html">About Us</a>
+        </nav>
+        <div class="header-actions">
+            <a class="login-link" href="login.html" aria-current="page">Log in</a>
+            <a class="join-link" href="register.html">Sign up</a>
+        </div>
     </header>
 
-    <main class="container">
-        <section class="registration">
-            <h2>Form</h2>
-
-            <form action="#" method="post">
-                <div class="form-row">
-                    <label for="username">User_Name:</label>
-                    <input
-                        type="text"
-                        id="username"
-                        username="username"
-                        placeholder="Enter Your User Name"
-                        required
-                    >
+    <main class="auth-shell">
+        <section class="auth-card" aria-label="Log in to RightGuide">
+            <aside class="auth-intro">
+                <div>
+                    <span class="auth-intro-mark" aria-hidden="true">R</span>
+                    <h1>Continue your learning journey</h1>
+                    <p>Discover trusted resources, save recommendations, and grow with the RightGuide community.</p>
                 </div>
-
-                <div class="form-row">
-                    <label for="userPassword">Password:</label>
-                    <input
-                        type="text"
-                        id="userPassword"
-                        name="userPassword"
-                        placeholder="Enter Your Password"
-                        required
-                    >
+                <div class="auth-intro-footer">
+                    <span aria-hidden="true">●</span>
+                    <span>Secure access to your account</span>
                 </div>
+            </aside>
 
-                <div class="form-bottom">
-                    <button type="submit">Submit</button>
-                    <span class="form-label">&lt;form/&gt;</span>
-                </div>
-            </form>
+            <div class="auth-form-panel">
+                <form class="auth-form" action="../dashboard/user-dashboard.html" method="post">
+                    <div class="auth-form-heading">
+                        <span class="rg-badge rg-badge--info">Welcome back</span>
+                        <h2 style="margin-top: var(--space-3);">Log in to your account</h2>
+                        <p>Enter your details to continue.</p>
+                    </div>
+
+                    <div class="rg-field">
+                        <label class="rg-label" for="username">Username or email</label>
+                        <input
+                            class="rg-input"
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="name@example.com"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="rg-field">
+                        <label class="rg-label" for="password">Password</label>
+                        <div class="password-wrap">
+                            <input
+                                class="rg-input"
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button class="password-toggle" type="button" aria-controls="password" aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="auth-options">
+                        <label>
+                            <input type="checkbox" name="remember">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="recover-password.html">Forgot password?</a>
+                    </div>
+
+                    <button class="rg-btn rg-btn-primary auth-submit" type="submit">Log in</button>
+
+                    <div class="auth-divider"><span>New to RightGuide?</span></div>
+                    <p class="auth-signup">Create an account to start discovering resources. <a href="register.html">Sign up</a></p>
+                </form>
+            </div>
         </section>
     </main>
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.querySelector(".password-toggle");
+
+        passwordToggle.addEventListener("click", () => {
+            const showPassword = passwordInput.type === "password";
+            passwordInput.type = showPassword ? "text" : "password";
+            passwordToggle.textContent = showPassword ? "Hide" : "Show";
+            passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+        });
+    </script>
 </body>
 </html>
