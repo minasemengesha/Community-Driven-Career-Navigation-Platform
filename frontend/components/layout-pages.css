@@ -6,6 +6,95 @@
 /* --------------------------------------------------------------------------
    1. Global Page Shells & Headers
    -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  height: 82px;
+  margin: 0 auto;
+}
+
+.header-start,
+.header-actions,
+.brand,
+.desktop-nav {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 10px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.brand-mark {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #5c76f3, #785ae5);
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.desktop-nav {
+  position: absolute;
+  left: 50%;
+  gap: var(--space-2);
+  transform: translateX(-50%);
+}
+
+.desktop-nav a {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.desktop-nav a:hover,
+.desktop-nav a.is-active {
+  color: var(--color-primary);
+  background-color: var(--color-primary-tint);
+}
+
+.header-actions {
+  gap: 11px;
+}
+
+.header-actions a {
+  min-height: 42px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-link {
+  color: var(--color-text-secondary);
+}
+
+.join-link {
+  color: #fff;
+  background: var(--color-text-primary);
+}
+
+.join-link:hover {
+  background: #2a3956;
+}
+
 .rg-page-shell {
   width: 100%;
   max-width: var(--container-max);
@@ -232,5 +321,44 @@
 
   .rg-stats-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    height: auto;
+    min-height: 70px;
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .desktop-nav {
+    position: static;
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand {
+    font-size: 17px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-actions {
+    gap: 3px;
+  }
+
+  .header-actions a {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 11px;
   }
 }
