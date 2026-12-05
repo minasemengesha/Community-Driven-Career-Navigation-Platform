@@ -512,7 +512,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 
 **Why these four?** The platform has registered and unregistered participants. Account information, role permissions, and guest identification must be stored separately. Promoter, Administrator, and Content Creator are roles, not different kinds of accounts — a single User table with role assignments is the agreed design.
 
-### B. Learning resource entities
+##### B. Learning resource entities
 
 | Entity | Description |
 |---|---|
@@ -522,7 +522,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 
 A Resource can represent a YouTube channel, educational website or another relevant learning resource
 
-### C. Recommendation and community entities
+##### C. Recommendation and community entities
 
 | Entity | Description |
 |---|---|
@@ -530,7 +530,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | Vote | Records votes submitted by users on educational resources. |
 | TopicRequest | Stores requests from users for new learning topics |
 
-### D. Promotion and payment entities
+##### D. Promotion and payment entities
 
 | Entity | Description |
 |---|---|
@@ -541,23 +541,23 @@ A Resource can represent a YouTube channel, educational website or another relev
 | PromotionPlacement | Records the placement of approved promoted resources on the platform. |
 | PromotionComplaint | Stores complaints related to promotion services and their status. |
 
-### E. Contributor points and rewards entities
+##### E. Contributor points and rewards entities
 
 | Entity | Description |
 |---|---|
 | PointTransaction | Records points allocated to registered creators for valid recommendations. |
 | RewardRedemption | Records the redemption of eligible contributor points for free promotion rewards. |
 
-### F. Platform communication entities
+##### F. Platform communication entities
 
 | Entity | Description |
 |---|---|
 | Notification | Stores internal notifications generated for relevant platform activities. |
 | Announcement | Stores announcements managed by authorized administrators and displayed on the platform. |
 
-## 3.1.2 Attributes Identification and Description
-### A. User and identification entities
-#### 1. User
+#### 3.1.2 Attributes Identification and Description
+##### A. User and identification entities
+###### 1. User
 
 | Attribute | Description |
 |---|---|
@@ -568,7 +568,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | account_status | Current status of the user's account. |
 | created_at | Date and time the account was created. |
 
-#### 2. Role
+##### 2. Role
 
 | Attribute | Description |
 |---|---|
@@ -576,7 +576,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | role_name | Name of the role, such as Administrator or Promoter. |
 | description | Description of the responsibilities associated with the role. |
 
-#### 3. GuestIdentifier
+##### 3. GuestIdentifier
 
 | Attribute | Description |
 |---|---|
@@ -585,9 +585,9 @@ A Resource can represent a YouTube channel, educational website or another relev
 | created_at | Date and time the identifier was first generated. |
 | last_seen_at | Date and time of the guest's most recent recorded interaction. |
 
-### B. Learning resource entities
+#### B. Learning resource entities
 
-#### 4. LearningTopic
+##### 4. LearningTopic
 
 | Attribute | Description |
 |---|---|
@@ -596,7 +596,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | description | Description of the learning topic. |
 | created_at | Date and time the topic was created. |
 
-#### 5. ResourceCategory
+##### 5. ResourceCategory
 
 | Attribute | Description |
 |---|---|
@@ -604,7 +604,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | category_name | Name of the resource category. |
 | description | Description of the category. |
 
-#### 6. Resource
+##### 6. Resource
 
 | Attribute | Description |
 |---|---|
@@ -622,9 +622,9 @@ A Resource can represent a YouTube channel, educational website or another relev
 | is_featured | Whether the resource is selected for prominent display on main pages |
 | certificate_status | Whether the resource provides a certificate: `Certificate Available` or `No Certificate` |
 
-### C. Recommendation and community entities
+#### C. Recommendation and community entities
 
-#### 7. Recommendation
+##### 7. Recommendation
 
 | Attribute | Description |
 |---|---|
@@ -638,7 +638,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | status | Current review status of the recommendation. |
 | submitted_at | Date and time the recommendation was submitted. |
 
-#### 8. Vote
+##### 8. Vote
 
 | Attribute | Description |
 |---|---|
@@ -648,7 +648,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | guest_id (FK) | Identifies the unregistered guest who voted, if applicable. |
 | voted_at | Date and time the vote was submitted. |
 
-#### 9. TopicRequest
+##### 9. TopicRequest
 
 | Attribute | Description |
 |---|---|
@@ -659,9 +659,9 @@ A Resource can represent a YouTube channel, educational website or another relev
 | status | Current status of the topic request. |
 | submitted_at | Date and time the request was submitted. |
 
-### D. Promotion and Payment Entities
+#### D. Promotion and Payment Entities
 
-#### 10. PromotionRequest
+##### 10. PromotionRequest
 
 Stores promotion requests submitted by promoters who want their resources to be advertised on the platform.
 
@@ -676,7 +676,7 @@ Stores promotion requests submitted by promoters who want their resources to be 
 | fee_amount | The promotion fee for the selected tier; the data source for the Owner's revenue reports |
 | promotion_type | Whether the promotion is Paid (money) or Points-Based (free reward redemption) — keeps paid and point-redemption promotions distinguishable |
 
-#### 11. PaymentEvidence
+##### 11. PaymentEvidence
 
 Stores references to transaction screenshots or other payment evidence uploaded by promoters.
 
@@ -687,7 +687,7 @@ Stores references to transaction screenshots or other payment evidence uploaded 
 | file_path | Stores the location or path of the uploaded transaction screenshot. |
 | uploaded_at | Date and time the payment evidence was uploaded. |
 
-#### 12. PaymentVerification
+##### 12. PaymentVerification
 
 Records the manual payment verification decisions made by Customer Support Agents.
 
@@ -700,7 +700,7 @@ Records the manual payment verification decisions made by Customer Support Agent
 | verification_note | Stores comments or reasons related to the verification decision. |
 | verified_at | Date and time the verification decision was made. |
 
-#### 13. PromotionPlacement
+##### 13. PromotionPlacement
 
 Records where and when an approved promoted resource is displayed on the platform.
 
@@ -713,7 +713,7 @@ Records where and when an approved promoted resource is displayed on the platfor
 | end_date | Date when the promotion placement ends. |
 | placement_status | Indicates the current status of the placement. |
 
-#### 14. PromotionComplaint
+##### 14. PromotionComplaint
 
 Stores complaints submitted concerning promotion services.
 
@@ -726,9 +726,9 @@ Stores complaints submitted concerning promotion services.
 | status | Indicates the current complaint status. |
 | submitted_at | Date and time the complaint was submitted. |
 
-### E. Contributor Points and Rewards Entities
+#### E. Contributor Points and Rewards Entities
 
-#### 15. PointTransaction
+##### 15. PointTransaction
 
 Records points allocated to registered creators for valid recommendations and other eligible contribution activities.
 
@@ -742,7 +742,7 @@ Records points allocated to registered creators for valid recommendations and ot
 | description | Explains the reason for the point transaction. |
 | created_at | Date and time the point transaction occurred. |
 
-#### 16. RewardRedemption
+##### 16. RewardRedemption
 
 Records when registered creators redeem eligible contributor points for free promotional placement.
 
@@ -755,9 +755,9 @@ Records when registered creators redeem eligible contributor points for free pro
 | redemption_status | Indicates whether the redemption is Pending, Approved or Rejected. |
 | redeemed_at | Date and time the reward was requested |
 
-### F. Platform Communication Entities
+#### F. Platform Communication Entities
 
-#### 17. Notification
+##### 17. Notification
 
 Stores internal notifications generated by the platform to inform users about relevant activities and updates.
 
@@ -770,7 +770,7 @@ Stores internal notifications generated by the platform to inform users about re
 | is_read | Indicates whether the notification has been read. |
 | created_at | Date and time the notification was generated. |
 
-#### 18. Announcement
+##### 18. Announcement
 
 Stores announcements created by authorized administrators and displayed on the platform.
 
@@ -783,9 +783,9 @@ Stores announcements created by authorized administrators and displayed on the p
 | published_at | Date and time the announcement was published. |
 | status | Indicates whether the announcement is Draft, Published or Archived. |
 
-## 3.1.3 Relationship Identification and Description
+#### 3.1.3 Relationship Identification and Description
 
-### A. User and Identification Relationships
+##### A. User and Identification Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -796,7 +796,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | R5 | User — Vote | 1:N | One registered user can submit multiple votes on different resources. |
 | R6 | User — TopicRequest | 1:N | One registered user can submit multiple topic requests. |
 
-### B. Learning Resource Relationships
+##### B. Learning Resource Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -805,7 +805,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | R9 | Resource — Recommendation | 1:N | One resource can be associated with multiple recommendations. |
 | R10 | Resource — Vote | 1:N | One resource can receive multiple votes. |
 
-### C. Promotion and Payment Relationships
+##### C. Promotion and Payment Relationships
 
 | Entities | Cardinality | Description |
 |---|---|---|
@@ -818,7 +818,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | PromotionRequest — PromotionComplaint | 1:N | One promotion request may receive multiple complaints. |
 | User — PromotionComplaint | 1:N | One user can submit multiple promotion complaints. |
 
-### D. Contributor Points and Rewards Relationships
+##### D. Contributor Points and Rewards Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -827,7 +827,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | R21 | User — RewardRedemption | 1:N | One registered creator can make multiple reward redemption requests. |
 | R22 | PromotionRequest — RewardRedemption | 1:0..1 | A promotion request may be associated with one reward redemption when it is a free promotion. |
 
-### E. Platform Communication Relationships
+##### E. Platform Communication Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -851,7 +851,7 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 3. Third Normal Form (3NF): The table must satisfy 2NF, and non-key attributes must not depend on other non-key attributes. This eliminates transitive dependencies and improves the overall organization of the database.
 
-## 1. User Table
+##### 1. User Table
 
 | User_ID (PK) | Full_Name | Email | Password_Hash | Account_Status | Created_At |
 |---|---|---|---|---|---|
@@ -1060,7 +1060,7 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 **3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
 
-#### 3.2.1. Relational Schema with Referential Integrity
+#### 3.2.2. Relational Schema with Referential Integrity
  
  ![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.png)
 
@@ -1194,6 +1194,10 @@ B. Subsystem Decomposition Diagram
 6. Notification and Communication       Notify; Customer Support
 7. Reporting and Rewards                Report; ManagePoints
 8. Static Information and Public Access ViewStaticPages; Guest access
+
+#### 4.2.2. Subsystem Decomposition Diagram 
+
+![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.jpg)
 
 #### 4.2.2. Component Diagram
 
