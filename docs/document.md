@@ -1530,18 +1530,33 @@ Important platform activities, including content moderation, referral-related ac
 ### 4.6. Traceability Matrix
 #### 4.6.1. Role-Based Access Matrix
 
-A Traceability Matrix is a tracking table that connects every system requirement directly to its corresponding UI page, backend PHP endpoint, MySQL table, and test case so nothing is forgotten or left untested during development.
-Example: 
-- Req ID	Feature / Requirement	Use Case / Rule	Frontend Page	Backend Endpoint (PHP)	Database Table(s)	Test ID & Status
-- FR-01	Browse & filter career resources	UC-01, BR-01	index.html	/backend/actions/fetch_resources.php	resources, categories	TC-01 (Planned)
+The access matrix defines the minimum permissions assigned to each system role. Permission is enforced both in the user interface and through server-side authentication and authorization checks.
 
-- Quick Guide for Your Team
-Req ID & Feature: Identifies what we are building (matching 2.3.3 Functional Requirements).
-Use Case / Rule: Points to the exact behavior and validation rules (2.3.2 & 2.3.6.1).
-Frontend Page: Tells UI developers where the screen lives (frontend/...).
-Backend Endpoint (PHP): Tells backend developers which PHP file processes the request (backend/...).
-Database Table(s): Shows which MySQL tables are read or updated (Chapter 3). 
-Test ID & Status: Confirms how and when the feature is verified before final submission (Chapter 5).
+**Legend:** **Full** = Create, view, update, or remove within the permitted scope; **Own** = Limited to records owned by the authenticated user or guest token; **View** = Read-only access; **—** = Not permitted.
+
+| Function or Protected Resource | Unregistered Guest | Registered User / Content Creator | Promoter | Customer Support Agent | Administrator | System Owner |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Browse approved resources and search by keyword or URL | Full | Full | Full | Full | Full | Full |
+| View static pages and public announcements | Full | Full | Full | Full | Full | Full |
+| Vote on a resource, using a guest token when unauthenticated | Own | Own | Own | — | — | — |
+| Submit a resource recommendation | Own | Own | Own | — | — | — |
+| Earn points and submit referrals | — | Own | — | — | — | — |
+| Request a new programming language or learning topic | — | Own | — | — | — | — |
+| View and manage the account dashboard | — | Own | Own | Own | Own | Own |
+| Submit a paid or 20-point promotion request | — | Own | Own | — | — | — |
+| Upload payment evidence for an owned promotion | — | Own | Own | — | — | — |
+| Track promotion status and submit support tickets | — | Own | Own | — | — | — |
+| Receive relevant internal notifications | — | Own | Own | Own | Own | — |
+| Inspect bank-transfer evidence and verify payment status | — | — | — | Full | — | — |
+| View and resolve support tickets | — | — | — | Full | — | — |
+| Moderate, edit, approve, reject, rank, or delete resources | — | — | — | — | Full | — |
+| Approve or reject registered-user referrals | — | — | — | — | Full | — |
+| Organize duplicate URL recommendations | — | — | — | — | Full | — |
+| Manage language/topic requests, announcements, and featured placements | — | — | — | — | Full | — |
+| Generate revenue, engagement, growth, and top-resource reports | — | — | — | — | — | Full |
+| Access unauthorized staff dashboards or role-specific actions | — | — | — | — | — | — |
+
+All guest actions are associated with a temporary `guestToken`; guests cannot earn reward points or receive account-based notifications. Staff accounts shall be pre-configured and shall not be publicly registered. A successful staff login shall grant access only to the functions assigned to that staff role. All role restrictions shall be enforced on the server, so browser-side controls shall not be used as the sole access-control mechanism.
 
 
 ## Chapter Five: Implementation and Testing 
