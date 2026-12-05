@@ -1195,9 +1195,9 @@ B. Subsystem Decomposition Diagram
 7. Reporting and Rewards                Report; ManagePoints
 8. Static Information and Public Access ViewStaticPages; Guest access
 
-#### 4.2.2. Subsystem Decomposition Diagram 
+##### B. Subsystem Decomposition Diagram
 
-![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.jpg)
+![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.svg)
 
 #### 4.2.2. Component Diagram
 
