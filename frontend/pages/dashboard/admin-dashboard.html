@@ -1,2 +1,1073 @@
-it is allow the admin to control and manage the entire platform, 
-including user accounts, content moderation, recommendations, and system settings.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RightGuide administration dashboard.">
+    <title>Admin dashboard | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: var(--color-bg-page);
+        }
+
+        .admin-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-4);
+            min-height: 72px;
+            padding: var(--space-3) var(--space-6);
+            background: var(--color-bg-surface);
+            border-bottom: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--color-text-primary);
+            font-weight: var(--font-bold);
+            text-decoration: none;
+        }
+
+        .admin-brand-mark,
+        .admin-avatar {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            color: #fff;
+            background: linear-gradient(145deg, #5c76f3, #785ae5);
+            font-weight: var(--font-bold);
+        }
+
+        .admin-nav {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .admin-nav a {
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            text-decoration: none;
+        }
+
+        .admin-nav a:hover,
+        .admin-nav a[aria-current="page"] {
+            color: var(--color-primary);
+            background: var(--color-primary-tint);
+        }
+
+        .admin-account {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .admin-language-select {
+            width: auto;
+            min-width: 122px;
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-sm);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .admin-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            font-size: var(--text-xs);
+        }
+
+        .admin-main {
+            gap: var(--space-6);
+        }
+
+        .admin-hero {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-4);
+        }
+
+        .admin-hero h1 {
+            margin: var(--space-3) 0 var(--space-2);
+            font-size: clamp(1.7rem, 3vw, 2.25rem);
+            line-height: var(--leading-tight);
+            letter-spacing: -0.04em;
+        }
+
+        .admin-hero p {
+            max-width: 62ch;
+            margin: 0;
+            color: var(--color-text-secondary);
+        }
+
+        .admin-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+            white-space: nowrap;
+        }
+
+        .admin-section {
+            display: grid;
+            gap: var(--space-4);
+            min-width: 0;
+            scroll-margin-top: 92px;
+        }
+
+        .admin-section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: var(--space-3);
+            min-width: 0;
+        }
+
+        .admin-section-heading h2 {
+            margin: 0;
+            font-size: var(--text-xl);
+            line-height: var(--leading-tight);
+        }
+
+        .admin-section-heading p {
+            margin: var(--space-1) 0 0;
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .admin-card {
+            padding: var(--space-4);
+            min-width: 0;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-stat {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-3);
+        }
+
+        .admin-stat-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            color: var(--color-primary);
+            background: var(--color-primary-tint);
+            font-weight: var(--font-bold);
+        }
+
+        .admin-stat-value {
+            margin-top: var(--space-2);
+            font-size: 1.8rem;
+            font-weight: var(--font-bold);
+            line-height: 1;
+        }
+
+        .admin-stat-note {
+            margin-top: var(--space-2);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+        }
+
+        .admin-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .admin-toolbar .rg-input,
+        .admin-toolbar .rg-select {
+            width: auto;
+            min-width: 180px;
+        }
+
+        .admin-table {
+            min-width: 760px;
+        }
+
+        .admin-table th {
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .admin-table td {
+            vertical-align: middle;
+        }
+
+        .admin-table .rg-btn {
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-xs);
+        }
+
+        .admin-table-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .admin-inline-note {
+            display: block;
+            margin-top: var(--space-1);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+        }
+
+        .admin-issue-list,
+        .admin-promo-list {
+            display: grid;
+            gap: var(--space-3);
+        }
+
+        .admin-issue,
+        .admin-promo {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-4);
+            padding: var(--space-4);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+
+        .admin-issue h3,
+        .admin-promo h3 {
+            margin: 0;
+            font-size: var(--text-base);
+        }
+
+        .admin-issue p,
+        .admin-promo p {
+            margin: var(--space-1) 0 0;
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .admin-item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+        }
+
+        .admin-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: var(--space-2);
+            flex-shrink: 0;
+        }
+
+        .admin-language-form {
+            display: flex;
+            align-items: flex-end;
+            gap: var(--space-3);
+            max-width: 620px;
+        }
+
+        .admin-language-form .rg-field {
+            flex: 1;
+            margin: 0;
+        }
+
+        .admin-language-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            margin: var(--space-4) 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .admin-language-list li {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            color: var(--color-text-secondary);
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-pill);
+            font-size: var(--text-sm);
+        }
+
+        .admin-language-list button {
+            padding: 0;
+            border: 0;
+            color: var(--color-text-muted);
+            background: transparent;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .admin-toast {
+            position: fixed;
+            right: var(--space-4);
+            bottom: var(--space-4);
+            z-index: 30;
+            max-width: min(420px, calc(100vw - 2rem));
+            padding: var(--space-3) var(--space-4);
+            color: #fff;
+            background: var(--color-text-primary);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            font-size: var(--text-sm);
+        }
+
+        .admin-toast[hidden] {
+            display: none;
+        }
+
+        .admin-empty {
+            padding: var(--space-6);
+            color: var(--color-text-muted);
+            text-align: center;
+        }
+
+        @media (max-width: 1100px) {
+            .admin-header {
+                flex-wrap: wrap;
+            }
+
+            .admin-nav {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .admin-nav a {
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .admin-header {
+                flex-wrap: wrap;
+                padding: var(--space-3) var(--space-4);
+            }
+
+            .admin-nav {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .admin-nav a {
+                white-space: nowrap;
+            }
+
+            .admin-account span:last-child {
+                display: none;
+            }
+
+            .admin-hero,
+            .admin-issue,
+            .admin-promo {
+                flex-direction: column;
+            }
+
+            .admin-meta {
+                white-space: normal;
+            }
+
+            .admin-item-actions {
+                justify-content: flex-start;
+            }
+
+            .admin-language-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .admin-language-form .rg-btn {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body class="admin-page">
+    <header class="admin-header">
+        <a class="admin-brand" href="../../index.html" aria-label="RightGuide, home">
+            <span class="admin-brand-mark" aria-hidden="true">R</span>
+            <span>RightGuide <span class="rg-badge rg-badge--info">Admin</span></span>
+        </a>
+        <nav class="admin-nav" aria-label="Administration navigation">
+            <a href="#overview" aria-current="page">Overview</a>
+            <a href="#recommendations">Recommendations</a>
+            <a href="#channels">Channels</a>
+            <a href="#incidents">Incidents</a>
+            <a href="#languages">Languages</a>
+            <a href="#promotions">Promotions</a>
+        </nav>
+        <label class="sr-only" for="language-select">Display language</label>
+        <select class="rg-select admin-language-select" id="language-select" aria-label="Display language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+        </select>
+        <div class="admin-account">
+            <span class="admin-avatar" aria-hidden="true">AD</span>
+            <span>Administrator</span>
+        </div>
+    </header>
+
+    <main class="rg-page-shell admin-main" id="overview">
+        <section class="rg-hero-banner admin-hero" aria-labelledby="admin-title">
+            <div>
+                <span class="rg-badge rg-badge--info">Administration dashboard</span>
+                <h1 id="admin-title">Welcome, administrator</h1>
+                <p>Review community recommendations, keep the channel directory up to date, and take care of outstanding tasks.</p>
+            </div>
+            <div class="admin-meta">
+                <span class="rg-badge rg-badge--warning">Demo data</span>
+                <span id="current-date"></span>
+            </div>
+        </section>
+
+        <section class="rg-stats-grid" aria-label="Activity overview">
+            <article class="rg-stat-card admin-stat">
+                <div>
+                    <div class="rg-stat-label">Pending review</div>
+                    <div class="admin-stat-value" id="pending-count">3</div>
+                    <div class="admin-stat-note">Channel recommendations</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true">↗</span>
+            </article>
+            <article class="rg-stat-card admin-stat">
+                <div>
+                    <div class="rg-stat-label">Open incidents</div>
+                    <div class="admin-stat-value" id="incident-count">2</div>
+                    <div class="admin-stat-note">Need follow-up</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true">!</span>
+            </article>
+            <article class="rg-stat-card admin-stat">
+                <div>
+                    <div class="rg-stat-label">Promotions ready</div>
+                    <div class="admin-stat-value" id="promotion-count">1</div>
+                    <div class="admin-stat-note">Approved by support</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true">◆</span>
+            </article>
+            <article class="rg-stat-card admin-stat">
+                <div>
+                    <div class="rg-stat-label">Available languages</div>
+                    <div class="admin-stat-value" id="language-count">6</div>
+                    <div class="admin-stat-note">In the channel directory</div>
+                </div>
+                <span class="admin-stat-icon" aria-hidden="true">&lt;/&gt;</span>
+            </article>
+        </section>
+
+        <section class="admin-section" id="recommendations" aria-labelledby="recommendations-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="recommendations-title">Channel recommendations</h2>
+                    <p>Verify each channel before approving it. Valid recommendations earn points for the person who submitted them.</p>
+                </div>
+                <span class="rg-badge rg-badge--warning" id="recommendation-status">3 pending</span>
+            </div>
+            <div class="admin-card">
+                <div class="admin-toolbar">
+                    <input class="rg-input" id="recommendation-search" type="search" placeholder="Search channels or users" aria-label="Search recommendations">
+                    <select class="rg-select" id="recommendation-filter" aria-label="Filter by status">
+                        <option value="all">All statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="rg-table-wrap" style="margin-top: var(--space-4);">
+                    <table class="rg-table admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Channel</th>
+                                <th scope="col">Recommended by</th>
+                                <th scope="col">Language</th>
+                                <th scope="col">Submitted</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Review</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendation-rows">
+                            <tr data-status="pending">
+                                <td><strong>Frontend Mentor</strong><span class="admin-inline-note">frontendmentor.io</span></td>
+                                <td>@maya_codes</td>
+                                <td>JavaScript</td>
+                                <td>Today</td>
+                                <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Approve · +25 pts</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-status="pending">
+                                <td><strong>Python Simplified</strong><span class="admin-inline-note">pythonsimplified.com</span></td>
+                                <td>@devsam</td>
+                                <td>Python</td>
+                                <td>Yesterday</td>
+                                <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Approve · +25 pts</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-status="pending">
+                                <td><strong>DesignCourse</strong><span class="admin-inline-note">designcourse.com</span></td>
+                                <td>@lina_design</td>
+                                <td>Web design</td>
+                                <td>May 12, 2026</td>
+                                <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Approve · +25 pts</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="admin-empty" id="recommendation-empty" hidden>No recommendations match your search.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-section" id="channels" aria-labelledby="channels-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="channels-title">Published channels</h2>
+                    <p>Manage the visibility of resources already listed in the directory.</p>
+                </div>
+                <span class="rg-badge rg-badge--success">Directory active</span>
+            </div>
+            <div class="admin-card">
+                <div class="rg-table-wrap">
+                    <table class="rg-table admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Channel</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Language</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="channel-rows">
+                            <tr data-channel="active">
+                                <td><strong>freeCodeCamp</strong><span class="admin-inline-note">freecodecamp.org</span></td>
+                                <td>Web development</td>
+                                <td>JavaScript</td>
+                                <td><span class="rg-badge rg-badge--success" data-role="status">Published</span></td>
+                                <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button></td>
+                            </tr>
+                            <tr data-channel="active">
+                                <td><strong>CS50</strong><span class="admin-inline-note">cs50.harvard.edu</span></td>
+                                <td>Computer science</td>
+                                <td>Python</td>
+                                <td><span class="rg-badge rg-badge--success" data-role="status">Published</span></td>
+                                <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button></td>
+                            </tr>
+                            <tr data-channel="paused">
+                                <td><strong>MDN Web Docs</strong><span class="admin-inline-note">developer.mozilla.org</span></td>
+                                <td>Documentation</td>
+                                <td>JavaScript</td>
+                                <td><span class="rg-badge rg-badge--warning" data-role="status">Paused</span></td>
+                                <td><button class="rg-btn rg-btn-primary" type="button" data-action="toggle-channel">Publish channel</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-section" id="incidents" aria-labelledby="incidents-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="incidents-title">System incidents</h2>
+                    <p>Follow up on reported errors and mark resolved issues as complete.</p>
+                </div>
+                <span class="rg-badge rg-badge--danger">Needs attention</span>
+            </div>
+            <div class="admin-issue-list" id="incident-list">
+                <article class="admin-card admin-issue" data-incident="open">
+                    <div>
+                        <h3>Recommendation submission error</h3>
+                        <p>Some users see an error message after submitting a channel.</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--danger" data-role="status">Open</span>
+                            <span>INC-204 · Reported 35 min ago</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <a class="rg-btn rg-btn-secondary" href="../static/help.html">View help</a>
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="resolve-incident">Mark resolved</button>
+                    </div>
+                </article>
+                <article class="admin-card admin-issue" data-incident="open">
+                    <div>
+                        <h3>Channel link unavailable</h3>
+                        <p>A YouTube link returns a page-not-found error during verification.</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--danger" data-role="status">Open</span>
+                            <span>INC-198 · Reported yesterday</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <a class="rg-btn rg-btn-secondary" href="../static/contact.html">Contact support</a>
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="resolve-incident">Mark resolved</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="admin-section" id="languages" aria-labelledby="languages-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="languages-title">Directory languages</h2>
+                    <p>Manage the languages and categories available for classifying channels.</p>
+                </div>
+            </div>
+            <div class="admin-card">
+                <form class="admin-language-form" id="language-form">
+                    <div class="rg-field">
+                        <label class="rg-label" for="language-name">Add a language or category</label>
+                        <input class="rg-input" id="language-name" name="language" type="text" placeholder="e.g., Rust" maxlength="40" required>
+                    </div>
+                    <button class="rg-btn rg-btn-primary" type="submit">Add</button>
+                </form>
+                <ul class="admin-language-list" id="language-list" aria-label="Available languages">
+                    <li>JavaScript <button type="button" data-action="remove-language" aria-label="Remove JavaScript">×</button></li>
+                    <li>Python <button type="button" data-action="remove-language" aria-label="Remove Python">×</button></li>
+                    <li>Java <button type="button" data-action="remove-language" aria-label="Remove Java">×</button></li>
+                    <li>TypeScript <button type="button" data-action="remove-language" aria-label="Remove TypeScript">×</button></li>
+                    <li>Web design <button type="button" data-action="remove-language" aria-label="Remove Web design">×</button></li>
+                    <li>Data <button type="button" data-action="remove-language" aria-label="Remove Data">×</button></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="admin-section" id="promotions" aria-labelledby="promotions-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="promotions-title">Promotion management</h2>
+                    <p>Promotions can only be activated after the customer support agent approves the offer.</p>
+                </div>
+                <a class="rg-btn rg-btn-secondary" href="../promotions/my-promotions.html">View promotions</a>
+            </div>
+            <div class="admin-promo-list" id="promotion-list">
+                <article class="admin-card admin-promo" data-promotion="pending">
+                    <div>
+                        <h3>Web development course</h3>
+                        <p>CodePath Academy · Intensive course promotion</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
+                            <span>Offer submitted May 14, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note">Activate promotion</button>
+                        <span class="admin-inline-note" id="promotion-pending-note">Requires agent approval</span>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="ready">
+                    <div>
+                        <h3>Python bootcamp</h3>
+                        <p>LearnLab · 20% off for the community</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--success">Offer approved by support</span>
+                            <span>Ready for admin review</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Approve promotion</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+        const amharicTranslations = {
+            "Admin": "አስተዳዳሪ",
+            "RightGuide, home": "RightGuide፣ መነሻ",
+            "Administration navigation": "የአስተዳደር አሰሳ",
+            "Display language": "የማሳያ ቋንቋ",
+            "Overview": "አጠቃላይ እይታ",
+            "Recommendations": "ምክረ ሐሳቦች",
+            "Channels": "ቻናሎች",
+            "Incidents": "ችግሮች",
+            "Languages": "ቋንቋዎች",
+            "Promotions": "ማስታወቂያዎች",
+            "Administrator": "አስተዳዳሪ",
+            "Administration dashboard": "የአስተዳደር ዳሽቦርድ",
+            "Welcome, administrator": "እንኳን ደህና መጡ፣ አስተዳዳሪ",
+            "Review community recommendations, keep the channel directory up to date, and take care of outstanding tasks.": "የማህበረሰቡን ምክረ ሐሳቦች ይገምግሙ፣ የቻናል ማውጫውን ያዘምኑ እና ቀሪ ሥራዎችን ይከታተሉ።",
+            "Demo data": "የሙከራ መረጃ",
+            "Activity overview": "የእንቅስቃሴ አጠቃላይ እይታ",
+            "Pending review": "ግምገማ የሚጠብቁ",
+            "Channel recommendations": "የቻናል ምክረ ሐሳቦች",
+            "Open incidents": "ክፍት ችግሮች",
+            "Need follow-up": "ክትትል የሚያስፈልጋቸው",
+            "Promotions ready": "ዝግጁ ማስታወቂያዎች",
+            "Approved by support": "በድጋፍ ቡድኑ የጸደቁ",
+            "Available languages": "ያሉ ቋንቋዎች",
+            "In the channel directory": "በቻናል ማውጫው ውስጥ",
+            "Verify each channel before approving it. Valid recommendations earn points for the person who submitted them.": "ከማጽደቅዎ በፊት እያንዳንዱን ቻናል ያረጋግጡ። ትክክለኛ ምክረ ሐሳቦችን ያቀረቡ ተጠቃሚዎች ነጥብ ያገኛሉ።",
+            "pending": "በመጠባበቅ ላይ",
+            "Search channels or users": "ቻናሎችን ወይም ተጠቃሚዎችን ይፈልጉ",
+            "Search recommendations": "ምክረ ሐሳቦችን ይፈልጉ",
+            "Filter by status": "በሁኔታ ያጣሩ",
+            "All statuses": "ሁሉም ሁኔታዎች",
+            "Pending": "በመጠባበቅ ላይ",
+            "Approved": "ጸድቋል",
+            "Rejected": "ውድቅ ተደርጓል",
+            "Channel": "ቻናል",
+            "Recommended by": "ያቀረበው",
+            "Language": "ቋንቋ",
+            "Submitted": "የቀረበበት ቀን",
+            "Status": "ሁኔታ",
+            "Review": "ግምገማ",
+            "Today": "ዛሬ",
+            "Yesterday": "ትላንት",
+            "May 12, 2026": "ግንቦት 4፣ 2018",
+            "Approve · +25 pts": "አጽድቅ · +25 ነጥብ",
+            "Reject": "ውድቅ አድርግ",
+            "No recommendations match your search.": "ከፍለጋዎ ጋር የሚዛመድ ምክረ ሐሳብ የለም።",
+            "Published channels": "የታተሙ ቻናሎች",
+            "Manage the visibility of resources already listed in the directory.": "በማውጫው ውስጥ ያሉ ሀብቶችን ታይነት ያስተዳድሩ።",
+            "Directory active": "ማውጫው ንቁ ነው",
+            "Category": "ምድብ",
+            "Manage": "አስተዳድር",
+            "Web development": "የድር ገጽ ልማት",
+            "Web design": "የድር ገጽ ዲዛይን",
+            "Data": "ዳታ",
+            "Computer science": "የኮምፒውተር ሳይንስ",
+            "Documentation": "ሰነዶች",
+            "Published": "ታትሟል",
+            "Pause channel": "ቻናሉን አቁም",
+            "Paused": "ታግዷል",
+            "Publish channel": "ቻናሉን አትም",
+            "System incidents": "የስርዓት ችግሮች",
+            "Follow up on reported errors and mark resolved issues as complete.": "ሪፖርት የተደረጉ ስህተቶችን ይከታተሉ እና የተፈቱትን እንደተጠናቀቁ ምልክት ያድርጉ።",
+            "Needs attention": "ትኩረት ያስፈልጋል",
+            "Recommendation submission error": "ምክረ ሐሳብ ሲያቀርቡ የተፈጠረ ስህተት",
+            "Some users see an error message after submitting a channel.": "አንዳንድ ተጠቃሚዎች ቻናል ካቀረቡ በኋላ የስህተት መልዕክት ያያሉ።",
+            "Open": "ክፍት",
+            "INC-204 · Reported 35 min ago": "INC-204 · ከ35 ደቂቃ በፊት ሪፖርት ተደርጓል",
+            "View help": "የእገዛ መረጃ",
+            "Mark resolved": "እንደተፈታ ምልክት አድርግ",
+            "Channel link unavailable": "የቻናሉ አገናኝ አይገኝም",
+            "A YouTube link returns a page-not-found error during verification.": "በማረጋገጫ ጊዜ የYouTube አገናኝ ገጹ አልተገኘም የሚል ስህተት ያሳያል።",
+            "INC-198 · Reported yesterday": "INC-198 · ትላንት ሪፖርት ተደርጓል",
+            "Contact support": "ድጋፍን ያግኙ",
+            "Directory languages": "የማውጫ ቋንቋዎች",
+            "Manage the languages and categories available for classifying channels.": "ቻናሎችን ለመመደብ የሚያገለግሉ ቋንቋዎችን እና ምድቦችን ያስተዳድሩ።",
+            "Add a language or category": "ቋንቋ ወይም ምድብ ያክሉ",
+            "e.g., Rust": "ለምሳሌ Rust",
+            "Add": "አክል",
+            "Available languages": "ያሉ ቋንቋዎች",
+            "Remove": "አስወግድ",
+            "Remove JavaScript": "JavaScript አስወግድ",
+            "Remove Python": "Python አስወግድ",
+            "Remove Java": "Java አስወግድ",
+            "Remove TypeScript": "TypeScript አስወግድ",
+            "Remove Web design": "የድር ገጽ ዲዛይን አስወግድ",
+            "Remove Data": "ዳታ አስወግድ",
+            "Promotion management": "የማስታወቂያ አስተዳደር",
+            "Promotions can only be activated after the customer support agent approves the offer.": "የደንበኛ ድጋፍ ወኪሉ ከፈቀደ በኋላ ብቻ ማስታወቂያዎችን ማንቃት ይቻላል።",
+            "View promotions": "ማስታወቂያዎችን ይመልከቱ",
+            "Web development course": "የድር ገጽ ልማት ኮርስ",
+            "CodePath Academy · Intensive course promotion": "CodePath Academy · የኮርስ ማስታወቂያ",
+            "Awaiting support approval": "የድጋፍ ቡድኑን ፈቃድ በመጠባበቅ ላይ",
+            "Offer submitted May 14, 2026": "ቅናሹ ግንቦት 6፣ 2018 ቀርቧል",
+            "Activate promotion": "ማስታወቂያውን አንቃ",
+            "Requires agent approval": "የወኪሉ ፈቃድ ያስፈልጋል",
+            "LearnLab · 20% off for the community": "LearnLab · ለማህበረሰቡ 20% ቅናሽ",
+            "Offer approved by support": "ቅናሹ በድጋፍ ቡድኑ ጸድቋል",
+            "Ready for admin review": "የአስተዳዳሪ ግምገማ ይጠብቃል",
+            "Approve promotion": "ማስታወቂያውን አጽድቅ",
+            "Active": "ንቁ",
+            "Promotion active": "ማስታወቂያው ንቁ ነው",
+            "Resolved": "ተፈትቷል",
+            "Add a valid name.": "ትክክለኛ ስም ያስገቡ።",
+            "This language is already in the list.": "ይህ ቋንቋ በዝርዝሩ ውስጥ አስቀድሞ አለ።",
+            "Recommendation rejected.": "ምክረ ሐሳቡ ውድቅ ተደርጓል።",
+            "Incident marked as resolved in this view.": "በዚህ ገጽ ላይ ችግሩ እንደተፈታ ምልክት ተደርጓል።",
+            "Channel published in this view.": "በዚህ ገጽ ላይ ቻናሉ ታትሟል።",
+            "Channel paused in this view.": "በዚህ ገጽ ላይ ቻናሉ ታግዷል።",
+            "Language removed from this view.": "በዚህ ገጽ ላይ ቋንቋው ተወግዷል።",
+            "Language added to this view.": "በዚህ ገጽ ላይ ቋንቋው ታክሏል።",
+            "Promotion activated in this view.": "በዚህ ገጽ ላይ ማስታወቂያው ነቅቷል።"
+        };
+
+        const englishText = new Map(
+            Object.entries(amharicTranslations).map(([english, amharic]) => [amharic, english])
+        );
+
+        function translate(value, language) {
+            const pointMessage = value.match(/^Recommendation approved\. The user will receive (\d+) points when changes are saved\.$/);
+            if (pointMessage && language === "am") {
+                return `ምክረ ሐሳቡ ጸድቋል። ለውጦቹ ሲቀመጡ ተጠቃሚው ${pointMessage[1]} ነጥብ ያገኛል።`;
+            }
+            if (language === "am") return amharicTranslations[value] || value;
+            return englishText.get(value) || value;
+        }
+
+        function setLanguage(language) {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let textNode;
+            while ((textNode = walker.nextNode())) {
+                const original = textNode.nodeValue.trim();
+                if (!original) continue;
+                const leading = textNode.nodeValue.match(/^\s*/)[0];
+                const trailing = textNode.nodeValue.match(/\s*$/)[0];
+                textNode.nodeValue = `${leading}${translate(original, language)}${trailing}`;
+            }
+
+            document.querySelectorAll("[aria-label], [placeholder]").forEach((element) => {
+                ["aria-label", "placeholder"].forEach((attribute) => {
+                    if (element.hasAttribute(attribute)) {
+                        element.setAttribute(attribute, translate(element.getAttribute(attribute), language));
+                    }
+                });
+            });
+
+            document.querySelectorAll("[data-language-name]").forEach((button) => {
+                button.setAttribute(
+                    "aria-label",
+                    `${translate("Remove", language)} ${button.dataset.languageName}`
+                );
+            });
+
+            document.documentElement.lang = language;
+            document.title = language === "am" ? "የአስተዳደር ዳሽቦርድ | RightGuide" : "Admin dashboard | RightGuide";
+            document.querySelector('meta[name="description"]').content =
+                language === "am" ? "የRightGuide አስተዳደር ዳሽቦርድ።" : "RightGuide administration dashboard.";
+            document.getElementById("current-date").textContent = new Intl.DateTimeFormat(
+                language === "am" ? "am-ET" : "en-US",
+                { dateStyle: "long" }
+            ).format(new Date());
+            document.getElementById("language-select").value = language;
+            updateRecommendationCounts();
+            if (toast && !toast.hidden && toast.dataset.message) {
+                toast.textContent = translate(toast.dataset.message, language);
+            }
+        }
+
+        const toast = document.getElementById("admin-toast");
+        let toastTimer;
+
+        function showToast(message) {
+            toast.dataset.message = message;
+            toast.textContent = translate(message, document.documentElement.lang);
+            toast.hidden = false;
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toast.hidden = true;
+            }, 4200);
+        }
+
+        function updateRecommendationCounts() {
+            const pending = document.querySelectorAll('#recommendation-rows tr[data-status="pending"]').length;
+            document.getElementById("pending-count").textContent = pending;
+            document.getElementById("recommendation-status").textContent =
+                `${pending} ${translate("pending", document.documentElement.lang)}`;
+        }
+
+        function updateIncidentCount() {
+            const open = document.querySelectorAll('#incident-list [data-incident="open"]').length;
+            document.getElementById("incident-count").textContent = open;
+        }
+
+        function updatePromotionCount() {
+            const ready = document.querySelectorAll('#promotion-list [data-promotion="ready"]').length;
+            document.getElementById("promotion-count").textContent = ready;
+        }
+
+        function filterRecommendations() {
+            const query = document.getElementById("recommendation-search").value.trim().toLowerCase();
+            const status = document.getElementById("recommendation-filter").value;
+            const rows = [...document.querySelectorAll("#recommendation-rows tr")];
+            let visible = 0;
+
+            rows.forEach((row) => {
+                const matchesQuery = row.textContent.toLowerCase().includes(query);
+                const matchesStatus = status === "all" || row.dataset.status === status;
+                row.hidden = !matchesQuery || !matchesStatus;
+                if (!row.hidden) visible += 1;
+            });
+
+            document.getElementById("recommendation-empty").hidden = visible > 0;
+        }
+
+        document.getElementById("language-select").addEventListener("change", (event) => {
+            setLanguage(event.currentTarget.value);
+        });
+
+        setLanguage("en");
+
+        document.getElementById("recommendation-search").addEventListener("input", filterRecommendations);
+        document.getElementById("recommendation-filter").addEventListener("change", filterRecommendations);
+
+        document.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-action]");
+            if (!button || button.disabled) return;
+
+            const action = button.dataset.action;
+
+            if (action === "approve-recommendation" || action === "reject-recommendation") {
+                const row = button.closest("tr");
+                if (row.dataset.status !== "pending") return;
+
+                const approved = action === "approve-recommendation";
+                row.dataset.status = approved ? "approved" : "rejected";
+                const badge = row.querySelector('[data-role="status"]');
+                badge.className = `rg-badge ${approved ? "rg-badge--success" : "rg-badge--danger"}`;
+                badge.textContent = translate(approved ? "Approved" : "Rejected", document.documentElement.lang);
+                row.querySelectorAll("button[data-action]").forEach((actionButton) => {
+                    actionButton.disabled = true;
+                });
+                updateRecommendationCounts();
+                filterRecommendations();
+                showToast(
+                    approved
+                        ? `Recommendation approved. The user will receive ${button.dataset.points} points when changes are saved.`
+                        : "Recommendation rejected."
+                );
+            }
+
+            if (action === "resolve-incident") {
+                const incident = button.closest("[data-incident]");
+                incident.dataset.incident = "resolved";
+                const badge = incident.querySelector('[data-role="status"]');
+                badge.className = "rg-badge rg-badge--success";
+                badge.textContent = translate("Resolved", document.documentElement.lang);
+                button.disabled = true;
+                button.textContent = translate("Resolved", document.documentElement.lang);
+                updateIncidentCount();
+                showToast("Incident marked as resolved in this view.");
+            }
+
+            if (action === "toggle-channel") {
+                const channel = button.closest("[data-channel]");
+                const active = channel.dataset.channel !== "active";
+                channel.dataset.channel = active ? "active" : "paused";
+                const badge = channel.querySelector('[data-role="status"]');
+                badge.className = `rg-badge ${active ? "rg-badge--success" : "rg-badge--warning"}`;
+                badge.textContent = translate(active ? "Published" : "Paused", document.documentElement.lang);
+                button.className = `rg-btn ${active ? "rg-btn-secondary" : "rg-btn-primary"}`;
+                button.textContent = translate(active ? "Pause channel" : "Publish channel", document.documentElement.lang);
+                showToast(active ? "Channel published in this view." : "Channel paused in this view.");
+            }
+
+            if (action === "remove-language") {
+                const language = button.closest("li");
+                language.remove();
+                document.getElementById("language-count").textContent =
+                    document.querySelectorAll("#language-list li").length;
+                showToast("Language removed from this view.");
+            }
+
+            if (action === "activate-promotion") {
+                const promotion = button.closest('[data-promotion="ready"]');
+                if (!promotion) return;
+                promotion.dataset.promotion = "active";
+                const previousStatus = promotion.querySelector('[data-role="status"]');
+                if (previousStatus) previousStatus.remove();
+                const status = document.createElement("span");
+                status.className = "rg-badge rg-badge--success";
+                status.dataset.role = "status";
+                status.textContent = translate("Active", document.documentElement.lang);
+                promotion.querySelector(".admin-item-meta").prepend(status);
+                button.disabled = true;
+                button.textContent = translate("Promotion active", document.documentElement.lang);
+                updatePromotionCount();
+                showToast("Promotion activated in this view.");
+            }
+        });
+
+        document.getElementById("language-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const input = document.getElementById("language-name");
+            const name = input.value.trim();
+            const existing = [...document.querySelectorAll("#language-list li")]
+                .some((item) => item.firstChild.textContent.trim().toLowerCase() === name.toLowerCase());
+
+            if (!name || existing) {
+                input.setCustomValidity(translate(
+                    existing ? "This language is already in the list." : "Add a valid name.",
+                    document.documentElement.lang
+                ));
+                input.reportValidity();
+                return;
+            }
+
+            input.setCustomValidity("");
+            const item = document.createElement("li");
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.dataset.action = "remove-language";
+            removeButton.dataset.languageName = name;
+            removeButton.setAttribute("aria-label", `${translate("Remove", document.documentElement.lang)} ${name}`);
+            removeButton.textContent = "×";
+            item.append(document.createTextNode(`${name} `), removeButton);
+            document.getElementById("language-list").append(item);
+            input.value = "";
+            document.getElementById("language-count").textContent =
+                document.querySelectorAll("#language-list li").length;
+            showToast("Language added to this view.");
+        });
+
+        document.getElementById("language-name").addEventListener("input", (event) => {
+            event.currentTarget.setCustomValidity("");
+        });
+    </script>
+</body>
+</html>
