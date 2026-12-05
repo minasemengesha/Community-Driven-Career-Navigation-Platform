@@ -1062,7 +1062,7 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 #### 3.2.2. Relational Schema with Referential Integrity
  
- ![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.png)
+![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.svg)
 
 
 ## Chapter Four: System Design

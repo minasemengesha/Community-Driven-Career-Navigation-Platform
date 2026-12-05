@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1850" viewBox="0 0 2200 1850">
+  <defs>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #172554; }
+      .subtitle { font: 400 16px Arial, sans-serif; fill: #475569; }
+      .table { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; }
+      .table-header { fill: #1e3a8a; }
+      .table-name { font: 700 18px Arial, sans-serif; fill: #ffffff; }
+      .field { font: 15px Arial, sans-serif; fill: #334155; }
+      .pk { font: 700 15px Arial, sans-serif; fill: #b45309; }
+      .fk { font: 700 15px Arial, sans-serif; fill: #1d4ed8; }
+      .arrow { stroke: #64748b; stroke-width: 2.2; fill: none; marker-end: url(#arrowhead); }
+      .legend { font: 600 14px Arial, sans-serif; fill: #334155; }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="2200" height="1850" fill="#f8fafc"/>
+  <text x="1100" y="48" text-anchor="middle" class="title">RightGuide Relational Schema with Referential Integrity</text>
+  <text x="1100" y="78" text-anchor="middle" class="subtitle">Primary keys, foreign keys, and core 1:N relationships</text>
+  <rect x="1478" y="92" width="672" height="38" rx="8" fill="#e2e8f0"/>
+  <text x="1498" y="117" class="legend">PK = Primary Key</text>
+  <text x="1665" y="117" class="legend" fill="#1d4ed8">FK = Foreign Key</text>
+  <text x="1898" y="117" class="legend" fill="#b45309">PK fields in orange</text>
+
+  <!-- User and identification -->
+  <g transform="translate(50,145)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">1. USER</text>
+    <text x="18" y="66" class="pk">PK  user_id</text>
+    <text x="18" y="91" class="field">full_name, email, password_hash</text>
+    <text x="18" y="116" class="field">account_status, created_at</text>
+  </g>
+  <g transform="translate(580,145)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">2. ROLE</text>
+    <text x="18" y="66" class="pk">PK  role_id</text>
+    <text x="18" y="91" class="field">role_name, description</text>
+  </g>
+  <g transform="translate(1110,145)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">3. USER_ROLE</text>
+    <text x="18" y="66" class="pk">PK, FK  user_id</text>
+    <text x="18" y="91" class="pk">PK, FK  role_id</text>
+  </g>
+  <g transform="translate(1640,145)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">4. GUEST_IDENTIFIER</text>
+    <text x="18" y="66" class="pk">PK  guest_id</text>
+    <text x="18" y="91" class="field">identifier_value, created_at</text>
+    <text x="18" y="116" class="field">last_seen_at</text>
+  </g>
+
+  <!-- Resource and recommendation -->
+  <g transform="translate(50,405)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">5. RESOURCE</text>
+    <text x="18" y="66" class="pk">PK  resource_id</text>
+    <text x="18" y="91" class="fk">FK  category_id</text>
+    <text x="18" y="116" class="fk">FK  topic_id</text>
+    <text x="18" y="141" class="field">title, description, resource_url</text>
+    <text x="18" y="166" class="field">resource_type, status, access_type</text>
+    <text x="18" y="191" class="field">resource_rank, is_featured, certificate_status</text>
+  </g>
+  <g transform="translate(580,405)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">6. RESOURCE_CATEGORY</text>
+    <text x="18" y="66" class="pk">PK  category_id</text>
+    <text x="18" y="91" class="field">category_name, description</text>
+  </g>
+  <g transform="translate(1110,405)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">7. LEARNING_TOPIC</text>
+    <text x="18" y="66" class="pk">PK  topic_id</text>
+    <text x="18" y="91" class="field">topic_name, description, created_at</text>
+  </g>
+  <g transform="translate(1640,405)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">8. RECOMMENDATION</text>
+    <text x="18" y="66" class="pk">PK  recommendation_id</text>
+    <text x="18" y="91" class="fk">FK  resource_id</text>
+    <text x="18" y="116" class="fk">FK  user_id / FK  guest_id</text>
+    <text x="18" y="141" class="field">submitted_title, submitted_url</text>
+    <text x="18" y="166" class="field">description, status, submitted_at</text>
+  </g>
+
+  <!-- Community and points -->
+  <g transform="translate(50,665)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">9. VOTE</text>
+    <text x="18" y="66" class="pk">PK  vote_id</text>
+    <text x="18" y="91" class="fk">FK  resource_id</text>
+    <text x="18" y="116" class="fk">FK  user_id / FK  guest_id</text>
+    <text x="18" y="141" class="field">voted_at</text>
+  </g>
+  <g transform="translate(580,665)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">10. POINT_TRANSACTION</text>
+    <text x="18" y="66" class="pk">PK  transaction_id</text>
+    <text x="18" y="91" class="fk">FK  user_id</text>
+    <text x="18" y="116" class="fk">FK  recommendation_id</text>
+    <text x="18" y="141" class="field">points, transaction_type</text>
+    <text x="18" y="166" class="field">description, created_at</text>
+  </g>
+  <g transform="translate(1110,665)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">11. NOTIFICATION</text>
+    <text x="18" y="66" class="pk">PK  notification_id</text>
+    <text x="18" y="91" class="fk">FK  user_id</text>
+    <text x="18" y="116" class="field">title, message, is_read, created_at</text>
+  </g>
+  <g transform="translate(1640,665)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">12. ANNOUNCEMENT</text>
+    <text x="18" y="66" class="pk">PK  announcement_id</text>
+    <text x="18" y="91" class="fk">FK  admin_id (USER)</text>
+    <text x="18" y="116" class="field">title, content, published_at, status</text>
+  </g>
+
+  <!-- Promotions and payments -->
+  <g transform="translate(50,925)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">13. PROMOTION_REQUEST</text>
+    <text x="18" y="66" class="pk">PK  promotion_request_id</text>
+    <text x="18" y="91" class="fk">FK  user_id</text>
+    <text x="18" y="116" class="fk">FK  resource_id</text>
+    <text x="18" y="141" class="field">promotion_tier, requested_at, status</text>
+    <text x="18" y="166" class="field">fee_amount, promotion_type</text>
+  </g>
+  <g transform="translate(580,925)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">14. PAYMENT_EVIDENCE</text>
+    <text x="18" y="66" class="pk">PK  evidence_id</text>
+    <text x="18" y="91" class="fk">FK  promotion_request_id</text>
+    <text x="18" y="116" class="field">file_path, uploaded_at</text>
+  </g>
+  <g transform="translate(1110,925)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">15. PAYMENT_VERIFICATION</text>
+    <text x="18" y="66" class="pk">PK  verification_id</text>
+    <text x="18" y="91" class="fk">FK  evidence_id</text>
+    <text x="18" y="116" class="fk">FK  agent_id (USER)</text>
+    <text x="18" y="141" class="field">verification_status, verification_note</text>
+    <text x="18" y="166" class="field">verified_at</text>
+  </g>
+  <g transform="translate(1640,925)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">16. PROMOTION_PLACEMENT</text>
+    <text x="18" y="66" class="pk">PK  placement_id</text>
+    <text x="18" y="91" class="fk">FK  promotion_request_id</text>
+    <text x="18" y="116" class="field">placement_location</text>
+    <text x="18" y="141" class="field">start_date, end_date, placement_status</text>
+  </g>
+
+  <!-- Complaints, rewards, requests -->
+  <g transform="translate(50,1185)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">17. PROMOTION_COMPLAINT</text>
+    <text x="18" y="66" class="pk">PK  complaint_id</text>
+    <text x="18" y="91" class="fk">FK  promotion_request_id</text>
+    <text x="18" y="116" class="fk">FK  user_id</text>
+    <text x="18" y="141" class="field">complaint_description, status</text>
+    <text x="18" y="166" class="field">submitted_at</text>
+  </g>
+  <g transform="translate(580,1185)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">18. REWARD_REDEMPTION</text>
+    <text x="18" y="66" class="pk">PK  redemption_id</text>
+    <text x="18" y="91" class="fk">FK  user_id</text>
+    <text x="18" y="116" class="fk">FK  promotion_request_id</text>
+    <text x="18" y="141" class="field">points_used, redemption_status</text>
+    <text x="18" y="166" class="field">redeemed_at</text>
+  </g>
+  <g transform="translate(1110,1185)">
+    <rect class="table" width="510" height="230" rx="8"/>
+    <rect class="table-header" width="510" height="38" rx="8"/>
+    <text x="18" y="27" class="table-name">19. TOPIC_REQUEST</text>
+    <text x="18" y="66" class="pk">PK  request_id</text>
+    <text x="18" y="91" class="fk">FK  user_id</text>
+    <text x="18" y="116" class="field">topic_name, description</text>
+    <text x="18" y="141" class="field">status, submitted_at</text>
+  </g>
+
+  <!-- Referential integrity relationship summary -->
+  <g transform="translate(1640,1185)">
+    <rect x="0" y="0" width="510" height="230" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+    <rect x="0" y="0" width="510" height="38" rx="8" fill="#2563eb"/>
+    <text x="18" y="27" class="table-name">REFERENTIAL RELATIONS</text>
+    <text x="18" y="66" class="field">User — Role                 M:N</text>
+    <text x="18" y="91" class="field">User/Guest — Vote           1:N</text>
+    <text x="18" y="116" class="field">User/Guest — Recommendation 1:N</text>
+    <text x="18" y="141" class="field">Topic/Category — Resource   1:N</text>
+    <text x="18" y="166" class="field">Resource — Vote/Recommendation 1:N</text>
+    <text x="18" y="191" class="field">Promotion — Evidence — Verification — Placement</text>
+  </g>
+
+  <!-- Core foreign-key relationships -->
+  <path class="arrow" d="M560,260 L580,260"/>
+  <text x="570" y="248" text-anchor="middle" font-size="12" fill="#64748b">M:N</text>
+  <path class="arrow" d="M1090,260 L1110,260"/>
+  <path class="arrow" d="M560,520 L580,520"/>
+  <text x="570" y="508" text-anchor="middle" font-size="12" fill="#64748b">1:N</text>
+  <path class="arrow" d="M1090,520 L1110,520"/>
+  <path class="arrow" d="M560,780 L580,780"/>
+  <path class="arrow" d="M560,1040 L580,1040"/>
+  <text x="570" y="1028" text-anchor="middle" font-size="12" fill="#64748b">1:N</text>
+  <path class="arrow" d="M1090,1040 L1110,1040"/>
+  <path class="arrow" d="M560,1300 L580,1300"/>
+  <text x="570" y="1288" text-anchor="middle" font-size="12" fill="#64748b">1:0..1</text>
+
+  <text x="1100" y="1468" text-anchor="middle" class="subtitle">
+    Cardinalities: 1:N = one row is associated with multiple related rows; M:N = resolved through USER_ROLE
+  </text>
+  <text x="1100" y="1495" text-anchor="middle" class="subtitle">
+    Referential integrity: all foreign keys reference existing User, Role, Resource, Topic, Category, Recommendation, Guest, or Promotion records.
+  </text>
+</svg>
