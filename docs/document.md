@@ -49,12 +49,8 @@ Chapter Three: Database Design
     3.1.3 Relationship Identification and Description
     3.1.4. ER Diagram
   3.2. Logical Database Design of the New System
-    3.2.1. ER to Table Mapping
-    3.2.2. Validate Model using Normalization
-      3.2.2.1. First Normal Form (1NF)
-      3.2.2.2. Second Normal Form (2NF)
-      3.2.2.3. Third Normal form (3NF)
-    3.2.3. Relational Schema with Referential Integrity after normalization
+    3.2.1. Mapping With Normalization
+    3.2.2. Relational Schema with Referential Integrity
 Chapter Four: System Design
   4.1. Introduction
   4.2. Software Architecture
@@ -88,29 +84,6 @@ Chapter Six: Conclusion and Recommendation
 ## Executive Summary
 
 RightGuide is a community-driven web platform built with pure HTML, CSS, JavaScript, PHP, and MySQL that helps learners discover reliable websites and YouTube channels for learning specific programming languages—starting with five core programming languages, with frequent expansion to additional languages and topics over time—through peer recommendations and community voting. Instead of struggling with scattered search results and unverified links, users simply select a target programming language to view curated free and paid learning sources ranked by community feedback. To encourage active participation and trustworthy curation, registered contributors earn reward points for approved recommendations—unlocking promotional placements upon reaching a 20-point threshold—while promoters can submit paid promotion requests verified manually by support agents, and administrators moderate submissions to prevent duplicates and maintain content quality.
-
-### Requirements Clarification Update
-
-This document is aligned with the currently confirmed system behavior described below.
-
-- Learning resources are classified as:
-  - Website or YouTube channel
-  - Free or paid
-  - Certificate available or no certificate
-- Registered users can submit recommendations and receive points only after administrator approval.
-- Guests can submit recommendations and vote, but do not receive points.
-- Existing resources receive votes; new resources are submitted for administrator review.
-- Users can request programming languages or topics that are not currently available.
-- Promoters can submit promotions after viewing the promotion requirements, promotion formats, prices, and payment instructions.
-- Paid promotion payments use manual bank-transfer verification by a Customer Support Agent.
-- Promotions may appear in a language-resource list, in a pop-up window, or as a full-page placement for a defined duration.
-- Recommendations and promotions remain visibly and operationally distinct. An approved recommendation is an organic community listing; a promotion is a paid or point-redeemed featured advertisement.
-- The platform provides About, Help, and Contact pages.
-- The system has six user groups: Guest, Registered User, Promoter, System Owner, Administrator, and Customer Support Agent.
-- Consultation and payment verification are manual.
-- Recommendations are limited by language and resource-information criteria.
-
-The exact five launch languages, number of points awarded for each approved recommendation, promotion prices, placement durations, and payment account information are configuration values that must be approved before implementation.
 
 
 ## Chapter One: Introduction
@@ -866,22 +839,220 @@ Stores announcements created by authorized administrators and displayed on the p
 ![ER Diagram](image/diagrams/ER-Diagram.svg)
 
 ### 3.2. Logical Database Design of the New System 
-#### 3.2.1. ER to Table Mapping 
+#### 3.2.1 Mapping With Normalization 
 
+Mapping with normalization is the process of transforming the persistence model into well-structured relational tables by organizing attributes appropriately and reducing unnecessary data duplication. This step helps maintain data consistency and integrity while making database operations such as inserting, updating, deleting, and retrieving data more efficient.
 
-#### 3.2.2. Validate Model using Normalization  
-##### 3.2.2.1. First Normal Form (1NF)  
+To achieve a properly structured database, the tables are evaluated against the following normal forms:
 
+1. First Normal Form (1NF): Each column must contain a single, indivisible value, and repeating groups or multiple values within a single field must be eliminated.
 
-##### 3.2.2.2. Second Normal Form (2NF) 
+2. Second Normal Form (2NF): The table must satisfy 1NF, and every non-key attribute must depend on the entire primary key rather than only part of it.
 
+3. Third Normal Form (3NF): The table must satisfy 2NF, and non-key attributes must not depend on other non-key attributes. This eliminates transitive dependencies and improves the overall organization of the database.
 
-##### 3.2.2.3. Third Normal form (3NF)  
+##### 1. Role Table
 
+| Role_ID (PK) | Role_Name | Description |
+|---|---|---|
 
-#### 3.2.3. Relational Schema with Referential Integrity after normalization 
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
 
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 3. User_Role Table
+
+| User_ID (PK, FK) | Role_ID (PK, FK) |
+|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 4. GuestIdentifier Table
+
+| Guest_ID (PK) | Identifier_Value | Created_at | Last_Seen_at |
+|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 5. Resource Table
+
+| Resource_ID (PK) | Title | Description | Resource_Url | Resource_Type | Status | Category_ID (FK) | Topic_Id (FK) | Created_at | Access-Type | Resource_rank | Is_Featured |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 6. ResourceCategory Table
+
+| Category_ID (PK) | Category_Name | Description |
+|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 7. LearningTopic Table
+
+| Topic__ID (PK) | Topic_Name | Description | Created_At |
+|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 8. Recommendation Table
+
+| Recommendation_ID (PK) | Resource_ID (FK) | User_ID (FK) | Guest_ID | Submitted_Title | Submitted_Url | Description | Status | Submitted_At |
+|---|---|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 9. Vote Table
+
+| Vote_ID (PK) | User_ID (FK) | Resource_ID (FK) | Guest_ID (FK) | Voted_at |
+|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 10. Point Transaction Table
+
+| Transaction_ID (PK) | User_ID (FK) | Recommendation_ID | Points | Transaction_Type | Description | Created_at |
+|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 11. Notification Table
+
+| Notification_ID (PK) | User_ID (FK) | Message | Title | Is_read | Created_AT |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 12. Announcement Table
+
+| Announcement_ID (PK) | Admin_ID | Title | Content | Published_at | Status |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 13. Promotion Request Table
+
+| Promotion_request_id (PK) | User_id (FK) | Resource_Id (FK) | Promotion_tier | Requested_at | Status | Fee_amount | Promotion_Type |
+|---|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 14. Payment Evidence Table
+
+| Evidence_id (PK) | Promotion_request_id (FK) | File_path | Uploaded_at |
+|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 15. Payment Verification Table
+
+| Verification_id (PK) | Evidence_id (FK) | Agent_id (FK) | Verification_status | Verification_note | Verified_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 16. Promotion Placement Table
+
+| Placement_id (PK) | Promotion_request_id (FK) | Placement_location | Start_date | End_date | Placement_status |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 17. Promotion Complaint Table
+
+| Complaint_id (PK) | Promotion_request_id (FK) | User_id (FK) | Complaint_description | Status | Submitted_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 18. Reward Redemption Table
+
+| Redemption_id (PK) | User_id (FK) | Promotion_request_id (FK) | Points_used | Redemption_status | Redeemed_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 19. Topic Request Table
+
+| Request_id (PK) | Topic_name | Description | User_id (FK) | Status | Submitted_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+#### 3.2.1. Relational Schema with Referential Integrity
  
+ ![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.png)
+
 
 ## Chapter Four: System Design
 ### 4.1. Introduction
@@ -1139,7 +1310,6 @@ A clear delivery sequence, bounded MVP scope, and practical quality assurance ru
 - Pre-Merge Review Checklist: Confirm clean folder/file naming (kebab-case, no typos), no hardcoded style values bypassing design tokens, and clear error/empty states before merging changes into the shared repository.
 
 ### 4.4. Backend Route / Endpoint & Folder Map
-
 #### 4.4.1. Project Folder Map
 
 - **Root & Frontend Assets** — `index.html`, `css/`, `js/`, `pages/`
@@ -1314,23 +1484,33 @@ Coverage check: every functional requirement has a planned endpoint. Static page
 - The `uploads/payment-evidence/` directory must be configured, through hosting settings or `.htaccess`, to serve images only and never execute PHP, on both local and hosted environments.
 - Before deployment, the team verifies every relative asset link and endpoint path by navigating the full site on the local Apache server first, then repeating the check on the hosted site.
 
-
 ### 4.5. Security & Input Validation Rules
+
+The Community-Driven Career Navigation Platform shall implement security and input validation measures to protect user accounts, learning resources, recommendations, voting activities, promotion requests, payment evidence, support messages, and administrative functions. All submitted data shall be validated on the server side, and sensitive operations shall be restricted according to authentication status and assigned roles.
+
 #### 4.5.1. Input & File Upload Validation
 
-Client-side checks for smooth UX plus strict server-side PHP validation for required fields, valid URLs/formats, single-vote / duplicate / point eligibility rules, and bank-transfer screenshot file types and sizes (NFR-15). 
+All user-submitted data, including registration details, resource recommendations, learning topic requests, votes, promotion requests, and support messages, shall be validated on the server side before processing or storage. Required fields shall not be empty, input lengths shall be restricted, and submitted values shall follow their expected formats. Email addresses and URLs shall be validated, and invalid or unexpected input shall be rejected.
+
+Uploaded payment evidence for resource promotion shall be checked for permitted file types, file size, file content, and upload validity. Uploaded files shall be stored securely, with access restricted to authorized personnel. File names shall not be trusted, and uploaded files shall not be permitted to execute as server-side code.
 
 #### 4.5.2. Authentication, Session & Role Enforcement
 
-Password hashing, session management, on-demand guestToken handling, login-only staff boundaries, and server-side permission checks across all six roles (NFR-03, NFR-10, NFR-16). 
+Passwords shall be securely hashed before storage and shall never be stored in plain text. Session management shall protect authenticated users against unauthorized session access. Guest tokens shall be generated, validated, and handled securely when guest identification is required.
+
+Staff-only functions shall require authentication. Server-side permission checks shall be enforced across all six platform roles to ensure that users can only perform actions permitted by their assigned roles. Restricted operations, including user management, content moderation, promotion management, payment verification, support activities, and administrative functions, shall not be accessible through unauthorized requests or browser-side manipulation (NFR-03, NFR-10, NFR-16).
 
 #### 4.5.3. Database & Output Protection
 
-Parameterized SQL queries / prepared statements to prevent SQL injection, and proper output encoding/escaping to prevent cross-site scripting (NFR-03, NFR-09).  
+Parameterized SQL queries and prepared statements shall be used for database operations involving user input to prevent SQL injection. User-submitted content, including resource descriptions, recommendations, learning topic requests, and support messages, shall be properly encoded or escaped before being displayed to prevent Cross-Site Scripting (XSS).
+
+The platform shall not trust input received from the browser. User-provided values shall be treated as data rather than executable database commands or scripts, and database operations shall use validated inputs and secure query practices (NFR-03, NFR-09). 
  
 #### 4.5.4. Data Privacy & Auditability
 
-Protecting user details, support ticket messages, and uploaded payment proofs from unauthorized access, and logging key moderation, referral, and payment verification actions (NFR-04, NFR-18).
+User details, support ticket messages, uploaded payment proofs, promotion records, and other sensitive information shall be protected against unauthorized access. Access to private information and payment evidence shall be restricted according to user permissions and staff responsibilities.
+
+Important platform activities, including content moderation, referral-related actions, promotion management, and payment verification, shall be recorded in audit logs. Audit records shall identify the responsible user or staff member, the action performed, and the date and time of the activity. Sensitive information, including passwords, authentication tokens, and private payment details, shall not be unnecessarily exposed in logs (NFR-04, NFR-18).
 
 ### 4.6. Traceability Matrix
 #### 4.6.1. Role-Based Access Matrix
