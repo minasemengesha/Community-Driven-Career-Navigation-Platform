@@ -49,12 +49,8 @@ Chapter Three: Database Design
     3.1.3 Relationship Identification and Description
     3.1.4. ER Diagram
   3.2. Logical Database Design of the New System
-    3.2.1. ER to Table Mapping
-    3.2.2. Validate Model using Normalization
-      3.2.2.1. First Normal Form (1NF)
-      3.2.2.2. Second Normal Form (2NF)
-      3.2.2.3. Third Normal form (3NF)
-    3.2.3. Relational Schema with Referential Integrity after normalization
+    3.2.1. Mapping With Normalization
+    3.2.2. Relational Schema with Referential Integrity
 Chapter Four: System Design
   4.1. Introduction
   4.2. Software Architecture
@@ -88,29 +84,6 @@ Chapter Six: Conclusion and Recommendation
 ## Executive Summary
 
 RightGuide is a community-driven web platform built with pure HTML, CSS, JavaScript, PHP, and MySQL that helps learners discover reliable websites and YouTube channels for learning specific programming languages—starting with five core programming languages, with frequent expansion to additional languages and topics over time—through peer recommendations and community voting. Instead of struggling with scattered search results and unverified links, users simply select a target programming language to view curated free and paid learning sources ranked by community feedback. To encourage active participation and trustworthy curation, registered contributors earn reward points for approved recommendations—unlocking promotional placements upon reaching a 20-point threshold—while promoters can submit paid promotion requests verified manually by support agents, and administrators moderate submissions to prevent duplicates and maintain content quality.
-
-### Requirements Clarification Update
-
-This document is aligned with the currently confirmed system behavior described below.
-
-- Learning resources are classified as:
-  - Website or YouTube channel
-  - Free or paid
-  - Certificate available or no certificate
-- Registered users can submit recommendations and receive points only after administrator approval.
-- Guests can submit recommendations and vote, but do not receive points.
-- Existing resources receive votes; new resources are submitted for administrator review.
-- Users can request programming languages or topics that are not currently available.
-- Promoters can submit promotions after viewing the promotion requirements, promotion formats, prices, and payment instructions.
-- Paid promotion payments use manual bank-transfer verification by a Customer Support Agent.
-- Promotions may appear in a language-resource list, in a pop-up window, or as a full-page placement for a defined duration.
-- Recommendations and promotions remain visibly and operationally distinct. An approved recommendation is an organic community listing; a promotion is a paid or point-redeemed featured advertisement.
-- The platform provides About, Help, and Contact pages.
-- The system has six user groups: Guest, Registered User, Promoter, System Owner, Administrator, and Customer Support Agent.
-- Consultation and payment verification are manual.
-- Recommendations are limited by language and resource-information criteria.
-
-The exact five launch languages, number of points awarded for each approved recommendation, promotion prices, placement durations, and payment account information are configuration values that must be approved before implementation.
 
 
 ## Chapter One: Introduction
@@ -539,7 +512,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 
 **Why these four?** The platform has registered and unregistered participants. Account information, role permissions, and guest identification must be stored separately. Promoter, Administrator, and Content Creator are roles, not different kinds of accounts — a single User table with role assignments is the agreed design.
 
-### B. Learning resource entities
+##### B. Learning resource entities
 
 | Entity | Description |
 |---|---|
@@ -549,7 +522,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 
 A Resource can represent a YouTube channel, educational website or another relevant learning resource
 
-### C. Recommendation and community entities
+##### C. Recommendation and community entities
 
 | Entity | Description |
 |---|---|
@@ -557,7 +530,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | Vote | Records votes submitted by users on educational resources. |
 | TopicRequest | Stores requests from users for new learning topics |
 
-### D. Promotion and payment entities
+##### D. Promotion and payment entities
 
 | Entity | Description |
 |---|---|
@@ -568,23 +541,23 @@ A Resource can represent a YouTube channel, educational website or another relev
 | PromotionPlacement | Records the placement of approved promoted resources on the platform. |
 | PromotionComplaint | Stores complaints related to promotion services and their status. |
 
-### E. Contributor points and rewards entities
+##### E. Contributor points and rewards entities
 
 | Entity | Description |
 |---|---|
 | PointTransaction | Records points allocated to registered creators for valid recommendations. |
 | RewardRedemption | Records the redemption of eligible contributor points for free promotion rewards. |
 
-### F. Platform communication entities
+##### F. Platform communication entities
 
 | Entity | Description |
 |---|---|
 | Notification | Stores internal notifications generated for relevant platform activities. |
 | Announcement | Stores announcements managed by authorized administrators and displayed on the platform. |
 
-## 3.1.2 Attributes Identification and Description
-### A. User and identification entities
-#### 1. User
+#### 3.1.2 Attributes Identification and Description
+##### A. User and identification entities
+###### 1. User
 
 | Attribute | Description |
 |---|---|
@@ -595,7 +568,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | account_status | Current status of the user's account. |
 | created_at | Date and time the account was created. |
 
-#### 2. Role
+##### 2. Role
 
 | Attribute | Description |
 |---|---|
@@ -603,7 +576,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | role_name | Name of the role, such as Administrator or Promoter. |
 | description | Description of the responsibilities associated with the role. |
 
-#### 3. GuestIdentifier
+##### 3. GuestIdentifier
 
 | Attribute | Description |
 |---|---|
@@ -612,9 +585,9 @@ A Resource can represent a YouTube channel, educational website or another relev
 | created_at | Date and time the identifier was first generated. |
 | last_seen_at | Date and time of the guest's most recent recorded interaction. |
 
-### B. Learning resource entities
+#### B. Learning resource entities
 
-#### 4. LearningTopic
+##### 4. LearningTopic
 
 | Attribute | Description |
 |---|---|
@@ -623,7 +596,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | description | Description of the learning topic. |
 | created_at | Date and time the topic was created. |
 
-#### 5. ResourceCategory
+##### 5. ResourceCategory
 
 | Attribute | Description |
 |---|---|
@@ -631,7 +604,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | category_name | Name of the resource category. |
 | description | Description of the category. |
 
-#### 6. Resource
+##### 6. Resource
 
 | Attribute | Description |
 |---|---|
@@ -649,9 +622,9 @@ A Resource can represent a YouTube channel, educational website or another relev
 | is_featured | Whether the resource is selected for prominent display on main pages |
 | certificate_status | Whether the resource provides a certificate: `Certificate Available` or `No Certificate` |
 
-### C. Recommendation and community entities
+#### C. Recommendation and community entities
 
-#### 7. Recommendation
+##### 7. Recommendation
 
 | Attribute | Description |
 |---|---|
@@ -665,7 +638,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | status | Current review status of the recommendation. |
 | submitted_at | Date and time the recommendation was submitted. |
 
-#### 8. Vote
+##### 8. Vote
 
 | Attribute | Description |
 |---|---|
@@ -675,7 +648,7 @@ A Resource can represent a YouTube channel, educational website or another relev
 | guest_id (FK) | Identifies the unregistered guest who voted, if applicable. |
 | voted_at | Date and time the vote was submitted. |
 
-#### 9. TopicRequest
+##### 9. TopicRequest
 
 | Attribute | Description |
 |---|---|
@@ -686,9 +659,9 @@ A Resource can represent a YouTube channel, educational website or another relev
 | status | Current status of the topic request. |
 | submitted_at | Date and time the request was submitted. |
 
-### D. Promotion and Payment Entities
+#### D. Promotion and Payment Entities
 
-#### 10. PromotionRequest
+##### 10. PromotionRequest
 
 Stores promotion requests submitted by promoters who want their resources to be advertised on the platform.
 
@@ -703,7 +676,7 @@ Stores promotion requests submitted by promoters who want their resources to be 
 | fee_amount | The promotion fee for the selected tier; the data source for the Owner's revenue reports |
 | promotion_type | Whether the promotion is Paid (money) or Points-Based (free reward redemption) — keeps paid and point-redemption promotions distinguishable |
 
-#### 11. PaymentEvidence
+##### 11. PaymentEvidence
 
 Stores references to transaction screenshots or other payment evidence uploaded by promoters.
 
@@ -714,7 +687,7 @@ Stores references to transaction screenshots or other payment evidence uploaded 
 | file_path | Stores the location or path of the uploaded transaction screenshot. |
 | uploaded_at | Date and time the payment evidence was uploaded. |
 
-#### 12. PaymentVerification
+##### 12. PaymentVerification
 
 Records the manual payment verification decisions made by Customer Support Agents.
 
@@ -727,7 +700,7 @@ Records the manual payment verification decisions made by Customer Support Agent
 | verification_note | Stores comments or reasons related to the verification decision. |
 | verified_at | Date and time the verification decision was made. |
 
-#### 13. PromotionPlacement
+##### 13. PromotionPlacement
 
 Records where and when an approved promoted resource is displayed on the platform.
 
@@ -740,7 +713,7 @@ Records where and when an approved promoted resource is displayed on the platfor
 | end_date | Date when the promotion placement ends. |
 | placement_status | Indicates the current status of the placement. |
 
-#### 14. PromotionComplaint
+##### 14. PromotionComplaint
 
 Stores complaints submitted concerning promotion services.
 
@@ -753,9 +726,9 @@ Stores complaints submitted concerning promotion services.
 | status | Indicates the current complaint status. |
 | submitted_at | Date and time the complaint was submitted. |
 
-### E. Contributor Points and Rewards Entities
+#### E. Contributor Points and Rewards Entities
 
-#### 15. PointTransaction
+##### 15. PointTransaction
 
 Records points allocated to registered creators for valid recommendations and other eligible contribution activities.
 
@@ -769,7 +742,7 @@ Records points allocated to registered creators for valid recommendations and ot
 | description | Explains the reason for the point transaction. |
 | created_at | Date and time the point transaction occurred. |
 
-#### 16. RewardRedemption
+##### 16. RewardRedemption
 
 Records when registered creators redeem eligible contributor points for free promotional placement.
 
@@ -782,9 +755,9 @@ Records when registered creators redeem eligible contributor points for free pro
 | redemption_status | Indicates whether the redemption is Pending, Approved or Rejected. |
 | redeemed_at | Date and time the reward was requested |
 
-### F. Platform Communication Entities
+#### F. Platform Communication Entities
 
-#### 17. Notification
+##### 17. Notification
 
 Stores internal notifications generated by the platform to inform users about relevant activities and updates.
 
@@ -797,7 +770,7 @@ Stores internal notifications generated by the platform to inform users about re
 | is_read | Indicates whether the notification has been read. |
 | created_at | Date and time the notification was generated. |
 
-#### 18. Announcement
+##### 18. Announcement
 
 Stores announcements created by authorized administrators and displayed on the platform.
 
@@ -810,9 +783,9 @@ Stores announcements created by authorized administrators and displayed on the p
 | published_at | Date and time the announcement was published. |
 | status | Indicates whether the announcement is Draft, Published or Archived. |
 
-## 3.1.3 Relationship Identification and Description
+#### 3.1.3 Relationship Identification and Description
 
-### A. User and Identification Relationships
+##### A. User and Identification Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -823,7 +796,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | R5 | User — Vote | 1:N | One registered user can submit multiple votes on different resources. |
 | R6 | User — TopicRequest | 1:N | One registered user can submit multiple topic requests. |
 
-### B. Learning Resource Relationships
+##### B. Learning Resource Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -832,7 +805,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | R9 | Resource — Recommendation | 1:N | One resource can be associated with multiple recommendations. |
 | R10 | Resource — Vote | 1:N | One resource can receive multiple votes. |
 
-### C. Promotion and Payment Relationships
+##### C. Promotion and Payment Relationships
 
 | Entities | Cardinality | Description |
 |---|---|---|
@@ -845,7 +818,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | PromotionRequest — PromotionComplaint | 1:N | One promotion request may receive multiple complaints. |
 | User — PromotionComplaint | 1:N | One user can submit multiple promotion complaints. |
 
-### D. Contributor Points and Rewards Relationships
+##### D. Contributor Points and Rewards Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -854,7 +827,7 @@ Stores announcements created by authorized administrators and displayed on the p
 | R21 | User — RewardRedemption | 1:N | One registered creator can make multiple reward redemption requests. |
 | R22 | PromotionRequest — RewardRedemption | 1:0..1 | A promotion request may be associated with one reward redemption when it is a free promotion. |
 
-### E. Platform Communication Relationships
+##### E. Platform Communication Relationships
 
 | No. | Entities | Cardinality | Description |
 |---|---|---|---|
@@ -866,22 +839,231 @@ Stores announcements created by authorized administrators and displayed on the p
 ![ER Diagram](image/diagrams/ER-Diagram.svg)
 
 ### 3.2. Logical Database Design of the New System 
-#### 3.2.1. ER to Table Mapping 
+#### 3.2.1 Mapping With Normalization 
 
+Mapping with normalization is the process of transforming the persistence model into well-structured relational tables by organizing attributes appropriately and reducing unnecessary data duplication. This step helps maintain data consistency and integrity while making database operations such as inserting, updating, deleting, and retrieving data more efficient.
 
-#### 3.2.2. Validate Model using Normalization  
-##### 3.2.2.1. First Normal Form (1NF)  
+To achieve a properly structured database, the tables are evaluated against the following normal forms:
 
+1. First Normal Form (1NF): Each column must contain a single, indivisible value, and repeating groups or multiple values within a single field must be eliminated.
 
-##### 3.2.2.2. Second Normal Form (2NF) 
+2. Second Normal Form (2NF): The table must satisfy 1NF, and every non-key attribute must depend on the entire primary key rather than only part of it.
 
+3. Third Normal Form (3NF): The table must satisfy 2NF, and non-key attributes must not depend on other non-key attributes. This eliminates transitive dependencies and improves the overall organization of the database.
 
-##### 3.2.2.3. Third Normal form (3NF)  
+##### 1. User Table
 
+| User_ID (PK) | Full_Name | Email | Password_Hash | Account_Status | Created_At |
+|---|---|---|---|---|---|
 
-#### 3.2.3. Relational Schema with Referential Integrity after normalization 
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
 
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 2. Role Table
+
+| Role_ID (PK) | Role_Name | Description |
+|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 3. User_Role Table
+
+| User_ID (PK, FK) | Role_ID (PK, FK) |
+|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 4. GuestIdentifier Table
+
+| Guest_ID (PK) | Identifier_Value | Created_at | Last_Seen_at |
+|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 5. Resource Table
+
+| Resource_ID (PK) | Title | Description | Resource_Url | Resource_Type | Status | Category_ID (FK) | Topic_Id (FK) | Created_at | Access-Type | Resource_rank | Is_Featured |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 6. ResourceCategory Table
+
+| Category_ID (PK) | Category_Name | Description |
+|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 7. LearningTopic Table
+
+| Topic__ID (PK) | Topic_Name | Description | Created_At |
+|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 8. Recommendation Table
+
+| Recommendation_ID (PK) | Resource_ID (FK) | User_ID (FK) | Guest_ID | Submitted_Title | Submitted_Url | Description | Status | Submitted_At |
+|---|---|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 9. Vote Table
+
+| Vote_ID (PK) | User_ID (FK) | Resource_ID (FK) | Guest_ID (FK) | Voted_at |
+|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 10. Point Transaction Table
+
+| Transaction_ID (PK) | User_ID (FK) | Recommendation_ID | Points | Transaction_Type | Description | Created_at |
+|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 11. Notification Table
+
+| Notification_ID (PK) | User_ID (FK) | Message | Title | Is_read | Created_AT |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 12. Announcement Table
+
+| Announcement_ID (PK) | Admin_ID | Title | Content | Published_at | Status |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 13. Promotion Request Table
+
+| Promotion_request_id (PK) | User_id (FK) | Resource_Id (FK) | Promotion_tier | Requested_at | Status | Fee_amount | Promotion_Type |
+|---|---|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 14. Payment Evidence Table
+
+| Evidence_id (PK) | Promotion_request_id (FK) | File_path | Uploaded_at |
+|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 15. Payment Verification Table
+
+| Verification_id (PK) | Evidence_id (FK) | Agent_id (FK) | Verification_status | Verification_note | Verified_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 16. Promotion Placement Table
+
+| Placement_id (PK) | Promotion_request_id (FK) | Placement_location | Start_date | End_date | Placement_status |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 17. Promotion Complaint Table
+
+| Complaint_id (PK) | Promotion_request_id (FK) | User_id (FK) | Complaint_description | Status | Submitted_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 18. Reward Redemption Table
+
+| Redemption_id (PK) | User_id (FK) | Promotion_request_id (FK) | Points_used | Redemption_status | Redeemed_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 19. Topic Request Table
+
+| Request_id (PK) | Topic_name | Description | User_id (FK) | Status | Submitted_at |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+#### 3.2.2. Relational Schema with Referential Integrity
  
+![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.svg)
+
 
 ## Chapter Four: System Design
 ### 4.1. Introduction
@@ -1013,6 +1195,10 @@ B. Subsystem Decomposition Diagram
 7. Reporting and Rewards                Report; ManagePoints
 8. Static Information and Public Access ViewStaticPages; Guest access
 
+##### B. Subsystem Decomposition Diagram
+
+![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.svg)
+
 #### 4.2.2. Component Diagram
 
 ![Component Diagram](image/diagrams/component-diagram.jpg)
@@ -1139,7 +1325,6 @@ A clear delivery sequence, bounded MVP scope, and practical quality assurance ru
 - Pre-Merge Review Checklist: Confirm clean folder/file naming (kebab-case, no typos), no hardcoded style values bypassing design tokens, and clear error/empty states before merging changes into the shared repository.
 
 ### 4.4. Backend Route / Endpoint & Folder Map
-
 #### 4.4.1. Project Folder Map
 
 - **Root & Frontend Assets** — `index.html`, `css/`, `js/`, `pages/`
@@ -1314,23 +1499,33 @@ Coverage check: every functional requirement has a planned endpoint. Static page
 - The `uploads/payment-evidence/` directory must be configured, through hosting settings or `.htaccess`, to serve images only and never execute PHP, on both local and hosted environments.
 - Before deployment, the team verifies every relative asset link and endpoint path by navigating the full site on the local Apache server first, then repeating the check on the hosted site.
 
-
 ### 4.5. Security & Input Validation Rules
+
+The Community-Driven Career Navigation Platform shall implement security and input validation measures to protect user accounts, learning resources, recommendations, voting activities, promotion requests, payment evidence, support messages, and administrative functions. All submitted data shall be validated on the server side, and sensitive operations shall be restricted according to authentication status and assigned roles.
+
 #### 4.5.1. Input & File Upload Validation
 
-Client-side checks for smooth UX plus strict server-side PHP validation for required fields, valid URLs/formats, single-vote / duplicate / point eligibility rules, and bank-transfer screenshot file types and sizes (NFR-15). 
+All user-submitted data, including registration details, resource recommendations, learning topic requests, votes, promotion requests, and support messages, shall be validated on the server side before processing or storage. Required fields shall not be empty, input lengths shall be restricted, and submitted values shall follow their expected formats. Email addresses and URLs shall be validated, and invalid or unexpected input shall be rejected.
+
+Uploaded payment evidence for resource promotion shall be checked for permitted file types, file size, file content, and upload validity. Uploaded files shall be stored securely, with access restricted to authorized personnel. File names shall not be trusted, and uploaded files shall not be permitted to execute as server-side code.
 
 #### 4.5.2. Authentication, Session & Role Enforcement
 
-Password hashing, session management, on-demand guestToken handling, login-only staff boundaries, and server-side permission checks across all six roles (NFR-03, NFR-10, NFR-16). 
+Passwords shall be securely hashed before storage and shall never be stored in plain text. Session management shall protect authenticated users against unauthorized session access. Guest tokens shall be generated, validated, and handled securely when guest identification is required.
+
+Staff-only functions shall require authentication. Server-side permission checks shall be enforced across all six platform roles to ensure that users can only perform actions permitted by their assigned roles. Restricted operations, including user management, content moderation, promotion management, payment verification, support activities, and administrative functions, shall not be accessible through unauthorized requests or browser-side manipulation (NFR-03, NFR-10, NFR-16).
 
 #### 4.5.3. Database & Output Protection
 
-Parameterized SQL queries / prepared statements to prevent SQL injection, and proper output encoding/escaping to prevent cross-site scripting (NFR-03, NFR-09).  
+Parameterized SQL queries and prepared statements shall be used for database operations involving user input to prevent SQL injection. User-submitted content, including resource descriptions, recommendations, learning topic requests, and support messages, shall be properly encoded or escaped before being displayed to prevent Cross-Site Scripting (XSS).
+
+The platform shall not trust input received from the browser. User-provided values shall be treated as data rather than executable database commands or scripts, and database operations shall use validated inputs and secure query practices (NFR-03, NFR-09). 
  
 #### 4.5.4. Data Privacy & Auditability
 
-Protecting user details, support ticket messages, and uploaded payment proofs from unauthorized access, and logging key moderation, referral, and payment verification actions (NFR-04, NFR-18).
+User details, support ticket messages, uploaded payment proofs, promotion records, and other sensitive information shall be protected against unauthorized access. Access to private information and payment evidence shall be restricted according to user permissions and staff responsibilities.
+
+Important platform activities, including content moderation, referral-related actions, promotion management, and payment verification, shall be recorded in audit logs. Audit records shall identify the responsible user or staff member, the action performed, and the date and time of the activity. Sensitive information, including passwords, authentication tokens, and private payment details, shall not be unnecessarily exposed in logs (NFR-04, NFR-18).
 
 ### 4.6. Traceability Matrix
 #### 4.6.1. Role-Based Access Matrix
@@ -1352,12 +1547,398 @@ Test ID & Status: Confirms how and when the feature is verified before final sub
 ## Chapter Five: Implementation and Testing 
 ### 5.1. Test Procedure
 
+The testing phase verifies that RightGuide functions correctly, handles invalid actions safely, and maintains the role boundaries and data rules described in Chapters Two and Four. Testing will be carried out by the frontend and integration team members using Google Chrome, Mozilla Firefox, Microsoft Edge, Browser Developer Tools, Apache, PHP, and MySQL. Test evidence will include screenshots, entered input values, database records, browser responses, and the pass/fail result of each test case.
+
+#### 5.1.1. Test Environment
+
+The system shall be tested in both of the following environments:
+
+- **Local environment:** Apache HTTP Server, PHP 8.x, MySQL, phpMyAdmin, and the RightGuide source files hosted on a local development machine.
+- **Hosted environment:** The deployed InfinityFree copy of the application, using the hosting provider's MySQL database and upload configuration.
+
+Before testing begins, the tester shall confirm that:
+
+1. The database schema is imported successfully.
+2. The configured database connection is working.
+3. Required test accounts exist for Registered User / Content Creator, Promoter, Customer Support Agent, Administrator, and System Owner.
+4. No test account is a publicly registered staff account.
+5. Browser JavaScript, cookies, and local storage are enabled.
+6. The `uploads/payment-evidence/` directory is writable and does not execute uploaded PHP files.
+7. A sample set of approved resources, categories, topics, and promotion packages is available.
+
+#### 5.1.2. Testing Types
+
+**Functional Testing**
+
+Functional testing checks whether each page and endpoint produces the correct result for valid and invalid input. Every test follows a requirement ID, test steps, expected result, actual result, and final status.
+
+**Interface and Usability Testing**
+
+The interface shall be checked for clear labels, readable text, responsive layouts, accessible forms, consistent status names, and understandable success or error messages on desktop, tablet, and mobile screen sizes.
+
+**Validation and Security Testing**
+
+Input fields shall be tested with empty values, incorrect formats, oversized values, special characters, duplicate records, and unauthorized requests. Tests shall confirm that passwords are hashed, SQL statements use parameterized queries, user output is encoded to prevent XSS, and staff-only endpoints reject unauthorized roles.
+
+**Database and Integrity Testing**
+
+Database testing confirms that registration, votes, recommendations, topic requests, points, notifications, promotions, and payment records are inserted, updated, or rejected correctly. Foreign keys and relationship rules shall prevent invalid or orphaned records.
+
+**Compatibility and Deployment Testing**
+
+Core workflows shall be repeated in the supported browsers and on both the local Apache server and InfinityFree. Relative CSS, JavaScript, image, and PHP paths shall be checked because Linux hosting is case-sensitive.
+
+#### 5.1.3. Test Procedure
+
+Each test shall be performed using the following sequence:
+
+1. Create a new browser session or log in with the role required by the test.
+2. Record the requirement ID and test-case ID.
+3. Open the relevant page or call the relevant endpoint.
+4. Enter the specified test data.
+5. Submit the request and observe the browser response.
+6. Verify the displayed message and any redirect or status badge.
+7. Inspect the MySQL database where the action reads or changes stored records.
+8. Repeat unauthorized or invalid variants of the action.
+9. Record the actual result and attach evidence.
+10. Mark the test as **Pass**, **Fail**, or **Blocked**. Failed tests shall be retested after correction.
+
+#### 5.1.4. Core Test Cases
+
+| Test ID | Requirement | Test Procedure | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-01 | FR-01 | Register a new Registered User / Content Creator with valid, unique details. | The account is created, the password is stored as a secure hash, the user role is assigned, and a success response is shown. | Planned |
+| TC-02 | FR-01 | Submit registration with an existing email or missing/invalid required fields. | Registration is rejected with clear field-specific validation messages and no duplicate account is created. | Planned |
+| TC-03 | FR-02, FR-03 | Log in with a valid pre-configured Administrator account and open the administrator dashboard. | Authentication succeeds and only Administrator functions are displayed and authorized. | Planned |
+| TC-04 | FR-03, NFR-10 | Attempt to open a staff-only page or endpoint without login and as an incorrect role. | Access is denied or redirected to login; no restricted data or action is performed. | Planned |
+| TC-05 | FR-04 | Submit password recovery with a registered email and invalid account details. | A manual support ticket is created without exposing account-sensitive information. | Planned |
+| TC-06 | FR-05, FR-09 | Vote on a resource for the first time as an anonymous guest. | A guest token is created on demand and the vote is recorded once. | Planned |
+| TC-07 | FR-09, BR-07 | Use the same user or guest token to vote twice on the same resource. | The second vote is rejected and the vote count does not increase. | Planned |
+| TC-08 | FR-06 | Browse resources in each of the initial language categories. | Only approved resources belonging to the selected category/topic are displayed with free/paid labels. | Planned |
+| TC-09 | FR-07, BR-05 | Search using a keyword or URL that already exists in the directory. | The existing resource is returned and the interface prompts the user to vote rather than submit a duplicate. | Planned |
+| TC-10 | FR-08 | Submit a valid resource recommendation as a registered creator. | The recommendation enters `Pending` status and is linked to the submitting user. | Planned |
+| TC-11 | FR-08 | Submit a valid resource recommendation as an anonymous guest. | The recommendation is stored with the guest token and not credited with reward points. | Planned |
+| TC-12 | FR-10 | Submit a new programming language or learning topic request. | The request is stored with `Pending` status for Administrator review. | Planned |
+| TC-13 | FR-11 | Open About, Help, Contact, and public announcement pages without login. | Static pages and public notices load correctly and remain accessible to guests. | Planned |
+| TC-14 | FR-12 | Submit a registered-user referral and have an Administrator approve it. | A valid referral is approved and the configured point reward is added through a point transaction. | Planned |
+| TC-15 | FR-12 | Submit or simulate a guest referral. | No point transaction is created and no reward is granted. | Planned |
+| TC-16 | FR-12 | Submit a points-based promotion with fewer than 20 points. | The redemption is rejected and the balance remains unchanged. | Planned |
+| TC-17 | FR-12, FR-13 | Submit a points-based promotion with at least 20 points. | One redemption is recorded, points are deducted, a promotion request is created, and the notification rules are applied. | Planned |
+| TC-18 | FR-13 | Submit a promotion request and upload a valid JPG, PNG, or WebP payment screenshot. | The screenshot passes validation and is stored in `payment_evidence` without being executable. | Planned |
+| TC-19 | FR-13, NFR-15 | Upload a wrong file type or oversized payment evidence. | The upload is rejected with a clear validation message and no evidence record is created. | Planned |
+| TC-20 | FR-15 | Approve or reject a bank-transfer payment as a Customer Support Agent. | The verification status, agent identity, verification note, promotion status, and promoter notification are updated correctly. | Planned |
+| TC-21 | FR-14 | Submit a support ticket for a promotion or account problem. | The ticket is stored with a valid status and is visible to authorized support staff. | Planned |
+| TC-22 | FR-15 | Resolve a support ticket as a Customer Support Agent. | The ticket status and resolution note are updated and the requester receives an internal notification. | Planned |
+| TC-23 | FR-16 | Approve or reject a submitted resource recommendation as Administrator. | The selected action, moderation record, resource status, and submitter notification are updated consistently. | Planned |
+| TC-24 | FR-17 | Select duplicate URL recommendations and organize them. | The recommendations are grouped into one resource and the combined count is displayed to moderators. | Planned |
+| TC-25 | FR-18 | Create, publish, edit, and archive a platform announcement. | The announcement state changes correctly and only published announcements appear publicly. | Planned |
+| TC-26 | FR-19 | Trigger referral approval, resource approval, point milestone, topic update, or payment verification. | The appropriate signed-in user receives an internal dashboard notification with the correct title and message. | Planned |
+| TC-27 | FR-20 | Generate owner reports for growth, engagement, revenue, and top-voted resources. | Only the System Owner can access accurate aggregated results within the selected date range. | Planned |
+| TC-28 | NFR-03 | Submit SQL metacharacters or `<script>` content in text fields and request parameters. | Input is rejected or displayed as harmless text; no script executes and no SQL syntax is injected. | Planned |
+| TC-29 | NFR-07, NFR-08 | Repeat core flows in Chrome, Firefox, and Edge at desktop, tablet, and mobile widths. | No overflow or broken layout occurs and registration, search, voting, and dashboards remain usable. | Planned |
+| TC-30 | NFR-06, NFR-13 | Stop the local/server test temporarily or restore a database backup copy. | The system displays a clear maintenance/unavailable response; restored records match the backed-up database state. | Planned |
+
+#### 5.1.5. Test Acceptance Criteria
+
+A test case is considered complete only when the actual result matches the expected result. The implementation shall be accepted only if:
+
+1. No critical or high-severity security defect remains open.
+2. All authentication and role-based access tests pass.
+3. All single-vote, duplicate, 20-point, and payment verification rules pass.
+4. The database and interface display consistent statuses and counts.
+5. The core learning resource, recommendation, promotion, support, moderation, notification, and reporting workflows pass in the local environment.
+6. The deployed hosted environment preserves paths, relative assets, database access, and upload restrictions.
+7. All failed test results have documented root causes and successful retests.
 
 ### 5.2. User Manual Preparation
 
+This user manual explains how to use the main functions of RightGuide. The instructions assume that the system is available through a supported web browser and that the logged-in account has the required role.
+
+#### 5.2.1. System Access and Supported Pages
+
+Open the project's homepage or hosted website address in Google Chrome, Mozilla Firefox, or Microsoft Edge. The homepage provides the main resource directory, language filters, search box, recommendations, announcements, and links to account and information pages.
+
+The main public pages are:
+
+- **Homepage:** Browse programming learning resources.
+- **Promotions:** View promotion packages and submit a promotion.
+- **About:** Read information about the purpose of RightGuide.
+- **Help:** View frequently asked questions and general guidance.
+- **Contact:** Submit a general inquiry or find support options.
+- **Terms and Conditions:** Review the rules for using the platform.
+- **Privacy Policy:** Review how account and uploaded information is handled.
+- **Register:** Create a Registered User / Content Creator or Promoter account.
+- **Log in:** Sign in to an account.
+- **Recover Password:** Start a manual password-recovery process.
+
+Guest users may browse, search, and view public resources without login. A guest token is created only when the guest performs a token-based action, such as voting or recommending a resource.
+
+#### 5.2.2. Registering an Account
+
+1. Open **Sign up** or **Register** from the homepage.
+2. Enter the full name and choose a unique username.
+3. Enter a valid email address.
+4. Enter a strong password and confirm it.
+5. Select the intended public role: Registered User / Content Creator or Promoter.
+6. Submit the form.
+7. Sign in using the registered email or username and password.
+
+Customer Support Agents, Administrators, and the System Owner use pre-configured staff accounts. These roles cannot be selected through public registration.
+
+#### 5.2.3. Logging in and Recovering a Password
+
+**To log in**
+
+1. Open **Log in**.
+2. Enter the registered email or username.
+3. Enter the password.
+4. Select **Log in**.
+5. The system redirects the account to the dashboard associated with the assigned role.
+
+**To recover a password**
+
+1. Open **Recover Password**.
+2. Enter the registered email address and required account information.
+3. Submit the password-recovery request.
+4. A Customer Support Agent verifies the request manually.
+5. The support agent resets the password after confirming the user's identity.
+6. The user receives an internal notification when the manual reset is completed.
+
+For security, the system does not display account-sensitive information or send passwords through public messages.
+
+#### 5.2.4. Browsing and Searching for Learning Resources
+
+1. Open the homepage.
+2. Select the desired programming language or choose all languages.
+3. Choose **YouTube channel** or **Website**, if resource format filtering is available.
+4. Enter a keyword or URL in the search field.
+5. Review the returned title, description, source type, cost label, certificate information, and community vote count.
+6. Open the resource by following its external link.
+
+Resources shall be clearly identified as free or paid. Only approved resources appear in normal public search results.
+
+#### 5.2.5. Voting for a Resource
+
+1. Find an approved learning resource.
+2. Select **Vote**.
+3. Confirm the action if prompted.
+4. The vote count is updated.
+
+A registered user or guest token may vote only once on each resource. Voting again does not increase the vote count. Anonymous users receive a guest token only after a voting or recommendation action is initiated.
+
+#### 5.2.6. Recommending a Resource
+
+1. Open **Recommend a New Channel** or **Add a Recommendation**.
+2. Enter the resource name.
+3. Enter the complete website or YouTube URL.
+4. Select the programming language.
+5. Enter an optional short description explaining the educational value of the resource.
+6. Submit the recommendation.
+
+The system checks the URL for an existing match:
+
+- If the URL already exists, the user shall vote on the existing resource instead of creating a duplicate.
+- If the URL is new, the recommendation enters an Administrator moderation queue.
+- A guest recommendation does not earn reward points.
+- A registered creator recommendation earns points only after an Administrator approves it.
+
+Before approval, the Administrator checks whether the link works, the content is educational and relevant, the free-or-paid label is correct, and the URL is not a duplicate.
+
+#### 5.2.7. Requesting a New Language or Topic
+
+1. Open **Add New Title** or **Request Language/Topic**.
+2. Enter the requested language or learning topic name.
+3. Add a brief description of why the topic should be added.
+4. Submit the request.
+5. An Administrator reviews the request and changes its status.
+
+Users receive an internal notification when the status changes.
+
+#### 5.2.8. Referring Users and Earning Points
+
+1. Open the referral page or Registered User / Creator dashboard.
+2. Enter the email address or account information of the person being referred.
+3. Submit the referral.
+4. Wait for Administrator verification.
+
+Only referrals associated with registered users are eligible for rewards. Guest referrals do not earn points. When approved, the account receives the configured point value and an internal notification.
+
+A user with at least 20 contributor points can qualify for a points-based free promotional placement. The current balance and transaction history can be viewed from the user or creator dashboard.
+
+#### 5.2.9. Requesting a Promotion
+
+**Before submitting**
+
+1. Open **Promotions**.
+2. Review the available placement type, size, duration, package fee, and bank account details.
+3. Decide whether to pay by bank transfer or use at least 20 earned points.
+
+**For a bank-transfer promotion**
+
+1. Open **Submit Promotion**.
+2. Select the resource to promote.
+3. Select the promotion package.
+4. Make the transfer using the displayed account name and account number.
+5. Upload a clear JPG, PNG, or WebP screenshot of the bank-transfer proof.
+6. Submit the request.
+7. Open **My Promotions** to follow the verification status.
+
+The maximum accepted file size shall follow the system's configured upload limit. Incorrect file formats and incomplete requests are rejected.
+
+A Customer Support Agent manually reviews the uploaded evidence. The promoter is notified through the internal notification system after approval or rejection.
+
+**For a point-based promotion**
+
+1. Open the promotion redemption form.
+2. Select the resource and promotion package.
+3. Confirm that the account balance is at least 20 points.
+4. Submit the redemption.
+
+The system records the redeemed points, deducts the correct balance, creates the promotion request, and sends an internal notification.
+
+#### 5.2.10. Tracking Promotion Status
+
+Promoters can open **My Promotions** to view:
+
+- Requested placement and package
+- Submitted payment or redeemed-point method
+- Payment verification status
+- Promotion approval status
+- Promotion placement location
+- Start date and end date
+- Relevant feedback or verification note
+
+The platform shall display clear values such as **Pending**, **Approved**, **Rejected**, or **Unsuccessful** consistently.
+
+#### 5.2.11. Submitting a Support Request
+
+1. Open **Contact**, **Help**, or **Promoter Support**.
+2. Sign in if a logged-in account is required for the support function.
+3. Select the inquiry or ticket type.
+4. Enter a subject and concise description.
+5. Add a promotion request ID if the inquiry concerns a promotion.
+6. Submit the ticket.
+
+Do not include passwords, full bank or card numbers, one-time codes, or other unnecessary sensitive information.
+
+Customer Support Agents review the ticket and send an updated status or resolution through the platform's internal notification system.
+
+#### 5.2.12. Using the Registered User / Creator Dashboard
+
+The Registered User / Creator dashboard provides:
+
+- The current contributor-point balance
+- Point transaction history
+- Submitted resource recommendations
+- Referral status
+- Topic requests
+- Promotion status
+- Support tickets
+- Internal notifications
+
+Use the dashboard actions to submit recommendations, referrals, topic requests, and support tickets. The account shall not perform Administrator, Customer Support, or System Owner operations.
+
+#### 5.2.13. Using the Promoter Dashboard
+
+The Promoter dashboard allows an authorized promoter to:
+
+- View available promotion requirements and packages
+- Create paid or point-based promotion requests
+- Upload payment evidence
+- Track promotion status
+- Submit promotion or payment complaints
+- Receive internal payment and placement notifications
+
+Payment evidence shall be uploaded only by the promoter who owns the request.
+
+#### 5.2.14. Administrator Functions
+
+An Administrator logs in through the regular login page using a pre-configured account.
+
+**Moderate recommendations**
+
+1. Open **Moderation**.
+2. Review resource title, URL, description, category, submitter, and submitted date.
+3. Verify the destination link and free-or-paid details.
+4. Approve, reject, edit, rank, or delete the recommendation.
+5. Confirm the action.
+
+**Organize duplicate recommendations**
+
+1. Open **Organize Recommendations**.
+2. Review recommendations with identical or normalized URLs.
+3. Select the related recommendation records.
+4. Group them under one approved resource.
+5. Preserve the combined recommendation count.
+
+**Approve referrals**
+
+1. Open the referral review list.
+2. Verify that the referral belongs to a registered user.
+3. Approve or reject the referral.
+4. On approval, allocate the configured reward points and create an internal notification.
+
+**Manage topics and announcements**
+
+1. Open topic requests and approve or reject each request.
+2. Open announcement management.
+3. Enter a title and notice content.
+4. Publish, edit, or archive the announcement.
+
+#### 5.2.15. Customer Support Agent Functions
+
+A Customer Support Agent logs in using a pre-configured staff account.
+
+**Verify a bank transfer**
+
+1. Open **Verify Payments**.
+2. Select a promotion request.
+3. Review the uploaded screenshot and transaction details.
+4. Verify that the evidence is clear and matches the required package fee.
+5. Mark the payment as Verified or Rejected.
+6. Enter a verification note.
+7. Confirm the result.
+
+The system records the staff identity and verification time and notifies the promoter.
+
+**Manage support tickets**
+
+1. Open **Manage Tickets**.
+2. Review the type, subject, user description, and associated promotion, if any.
+3. Update the ticket status or enter a resolution note.
+4. Notify the requester through the internal notification system.
+
+For password-recovery tickets, the agent must verify the requester's identity using the registered email and account records before resetting the password.
+
+#### 5.2.16. System Owner Functions
+
+The System Owner logs in using a pre-configured executive account and opens the owner reports page.
+
+The owner can generate reports for:
+
+- Promotion revenue
+- User growth
+- Platform engagement
+- Top-voted resources
+- Performance during a selected date range
+
+These reports are restricted to the System Owner. Users and other staff roles shall not access or modify owner-only reports.
+
+#### 5.2.17. General Error Handling
+
+If an action fails, the user should:
+
+- Check required fields and file formats.
+- Confirm that the account is logged in with the correct role.
+- Confirm that the resource URL has not already been submitted.
+- Refresh the browser and retry once.
+- Avoid submitting the same vote, promotion, or recommendation repeatedly.
+- Use the Help or Contact page for unresolved account or platform problems.
+
+The system should display clear success, validation, permission, empty, or unavailable-state messages rather than processing an action silently.
 
 
-## Chapter Six: Conclusion and Recommendation 
+## Chapter Six: Conclusion and Recommendation
 ### 6.1. Conclusion 
 
 The Community-Driven-Career-Navigation-Platform project aims to provide a simple, reliable, and user-friendly platform that helps users discover useful websites and online resources based on their personal interests, needs, and preferences. Instead of spending a lot of time searching through different websites, users can easily find relevant and valuable resources in one place.

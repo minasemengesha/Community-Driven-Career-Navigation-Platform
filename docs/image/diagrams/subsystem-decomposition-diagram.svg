@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1540" viewBox="0 0 1900 1540">
+  <defs>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #172554; }
+      .subtitle { font: 16px Arial, sans-serif; fill: #475569; }
+      .layer-title { font: 700 20px Arial, sans-serif; fill: #1e3a8a; }
+      .actor-box { fill: #eff6ff; stroke: #60a5fa; stroke-width: 2; }
+      .actor-text { font: 600 15px Arial, sans-serif; fill: #1e3a8a; }
+      .module { fill: #ffffff; stroke: #64748b; stroke-width: 2; }
+      .module-header { fill: #1e3a8a; }
+      .module-title { font: 700 18px Arial, sans-serif; fill: #ffffff; }
+      .module-text { font: 15px Arial, sans-serif; fill: #334155; }
+      .module-meta { font: 13px Arial, sans-serif; fill: #64748b; }
+      .foundation { fill: #e0f2fe; stroke: #0284c7; stroke-width: 2; }
+      .foundation-title { font: 700 18px Arial, sans-serif; fill: #075985; }
+      .foundation-text { font: 14px Arial, sans-serif; fill: #0c4a6e; }
+      .boundary { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 9 7; }
+      .connection { stroke: #94a3b8; stroke-width: 2; fill: none; }
+      .legend { font: 14px Arial, sans-serif; fill: #475569; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect width="1900" height="1540" fill="#f8fafc"/>
+  <text x="950" y="52" text-anchor="middle" class="title">RightGuide Subsystem Decomposition Diagram</text>
+  <text x="950" y="82" text-anchor="middle" class="subtitle">Functional modules, primary users, use cases, and shared data foundation</text>
+
+  <text x="950" y="128" text-anchor="middle" class="layer-title">SYSTEM ACTORS</text>
+  <g>
+    <rect x="60" y="145" width="275" height="54" rx="12" class="actor-box"/>
+    <text x="197" y="178" text-anchor="middle" class="actor-text">Guest</text>
+    <rect x="355" y="145" width="275" height="54" rx="12" class="actor-box"/>
+    <text x="492" y="178" text-anchor="middle" class="actor-text">Registered User / Creator</text>
+    <rect x="650" y="145" width="275" height="54" rx="12" class="actor-box"/>
+    <text x="787" y="178" text-anchor="middle" class="actor-text">Promoter</text>
+    <rect x="945" y="145" width="275" height="54" rx="12" class="actor-box"/>
+    <text x="1082" y="178" text-anchor="middle" class="actor-text">Customer Support Agent</text>
+    <rect x="1240" y="145" width="275" height="54" rx="12" class="actor-box"/>
+    <text x="1377" y="178" text-anchor="middle" class="actor-text">Administrator</text>
+    <rect x="1535" y="145" width="305" height="54" rx="12" class="actor-box"/>
+    <text x="1687" y="178" text-anchor="middle" class="actor-text">System Owner</text>
+  </g>
+
+  <rect x="75" y="220" width="1745" height="78" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="947" y="251" text-anchor="middle" class="layer-title">PRESENTATION LAYER</text>
+  <text x="947" y="278" text-anchor="middle" class="subtitle">Public pages • Authentication forms • Resource directory • Role-specific dashboards • Responsive HTML/CSS/JavaScript</text>
+
+  <rect x="38" y="315" width="1824" height="835" rx="18" class="boundary"/>
+  <text x="950" y="348" text-anchor="middle" class="layer-title">RIGHTGUIDE APPLICATION LAYER — EIGHT SUBSYSTEMS</text>
+
+  <!-- Actor access into the system boundary -->
+  <path class="connection" d="M197,199 L197,220"/>
+  <path class="connection" d="M492,199 L492,220"/>
+  <path class="connection" d="M787,199 L787,220"/>
+  <path class="connection" d="M1082,199 L1082,220"/>
+  <path class="connection" d="M1377,199 L1377,220"/>
+  <path class="connection" d="M1687,199 L1687,220"/>
+
+  <!-- Subsystem 1 -->
+  <g transform="translate(75,365)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">1. User Management</text>
+    <text x="20" y="82" class="module-text">• Register and log in</text>
+    <text x="20" y="108" class="module-text">• Recover password through support</text>
+    <text x="20" y="134" class="module-text">• Manage authenticated sessions and roles</text>
+    <text x="20" y="160" class="module-text">• Create guest token on demand</text>
+    <text x="20" y="198" class="module-meta">Use cases: Register, Login, RecoverPassword,</text>
+    <text x="20" y="220" class="module-meta">GuestAuthentication</text>
+    <text x="20" y="246" class="module-meta">Actors: All roles</text>
+  </g>
+
+  <!-- Subsystem 2 -->
+  <g transform="translate(520,365)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">2. Educational Resource Management</text>
+    <text x="20" y="82" class="module-text">• Browse and search resources</text>
+    <text x="20" y="108" class="module-text">• Filter by language, category, cost, and type</text>
+    <text x="20" y="134" class="module-text">• Request a new learning topic</text>
+    <text x="20" y="160" class="module-text">• Maintain resource catalog and metadata</text>
+    <text x="20" y="198" class="module-meta">Use cases: Browse, SearchResource,</text>
+    <text x="20" y="220" class="module-meta">RequestTitle, ManageContent</text>
+    <text x="20" y="246" class="module-meta">Actors: Guest, Registered User, Administrator</text>
+  </g>
+
+  <!-- Subsystem 3 -->
+  <g transform="translate(965,365)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">3. Recommendation and Voting</text>
+    <text x="20" y="82" class="module-text">• Submit recommendations</text>
+    <text x="20" y="108" class="module-text">• Enforce one vote per user or guest token</text>
+    <text x="20" y="134" class="module-text">• Detect and group duplicate URLs</text>
+    <text x="20" y="160" class="module-text">• Rank resources using community votes</text>
+    <text x="20" y="198" class="module-meta">Use cases: Recommend, Vote,</text>
+    <text x="20" y="220" class="module-meta">OrganizeRecommendations</text>
+    <text x="20" y="246" class="module-meta">Actors: Guest, Registered User, Administrator</text>
+  </g>
+
+  <!-- Subsystem 4 -->
+  <g transform="translate(1410,365)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">4. Promotion and Payment</text>
+    <text x="20" y="82" class="module-text">• Create and track promotion requests</text>
+    <text x="20" y="108" class="module-text">• Upload bank-transfer proof or redeem points</text>
+    <text x="20" y="134" class="module-text">• Verify payments and manage placements</text>
+    <text x="20" y="160" class="module-text">• Record complaints and promotion status</text>
+    <text x="20" y="198" class="module-meta">Use cases: Promote, TrackPromotion,</text>
+    <text x="20" y="220" class="module-meta">VerifyPayment, PlacePromotion</text>
+    <text x="20" y="246" class="module-meta">Actors: Promoter, Support Agent, Administrator</text>
+  </g>
+
+  <!-- Subsystem 5 -->
+  <g transform="translate(75,665)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">5. Content and Administration</text>
+    <text x="20" y="82" class="module-text">• Moderate and approve resources</text>
+    <text x="20" y="108" class="module-text">• Review referrals and topic requests</text>
+    <text x="20" y="134" class="module-text">• Publish and manage announcements</text>
+    <text x="20" y="160" class="module-text">• Manage featured placements and content</text>
+    <text x="20" y="198" class="module-meta">Use cases: ManageContent, Announcement,</text>
+    <text x="20" y="220" class="module-meta">ManageTopicRequests, ApproveReferral</text>
+    <text x="20" y="246" class="module-meta">Actors: Administrator, System Owner</text>
+  </g>
+
+  <!-- Subsystem 6 -->
+  <g transform="translate(520,665)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">6. Notification and Communication</text>
+    <text x="20" y="82" class="module-text">• Send internal dashboard notifications</text>
+    <text x="20" y="108" class="module-text">• Submit and resolve support tickets</text>
+    <text x="20" y="134" class="module-text">• Communicate status and verification results</text>
+    <text x="20" y="160" class="module-text">• Keep support asynchronous (no live chat)</text>
+    <text x="20" y="198" class="module-meta">Use cases: Notify, SubmitTicket,</text>
+    <text x="20" y="220" class="module-meta">ManageTickets</text>
+    <text x="20" y="246" class="module-meta">Actors: Users, Promoter, Support Agent, Admin</text>
+  </g>
+
+  <!-- Subsystem 7 -->
+  <g transform="translate(965,665)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">7. Reporting and Reward Management</text>
+    <text x="20" y="82" class="module-text">• Allocate and track contributor points</text>
+    <text x="20" y="108" class="module-text">• Apply 20-point promotion eligibility</text>
+    <text x="20" y="134" class="module-text">• Report revenue, growth, and engagement</text>
+    <text x="20" y="160" class="module-text">• Show top-voted learning resources</text>
+    <text x="20" y="198" class="module-meta">Use cases: ManagePoints, Report</text>
+    <text x="20" y="220" class="module-meta">Actors: Registered User, Administrator, Owner</text>
+  </g>
+
+  <!-- Subsystem 8 -->
+  <g transform="translate(1410,665)">
+    <rect width="410" height="265" rx="12" class="module"/>
+    <path d="M0,12 Q0,0 12,0 H398 Q410,0 410,12 V50 H0 Z" class="module-header"/>
+    <text x="18" y="32" class="module-title">8. Static Information and Public Access</text>
+    <text x="20" y="82" class="module-text">• Display About, Help, Contact, and policies</text>
+    <text x="20" y="108" class="module-text">• Provide public announcements</text>
+    <text x="20" y="134" class="module-text">• Allow resource browsing without login</text>
+    <text x="20" y="160" class="module-text">• Provide links to register and sign in</text>
+    <text x="20" y="198" class="module-meta">Use cases: ViewStaticPages, Browse,</text>
+    <text x="20" y="220" class="module-meta">GuestAuthentication</text>
+    <text x="20" y="246" class="module-meta">Actors: Guest, Administrator</text>
+  </g>
+
+  <!-- Integration and shared data layers -->
+  <path d="M280,930 L280,965 L1620,965 L1620,930" class="connection" marker-end="url(#arrow)"/>
+  <path d="M725,930 L725,965" class="connection"/>
+  <path d="M1170,930 L1170,965" class="connection"/>
+  <path d="M1620,930 L1620,965" class="connection"/>
+  <text x="950" y="955" text-anchor="middle" class="legend">Subsystems exchange validated requests and workflow events</text>
+
+  <rect x="75" y="985" width="1745" height="145" rx="14" class="foundation"/>
+  <text x="947" y="1020" text-anchor="middle" class="foundation-title">SHARED DATA LAYER — MySQL RELATIONAL DATABASE</text>
+  <text x="947" y="1055" text-anchor="middle" class="foundation-text">
+    Users &amp; roles • Guest identifiers • Resources, categories &amp; topics • Recommendations &amp; votes • Points &amp; redemptions
+  </text>
+  <text x="947" y="1085" text-anchor="middle" class="foundation-text">
+    Promotions, evidence &amp; verifications • Notifications &amp; announcements • Topic requests • Support records
+  </text>
+  <text x="947" y="1112" text-anchor="middle" class="foundation-text">
+    Referential integrity, access permissions, and audit records support consistent workflows across all subsystems
+  </text>
+
+  <text x="950" y="1210" text-anchor="middle" class="legend">
+    Each subsystem has a focused responsibility and collaborates with the others through shared workflows and database records.
+  </text>
+  <text x="950" y="1240" text-anchor="middle" class="legend">
+    This decomposition reflects the requirements, business rules, role definitions, and endpoint/data designs in this document.
+  </text>
+</svg>

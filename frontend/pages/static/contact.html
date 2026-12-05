@@ -9,17 +9,22 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
 </head>
 <body>
-    <header class="rg-navbar">
-        <a href="../../index.html" class="rg-brand">RightGuide</a>
-        <nav aria-label="Main navigation">
-            <ul class="rg-nav-links">
-                <li><a href="../../index.html" class="rg-nav-link">Home</a></li>
-                <li><a href="#contact-options" class="rg-nav-link">Contact options</a></li>
-                <li><a href="help.html" class="rg-nav-link">Help</a></li>
-                <li><a href="support.html" class="rg-nav-link">Promoter support</a></li>
-            </ul>
+    <header class="rg-navbar site-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../promotions/promotion-choose.html">Promotions</a>
+            <a href="../../index.html#featured">Featured channels</a>
+            <a href="about.html">About Us</a>
         </nav>
-        <a href="../../index.html" class="rg-btn rg-btn-secondary">Back</a>
+        <div class="header-actions">
+            <a class="login-link" href="../auth/login.html">Log in</a>
+            <a class="join-link" href="../auth/register.html">Sign up</a>
+        </div>
     </header>
 
     <div class="rg-page-shell">
@@ -55,7 +60,7 @@
                     For promotion requests, payment evidence, manual verification, or promotion status,
                     contact the Customer Support Agent through the dedicated promoter support page.
                 </p>
-                <a href="support.html" class="rg-btn rg-btn-primary" style="margin-top: var(--space-3);">Go to promoter support</a>
+                <a href="promoter-support.html" class="rg-btn rg-btn-primary" style="margin-top: var(--space-3);">Go to promoter support</a>
                 <div class="rg-alert rg-alert--warning" style="margin-top: var(--space-3);">
                     Do not send passwords, one-time verification codes, full bank or card numbers, or online banking credentials in a message.
                 </div>

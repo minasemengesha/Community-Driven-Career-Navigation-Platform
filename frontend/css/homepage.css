@@ -17,19 +17,6 @@
             outline-offset: 3px;
         }
 
-        .site-header {
-            width: min(100% - 48px, 1240px);
-            height: 82px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-        .header-start, .header-actions, .brand, .desktop-nav {
-            display: flex;
-            align-items: center;
-        }
         .header-start { gap: 16px; margin-left: 54px; }
         .menu-toggle {
             position: fixed;
@@ -49,23 +36,8 @@
             cursor: pointer;
         }
         .menu-toggle span { display: block; width: 19px; height: 2px; border-radius: 2px; background: var(--ink); }
-        .brand { gap: 10px; text-decoration: none; font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
-        .brand-mark {
-            width: 35px;
-            height: 35px;
-            display: grid;
-            place-items: center;
-            color: #fff;
-            background: linear-gradient(145deg, #5c76f3, #785ae5);
-            border-radius: 12px;
-            font-size: 18px;
-            font-weight: 800;
-        }
-        .desktop-nav { gap: 28px; margin-left: auto; margin-right: 32px; }
-        .desktop-nav a { color: #68748a; text-decoration: none; font-size: 13px; font-weight: 650; }
-        .desktop-nav a:hover, .footer-links a:hover { color: var(--blue); }
-        .header-actions { gap: 11px; }
-        .header-actions a, .hero-actions a {
+        .footer-links a:hover { color: var(--blue); }
+        .hero-actions a {
             min-height: 42px;
             padding: 0 17px;
             display: inline-flex;
@@ -76,10 +48,6 @@
             font-size: 13px;
             font-weight: 700;
         }
-        .login-link { color: #4b5870; }
-        .join-link { color: #fff; background: var(--ink); }
-        .join-link:hover { background: #2a3956; }
-
         .menu-backdrop {
             position: fixed;
             inset: 0;
@@ -319,20 +287,14 @@
             .recommendation-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .recommendation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .search-box { grid-column: 1 / -1; }
-            .desktop-nav { gap: 17px; margin-right: 15px; }
             .spotlight-grid { grid-template-columns: 1fr; }
             .spotlight-card { min-height: 90px; }
         }
         @media (max-width: 640px) {
-            .site-header { width: min(100% - 30px, 1240px); height: 70px; }
+            .site-header { width: 100%; height: 70px; }
             .header-start { gap: 10px; margin-left: 48px; }
             .menu-toggle { top: 16px; left: 16px; width: 42px; height: 42px; }
             .menu-drawer { padding: 20px; }
-            .brand { font-size: 17px; }
-            .brand-mark { width: 32px; height: 32px; }
-            .desktop-nav { display: none; }
-            .header-actions { gap: 3px; }
-            .header-actions a { min-height: 36px; padding: 0 10px; font-size: 11px; }
             .page-wrap { width: min(100% - 30px, 1160px); }
             .hero { min-height: 0; padding: 35px 25px 30px; grid-template-columns: 1fr; border-radius: 22px; }
             .hero h1 { max-width: 500px; font-size: clamp(36px, 10vw, 48px); letter-spacing: -1.9px; }
@@ -349,6 +311,9 @@
             .form-wide { grid-column: auto; }
             .spotlight-section { margin: 25px 0 35px; padding: 18px; }
             .site-footer { align-items: flex-start; flex-direction: column; }
+        }
+        @media (max-width: 767px) {
+            .desktop-nav { display: none; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
