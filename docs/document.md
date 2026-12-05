@@ -851,7 +851,18 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 3. Third Normal Form (3NF): The table must satisfy 2NF, and non-key attributes must not depend on other non-key attributes. This eliminates transitive dependencies and improves the overall organization of the database.
 
-##### 1. Role Table
+## 1. User Table
+
+| User_ID (PK) | Full_Name | Email | Password_Hash | Account_Status | Created_At |
+|---|---|---|---|---|---|
+
+**1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
+
+**2NF:** The table satisfies 2NF because it is already in 1NF, and all non-key attributes depend on the whole primary key, not just part of it.
+
+**3NF:** The table satisfies 3NF because it is already in 2NF, and there are no transitive dependencies between non-key attributes.
+
+##### 2. Role Table
 
 | Role_ID (PK) | Role_Name | Description |
 |---|---|---|
@@ -1637,6 +1648,290 @@ A test case is considered complete only when the actual result matches the expec
 
 ### 5.2. User Manual Preparation
 
+This user manual explains how to use the main functions of RightGuide. The instructions assume that the system is available through a supported web browser and that the logged-in account has the required role.
+
+#### 5.2.1. System Access and Supported Pages
+
+Open the project's homepage or hosted website address in Google Chrome, Mozilla Firefox, or Microsoft Edge. The homepage provides the main resource directory, language filters, search box, recommendations, announcements, and links to account and information pages.
+
+The main public pages are:
+
+- **Homepage:** Browse programming learning resources.
+- **Promotions:** View promotion packages and submit a promotion.
+- **About:** Read information about the purpose of RightGuide.
+- **Help:** View frequently asked questions and general guidance.
+- **Contact:** Submit a general inquiry or find support options.
+- **Terms and Conditions:** Review the rules for using the platform.
+- **Privacy Policy:** Review how account and uploaded information is handled.
+- **Register:** Create a Registered User / Content Creator or Promoter account.
+- **Log in:** Sign in to an account.
+- **Recover Password:** Start a manual password-recovery process.
+
+Guest users may browse, search, and view public resources without login. A guest token is created only when the guest performs a token-based action, such as voting or recommending a resource.
+
+#### 5.2.2. Registering an Account
+
+1. Open **Sign up** or **Register** from the homepage.
+2. Enter the full name and choose a unique username.
+3. Enter a valid email address.
+4. Enter a strong password and confirm it.
+5. Select the intended public role: Registered User / Content Creator or Promoter.
+6. Submit the form.
+7. Sign in using the registered email or username and password.
+
+Customer Support Agents, Administrators, and the System Owner use pre-configured staff accounts. These roles cannot be selected through public registration.
+
+#### 5.2.3. Logging in and Recovering a Password
+
+**To log in**
+
+1. Open **Log in**.
+2. Enter the registered email or username.
+3. Enter the password.
+4. Select **Log in**.
+5. The system redirects the account to the dashboard associated with the assigned role.
+
+**To recover a password**
+
+1. Open **Recover Password**.
+2. Enter the registered email address and required account information.
+3. Submit the password-recovery request.
+4. A Customer Support Agent verifies the request manually.
+5. The support agent resets the password after confirming the user's identity.
+6. The user receives an internal notification when the manual reset is completed.
+
+For security, the system does not display account-sensitive information or send passwords through public messages.
+
+#### 5.2.4. Browsing and Searching for Learning Resources
+
+1. Open the homepage.
+2. Select the desired programming language or choose all languages.
+3. Choose **YouTube channel** or **Website**, if resource format filtering is available.
+4. Enter a keyword or URL in the search field.
+5. Review the returned title, description, source type, cost label, certificate information, and community vote count.
+6. Open the resource by following its external link.
+
+Resources shall be clearly identified as free or paid. Only approved resources appear in normal public search results.
+
+#### 5.2.5. Voting for a Resource
+
+1. Find an approved learning resource.
+2. Select **Vote**.
+3. Confirm the action if prompted.
+4. The vote count is updated.
+
+A registered user or guest token may vote only once on each resource. Voting again does not increase the vote count. Anonymous users receive a guest token only after a voting or recommendation action is initiated.
+
+#### 5.2.6. Recommending a Resource
+
+1. Open **Recommend a New Channel** or **Add a Recommendation**.
+2. Enter the resource name.
+3. Enter the complete website or YouTube URL.
+4. Select the programming language.
+5. Enter an optional short description explaining the educational value of the resource.
+6. Submit the recommendation.
+
+The system checks the URL for an existing match:
+
+- If the URL already exists, the user shall vote on the existing resource instead of creating a duplicate.
+- If the URL is new, the recommendation enters an Administrator moderation queue.
+- A guest recommendation does not earn reward points.
+- A registered creator recommendation earns points only after an Administrator approves it.
+
+Before approval, the Administrator checks whether the link works, the content is educational and relevant, the free-or-paid label is correct, and the URL is not a duplicate.
+
+#### 5.2.7. Requesting a New Language or Topic
+
+1. Open **Add New Title** or **Request Language/Topic**.
+2. Enter the requested language or learning topic name.
+3. Add a brief description of why the topic should be added.
+4. Submit the request.
+5. An Administrator reviews the request and changes its status.
+
+Users receive an internal notification when the status changes.
+
+#### 5.2.8. Referring Users and Earning Points
+
+1. Open the referral page or Registered User / Creator dashboard.
+2. Enter the email address or account information of the person being referred.
+3. Submit the referral.
+4. Wait for Administrator verification.
+
+Only referrals associated with registered users are eligible for rewards. Guest referrals do not earn points. When approved, the account receives the configured point value and an internal notification.
+
+A user with at least 20 contributor points can qualify for a points-based free promotional placement. The current balance and transaction history can be viewed from the user or creator dashboard.
+
+#### 5.2.9. Requesting a Promotion
+
+**Before submitting**
+
+1. Open **Promotions**.
+2. Review the available placement type, size, duration, package fee, and bank account details.
+3. Decide whether to pay by bank transfer or use at least 20 earned points.
+
+**For a bank-transfer promotion**
+
+1. Open **Submit Promotion**.
+2. Select the resource to promote.
+3. Select the promotion package.
+4. Make the transfer using the displayed account name and account number.
+5. Upload a clear JPG, PNG, or WebP screenshot of the bank-transfer proof.
+6. Submit the request.
+7. Open **My Promotions** to follow the verification status.
+
+The maximum accepted file size shall follow the system's configured upload limit. Incorrect file formats and incomplete requests are rejected.
+
+A Customer Support Agent manually reviews the uploaded evidence. The promoter is notified through the internal notification system after approval or rejection.
+
+**For a point-based promotion**
+
+1. Open the promotion redemption form.
+2. Select the resource and promotion package.
+3. Confirm that the account balance is at least 20 points.
+4. Submit the redemption.
+
+The system records the redeemed points, deducts the correct balance, creates the promotion request, and sends an internal notification.
+
+#### 5.2.10. Tracking Promotion Status
+
+Promoters can open **My Promotions** to view:
+
+- Requested placement and package
+- Submitted payment or redeemed-point method
+- Payment verification status
+- Promotion approval status
+- Promotion placement location
+- Start date and end date
+- Relevant feedback or verification note
+
+The platform shall display clear values such as **Pending**, **Approved**, **Rejected**, or **Unsuccessful** consistently.
+
+#### 5.2.11. Submitting a Support Request
+
+1. Open **Contact**, **Help**, or **Promoter Support**.
+2. Sign in if a logged-in account is required for the support function.
+3. Select the inquiry or ticket type.
+4. Enter a subject and concise description.
+5. Add a promotion request ID if the inquiry concerns a promotion.
+6. Submit the ticket.
+
+Do not include passwords, full bank or card numbers, one-time codes, or other unnecessary sensitive information.
+
+Customer Support Agents review the ticket and send an updated status or resolution through the platform's internal notification system.
+
+#### 5.2.12. Using the Registered User / Creator Dashboard
+
+The Registered User / Creator dashboard provides:
+
+- The current contributor-point balance
+- Point transaction history
+- Submitted resource recommendations
+- Referral status
+- Topic requests
+- Promotion status
+- Support tickets
+- Internal notifications
+
+Use the dashboard actions to submit recommendations, referrals, topic requests, and support tickets. The account shall not perform Administrator, Customer Support, or System Owner operations.
+
+#### 5.2.13. Using the Promoter Dashboard
+
+The Promoter dashboard allows an authorized promoter to:
+
+- View available promotion requirements and packages
+- Create paid or point-based promotion requests
+- Upload payment evidence
+- Track promotion status
+- Submit promotion or payment complaints
+- Receive internal payment and placement notifications
+
+Payment evidence shall be uploaded only by the promoter who owns the request.
+
+#### 5.2.14. Administrator Functions
+
+An Administrator logs in through the regular login page using a pre-configured account.
+
+**Moderate recommendations**
+
+1. Open **Moderation**.
+2. Review resource title, URL, description, category, submitter, and submitted date.
+3. Verify the destination link and free-or-paid details.
+4. Approve, reject, edit, rank, or delete the recommendation.
+5. Confirm the action.
+
+**Organize duplicate recommendations**
+
+1. Open **Organize Recommendations**.
+2. Review recommendations with identical or normalized URLs.
+3. Select the related recommendation records.
+4. Group them under one approved resource.
+5. Preserve the combined recommendation count.
+
+**Approve referrals**
+
+1. Open the referral review list.
+2. Verify that the referral belongs to a registered user.
+3. Approve or reject the referral.
+4. On approval, allocate the configured reward points and create an internal notification.
+
+**Manage topics and announcements**
+
+1. Open topic requests and approve or reject each request.
+2. Open announcement management.
+3. Enter a title and notice content.
+4. Publish, edit, or archive the announcement.
+
+#### 5.2.15. Customer Support Agent Functions
+
+A Customer Support Agent logs in using a pre-configured staff account.
+
+**Verify a bank transfer**
+
+1. Open **Verify Payments**.
+2. Select a promotion request.
+3. Review the uploaded screenshot and transaction details.
+4. Verify that the evidence is clear and matches the required package fee.
+5. Mark the payment as Verified or Rejected.
+6. Enter a verification note.
+7. Confirm the result.
+
+The system records the staff identity and verification time and notifies the promoter.
+
+**Manage support tickets**
+
+1. Open **Manage Tickets**.
+2. Review the type, subject, user description, and associated promotion, if any.
+3. Update the ticket status or enter a resolution note.
+4. Notify the requester through the internal notification system.
+
+For password-recovery tickets, the agent must verify the requester's identity using the registered email and account records before resetting the password.
+
+#### 5.2.16. System Owner Functions
+
+The System Owner logs in using a pre-configured executive account and opens the owner reports page.
+
+The owner can generate reports for:
+
+- Promotion revenue
+- User growth
+- Platform engagement
+- Top-voted resources
+- Performance during a selected date range
+
+These reports are restricted to the System Owner. Users and other staff roles shall not access or modify owner-only reports.
+
+#### 5.2.17. General Error Handling
+
+If an action fails, the user should:
+
+- Check required fields and file formats.
+- Confirm that the account is logged in with the correct role.
+- Confirm that the resource URL has not already been submitted.
+- Refresh the browser and retry once.
+- Avoid submitting the same vote, promotion, or recommendation repeatedly.
+- Use the Help or Contact page for unresolved account or platform problems.
+
+The system should display clear success, validation, permission, empty, or unavailable-state messages rather than processing an action silently.
 
 
 ## Chapter Six: Conclusion and Recommendation
