@@ -7,79 +7,103 @@ First and foremost, we give thanks to God for granting us the strength, patience
 
 ## Table of Contents
 
-Acknowledgement
-Executive Summary
-Chapter One: Introduction
-  1.1 Understanding the Problem Background and Knowing the Exact Problem
-    1.1.1. Background of the Problem
-    1.1.2. The Real Environment
-    1.1.3. Root Causes of the Problem
-    1.1.4. Impact on Target Users
-    1.1.5. The Exact Problem
-  1.2. Objectives of the project
-    1.2.1. General objective
-    1.2.2. Specific objectives
-  1.3. Methodologies
-    1.3.1. Requirement Elicitation Methodology
-    1.3.2. Requirement analysis and Modeling
-    1.3.3. Software Process Model and Management Strategy
-  1.4. Scope and Limitation of the Project
-    1.4.1. Project Scope
-    1.4.2. Limitation
-  1.5. Domain Vocabulary and Glossary
-  1.6. Development Tools
-  1.7. Team Organization
-  1.8. Project Cost and Resource Estimation
-Chapter Two: Requirement Analysis and Specifications
-  2.1. Description of the Current System
-  2.2. Proposed System
-    2.2.1. Overview
-    2.2.2. Business Rule
-    2.2.3. Functional Requirements
-    2.2.4. Non-Functional Requirements
-    2.2.5. Actor and Use case Identification
-    2.2.6. System Model
-      2.2.6.1. Use case Model
-      2.2.6.2. Activity Diagrams
-      2.2.6.3. Class Diagram
-Chapter Three: Database Design
-  3.1 Conceptual Database Design of The new System
-    3.1.1 Entities identification and Description
-    3.1.2 Attributes Identification and Description
-    3.1.3 Relationship Identification and Description
-    3.1.4. ER Diagram
-  3.2. Logical Database Design of the New System
-    3.2.1. Mapping With Normalization
-    3.2.2. Relational Schema with Referential Integrity
-Chapter Four: System Design
-  4.1. Introduction
-  4.2. Software Architecture
-    4.2.1. Subsystem Decomposition
-    4.2.2. Component Diagram
-  4.3. Design, Engineering, and Execution Standards
-    4.3.1. Visual Design Tokens and UI Components
-    4.3.2. Page Structure and Layout Conventions
-    4.3.3. Language, Terminology, and Label Standards
-    4.3.4. Shared Data Schema, Naming Conventions, and Access Permissions
-    4.3.5. Delivery Sequence, MVP Scope, and Quality Assurance Rules
-  4.4. Backend Route / Endpoint & Folder Map
-    4.4.1. Project Folder Map
-    4.4.2. Endpoint Design Conventions
-    4.4.3. Backend Endpoint Specification Table
-    4.4.4. Path Resolution & Deployment Notes
-  4.5. Security & Input Validation Rules
-    4.5.1. Input & File Upload Validation
-    4.5.2. Authentication, Session & Role Enforcement
-    4.5.3. Database & Output Protection
-    4.5.4. Data Privacy & Auditability
-  4.6. Traceability Matrix
-    4.6.1. Role-Based Access Matrix
-Chapter Five: Implementation and Testing
-  5.1. Test Procedure
-  5.2. User Manual Preparation
-Chapter Six: Conclusion and Recommendation
-  6.1. Conclusion
-  6.2. Recommendation
+| Section | Line range |
+| --- | --- |
+| Acknowledgement | 4–7 |
+| Executive Summary | 108–112 |
+| Chapter One: Introduction | 113–326 |
+| &emsp;1.1 Understanding the Problem Background and Knowing the Exact Problem | 114–141 |
+| &emsp;&emsp;1.1.1. Background of the Problem | 115–118 |
+| &emsp;&emsp;1.1.2. The Real Environment | 119–122 |
+| &emsp;&emsp;1.1.3. Root Causes of the Problem | 123–130 |
+| &emsp;&emsp;1.1.4. Impact on Target Users | 131–137 |
+| &emsp;&emsp;1.1.5. The Exact Problem | 138–141 |
+| &emsp;1.2. Objectives of the project | 142–156 |
+| &emsp;&emsp;1.2.1. General objective | 143–146 |
+| &emsp;&emsp;1.2.2. Specific objectives | 147–156 |
+| &emsp;1.3. Methodologies | 157–206 |
+| &emsp;&emsp;1.3.1. Requirement Elicitation Methodology | 158–165 |
+| &emsp;&emsp;1.3.2. Requirement analysis and Modeling | 166–185 |
+| &emsp;&emsp;1.3.3. Software Process Model and Management Strategy | 186–206 |
+| &emsp;1.4. Scope and Limitation of the Project | 207–229 |
+| &emsp;&emsp;1.4.1. Project Scope | 208–220 |
+| &emsp;&emsp;1.4.2. Limitation | 221–229 |
+| &emsp;1.5. Domain Vocabulary and Glossary | 230–286 |
+| &emsp;1.6. Development Tools | 287–297 |
+| &emsp;1.7. Team Organization | 298–307 |
+| &emsp;1.8. Project Cost and Resource Estimation | 308–326 |
+| Chapter Two: Requirement Analysis and Specifications | 327–523 |
+| &emsp;2.1. Description of the Current System | 328–331 |
+| &emsp;2.2. Proposed System | 332–523 |
+| &emsp;&emsp;2.2.1. Overview | 333–336 |
+| &emsp;&emsp;2.2.2. Business Rule | 337–383 |
+| &emsp;&emsp;2.2.3. Functional Requirements | 384–435 |
+| &emsp;&emsp;2.2.4. Non-Functional Requirements | 436–456 |
+| &emsp;&emsp;2.2.5. Actor and Use case Identification | 457–496 |
+| &emsp;&emsp;2.2.6. System Model | 497–523 |
+| &emsp;&emsp;&emsp;2.2.6.1. Use case Model | 498–501 |
+| &emsp;&emsp;&emsp;2.2.6.2. Activity Diagrams | 502–518 |
+| &emsp;&emsp;&emsp;2.2.6.3. Class Diagram | 519–523 |
+| Chapter Three: Database Design | 524–1090 |
+| &emsp;3.1 Conceptual Database Design of The new System | 525–863 |
+| &emsp;&emsp;3.1.1 Entities identification and Description | 526–580 |
+| &emsp;&emsp;3.1.2 Attributes Identification and Description | 581–808 |
+| &emsp;&emsp;3.1.3 Relationship Identification and Description | 809–859 |
+| &emsp;&emsp;3.1.4. ER Diagram | 860–863 |
+| &emsp;3.2. Logical Database Design of the New System | 864–1090 |
+| &emsp;&emsp;3.2.1 Mapping With Normalization | 865–1085 |
+| &emsp;&emsp;3.2.2. Relational Schema with Referential Integrity | 1086–1090 |
+| Chapter Four: System Design | 1091–1584 |
+| &emsp;4.1. Introduction | 1092–1100 |
+| &emsp;4.2. Software Architecture | 1101–1244 |
+| &emsp;&emsp;4.2.1. Subsystem Decomposition | 1117–1224 |
+| &emsp;&emsp;4.2.2. Component Diagram | 1225–1244 |
+| &emsp;4.3. Design, Engineering, and Execution Standards | 1245–1349 |
+| &emsp;&emsp;4.3.1. Visual Design Tokens and UI Components | 1246–1260 |
+| &emsp;&emsp;4.3.2. Page Structure and Layout Conventions | 1261–1288 |
+| &emsp;&emsp;4.3.3. Language, Terminology, and Label Standards | 1289–1310 |
+| &emsp;&emsp;4.3.4. Shared Data Schema, Naming Conventions, and Access Permissions | 1311–1329 |
+| &emsp;&emsp;4.3.5. Delivery Sequence, MVP Scope, and Quality Assurance Rules | 1330–1349 |
+| &emsp;4.4. Backend Route / Endpoint & Folder Map | 1350–1524 |
+| &emsp;&emsp;4.4.1. Project Folder Map | 1351–1429 |
+| &emsp;&emsp;4.4.2. Endpoint Design Conventions | 1430–1471 |
+| &emsp;&emsp;4.4.3. Backend Endpoint Specification Table | 1472–1507 |
+| &emsp;&emsp;4.4.4. Path Resolution & Deployment Notes | 1508–1524 |
+| &emsp;4.5. Security & Input Validation Rules | 1525–1552 |
+| &emsp;&emsp;4.5.1. Input & File Upload Validation | 1529–1534 |
+| &emsp;&emsp;4.5.2. Authentication, Session & Role Enforcement | 1535–1540 |
+| &emsp;&emsp;4.5.3. Database & Output Protection | 1541–1546 |
+| &emsp;&emsp;4.5.4. Data Privacy & Auditability | 1547–1552 |
+| &emsp;4.6. Traceability Matrix | 1553–1584 |
+| &emsp;&emsp;4.6.1. Role-Based Access Matrix | 1554–1584 |
+| Chapter Five: Implementation and Testing | 1585–1978 |
+| &emsp;5.1. Test Procedure | 1586–1690 |
+| &emsp;&emsp;5.1.1. Test Environment | 1590–1606 |
+| &emsp;&emsp;5.1.2. Testing Types | 1607–1628 |
+| &emsp;&emsp;5.1.3. Test Procedure | 1629–1643 |
+| &emsp;&emsp;5.1.4. Core Test Cases | 1644–1678 |
+| &emsp;&emsp;5.1.5. Test Acceptance Criteria | 1679–1690 |
+| &emsp;5.2. User Manual Preparation | 1691–1978 |
+| &emsp;&emsp;5.2.1. System Access and Supported Pages | 1695–1713 |
+| &emsp;&emsp;5.2.2. Registering an Account | 1714–1725 |
+| &emsp;&emsp;5.2.3. Logging in and Recovering a Password | 1726–1746 |
+| &emsp;&emsp;5.2.4. Browsing and Searching for Learning Resources | 1747–1757 |
+| &emsp;&emsp;5.2.5. Voting for a Resource | 1758–1766 |
+| &emsp;&emsp;5.2.6. Recommending a Resource | 1767–1784 |
+| &emsp;&emsp;5.2.7. Requesting a New Language or Topic | 1785–1794 |
+| &emsp;&emsp;5.2.8. Referring Users and Earning Points | 1795–1805 |
+| &emsp;&emsp;5.2.9. Requesting a Promotion | 1806–1836 |
+| &emsp;&emsp;5.2.10. Tracking Promotion Status | 1837–1850 |
+| &emsp;&emsp;5.2.11. Submitting a Support Request | 1851–1863 |
+| &emsp;&emsp;5.2.12. Using the Registered User / Creator Dashboard | 1864–1878 |
+| &emsp;&emsp;5.2.13. Using the Promoter Dashboard | 1879–1891 |
+| &emsp;&emsp;5.2.14. Administrator Functions | 1892–1925 |
+| &emsp;&emsp;5.2.15. Customer Support Agent Functions | 1926–1950 |
+| &emsp;&emsp;5.2.16. System Owner Functions | 1951–1964 |
+| &emsp;&emsp;5.2.17. General Error Handling | 1965–1978 |
+| Chapter Six: Conclusion and Recommendation | 1979–2000 |
+| &emsp;6.1. Conclusion | 1980–1986 |
+| &emsp;6.2. Recommendation | 1987–2000 |
 
 ## Executive Summary
 
@@ -279,8 +303,7 @@ To maintain technical quality and deliver a complete working system within our a
 - Honelign Tekele  - Frontend Development & UI Testing
 - Merihun Meshesha - Integration, Deployment & System Testing
 - Bamlak Tadesse   - System Design & Design Modeling
-###### Note: 
-  Requirement Gathering, Analyis and Aanlyis Modeling is all members task, we don't perform solely.
+Note: Requirement Gathering, Analyis and Aanlyis Modeling is all members task, we don't perform solely.
 
 ### 1.8. Project Cost and Resource Estimation
 
@@ -474,7 +497,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 #### 2.2.6. System Model
 ##### 2.2.6.1. Use case Model
 
-![Use Case](image/diagrams/use-case.png)
+![Use Case](image/diagrams/use-case.pdf)
 
 ##### 2.2.6.2. Activity Diagrams
 ###### Activity Diagrams for use case Promote, Verify Payment and Manage Points
@@ -495,7 +518,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 
 ##### 2.2.6.3. Class Diagram
 
-![Class Diagram](image/diagrams/class-diagram.png)
+![Class Diagram](image/diagrams/class-diagram.jpg)
 
 
 ## Chapter Three: Database Design
@@ -836,7 +859,7 @@ Stores announcements created by authorized administrators and displayed on the p
 
 #### 3.1.4. ER Diagram
 
-![ER Diagram](image/diagrams/ER-Diagram.svg)
+![ER Diagram](image/diagrams/ER-Diagram.pdf)
 
 ### 3.2. Logical Database Design of the New System 
 #### 3.2.1 Mapping With Normalization 
@@ -1062,7 +1085,7 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 #### 3.2.2. Relational Schema with Referential Integrity
  
-![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.svg)
+![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.jpg)
 
 
 ## Chapter Four: System Design
@@ -1197,7 +1220,7 @@ B. Subsystem Decomposition Diagram
 
 ##### B. Subsystem Decomposition Diagram
 
-![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.svg)
+![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.jpg)
 
 #### 4.2.2. Component Diagram
 
@@ -1530,18 +1553,33 @@ Important platform activities, including content moderation, referral-related ac
 ### 4.6. Traceability Matrix
 #### 4.6.1. Role-Based Access Matrix
 
-A Traceability Matrix is a tracking table that connects every system requirement directly to its corresponding UI page, backend PHP endpoint, MySQL table, and test case so nothing is forgotten or left untested during development.
-Example: 
-- Req ID	Feature / Requirement	Use Case / Rule	Frontend Page	Backend Endpoint (PHP)	Database Table(s)	Test ID & Status
-- FR-01	Browse & filter career resources	UC-01, BR-01	index.html	/backend/actions/fetch_resources.php	resources, categories	TC-01 (Planned)
+The access matrix defines the minimum permissions assigned to each system role. Permission is enforced both in the user interface and through server-side authentication and authorization checks.
 
-- Quick Guide for Your Team
-Req ID & Feature: Identifies what we are building (matching 2.3.3 Functional Requirements).
-Use Case / Rule: Points to the exact behavior and validation rules (2.3.2 & 2.3.6.1).
-Frontend Page: Tells UI developers where the screen lives (frontend/...).
-Backend Endpoint (PHP): Tells backend developers which PHP file processes the request (backend/...).
-Database Table(s): Shows which MySQL tables are read or updated (Chapter 3). 
-Test ID & Status: Confirms how and when the feature is verified before final submission (Chapter 5).
+**Legend:** **Full** = Create, view, update, or remove within the permitted scope; **Own** = Limited to records owned by the authenticated user or guest token; **View** = Read-only access; **—** = Not permitted.
+
+| Function or Protected Resource | Unregistered Guest | Registered User / Content Creator | Promoter | Customer Support Agent | Administrator | System Owner |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Browse approved resources and search by keyword or URL | Full | Full | Full | Full | Full | Full |
+| View static pages and public announcements | Full | Full | Full | Full | Full | Full |
+| Vote on a resource, using a guest token when unauthenticated | Own | Own | Own | — | — | — |
+| Submit a resource recommendation | Own | Own | Own | — | — | — |
+| Earn points and submit referrals | — | Own | — | — | — | — |
+| Request a new programming language or learning topic | — | Own | — | — | — | — |
+| View and manage the account dashboard | — | Own | Own | Own | Own | Own |
+| Submit a paid or 20-point promotion request | — | Own | Own | — | — | — |
+| Upload payment evidence for an owned promotion | — | Own | Own | — | — | — |
+| Track promotion status and submit support tickets | — | Own | Own | — | — | — |
+| Receive relevant internal notifications | — | Own | Own | Own | Own | — |
+| Inspect bank-transfer evidence and verify payment status | — | — | — | Full | — | — |
+| View and resolve support tickets | — | — | — | Full | — | — |
+| Moderate, edit, approve, reject, rank, or delete resources | — | — | — | — | Full | — |
+| Approve or reject registered-user referrals | — | — | — | — | Full | — |
+| Organize duplicate URL recommendations | — | — | — | — | Full | — |
+| Manage language/topic requests, announcements, and featured placements | — | — | — | — | Full | — |
+| Generate revenue, engagement, growth, and top-resource reports | — | — | — | — | — | Full |
+| Access unauthorized staff dashboards or role-specific actions | — | — | — | — | — | — |
+
+All guest actions are associated with a temporary `guestToken`; guests cannot earn reward points or receive account-based notifications. Staff accounts shall be pre-configured and shall not be publicly registered. A successful staff login shall grant access only to the functions assigned to that staff role. All role restrictions shall be enforced on the server, so browser-side controls shall not be used as the sole access-control mechanism.
 
 
 ## Chapter Five: Implementation and Testing 
