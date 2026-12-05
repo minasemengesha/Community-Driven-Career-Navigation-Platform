@@ -497,7 +497,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 #### 2.2.6. System Model
 ##### 2.2.6.1. Use case Model
 
-![Use Case](image/diagrams/use-case.png)
+![Use Case](image/diagrams/use-case.pdf)
 
 ##### 2.2.6.2. Activity Diagrams
 ###### Activity Diagrams for use case Promote, Verify Payment and Manage Points
@@ -518,7 +518,7 @@ The system shall provide the System Owner with analytical reports (Report) summa
 
 ##### 2.2.6.3. Class Diagram
 
-![Class Diagram](image/diagrams/class-diagram.png)
+![Class Diagram](image/diagrams/class-diagram.jpg)
 
 
 ## Chapter Three: Database Design
@@ -859,7 +859,7 @@ Stores announcements created by authorized administrators and displayed on the p
 
 #### 3.1.4. ER Diagram
 
-![ER Diagram](image/diagrams/ER-Diagram.svg)
+![ER Diagram](image/diagrams/ER-Diagram.pdf)
 
 ### 3.2. Logical Database Design of the New System 
 #### 3.2.1 Mapping With Normalization 
@@ -1085,7 +1085,7 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 #### 3.2.2. Relational Schema with Referential Integrity
  
-![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.svg)
+![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.jpg)
 
 
 ## Chapter Four: System Design
@@ -1220,7 +1220,7 @@ B. Subsystem Decomposition Diagram
 
 ##### B. Subsystem Decomposition Diagram
 
-![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.svg)
+![Subsystem Decomposition Diagram](image/diagrams/subsystem-decomposition-diagram.jpg)
 
 #### 4.2.2. Component Diagram
 
