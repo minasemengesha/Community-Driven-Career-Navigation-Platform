@@ -1532,12 +1532,114 @@ Test ID & Status: Confirms how and when the feature is verified before final sub
 ## Chapter Five: Implementation and Testing 
 ### 5.1. Test Procedure
 
+The testing phase verifies that RightGuide functions correctly, handles invalid actions safely, and maintains the role boundaries and data rules described in Chapters Two and Four. Testing will be carried out by the frontend and integration team members using Google Chrome, Mozilla Firefox, Microsoft Edge, Browser Developer Tools, Apache, PHP, and MySQL. Test evidence will include screenshots, entered input values, database records, browser responses, and the pass/fail result of each test case.
+
+#### 5.1.1. Test Environment
+
+The system shall be tested in both of the following environments:
+
+- **Local environment:** Apache HTTP Server, PHP 8.x, MySQL, phpMyAdmin, and the RightGuide source files hosted on a local development machine.
+- **Hosted environment:** The deployed InfinityFree copy of the application, using the hosting provider's MySQL database and upload configuration.
+
+Before testing begins, the tester shall confirm that:
+
+1. The database schema is imported successfully.
+2. The configured database connection is working.
+3. Required test accounts exist for Registered User / Content Creator, Promoter, Customer Support Agent, Administrator, and System Owner.
+4. No test account is a publicly registered staff account.
+5. Browser JavaScript, cookies, and local storage are enabled.
+6. The `uploads/payment-evidence/` directory is writable and does not execute uploaded PHP files.
+7. A sample set of approved resources, categories, topics, and promotion packages is available.
+
+#### 5.1.2. Testing Types
+
+**Functional Testing**
+
+Functional testing checks whether each page and endpoint produces the correct result for valid and invalid input. Every test follows a requirement ID, test steps, expected result, actual result, and final status.
+
+**Interface and Usability Testing**
+
+The interface shall be checked for clear labels, readable text, responsive layouts, accessible forms, consistent status names, and understandable success or error messages on desktop, tablet, and mobile screen sizes.
+
+**Validation and Security Testing**
+
+Input fields shall be tested with empty values, incorrect formats, oversized values, special characters, duplicate records, and unauthorized requests. Tests shall confirm that passwords are hashed, SQL statements use parameterized queries, user output is encoded to prevent XSS, and staff-only endpoints reject unauthorized roles.
+
+**Database and Integrity Testing**
+
+Database testing confirms that registration, votes, recommendations, topic requests, points, notifications, promotions, and payment records are inserted, updated, or rejected correctly. Foreign keys and relationship rules shall prevent invalid or orphaned records.
+
+**Compatibility and Deployment Testing**
+
+Core workflows shall be repeated in the supported browsers and on both the local Apache server and InfinityFree. Relative CSS, JavaScript, image, and PHP paths shall be checked because Linux hosting is case-sensitive.
+
+#### 5.1.3. Test Procedure
+
+Each test shall be performed using the following sequence:
+
+1. Create a new browser session or log in with the role required by the test.
+2. Record the requirement ID and test-case ID.
+3. Open the relevant page or call the relevant endpoint.
+4. Enter the specified test data.
+5. Submit the request and observe the browser response.
+6. Verify the displayed message and any redirect or status badge.
+7. Inspect the MySQL database where the action reads or changes stored records.
+8. Repeat unauthorized or invalid variants of the action.
+9. Record the actual result and attach evidence.
+10. Mark the test as **Pass**, **Fail**, or **Blocked**. Failed tests shall be retested after correction.
+
+#### 5.1.4. Core Test Cases
+
+| Test ID | Requirement | Test Procedure | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-01 | FR-01 | Register a new Registered User / Content Creator with valid, unique details. | The account is created, the password is stored as a secure hash, the user role is assigned, and a success response is shown. | Planned |
+| TC-02 | FR-01 | Submit registration with an existing email or missing/invalid required fields. | Registration is rejected with clear field-specific validation messages and no duplicate account is created. | Planned |
+| TC-03 | FR-02, FR-03 | Log in with a valid pre-configured Administrator account and open the administrator dashboard. | Authentication succeeds and only Administrator functions are displayed and authorized. | Planned |
+| TC-04 | FR-03, NFR-10 | Attempt to open a staff-only page or endpoint without login and as an incorrect role. | Access is denied or redirected to login; no restricted data or action is performed. | Planned |
+| TC-05 | FR-04 | Submit password recovery with a registered email and invalid account details. | A manual support ticket is created without exposing account-sensitive information. | Planned |
+| TC-06 | FR-05, FR-09 | Vote on a resource for the first time as an anonymous guest. | A guest token is created on demand and the vote is recorded once. | Planned |
+| TC-07 | FR-09, BR-07 | Use the same user or guest token to vote twice on the same resource. | The second vote is rejected and the vote count does not increase. | Planned |
+| TC-08 | FR-06 | Browse resources in each of the initial language categories. | Only approved resources belonging to the selected category/topic are displayed with free/paid labels. | Planned |
+| TC-09 | FR-07, BR-05 | Search using a keyword or URL that already exists in the directory. | The existing resource is returned and the interface prompts the user to vote rather than submit a duplicate. | Planned |
+| TC-10 | FR-08 | Submit a valid resource recommendation as a registered creator. | The recommendation enters `Pending` status and is linked to the submitting user. | Planned |
+| TC-11 | FR-08 | Submit a valid resource recommendation as an anonymous guest. | The recommendation is stored with the guest token and not credited with reward points. | Planned |
+| TC-12 | FR-10 | Submit a new programming language or learning topic request. | The request is stored with `Pending` status for Administrator review. | Planned |
+| TC-13 | FR-11 | Open About, Help, Contact, and public announcement pages without login. | Static pages and public notices load correctly and remain accessible to guests. | Planned |
+| TC-14 | FR-12 | Submit a registered-user referral and have an Administrator approve it. | A valid referral is approved and the configured point reward is added through a point transaction. | Planned |
+| TC-15 | FR-12 | Submit or simulate a guest referral. | No point transaction is created and no reward is granted. | Planned |
+| TC-16 | FR-12 | Submit a points-based promotion with fewer than 20 points. | The redemption is rejected and the balance remains unchanged. | Planned |
+| TC-17 | FR-12, FR-13 | Submit a points-based promotion with at least 20 points. | One redemption is recorded, points are deducted, a promotion request is created, and the notification rules are applied. | Planned |
+| TC-18 | FR-13 | Submit a promotion request and upload a valid JPG, PNG, or WebP payment screenshot. | The screenshot passes validation and is stored in `payment_evidence` without being executable. | Planned |
+| TC-19 | FR-13, NFR-15 | Upload a wrong file type or oversized payment evidence. | The upload is rejected with a clear validation message and no evidence record is created. | Planned |
+| TC-20 | FR-15 | Approve or reject a bank-transfer payment as a Customer Support Agent. | The verification status, agent identity, verification note, promotion status, and promoter notification are updated correctly. | Planned |
+| TC-21 | FR-14 | Submit a support ticket for a promotion or account problem. | The ticket is stored with a valid status and is visible to authorized support staff. | Planned |
+| TC-22 | FR-15 | Resolve a support ticket as a Customer Support Agent. | The ticket status and resolution note are updated and the requester receives an internal notification. | Planned |
+| TC-23 | FR-16 | Approve or reject a submitted resource recommendation as Administrator. | The selected action, moderation record, resource status, and submitter notification are updated consistently. | Planned |
+| TC-24 | FR-17 | Select duplicate URL recommendations and organize them. | The recommendations are grouped into one resource and the combined count is displayed to moderators. | Planned |
+| TC-25 | FR-18 | Create, publish, edit, and archive a platform announcement. | The announcement state changes correctly and only published announcements appear publicly. | Planned |
+| TC-26 | FR-19 | Trigger referral approval, resource approval, point milestone, topic update, or payment verification. | The appropriate signed-in user receives an internal dashboard notification with the correct title and message. | Planned |
+| TC-27 | FR-20 | Generate owner reports for growth, engagement, revenue, and top-voted resources. | Only the System Owner can access accurate aggregated results within the selected date range. | Planned |
+| TC-28 | NFR-03 | Submit SQL metacharacters or `<script>` content in text fields and request parameters. | Input is rejected or displayed as harmless text; no script executes and no SQL syntax is injected. | Planned |
+| TC-29 | NFR-07, NFR-08 | Repeat core flows in Chrome, Firefox, and Edge at desktop, tablet, and mobile widths. | No overflow or broken layout occurs and registration, search, voting, and dashboards remain usable. | Planned |
+| TC-30 | NFR-06, NFR-13 | Stop the local/server test temporarily or restore a database backup copy. | The system displays a clear maintenance/unavailable response; restored records match the backed-up database state. | Planned |
+
+#### 5.1.5. Test Acceptance Criteria
+
+A test case is considered complete only when the actual result matches the expected result. The implementation shall be accepted only if:
+
+1. No critical or high-severity security defect remains open.
+2. All authentication and role-based access tests pass.
+3. All single-vote, duplicate, 20-point, and payment verification rules pass.
+4. The database and interface display consistent statuses and counts.
+5. The core learning resource, recommendation, promotion, support, moderation, notification, and reporting workflows pass in the local environment.
+6. The deployed hosted environment preserves paths, relative assets, database access, and upload restrictions.
+7. All failed test results have documented root causes and successful retests.
 
 ### 5.2. User Manual Preparation
 
 
 
-## Chapter Six: Conclusion and Recommendation 
+## Chapter Six: Conclusion and Recommendation
 ### 6.1. Conclusion 
 
 The Community-Driven-Career-Navigation-Platform project aims to provide a simple, reliable, and user-friendly platform that helps users discover useful websites and online resources based on their personal interests, needs, and preferences. Instead of spending a lot of time searching through different websites, users can easily find relevant and valuable resources in one place.
