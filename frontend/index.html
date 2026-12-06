@@ -20,11 +20,17 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="pages/promotions/promotion-choose.html">Promotions</a>
-            <a href="#featured">Featured channels</a>
-            <a href="pages/static/about.html">About Us</a>
+            <a href="#recommendations">Explore</a>
+            <a href="#recommendSection">Recommend</a>
+            <a href="#newLanguageSection">Add Language</a>
+            <a href="pages/dashboard/promoter-dashbord.html">Promotions</a>
         </nav>
         <div class="header-actions">
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
             <a class="login-link" href="pages/auth/login.html">Log in</a>
             <a class="join-link" href="pages/auth/register.html">Sign up</a>
         </div>
@@ -40,23 +46,24 @@
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
         <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="#newLanguageSection">Add New Title</a>
+        <a class="drawer-link" href="#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="#newLanguageSection">Add New Language</a>
         <a class="drawer-link" href="#featured">Promoted channels</a>
-        <a class="drawer-link" href="pages/recommendations/submit-recommendation.html">Add a recommendation</a>
         <span class="drawer-label">Your community</span>
-        <a class="drawer-link" href="pages/promotions/promotion-choose.html">Promote a channel</a>
+        <a class="drawer-link" href="pages/promotions/promotion-requirements.html">Promote a channel</a>
         <a class="drawer-link" href="pages/promotions/my-promotions.html">My promotions</a>
         <span class="drawer-label">Information &amp; support</span>
         <a class="drawer-link" href="pages/static/about.html">About us</a>
-        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
         <a class="drawer-link" href="pages/static/contact.html">Contact</a>
+        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
         <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
         <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
         <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>
+        <span class="drawer-label">Profiles</span>
+        <a class="drawer-link" href="pages/profiles/user-profile.html">User Profile</a>
         <span class="drawer-label">Dashboards</span>
-        <a class="drawer-link" href="pages/dashboard/user-dashboard.html">User Dashboard</a>
         <a class="drawer-link" href="pages/dashboard/promoter-dashbord.html">Promoter Dashboard</a>
-        <a class="drawer-link" href="pages/dashboard/custemer-support-agent-dashboard.html">Customer Support Dashboard</a>
+        <a class="drawer-link" href="pages/dashboard/custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
         <a class="drawer-link" href="pages/dashboard/admin-dashboard.html">Admin Dashboard</a>
         <a class="drawer-link" href="pages/dashboard/owner-dashbord.html">Owner Dashboard</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
@@ -69,7 +76,7 @@
                 <h1 id="hero-title">Find your path.<br>Build what’s next.</h1>
                 <p>Find a YouTube channel or website, explore learner-recommended resources, and share a new one with the community.</p>
                 <div class="hero-actions">
-                    <a class="hero-primary" href="#newLanguageSection">Add New Title <span aria-hidden="true">&nbsp;→</span></a>
+                    <a class="hero-primary" href="#newLanguageSection">Add New Language <span aria-hidden="true">&nbsp;→</span></a>
                     <a class="hero-secondary" href="#recommendSection">Add Your Recommendation</a>
                 </div>
             </div>

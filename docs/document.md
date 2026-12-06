@@ -847,7 +847,7 @@ Stores announcements created by authorized administrators and displayed on the p
 |---|---|---|---|
 | R19 | User — PointTransaction | 1:N | One registered creator can have multiple point transactions. |
 | R20 | Recommendation — PointTransaction | 1:N | One valid recommendation may be associated with a point transaction. |
-| R21 | User — RewardRedemption | 1:N | One registered creator can make multiple reward redemption requests. |
+| R21 | User — PromotionRequest — RewardRedemption | 1:N | A creator's redemption is linked to their promotion request, so the creator is obtained through that request instead of being stored twice. |
 | R22 | PromotionRequest — RewardRedemption | 1:0..1 | A promotion request may be associated with one reward redemption when it is a free promotion. |
 
 ##### E. Platform Communication Relationships
@@ -1063,8 +1063,8 @@ To achieve a properly structured database, the tables are evaluated against the 
 
 ##### 18. Reward Redemption Table
 
-| Redemption_id (PK) | User_id (FK) | Promotion_request_id (FK) | Points_used | Redemption_status | Redeemed_at |
-|---|---|---|---|---|---|
+| Redemption_id (PK) | Promotion_request_id (FK) | Points_used | Redemption_status | Redeemed_at |
+|---|---|---|---|---|
 
 **1NF:** The table satisfies 1NF because each column contains atomic (single) values, there are no repeating groups, and each record is uniquely identifiable.
 
@@ -1086,6 +1086,8 @@ To achieve a properly structured database, the tables are evaluated against the 
 #### 3.2.2. Relational Schema with Referential Integrity
  
 ![Relational Schema with Referential Integrity](image/diagrams/relational-schema-with-referential-integrity.jpg)
+
+**Implementation note:** The executable MySQL schema is in [schema.sql](../database/schema.sql). It uses lower camelCase identifiers and separates point history, user roles, guest identities, and support-ticket messages to avoid storing repeating or derived data. The relational-schema image above depicts an unrelated shop/order model and should be replaced before it is used as this platform's ER reference.
 
 
 ## Chapter Four: System Design

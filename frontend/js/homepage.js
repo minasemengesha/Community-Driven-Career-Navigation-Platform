@@ -25,6 +25,248 @@
     const pendingVoteResource = document.getElementById("pendingVoteResource");
     const voteStatus = document.getElementById("voteStatus");
     const continueAsGuest = document.getElementById("continueAsGuest");
+    const languageSelector = document.getElementById("languageSelector");
+    const translations = {
+        "RightGuide | Find your next learning path": "RightGuide | ቀጣይ የመማሪያ መንገድዎን ያግኙ",
+        "Discover community-recommended programming resources and find your next learning path with RightGuide.": "በማህበረሰቡ የተመከሩ የፕሮግራሚንግ መማሪያ ምንጮችን ያግኙ እና ቀጣይ የመማሪያ መንገድዎን ከRightGuide ጋር ይጀምሩ።",
+        "RightGuide home": "የRightGuide መነሻ",
+        "Language": "ቋንቋ",
+        "Select language": "ቋንቋ ይምረጡ",
+        "Explore": "ያስሱ",
+        "Recommend": "ይመክሩ",
+        "Promotions": "ማስታወቂያዎች",
+        "Search": "ፈልግ",
+        "Log in": "ይግቡ",
+        "Sign up": "ይመዝገቡ",
+        "Register": "መለያ ይፍጠሩ",
+        "Open menu": "ምናሌውን ይክፈቱ",
+        "Close menu": "ምናሌውን ይዝጉ",
+        "Site menu": "የጣቢያ ምናሌ",
+        "Close sign-in options": "የመግቢያ አማራጮችን ይዝጉ",
+        "Close voting options": "የድምፅ መስጫ አማራጮችን ይዝጉ",
+        "Discover": "ያግኙ",
+        "Add New Title": "አዲስ ርዕስ ያክሉ",
+        "Promoted channels": "የተደገፉ ቻናሎች",
+        "Add a recommendation": "ምክር ያክሉ",
+        "Your community": "ማህበረሰብዎ",
+        "Promote a channel": "ቻናል ያስተዋውቁ",
+        "My promotions": "የእኔ ማስታወቂያዎች",
+        "Information & support": "መረጃ እና ድጋፍ",
+        "About us": "ስለ እኛ",
+        "About": "ስለ መድረኩ",
+        "Help Center": "የእገዛ ማዕከል",
+        "Help": "እገዛ",
+        "Contact": "ያግኙን",
+        "Promoter Support": "ለአስተዋዋቂዎች ድጋፍ",
+        "Terms & Conditions": "ውሎች እና ሁኔታዎች",
+        "Privacy": "ግላዊነት",
+        "Dashboards": "ዳሽቦርዶች",
+        "User Dashboard": "የተጠቃሚ ዳሽቦርድ",
+        "Promoter Dashboard": "የአስተዋዋቂ ዳሽቦርድ",
+        "Customer Support Dashboard": "የደንበኛ ድጋፍ ዳሽቦርድ",
+        "Admin Dashboard": "የአስተዳዳሪ ዳሽቦርድ",
+        "Owner Dashboard": "የባለቤት ዳሽቦርድ",
+        "Learn together. Share the resources that helped you get there.": "አብረን እንማር። እርስዎን የረዱ የመማሪያ ምንጮችን እናጋራ።",
+        "Your next skill starts here": "ቀጣይ ክህሎትዎ እዚህ ይጀምራል",
+        "Find your path.": "የራስዎን መንገድ ያግኙ።",
+        "Build what’s next.": "ቀጣዩን ይገንቡ።",
+        "Find a YouTube channel or website, explore learner-recommended resources, and share a new one with the community.": "የYouTube ቻናል ወይም ድረ-ገጽ ያግኙ፣ ተማሪዎች የመከሩትን ምንጮች ያስሱ፣ እና አዲስ ምንጭ ከማህበረሰቡ ጋር ያጋሩ።",
+        "Add Your Recommendation": "ምክርዎን ያክሉ",
+        "Community powered": "በማህበረሰቡ የተደገፈ",
+        "Built on shared knowledge from": "በዚህ የተመሰረተ ነው፦",
+        "learners like you": "እንደ እርስዎ ያሉ ተማሪዎች የጋሩት እውቀት",
+        "Learner-picked resources": "ተማሪዎች የመረጧቸው ምንጮች",
+        "Recommendations": "ምክሮች",
+        "Explore websites and YouTube channels recommended by learners.": "ተማሪዎች የመከሩትን ድረ-ገጾች እና የYouTube ቻናሎችን ያስሱ።",
+        "Choose your learning format": "የመማሪያ አይነትዎን ይምረጡ",
+        "Find a resource that fits your goals": "ከግቦችዎ ጋር የሚስማማ ምንጭ ያግኙ",
+        "Filter by programming language, read learner-written descriptions, and check cost, certificates, and community votes.": "በፕሮግራሚንግ ቋንቋ ያጣሩ፣ የተማሪዎችን ገለጻ ያንብቡ፣ ወጪን፣ ሰርተፊኬቶችን እና የማህበረሰቡን ድምፆች ይመልከቱ።",
+        "Filter learning resources": "የመማሪያ ምንጮችን ያጣሩ",
+        "What are you looking for?": "ምን እየፈለጉ ነው?",
+        "YouTube channel": "የYouTube ቻናል",
+        "Website": "ድረ-ገጽ",
+        "Programming language": "የፕሮግራሚንግ ቋንቋ",
+        "All languages": "ሁሉም ቋንቋዎች",
+        "HTML & CSS": "HTML እና CSS",
+        "Search channels or websites...": "ቻናሎችን ወይም ድረ-ገጾችን ይፈልጉ...",
+        "Search recommendations": "ምክሮችን ይፈልጉ",
+        "Filter by programming language": "በፕሮግራሚንግ ቋንቋ ያጣሩ",
+        "No recommendations match these filters. Try another language or search term.": "ከእነዚህ ማጣሪያዎች ጋር የሚስማሙ ምክሮች የሉም። ሌላ ቋንቋ ወይም የፍለጋ ቃል ይሞክሩ።",
+        "Community votes are saved locally in this browser preview.": "የማህበረሰቡ ድምፆች በዚህ የአሳሽ ቅድመ-እይታ ውስጥ በአካባቢው ይቀመጣሉ።",
+        "Share with the community": "ከማህበረሰቡ ጋር ያጋሩ",
+        "Recommend a New Channel": "አዲስ ቻናል ይመክሩ",
+        "Recommend a New Website": "አዲስ ድረ-ገጽ ይመክሩ",
+        "Provide the resource name and URL. A short description is optional.": "የምንጩን ስም እና URL ያስገቡ። አጭር ገለጻ አማራጭ ነው።",
+        "Resource name": "የምንጭ ስም",
+        "Resource URL": "የምንጭ URL",
+        "Short description": "አጭር ገለጻ",
+        "What does this resource teach well? (optional)": "ይህ ምንጭ ምንን በደንብ ያስተምራል? (አማራጭ)",
+        "Check and recommend channel": "ቻናሉን አረጋግጠው ይመክሩ",
+        "Check and recommend website": "ድረ-ገጹን አረጋግጠው ይመክሩ",
+        "Grow the language list": "የቋንቋ ዝርዝሩን ያሳድጉ",
+        "Add a New Programming Language": "አዲስ የፕሮግራሚንግ ቋንቋ ያክሉ",
+        "These community suggestions are not published yet. Vote for an existing suggestion or add a new one.": "እነዚህ የማህበረሰቡ ሀሳቦች ገና አልታተሙም። ለነባር ሀሳብ ድምፅ ይስጡ ወይም አዲስ ያክሉ።",
+        "Suggested languages are awaiting review. Preview votes are saved in this browser only.": "የቀረቡ ቋንቋዎች ግምገማ እየጠበቁ ነው። የቅድመ-እይታ ድምፆች በዚህ አሳሽ ብቻ ይቀመጣሉ።",
+        "Programming language title": "የፕሮግራሚንግ ቋንቋ ርዕስ",
+        "Suggest language": "ቋንቋ ያቅርቡ",
+        "Community spotlight": "የማህበረሰብ ትኩረት",
+        "Promoted learning channels": "የተደገፉ የመማሪያ ቻናሎች",
+        "Explore featured creators and keep your learning momentum going.": "የተለዩ ፈጣሪዎችን ያስሱ እና የመማር ፍጥነትዎን ይቀጥሉ።",
+        "Promote your channel": "ቻናልዎን ያስተዋውቁ",
+        "Promoted": "የተደገፈ",
+        "Details": "ዝርዝሮች",
+        "Hide Details": "ዝርዝሮችን ደብቅ",
+        "Visit channel →": "ቻናሉን ይጎብኙ →",
+        "Continue your recommendation": "ምክርዎን ይቀጥሉ",
+        "Log in, create an account, or continue as a guest to submit this recommendation.": "ይህን ምክር ለማስገባት ይግቡ፣ መለያ ይፍጠሩ ወይም እንደ እንግዳ ይቀጥሉ።",
+        "Continue as guest": "እንደ እንግዳ ይቀጥሉ",
+        "Community vote": "የማህበረሰብ ድምፅ",
+        "Before you vote": "ድምፅ ከመስጠትዎ በፊት",
+        "Choose how you want to continue. Guest voting creates a browser-only ID to prevent repeat votes in this preview.": "እንዴት መቀጠል እንደሚፈልጉ ይምረጡ። እንደ እንግዳ ድምፅ መስጠት ተደጋጋሚ ድምፅን ለመከላከል በዚህ አሳሽ ብቻ የሚሰራ መለያ ይፈጥራል።",
+        "Votes are stored locally for this frontend preview.": "ድምፆች ለዚህ የፊት-ገጽ ቅድመ-እይታ በአካባቢው ይቀመጣሉ።",
+        "Footer navigation": "የግርጌ አሰሳ",
+        "© 2026 RightGuide · Learn together, grow together.": "© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",
+        "votes": "ድምፆች",
+        "Cost: ": "ወጪ፦ ",
+        "Free": "ነፃ",
+        "Free to watch": "ለመመልከት ነፃ",
+        "No certificate": "ሰርተፊኬት የለም",
+        "Certificate available": "ሰርተፊኬት ይገኛል",
+        "Available with paid enrollment": "በክፍያ ምዝገባ ይገኛል",
+        "Free audit; paid certificate": "በነፃ ማየት ይቻላል፤ ሰርተፊኬቱ በክፍያ ነው",
+        "Free lessons; paid exam option": "ትምህርቶቹ ነፃ ናቸው፤ የክፍያ ፈተና አማራጭ አለ",
+        "Free videos; some paid courses": "ቪዲዮዎቹ ነፃ ናቸው፤ አንዳንድ ኮርሶች በክፍያ ናቸው",
+        "Unpublished": "ያልታተመ",
+        "Community suggestion · awaiting review": "የማህበረሰብ ሀሳብ · ግምገማ እየጠበቀ ነው",
+        "Voted": "ድምፅ ተሰጥቷል",
+        "Vote": "ድምፅ ይስጡ",
+        "Unavailable": "አይገኝም",
+        "Visit resource →": "ምንጩን ይጎብኙ →",
+        "Your language preference could not be saved in this browser.": "የቋንቋ ምርጫዎን በዚህ አሳሽ ማስቀመጥ አልተቻለም።",
+        "Main navigation": "ዋና አሰሳ",
+        "Cost: Free to watch": "ወጪ፦ ለመመልከት ነፃ",
+        "Cost: Free": "ወጪ፦ ነፃ",
+        "Cost: Free audit; paid certificate": "ወጪ፦ በነፃ ማየት ይቻላል፤ ሰርተፊኬቱ በክፍያ ነው",
+        "Cost: Free lessons; paid exam option": "ወጪ፦ ትምህርቶቹ ነፃ ናቸው፤ የክፍያ ፈተና አማራጭ አለ",
+        "Cost: Free videos; some paid courses": "ወጪ፦ ቪዲዮዎቹ ነፃ ናቸው፤ አንዳንድ ኮርሶች በክፍያ ናቸው",
+        "Available through paid exam": "በክፍያ ፈተና ይገኛል",
+        "Cost: Free; paid certificate": "ወጪ፦ ነፃ፤ ሰርተፊኬቱ በክፍያ ነው",
+        "Cost: Free to watch; paid courses": "ወጪ፦ ለመመልከት ነፃ፤ ኮርሶቹ በክፍያ ናቸው",
+        "Free, project-based learning with certificates, programming playlists, and practical courses from beginner to advanced topics.": "ከጀማሪ እስከ ከፍተኛ ደረጃ የሚደርሱ ነፃ፣ በፕሮጀክት ላይ የተመሰረቱ ትምህርቶች፣ ሰርተፊኬቶች እና የፕሮግራሚንግ ቪዲዮ ዝርዝሮች።",
+        "Long-form tutorials and hands-on courses across the web development stack.": "በድር ልማት ዘርፍ ሰፊ መመሪያዎች እና ተግባራዊ ኮርሶች።",
+        "Direct, project-led courses covering HTML, CSS, JavaScript, frameworks, APIs, and deployment.": "HTML፣ CSS፣ JavaScript፣ frameworks፣ APIs እና ማስተናገድን የሚያካትቱ በፕሮጀክት የሚመሩ ትምህርቶች።",
+        "Practical web development tutorials, crash courses, and project walkthroughs.": "ተግባራዊ የድር ልማት መመሪያዎች፣ አጭር ኮርሶች እና የፕሮጀክት ማብራሪያዎች።",
+        "Structured video series for JavaScript, React, Node, Firebase, CSS, and backend development.": "ለJavaScript፣ React፣ Node፣ Firebase፣ CSS እና የጀርባ ክፍል ልማት የተዋቀሩ የቪዲዮ ትምህርቶች።",
+        "Clear, bite-sized courses for modern JavaScript frameworks and tools.": "ለዘመናዊ JavaScript frameworks እና መሳሪያዎች ግልጽ እና አጭር ኮርሶች።",
+        "↑ Vote": "↑ ድምፅ ይስጡ",
+        "✓ Voted": "✓ ድምፅ ተሰጥቷል",
+        "Your choice is active for this visit, but this browser could not save it.": "ምርጫዎ ለዚህ ጉብኝት ንቁ ነው፣ ግን ይህ አሳሽ ማስቀመጥ አልቻለም።",
+        "Your browsing preference could not be loaded; choose a resource type to continue.": "የአሰሳ ምርጫዎ ሊጫን አልቻለም፤ ለመቀጠል የምንጭ አይነት ይምረጡ።",
+        "Saved language votes could not be read. Voting is disabled in this browser.": "የተቀመጡ የቋንቋ ድምፆች ሊነበቡ አልቻሉም። በዚህ አሳሽ ድምፅ መስጠት ተሰናክሏል።",
+        "Saved demo voting data could not be read. Voting is disabled in this browser.": "የቅድመ-እይታ የድምፅ መረጃ ሊነበብ አልቻለም። በዚህ አሳሽ ድምፅ መስጠት ተሰናክሏል።",
+        "This browser cannot store a guest ID, so voting is disabled.": "ይህ አሳሽ የእንግዳ መለያ ማስቀመጥ አይችልም፣ ስለዚህ ድምፅ መስጠት ተሰናክሏል።",
+        "A secure guest ID cannot be created in this browser, so voting is disabled.": "በዚህ አሳሽ ደህንነቱ የተጠበቀ የእንግዳ መለያ መፍጠር አልተቻለም፣ ስለዚህ ድምፅ መስጠት ተሰናክሏል።",
+        "This browser could not save a guest ID, so voting is disabled.": "ይህ አሳሽ የእንግዳ መለያ ማስቀመጥ አልቻለም፣ ስለዚህ ድምፅ መስጠት ተሰናክሏል።",
+        "This resource is already listed. We’ve brought it into the recommendations so you can vote for it.": "ይህ ምንጭ አስቀድሞ ተዘርዝሯል። ድምፅ እንዲሰጡበት በምክሮች ውስጥ አሳይተነዋል።",
+        "Enter a valid http:// or https:// link.": "ትክክለኛ http:// ወይም https:// አገናኝ ያስገቡ።",
+        "That link is not a YouTube channel. Choose Website or enter a YouTube channel URL.": "ይህ አገናኝ የYouTube ቻናል አይደለም። ድረ-ገጽን ይምረጡ ወይም የYouTube ቻናል URL ያስገቡ።",
+        "That is a YouTube link. Choose YouTube channel to recommend it.": "ይህ የYouTube አገናኝ ነው። ለመምከር የYouTube ቻናልን ይምረጡ።",
+        "This preview cannot submit recommendations because the sign-in options are unavailable.": "የመግቢያ አማራጮቹ ስለማይገኙ ይህ ቅድመ-እይታ ምክር ማስገባት አይችልም።",
+        "Browser storage is unavailable, so we can’t safely record this demo vote.": "የአሳሽ ማከማቻ አይገኝም፣ ስለዚህ ይህን የቅድመ-እይታ ድምፅ በደህና መመዝገብ አንችልም።",
+        "This browser has already voted for this resource.": "ይህ አሳሽ ለዚህ ምንጭ አስቀድሞ ድምፅ ሰጥቷል።",
+        "This browser could not save the vote. No vote was recorded.": "ይህ አሳሽ ድምፁን ማስቀመጥ አልቻለም። ምንም ድምፅ አልተመዘገበም።",
+        "Your demo vote was saved in this browser. Production voting must be verified by the server.": "የቅድመ-እይታ ድምፅዎ በዚህ አሳሽ ተቀምጧል። በተግባራዊ ስርዓት ድምፅ በአገልጋዩ መረጋገጥ አለበት።",
+        "Enter a programming language title.": "የፕሮግራሚንግ ቋንቋ ርዕስ ያስገቡ።",
+        "This browser could not save your vote. No vote was recorded.": "ይህ አሳሽ ድምፅዎን ማስቀመጥ አልቻለም። ምንም ድምፅ አልተመዘገበም።",
+        "Your vote was saved in this browser preview.": "ድምፅዎ በዚህ የአሳሽ ቅድመ-እይታ ተቀምጧል።",
+        "A detailed guide to JavaScript values, control flow, functions, objects, classes, and modules.": "የJavaScript እሴቶችን፣ የቁጥጥር ፍሰትን፣ ተግባራትን፣ ነገሮችን፣ ክፍሎችን እና ሞጁሎችን የሚያብራራ ዝርዝር መመሪያ።",
+        "Use it as a dependable reference while building browser or server-side projects.": "በአሳሽ ወይም በአገልጋይ ላይ የሚሰሩ ፕሮጀክቶችን ሲገነቡ እንደ አስተማማኝ ማጣቀሻ ይጠቀሙበት።",
+        "Interactive lessons and projects covering JavaScript fundamentals, data structures, and algorithms.": "የJavaScript መሰረቶችን፣ የውሂብ መዋቅሮችን እና አልጎሪዝሞችን የሚያካትቱ ተግባራዊ ትምህርቶች እና ፕሮጀክቶች።",
+        "Self-paced practice culminates in certification projects.": "በራስዎ ፍጥነት የሚከናወን ልምምድ በሰርተፊኬት ፕሮጀክቶች ይጠናቀቃል።",
+        "A tutorial channel with focused JavaScript series for learners building their web development basics.": "የድር ልማት መሰረታቸውን ለሚገነቡ ተማሪዎች በJavaScript ላይ ያተኮሩ ተከታታይ መመሪያዎች ያሉት ቻናል።",
+        "Video lessons cover core syntax, DOM interactions, and practical frontend projects.": "የቪዲዮ ትምህርቶቹ መሰረታዊ አጻጻፍን፣ ከDOM ጋር መስተጋብርን እና ተግባራዊ የፊት-ገጽ ፕሮጀክቶችን ያካትታሉ።",
+        "The official Python tutorial introduces the language through examples and concise explanations.": "ኦፊሴላዊው የPython መመሪያ ቋንቋውን በምሳሌዎች እና አጭር ማብራሪያዎች ያስተዋውቃል።",
+        "Covers core syntax, data structures, modules, errors, classes, and the standard library.": "መሰረታዊ አጻጻፍን፣ የውሂብ መዋቅሮችን፣ ሞጁሎችን፣ ስህተቶችን፣ ክፍሎችን እና መደበኛ ቤተ-መጻሕፍትን ያካትታል።",
+        "Hands-on Python lessons for programming fundamentals, scripting, and scientific computing.": "ለፕሮግራሚንግ መሰረቶች፣ ስክሪፕቲንግ እና ሳይንሳዊ ኮምፒውቲንግ ተግባራዊ የPython ትምህርቶች።",
+        "Includes practice projects and a completion certification path.": "የልምምድ ፕሮጀክቶችን እና የማጠናቀቂያ ሰርተፊኬት መንገድን ያካትታል።",
+        "Carefully paced Python tutorials that explain core language features and common tools.": "የቋንቋውን ዋና ባህሪያት እና የተለመዱ መሳሪያዎችን የሚያብራሩ በተገቢው ፍጥነት የተዘጋጁ የPython መመሪያዎች።",
+        "Video series include Python fundamentals, object-oriented programming, and practical libraries.": "ተከታታይ ቪዲዮዎቹ የPython መሰረቶችን፣ ኦብጀክት-ተኮር ፕሮግራሚንግን እና ተግባራዊ ቤተ-መጻሕፍትን ያካትታሉ።",
+        "The official Java learning hub provides guided introductions to the language and its platform.": "ኦፊሴላዊው የJava መማሪያ ማዕከል ለቋንቋው እና ለመድረኩ የተመሩ መግቢያዎችን ያቀርባል።",
+        "Explore language basics, object-oriented programming, and modern Java features.": "የቋንቋውን መሰረቶች፣ ኦብጀክት-ተኮር ፕሮግራሚንግን እና ዘመናዊ የJava ባህሪያትን ያስሱ።",
+        "A structured Java specialization from Duke University, designed around programming exercises.": "በፕሮግራሚንግ ልምምዶች ላይ የተመሰረተ ከDuke University የተዋቀረ የJava ልዩ ኮርስ።",
+        "Audit availability and certificate options depend on the provider's current enrollment terms.": "የነፃ ኦዲት እና የሰርተፊኬት አማራጮች በአቅራቢው ወቅታዊ የምዝገባ ውሎች ላይ ይመሰረታሉ።",
+        "Java and Spring tutorials aimed at learners who want to build practical backend applications.": "ተግባራዊ የጀርባ ክፍል መተግበሪያዎችን መገንባት ለሚፈልጉ ተማሪዎች የJava እና Spring መመሪያዎች።",
+        "Follow project walkthroughs covering Java, APIs, databases, and server-side development.": "Java፣ APIs፣ ዳታቤዞች እና የአገልጋይ ጎን ልማትን የሚያካትቱ የፕሮጀክት ማብራሪያዎችን ይከታተሉ።",
+        "A guided path for learning HTML structure, CSS styling, and essential browser skills.": "የHTML መዋቅርን፣ የCSS ቅጥን እና አስፈላጊ የአሳሽ ክህሎቶችን ለመማር የተመራ መንገድ።",
+        "Includes practical articles, examples, and exercises for building accessible web pages.": "ተደራሽ የድር ገጾችን ለመገንባት ተግባራዊ ጽሑፎችን፣ ምሳሌዎችን እና ልምምዶችን ያካትታል።",
+        "Project-based lessons in semantic HTML, CSS, responsive layouts, and accessibility basics.": "በsemantic HTML፣ CSS፣ ምላሽ ሰጪ አቀማመጦች እና የተደራሽነት መሰረቶች ላይ የፕሮጀክት ትምህርቶች።",
+        "Complete the required projects to earn the free certification.": "ነፃ ሰርተፊኬቱን ለማግኘት የሚያስፈልጉትን ፕሮጀክቶች ያጠናቅቁ።",
+        "A CSS-focused channel that helps learners understand responsive layouts and modern styling techniques.": "ተማሪዎች ምላሽ ሰጪ አቀማመጦችን እና ዘመናዊ የቅጥ ዘዴዎችን እንዲረዱ የሚረዳ በCSS ላይ ያተኮረ ቻናል።",
+        "Short lessons and project builds cover practical CSS patterns and accessible interfaces.": "አጭር ትምህርቶች እና የፕሮጀክት ግንባታዎች ተግባራዊ የCSS ንድፎችን እና ተደራሽ በይነገጾችን ያካትታሉ።",
+        "The official PHP manual documents the language, built-in functions, and runtime features.": "ኦፊሴላዊው የPHP መመሪያ ቋንቋውን፣ አብሮ የተሰሩ ተግባራትን እና የሩጫ ጊዜ ባህሪያትን ይመዘግባል።",
+        "Useful as a reference for syntax, types, security considerations, and standard libraries.": "ለአጻጻፍ፣ የውሂብ አይነቶች፣ የደህንነት ጉዳዮች እና መደበኛ ቤተ-መጻሕፍት እንደ ማጣቀሻ ጠቃሚ ነው።",
+        "A beginner-oriented PHP tutorial with short explanations and browser-based examples.": "አጭር ማብራሪያዎች እና በአሳሽ የሚሰሩ ምሳሌዎች ያሉት ለጀማሪዎች የተዘጋጀ የPHP መመሪያ።",
+        "Covers variables, forms, arrays, database basics, and practical server-side patterns.": "ተለዋዋጮችን፣ ቅጾችን፣ ድርድሮችን፣ የዳታቤዝ መሰረቶችን እና ተግባራዊ የአገልጋይ ጎን ንድፎችን ያካትታል።",
+        "A developer channel with PHP lessons focused on building web applications and backend features.": "የድር መተግበሪያዎችን እና የጀርባ ክፍል ባህሪያትን በመገንባት ላይ ያተኮሩ የPHP ትምህርቶች ያሉት የገንቢዎች ቻናል።",
+        "Browse tutorials on PHP fundamentals, application patterns, and common web development tools.": "በPHP መሰረቶች፣ የመተግበሪያ ንድፎች እና የተለመዱ የድር ልማት መሳሪያዎች ላይ ያሉ መመሪያዎችን ያስሱ።",
+        "Short interactive lessons introduce SQL through queries you can run as you learn.": "በሚማሩበት ጊዜ ሊያስኬዷቸው በሚችሉ ጥያቄዎች SQLን የሚያስተዋውቁ አጭር ተግባራዊ ትምህርቶች።",
+        "Practice selecting, filtering, joining, and modifying relational data.": "ተዛማጅ ውሂብን መምረጥ፣ ማጣራት፣ ማገናኘት እና ማሻሻል ይለማመዱ።",
+        "A practical curriculum focused on PostgreSQL, the command line, and relational data concepts.": "በPostgreSQL፣ በትእዛዝ መስመር እና በተዛማጅ ውሂብ ጽንሰ-ሀሳቦች ላይ ያተኮረ ተግባራዊ ስርዓተ-ትምህርት።",
+        "Build database projects and complete the certification requirements at your own pace.": "የዳታቤዝ ፕሮጀክቶችን ይገንቡ እና የሰርተፊኬት መስፈርቶችን በራስዎ ፍጥነት ያጠናቅቁ።",
+        "A data analytics channel that introduces SQL as a practical tool for working with datasets.": "ከውሂብ ስብስቦች ጋር ለመስራት SQLን እንደ ተግባራዊ መሳሪያ የሚያስተዋውቅ የውሂብ ትንታኔ ቻናል።",
+        "Lessons include SQL queries, portfolio projects, and other data analyst skills.": "ትምህርቶቹ የSQL ጥያቄዎችን፣ የፖርትፎሊዮ ፕሮጀክቶችን እና ሌሎች የውሂብ ተንታኝ ክህሎቶችን ያካትታሉ።",
+        "is already published. It cannot be added again.": "አስቀድሞ ታትሟል። እንደገና ማከል አይቻልም።",
+        "is already suggested. Vote for the existing unpublished title below.": "አስቀድሞ ቀርቧል። ከታች ላለው ያልታተመ ርዕስ ድምፅ ይስጡ።",
+        "was added to this preview's unpublished suggestions. It has not been saved or published.": "በዚህ ቅድመ-እይታ ያልታተሙ ሀሳቦች ውስጥ ታክሏል። አልተቀመጠም ወይም አልታተመም።",
+        "Your vote for": "ድምፅ የሰጡት ለ ",
+        " was saved in this browser preview.": "በዚህ የአሳሽ ቅድመ-እይታ ተመዝግቧል።",
+        "Your recommendation is ready, but this preview is not connected to a submission service, so it was not sent.": "ምክርዎ ዝግጁ ነው፣ ግን ይህ ቅድመ-እይታ ከማስገቢያ አገልግሎት ጋር ስላልተገናኘ አልተላከም።",
+        "is ready, but this preview is not connected to a submission service, so it was not sent.": "ዝግጁ ነው፣ ግን ይህ ቅድመ-እይታ ከማስገቢያ አገልግሎት ጋር ስላልተገናኘ አልተላከም።"
+    };
+    const englishTranslations = Object.keys(translations).reduce(function (result, english) {
+        result[translations[english]] = english;
+        return result;
+    }, {});
+    let activeLanguage = "en";
+    let languagePreferenceAvailable = true;
+    try {
+        const savedLanguage = localStorage.getItem("rightguide-language");
+        if (savedLanguage === "am" || savedLanguage === "en") activeLanguage = savedLanguage;
+    } catch (error) {
+        languagePreferenceAvailable = false;
+    }
+
+    function translate(value) {
+        const trimmed = value.trim();
+        const translated = activeLanguage === "am"
+            ? translations[trimmed]
+            : englishTranslations[trimmed];
+        if (!translated) return value;
+        return value.replace(trimmed, translated);
+    }
+
+    function applyLanguage(language) {
+        activeLanguage = language === "am" ? "am" : "en";
+        document.documentElement.lang = activeLanguage;
+        document.title = translate(document.title);
+        const metaDescription = document.querySelector('meta[name="description"]');
+        if (metaDescription) metaDescription.content = translate(metaDescription.content);
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let textNode;
+        while ((textNode = walker.nextNode())) {
+            textNode.nodeValue = translate(textNode.nodeValue);
+        }
+
+        document.querySelectorAll("[placeholder], [aria-label]").forEach(function (element) {
+            ["placeholder", "aria-label"].forEach(function (attribute) {
+                const value = element.getAttribute(attribute);
+                if (value) element.setAttribute(attribute, translate(value));
+            });
+        });
+        if (languageSelector) languageSelector.value = activeLanguage;
+    }
+
     const languageNames = {
         javascript: "JavaScript",
         python: "Python",
@@ -283,7 +525,7 @@
             return parsed;
         } catch (error) {
             languageSuggestionStorageAvailable = false;
-            languageTitleStatus.textContent = "Saved language votes could not be read. Voting is disabled in this browser.";
+            languageTitleStatus.textContent = translate("Saved language votes could not be read. Voting is disabled in this browser.");
             languageTitleStatus.className = "form-status is-error";
             return { counts: {}, voted: [] };
         }
@@ -310,7 +552,7 @@
         const addedVotes = Number.isFinite(storedVotes) && storedVotes > 0 ? storedVotes : 0;
         countValue.textContent = (suggestion.votes + addedVotes).toLocaleString();
         count.appendChild(countValue);
-        count.appendChild(document.createTextNode(" votes"));
+        count.appendChild(document.createTextNode(" " + translate("votes")));
         footer.appendChild(count);
 
         const voted = languageSuggestionVoteState.voted.indexOf(suggestion.id) !== -1;
@@ -320,7 +562,7 @@
         voteButton.dataset.languageVote = suggestion.id;
         voteButton.disabled = voted || !languageSuggestionStorageAvailable;
         voteButton.setAttribute("aria-pressed", String(voted));
-        voteButton.textContent = voted ? "✓ Voted" : languageSuggestionStorageAvailable ? "↑ Vote" : "Unavailable";
+        voteButton.textContent = translate(voted ? "✓ Voted" : languageSuggestionStorageAvailable ? "↑ Vote" : "Unavailable");
         footer.appendChild(voteButton);
         card.appendChild(footer);
         return card;
@@ -336,8 +578,8 @@
 
     function showStorageError(message) {
         storageAvailable = false;
-        demoNote.textContent = message;
-        voteStatus.textContent = message;
+        demoNote.textContent = translate(message);
+        voteStatus.textContent = translate(message);
         voteStatus.classList.add("is-error");
     }
 
@@ -415,7 +657,7 @@
     function createTextElement(tagName, className, text) {
         const element = document.createElement(tagName);
         element.className = className;
-        element.textContent = text;
+        element.textContent = translate(text);
         return element;
     }
 
@@ -445,11 +687,11 @@
         detailsButton.className = "resource-details-button";
         detailsButton.type = "button";
         detailsButton.setAttribute("aria-expanded", "false");
-        detailsButton.textContent = "Details";
+        detailsButton.textContent = translate("Details");
         detailsButton.addEventListener("click", function () {
             const isExpanded = detailsButton.getAttribute("aria-expanded") === "true";
             detailsButton.setAttribute("aria-expanded", String(!isExpanded));
-            detailsButton.textContent = isExpanded ? "Details" : "Hide Details";
+            detailsButton.textContent = translate(isExpanded ? "Details" : "Hide Details");
             details.hidden = isExpanded;
         });
         card.appendChild(detailsButton);
@@ -477,7 +719,7 @@
         visitLink.href = resource.url;
         visitLink.target = "_blank";
         visitLink.rel = "noopener noreferrer";
-        visitLink.textContent = "Visit resource →";
+        visitLink.textContent = translate("Visit resource →");
         card.appendChild(visitLink);
 
         const footer = document.createElement("div");
@@ -487,7 +729,7 @@
         const countValue = document.createElement("strong");
         countValue.textContent = getVoteCount(resource).toLocaleString();
         count.appendChild(countValue);
-        count.appendChild(document.createTextNode(" votes"));
+        count.appendChild(document.createTextNode(" " + translate("votes")));
         footer.appendChild(count);
 
         const voted = hasVoted(resource.id, voterKey);
@@ -497,7 +739,7 @@
         voteButton.dataset.voteResource = resource.id;
         voteButton.disabled = voted || !storageAvailable;
         voteButton.setAttribute("aria-pressed", String(voted));
-        voteButton.textContent = voted ? "✓ Voted" : storageAvailable ? "↑ Vote" : "Unavailable";
+        voteButton.textContent = translate(voted ? "✓ Voted" : storageAvailable ? "↑ Vote" : "Unavailable");
         footer.appendChild(voteButton);
         card.appendChild(footer);
         return card;
@@ -513,7 +755,8 @@
                 const matchesKind = resource.kind === kind;
                 const matchesLanguage = language === "all" || resource.language === language;
                 const searchText = (resource.title + " " + resource.description + " " +
-                    resource.content + " " + languageNames[resource.language]).toLowerCase();
+                    translate(resource.description) + " " + resource.content + " " +
+                    translate(resource.content) + " " + languageNames[resource.language]).toLowerCase();
                 return matchesKind && matchesLanguage && searchText.indexOf(query) !== -1;
             })
             .sort(function (first, second) {
@@ -532,7 +775,7 @@
         menuBackdrop.classList.toggle("is-open", isOpen);
         siteMenu.setAttribute("aria-hidden", String(!isOpen));
         menuToggle.setAttribute("aria-expanded", String(isOpen));
-        menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+        menuToggle.setAttribute("aria-label", translate(isOpen ? "Close menu" : "Open menu"));
         document.body.classList.toggle("menu-open", isOpen);
         if (isOpen) menuClose.focus();
         else menuToggle.focus();
@@ -567,10 +810,10 @@
     function updateRecommendationFormLabels() {
         if (!recommendHeading || !recommendSubmit) return;
         const isChannel = selectedResourceKind() === "youtube";
-        recommendHeading.textContent = isChannel ? "Recommend a New Channel" : "Recommend a New Website";
-        recommendSubmit.textContent = isChannel
+        recommendHeading.textContent = translate(isChannel ? "Recommend a New Channel" : "Recommend a New Website");
+        recommendSubmit.textContent = translate(isChannel
             ? "Check and recommend channel"
-            : "Check and recommend website";
+            : "Check and recommend website");
         const resourceName = document.getElementById("resourceName");
         if (resourceName) {
             resourceName.placeholder = isChannel ? "e.g. Corey Schafer" : "e.g. MDN Web Docs";
@@ -582,7 +825,7 @@
             localStorage.setItem("rightguide-preferred-resource-kind", kind);
         } catch (error) {
             if (demoNote) {
-                demoNote.textContent = "Your choice is active for this visit, but this browser could not save it.";
+                demoNote.textContent = translate("Your choice is active for this visit, but this browser could not save it.");
             }
         }
     }
@@ -598,7 +841,7 @@
             }
         } catch (error) {
             if (demoNote) {
-                demoNote.textContent = "Your browsing preference could not be loaded; choose a resource type to continue.";
+                demoNote.textContent = translate("Your browsing preference could not be loaded; choose a resource type to continue.");
             }
         }
     }
@@ -624,7 +867,7 @@
     }
 
     function setFormStatus(message, className) {
-        recommendationStatus.textContent = message;
+        recommendationStatus.textContent = translate(message);
         recommendationStatus.className = "form-status" + (className ? " " + className : "");
     }
 
@@ -689,7 +932,7 @@
             language: languageNames[document.getElementById("recommendLanguage").value]
         };
         pendingRecommendationSummary.textContent =
-            pendingRecommendation.title + " · " + pendingRecommendation.language;
+            pendingRecommendation.title + " · " + translate(pendingRecommendation.language);
         recommendationAuthDialog.showModal();
     });
 
@@ -699,7 +942,7 @@
         pendingRecommendation = null;
         recommendationAuthDialog.close();
         setFormStatus(
-            title + " is ready, but this preview is not connected to a submission service, so it was not sent.",
+            title + " " + translate("is ready, but this preview is not connected to a submission service, so it was not sent."),
             "is-preview"
         );
     });
@@ -733,7 +976,7 @@
         }
 
         pendingResourceId = resource.id;
-        pendingVoteResource.textContent = resource.title + " · " + languageNames[resource.language];
+        pendingVoteResource.textContent = resource.title + " · " + translate(languageNames[resource.language]);
         voteStatus.textContent = "";
         voteStatus.className = "form-status";
         voteDialog.showModal();
@@ -742,7 +985,7 @@
     if (continueAsGuest) continueAsGuest.addEventListener("click", function () {
         if (!pendingResourceId) return;
         if (!storageAvailable) {
-            voteStatus.textContent = "Browser storage is unavailable, so we can’t safely record this demo vote.";
+            voteStatus.textContent = translate("Browser storage is unavailable, so we can’t safely record this demo vote.");
             voteStatus.className = "form-status is-error";
             return;
         }
@@ -754,7 +997,7 @@
             ? voteState.voters[voterKey]
             : [];
         if (priorVotes.indexOf(pendingResourceId) !== -1) {
-            voteStatus.textContent = "This browser has already voted for this resource.";
+            voteStatus.textContent = translate("This browser has already voted for this resource.");
             voteStatus.className = "form-status is-error";
             renderRecommendations();
             return;
@@ -778,7 +1021,7 @@
         pendingResourceId = null;
         voteDialog.close();
         renderRecommendations();
-        demoNote.textContent = "Your demo vote was saved in this browser. Production voting must be verified by the server.";
+        demoNote.textContent = translate("Your demo vote was saved in this browser. Production voting must be verified by the server.");
     });
 
     if (voteDialogClose && voteDialog) voteDialogClose.addEventListener("click", function () {
@@ -809,7 +1052,7 @@
         languageTitleStatus.className = "form-status";
 
         if (!normalizedTitle) {
-            languageTitleStatus.textContent = "Enter a programming language title.";
+            languageTitleStatus.textContent = translate("Enter a programming language title.");
             languageTitleStatus.classList.add("is-error");
             return;
         }
@@ -820,7 +1063,7 @@
                 return normalizeLanguageTitle(language) === normalizedTitle;
             });
         if (publishedTitle) {
-            languageTitleStatus.textContent = publishedTitle + " is already published. It cannot be added again.";
+            languageTitleStatus.textContent = translate(publishedTitle) + " " + translate("is already published. It cannot be added again.");
             languageTitleStatus.classList.add("is-error");
             return;
         }
@@ -829,7 +1072,7 @@
             return normalizeLanguageTitle(suggestion.title) === normalizedTitle;
         });
         if (existingSuggestion) {
-            languageTitleStatus.textContent = title + " is already suggested. Vote for the existing unpublished title below.";
+            languageTitleStatus.textContent = title + " " + translate("is already suggested. Vote for the existing unpublished title below.");
             languageTitleStatus.classList.add("is-preview");
             const existingCard = Array.from(languageSuggestionList.children).find(function (card) {
                 return card.dataset.languageSuggestionId === existingSuggestion.id;
@@ -850,7 +1093,7 @@
         languageSuggestions.push(suggestion);
         renderLanguageSuggestions();
         titleInput.value = "";
-        languageTitleStatus.textContent = title + " was added to this preview's unpublished suggestions. It has not been saved or published.";
+        languageTitleStatus.textContent = title + " " + translate("was added to this preview's unpublished suggestions. It has not been saved or published.");
         languageTitleStatus.className = "form-status is-preview";
     });
 
@@ -875,7 +1118,7 @@
             localStorage.setItem("rightguide-language-suggestion-votes", JSON.stringify(nextState));
         } catch (error) {
             languageSuggestionStorageAvailable = false;
-            languageTitleStatus.textContent = "This browser could not save your vote. No vote was recorded.";
+            languageTitleStatus.textContent = translate("This browser could not save your vote. No vote was recorded.");
             languageTitleStatus.className = "form-status is-error";
             renderLanguageSuggestions();
             return;
@@ -885,8 +1128,8 @@
         renderLanguageSuggestions();
         const suggestion = languageSuggestions.find(function (item) { return item.id === suggestionId; });
         languageTitleStatus.textContent = suggestion
-            ? "Your vote for " + suggestion.title + " was saved in this browser preview."
-            : "Your vote was saved in this browser preview.";
+            ? translate("Your vote for") + suggestion.title + translate(" was saved in this browser preview.")
+            : translate("Your vote was saved in this browser preview.");
         languageTitleStatus.className = "form-status is-preview";
     });
 
@@ -897,10 +1140,15 @@
             if (!description) return;
             const isExpanded = button.getAttribute("aria-expanded") === "true";
             button.setAttribute("aria-expanded", String(!isExpanded));
-            button.textContent = isExpanded ? "Details" : "Hide Details";
+            button.textContent = translate(isExpanded ? "Details" : "Hide Details");
             description.hidden = isExpanded;
         });
     });
+
+    applyLanguage(activeLanguage);
+    if (!languagePreferenceAvailable && demoNote) {
+        demoNote.textContent = translate("Your language preference could not be saved in this browser.");
+    }
 
     if (resourceGrid) {
         restoreResourceKind();
@@ -912,4 +1160,20 @@
         renderLanguageSuggestions();
     }
     if (recommendationForm) updateRecommendationFormLabels();
+
+    if (languageSelector) languageSelector.addEventListener("change", function () {
+        applyLanguage(languageSelector.value);
+        try {
+            localStorage.setItem("rightguide-language", activeLanguage);
+            languagePreferenceAvailable = true;
+        } catch (error) {
+            languagePreferenceAvailable = false;
+            if (demoNote) {
+                demoNote.textContent = translate("Your language preference could not be saved in this browser.");
+            }
+        }
+        if (resourceGrid) renderRecommendations();
+        if (languageSuggestionList) renderLanguageSuggestions();
+        updateRecommendationFormLabels();
+    });
 }());

@@ -7,6 +7,7 @@
     <title>Log in | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
 </head>
 <body class="auth-page">
     <header class="rg-navbar site-header">
@@ -17,15 +18,54 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../promotions/promotion-choose.html">Promotions</a>
-            <a href="../../index.html#featured">Featured channels</a>
-            <a href="../static/about.html">About Us</a>
+            <a href="../../index.html#recommendations">Explore</a>
+            <a href="../../index.html#recommendSection">Recommend</a>
+            <a href="../../index.html#newLanguageSection">Add Language</a>
+            <a href="../../pages/dashboard/promoter-dashbord.html">Promotions</a>
         </nav>
         <div class="header-actions">
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
             <a class="login-link" href="login.html" aria-current="page">Log in</a>
             <a class="join-link" href="register.html">Sign up</a>
         </div>
     </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <span class="drawer-label">Your community</span>
+        <a class="drawer-link" href="../promotions/promotion-requirnments.html">Promote a channel</a>
+        <a class="drawer-link" href="../promotions/my-promotions.html">My promotions</a>
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <span class="drawer-label">Profiles</span>
+        <a class="drawer-link" href="../dashboard/user-profile.html">User Profile</a>
+        <span class="drawer-label">Dashboards</span>
+        <a class="drawer-link" href="../dashboard/promoter-dashbord.html">Promoter Dashboard</a>
+        <a class="drawer-link" href="../dashboard/custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
+        <a class="drawer-link" href="../dashboard/admin-dashboard.html">Admin Dashboard</a>
+        <a class="drawer-link" href="../dashboard/owner-dashbord.html">Owner Dashboard</a>
+        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+    </aside>
 
     <main class="auth-shell">
         <section class="auth-card" aria-label="Log in to RightGuide">
@@ -106,5 +146,6 @@
             passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
         });
     </script>
+    <script src="../../js/homepage.js" defer></script>
 </body>
 </html>
