@@ -7,6 +7,7 @@
     <title>Admin dashboard | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
     <style>
         .admin-page {
             min-height: 100vh;
@@ -428,29 +429,60 @@
     </style>
 </head>
 <body class="admin-page">
-    <header class="admin-header">
-        <a class="admin-brand" href="../../index.html" aria-label="RightGuide, home">
-            <span class="admin-brand-mark" aria-hidden="true">R</span>
-            <span>RightGuide <span class="rg-badge rg-badge--info">Admin</span></span>
-        </a>
-        <nav class="admin-nav" aria-label="Administration navigation">
-            <a href="#overview" aria-current="page">Overview</a>
-            <a href="#recommendations">Recommendations</a>
-            <a href="#channels">Channels</a>
-            <a href="#incidents">Incidents</a>
-            <a href="#languages">Languages</a>
-            <a href="#promotions">Promotions</a>
+    <header class="rg-navbar site-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide <span class="rg-badge rg-badge--info">Admin</span></span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html#recommendations">Explore</a>
+            <a href="../../index.html#recommendSection">Recommend</a>
+            <a href="../../index.html#newLanguageSection">Add Language</a>
+            <a href="../../pages/dashboard/promoter-dashbord.html">Promotions</a>
         </nav>
-        <label class="sr-only" for="language-select">Display language</label>
-        <select class="rg-select admin-language-select" id="language-select" aria-label="Display language">
-            <option value="en">English</option>
-            <option value="am">አማርኛ</option>
-        </select>
-        <div class="admin-account">
+        <div class="header-actions">
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
             <span class="admin-avatar" aria-hidden="true">AD</span>
-            <span>Administrator</span>
+            <a class="join-link" href="../../index.html">Exit</a>
         </div>
     </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <span class="drawer-label">Your community</span>
+        <a class="drawer-link" href="../promotions/promotion-requirnments.html">Promote a channel</a>
+        <a class="drawer-link" href="../promotions/my-promotions.html">My promotions</a>
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <span class="drawer-label">Dashboards</span>
+        <a class="drawer-link" href="admin-dashboard.html">Admin Dashboard</a>
+        <a class="drawer-link" href="owner-dashbord.html">Owner Dashboard</a>
+        <a class="drawer-link" href="promoter-dashbord.html">Promoter Dashboard</a>
+        <a class="drawer-link" href="custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
+        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+    </aside>
 
     <main class="rg-page-shell admin-main" id="overview">
         <section class="rg-hero-banner admin-hero" aria-labelledby="admin-title">
@@ -894,7 +926,7 @@
                 language === "am" ? "am-ET" : "en-US",
                 { dateStyle: "long" }
             ).format(new Date());
-            document.getElementById("language-select").value = language;
+            document.getElementById("languageSelector").value = language;
             updateRecommendationCounts();
             if (toast && !toast.hidden && toast.dataset.message) {
                 toast.textContent = translate(toast.dataset.message, language);
@@ -947,7 +979,7 @@
             document.getElementById("recommendation-empty").hidden = visible > 0;
         }
 
-        document.getElementById("language-select").addEventListener("change", (event) => {
+        document.getElementById("languageSelector").addEventListener("change", (event) => {
             setLanguage(event.currentTarget.value);
         });
 
@@ -1069,5 +1101,6 @@
             event.currentTarget.setCustomValidity("");
         });
     </script>
+    <script src="../../js/homepage.js" defer></script>
 </body>
 </html>
