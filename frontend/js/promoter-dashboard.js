@@ -87,7 +87,7 @@
         button.addEventListener("click", function () {
             const notification = button.closest(".notification-item");
             if (notification) notification.remove();
-            notificationStatus.textContent = "Notification dismissed. Any required setup remains in your action list.";
+            notificationStatus.textContent = "Notification dismissed. Any required payment action remains on your dashboard.";
         });
     });
 })();
