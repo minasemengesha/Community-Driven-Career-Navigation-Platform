@@ -164,7 +164,7 @@
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -191,10 +191,6 @@
   font-size: 1.8rem;
   font-weight: var(--font-bold);
   line-height: 1.15;
-}
-
-.stat-value-muted {
-  font-size: var(--text-base);
 }
 
 .stat-note {
@@ -560,10 +556,6 @@
 
   .stat-value {
     font-size: 1.5rem;
-  }
-
-  .stat-value-muted {
-    font-size: var(--text-sm);
   }
 
   .dashboard-section {
