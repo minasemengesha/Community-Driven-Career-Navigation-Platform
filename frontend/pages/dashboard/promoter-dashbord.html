@@ -24,10 +24,24 @@
             <a href="../../index.html">Explore</a>
             <a href="../promotions/new-promotion.html">New Promotion</a>
             <a href="promoter-dashbord.html#promotions">My Requests</a>
-            <a href="../profiles/promoter-profile.html">Profile</a>
         </nav>
         <div class="header-actions">
-            <a class="profile-nav-link" href="../profiles/promoter-profile.html">Profile</a>
+            <div class="account-menu">
+                <button class="profile-menu-toggle" id="profileMenuToggle" type="button" aria-label="Open profile options" aria-controls="profileOptions" aria-expanded="false">
+                    <img src="../../images/profile-user.svg" alt="">
+                </button>
+                <div class="profile-options" id="profileOptions" aria-label="Profile options" hidden>
+                    <div class="profile-options-heading">
+                        <img src="../../images/profile-user.svg" alt="">
+                        <div>
+                            <strong>Promoter account</strong>
+                            <span>Profile options</span>
+                        </div>
+                    </div>
+                    <a href="../profiles/promoter-profile.html#detailsTitle">Profile details</a>
+                    <a href="../profiles/promoter-profile.html#securityTitle">Password &amp; security</a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -68,16 +82,6 @@
         <p class="preview-notice" role="note">
             <strong>Preview data:</strong> The promotion examples below are illustrative and are not connected to a signed-in account.
         </p>
-
-        <section class="profile-summary rg-card" aria-labelledby="profileSummaryTitle">
-            <div class="profile-avatar" aria-hidden="true">P</div>
-            <div class="profile-summary-copy">
-                <p class="card-eyebrow">Your account</p>
-                <h2 id="profileSummaryTitle">Promoter profile</h2>
-                <p>Manage your name, email, password, and profile photo.</p>
-            </div>
-            <a class="rg-btn rg-btn-secondary profile-action" href="../profiles/promoter-profile.html">View profile</a>
-        </section>
 
         <section class="stats-grid" aria-label="Promotion summary">
             <article class="stat-card rg-card">

@@ -3,6 +3,8 @@
     const menuClose = document.getElementById("menuClose");
     const menuBackdrop = document.getElementById("menuBackdrop");
     const siteMenu = document.getElementById("siteMenu");
+    const profileMenuToggle = document.getElementById("profileMenuToggle");
+    const profileOptions = document.getElementById("profileOptions");
     const dashboardDate = document.getElementById("dashboardDate");
     const dashboardGreeting = document.getElementById("dashboardGreeting");
     const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
@@ -25,6 +27,29 @@
         dashboardGreeting.textContent = greeting + ", promoter";
     }
 
+    function setProfileOptionsOpen(isOpen) {
+        profileOptions.hidden = !isOpen;
+        profileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+        profileMenuToggle.setAttribute("aria-label", isOpen ? "Close profile options" : "Open profile options");
+    }
+
+    profileMenuToggle.addEventListener("click", function () {
+        setProfileOptionsOpen(profileMenuToggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    profileOptions.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            setProfileOptionsOpen(false);
+        });
+    });
+
+    document.addEventListener("click", function (event) {
+        if (profileMenuToggle.getAttribute("aria-expanded") !== "true") return;
+        if (!profileOptions.contains(event.target) && !profileMenuToggle.contains(event.target)) {
+            setProfileOptionsOpen(false);
+        }
+    });
+
     function setMenuOpen(isOpen) {
         siteMenu.classList.toggle("is-open", isOpen);
         menuBackdrop.classList.toggle("is-open", isOpen);
@@ -39,6 +64,7 @@
 
     if (menuToggle && menuClose && menuBackdrop && siteMenu) {
         menuToggle.addEventListener("click", function () {
+            setProfileOptionsOpen(false);
             setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
         });
         menuClose.addEventListener("click", function () {
@@ -53,7 +79,12 @@
             });
         });
         document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+            if (event.key !== "Escape") return;
+
+            if (profileMenuToggle.getAttribute("aria-expanded") === "true") {
+                setProfileOptionsOpen(false);
+                profileMenuToggle.focus();
+            } else if (menuToggle.getAttribute("aria-expanded") === "true") {
                 setMenuOpen(false);
             }
         });
