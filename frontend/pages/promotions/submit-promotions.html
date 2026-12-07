@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete post-approval bank account verification for a RightGuide promotion.">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Promotion Setup | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/submit-promotions.css">
+</head>
+<body>
+    <a class="skip-link" href="#setupMain">Skip to promotion setup</a>
+    <header class="rg-navbar site-header promoter-setup-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html">Explore</a>
+            <a href="new-promotion.html">New Promotion</a>
+            <a href="../dashboard/promoter-dashbord.html#promotions">My Requests</a>
+            <a class="is-active" href="submit-promotions.html" aria-current="page">Promotion Setup</a>
+        </nav>
+        <div class="header-actions">
+            <a class="profile-nav-link" href="../profiles/promoter-profile.html">Profile &amp; points</a>
+        </div>
+    </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Promoter workspace</span>
+        <a class="drawer-link" href="../dashboard/promoter-dashbord.html">Dashboard</a>
+        <a class="drawer-link" href="new-promotion.html">Start a new promotion</a>
+        <a class="drawer-link" href="../dashboard/promoter-dashbord.html#promotions">My promotion requests</a>
+        <a class="drawer-link" href="submit-promotions.html" aria-current="page">Promotion setup</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Profile &amp; points</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html">Explore resources</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <div class="drawer-note">Only use this form when your promotion has been approved. Never provide a PIN, password, or one-time code.</div>
+    </aside>
+
+    <main class="rg-page-shell promoter-setup-shell" id="setupMain">
+        <section class="setup-hero" aria-labelledby="setupTitle">
+            <div>
+                <p class="page-eyebrow">Post-approval step</p>
+                <h1 id="setupTitle">Complete your promotion setup</h1>
+                <p>Provide the bank account details requested in your approval notice and attach a screenshot to verify account ownership.</p>
+            </div>
+            <a class="rg-btn rg-btn-secondary setup-dashboard-link" href="../dashboard/promoter-dashbord.html#setup-due">Back to dashboard</a>
+        </section>
+
+        <p class="setup-preview-notice" role="note">
+            <strong>Preview only:</strong> This page does not send or save account details or files. Connect a secure, authenticated backend before collecting real information.
+        </p>
+
+        <div class="setup-layout">
+            <form class="setup-form" id="promotionSetupForm" autocomplete="off">
+                <section class="setup-panel" aria-labelledby="requestTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">1</span>
+                        <div>
+                            <p class="page-eyebrow">Match this to your approval</p>
+                            <h2 id="requestTitle">Promotion request</h2>
+                            <p>Use the reference from the approval notice so the verification can be attached to the right request.</p>
+                        </div>
+                    </div>
+                    <div class="setup-field">
+                        <label for="approvalReference">Approval or request reference</label>
+                        <input class="rg-input" id="approvalReference" name="approvalReference" type="text" maxlength="64" placeholder="Enter the reference in your approval notice" required>
+                        <p class="field-help">Your approved requests are not connected in this preview. Do not enter a password or verification code here.</p>
+                    </div>
+                </section>
+
+                <section class="setup-panel" aria-labelledby="bankDetailsTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">2</span>
+                        <div>
+                            <p class="page-eyebrow">Account ownership details</p>
+                            <h2 id="bankDetailsTitle">Bank account information</h2>
+                            <p>Enter the account details requested in your approval notice. Only provide an account you own or are authorized to submit.</p>
+                        </div>
+                    </div>
+
+                    <div class="setup-field-grid">
+                        <div class="setup-field">
+                            <label for="bankName">Bank name</label>
+                            <input class="rg-input" id="bankName" name="bankName" type="text" maxlength="100" placeholder="Enter the bank name" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="accountHolderName">Account holder's name</label>
+                            <input class="rg-input" id="accountHolderName" name="accountHolderName" type="text" autocomplete="name" maxlength="120" placeholder="Name registered with the bank" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="accountNumber">Bank account number</label>
+                            <input class="rg-input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" aria-describedby="accountNumberHelp" placeholder="Enter the account number" required>
+                            <p class="field-help" id="accountNumberHelp">Use the account number only. Never enter a card number, PIN, password, or one-time code.</p>
+                        </div>
+                        <div class="setup-field">
+                            <label for="confirmAccountNumber">Confirm account number</label>
+                            <input class="rg-input" id="confirmAccountNumber" name="confirmAccountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" required>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="setup-panel" aria-labelledby="proofTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">3</span>
+                        <div>
+                            <p class="page-eyebrow">Verify account ownership</p>
+                            <h2 id="proofTitle">Bank screenshot</h2>
+                            <p>Choose a clear screenshot from your bank that shows only the account details needed for verification.</p>
+                        </div>
+                    </div>
+
+                    <div class="proof-guidance" role="note">
+                        <strong>Protect your financial privacy</strong>
+                        <p>Do not include your login details, PIN, password, one-time code, card number, or unrelated balance and transactions. Redact information that is not needed to verify the account.</p>
+                    </div>
+
+                    <div class="proof-upload">
+                        <input class="proof-file-input" id="proofFileInput" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="proofHelp proofStatus">
+                        <label class="proof-upload-label" for="proofFileInput">
+                            <span class="upload-mark" aria-hidden="true">+</span>
+                            <span><strong>Choose a screenshot</strong><small>PNG, JPG, or WebP · up to 5 MB</small></span>
+                        </label>
+                        <p class="field-help" id="proofHelp">The image is previewed on this device only. It will not be uploaded.</p>
+                        <p class="proof-status" id="proofStatus" role="status" aria-live="polite"></p>
+                    </div>
+
+                    <div class="proof-preview" id="proofPreview" hidden>
+                        <img id="proofImage" alt="Selected bank screenshot preview">
+                        <div class="proof-file-details">
+                            <strong id="proofFileName"></strong>
+                            <span id="proofFileSize"></span>
+                        </div>
+                        <button class="remove-proof-button" id="removeProofButton" type="button">Remove screenshot</button>
+                    </div>
+
+                    <label class="setup-confirmation">
+                        <input id="verificationConsent" name="verificationConsent" type="checkbox" required>
+                        <span>I confirm I am authorized to provide these account details and the screenshot does not expose a PIN, password, or one-time code.</span>
+                    </label>
+                </section>
+
+                <section class="setup-panel submit-panel" aria-labelledby="submitTitle">
+                    <div class="submit-summary">
+                        <p class="page-eyebrow">Before submitting</p>
+                        <h2 id="submitTitle">Check the deadline in your approval notice</h2>
+                        <p>This preview does not load approval dates or request status. Submit real verification only through a secure link provided for your approved promotion.</p>
+                    </div>
+                    <div class="setup-form-actions">
+                        <p class="setup-form-status" id="setupFormStatus" role="status" aria-live="polite"></p>
+                        <button class="rg-btn rg-btn-primary" type="submit">Submit account verification</button>
+                    </div>
+                </section>
+            </form>
+
+            <aside class="setup-sidebar" aria-label="Promotion setup guidance">
+                <section class="setup-side-card deadline-card" aria-labelledby="deadlineTitle">
+                    <span class="side-card-icon" aria-hidden="true">!</span>
+                    <p class="page-eyebrow">Time-sensitive</p>
+                    <h2 id="deadlineTitle">Use your approval deadline</h2>
+                    <p>Submit the requested details within the time window shown in your approval notice. No deadline is available in this preview.</p>
+                    <a class="text-action" href="../dashboard/promoter-dashbord.html#setup-due">Review dashboard action <span aria-hidden="true">&rarr;</span></a>
+                </section>
+
+                <section class="setup-side-card safety-card" aria-labelledby="safetyTitle">
+                    <span class="side-card-icon" aria-hidden="true">i</span>
+                    <h2 id="safetyTitle">What this form will need</h2>
+                    <ul>
+                        <li>Approval reference</li>
+                        <li>Bank and account-holder details</li>
+                        <li>Account number confirmation</li>
+                        <li>One clear verification screenshot</li>
+                    </ul>
+                    <p>Never share bank login credentials or one-time codes with RightGuide staff.</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="rg-footer promoter-setup-footer">
+        <p>&copy; 2026 RightGuide</p>
+        <div class="rg-footer-links">
+            <a href="../static/promoter-support.html">Promoter Support</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../../index.html">Return to RightGuide</a>
+        </div>
+    </footer>
+
+    <script src="../../js/submit-promotions.js" defer></script>
+</body>
+</html>
