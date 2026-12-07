@@ -125,15 +125,17 @@
 }
 
 .profile-avatar {
-  width: 54px;
-  height: 54px;
-  flex: 0 0 54px;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
   display: grid;
   place-items: center;
   color: #fff;
   background: linear-gradient(145deg, #5c76f3, #785ae5);
-  border-radius: 17px;
-  font-size: var(--text-xl);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+  font-size: var(--text-2xl);
   font-weight: var(--font-bold);
 }
 
