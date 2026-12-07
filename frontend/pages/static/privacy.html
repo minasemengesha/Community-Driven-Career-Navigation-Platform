@@ -3,205 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Read how RightGuide collects, uses, and protects information.">
+    <meta name="description" content="RightGuide Privacy Policy explaining how learner, creator, and promoter data is handled.">
     <title>Privacy Policy | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
-    <link rel="stylesheet" href="../../css/homepage.css">
-    <style>
-        .site-header .desktop-nav {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-left: 0;
-            transform: translate(-50%, -50%);
-        }
-
-        .site-header .desktop-nav a {
-            padding: 8px 10px;
-            font-size: 12px;
-        }
-
-        @media (min-width: 768px) and (max-width: 1023px) {
-            .site-header .desktop-nav {
-                display: flex;
-                align-items: center;
-                gap: 2px;
-                white-space: nowrap;
-            }
-
-            .site-header .desktop-nav a {
-                padding: 8px 5px;
-                white-space: nowrap;
-            }
-
-            .site-header .header-actions {
-                gap: 6px;
-            }
-        }
-    </style>
 </head>
 <body>
-    <header class="rg-navbar site-header">
+    <header class="rg-navbar site-header static-header">
         <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home">
                 <span class="brand-mark" aria-hidden="true">R</span>
                 <span>RightGuide</span>
             </a>
         </div>
+
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations">Explore</a>
             <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../../pages/dashboard/promoter-dashbord.html">Promotions</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
         </nav>
+
         <div class="header-actions">
-            <label class="sr-only" for="languageSelector">Language</label>
-            <select class="language-select" id="languageSelector" aria-label="Select language"><option value="en">EN</option><option value="am">አማ</option></select>
             <a class="login-link" href="../auth/login.html">Log in</a>
             <a class="join-link" href="../auth/register.html">Sign up</a>
         </div>
     </header>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
-        <div class="drawer-top"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
-        <span class="drawer-label">Discover</span><a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a><a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a><a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span><a class="drawer-link" href="../promotions/promotion-requirnments.html">Promote a channel</a><a class="drawer-link" href="../promotions/my-promotions.html">My promotions</a>
-        <span class="drawer-label">Information &amp; support</span><a class="drawer-link" href="about.html">About us</a><a class="drawer-link" href="contact.html">Contact</a><a class="drawer-link" href="help.html">Help Center</a><a class="drawer-link" href="promoter-support.html">Promoter Support</a><a class="drawer-link" href="terms.html">Terms &amp; Conditions</a><a class="drawer-link" href="privacy.html">Privacy</a>
-        <span class="drawer-label">Profiles</span><a class="drawer-link" href="../dashboard/user-profile.html">User Profile</a>
-        <span class="drawer-label">Dashboards</span><a class="drawer-link" href="../dashboard/promoter-dashbord.html">Promoter Dashboard</a><a class="drawer-link" href="../dashboard/custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a><a class="drawer-link" href="../dashboard/admin-dashboard.html">Admin Dashboard</a><a class="drawer-link" href="../dashboard/owner-dashbord.html">Owner Dashboard</a>
-        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
-    </aside>
 
-    <div class="rg-page-shell">
-        <section class="rg-hero-banner" aria-labelledby="privacy-heading">
-            <span class="rg-badge rg-badge--info">Privacy</span>
-            <h1 id="privacy-heading">Privacy Policy</h1>
-            <p><strong>Last updated:</strong> November 2026</p>
+    <main class="page-wrap rg-page-shell static-page">
+        <section class="section-heading">
+            <div>
+                <p class="section-kicker">LEGAL &amp; PRIVACY</p>
+                <h1>Privacy Policy</h1>
+                <p class="section-subtitle">
+                    How RightGuide handles account details, guest browsing tokens,
+                    promotion payment evidence, and support records.
+                </p>
+            </div>
         </section>
 
-        <main>
-            <section class="rg-card" aria-labelledby="introduction-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="introduction-heading" class="rg-section-title">1. Introduction</h2>
-                <p class="rg-card-body">
-                    Welcome to the Community-Driven Career Navigation Platform.
-                    We respect the privacy of our users. This Privacy Policy
-                    explains what information may be collected when people use
-                    our platform and how that information is used.
+        <div class="static-grid">
+            <article class="policy-card">
+                <h2>1. Information We Collect</h2>
+                <p>
+                    We collect account registration details (such as name, email, and role),
+                    submitted learning resource links, referral records, support tickets,
+                    and bank-transfer payment screenshots submitted for promotion review.
                 </p>
-            </section>
+            </article>
 
-            <section class="rg-card" aria-labelledby="information-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="information-heading" class="rg-section-title">2. Information We Collect</h2>
-                <p class="rg-card-body">Depending on the features used, the platform may collect:</p>
-                <ul>
-                    <li>Account information provided during registration.</li>
-                    <li>Learning resource information submitted by users.</li>
-                    <li>Voting and recommendation activity.</li>
-                    <li>Promotion request and payment verification information.</li>
-                    <li>Information needed to respond to customer support requests.</li>
-                </ul>
-            </section>
-
-            <section class="rg-card" aria-labelledby="guest-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="guest-heading" class="rg-section-title">3. Guest User Information</h2>
-                <p class="rg-card-body">
-                    Visitors can browse and recommend learning resources without
-                    creating an account. When a guest submits a recommendation,
-                    the platform is designed to assign a unique guest identifier.
-                    This helps identify repeated recommendations for the same
-                    resource from the same guest identifier.
+            <article class="policy-card">
+                <h2>2. Guest Browsing &amp; Tokens</h2>
+                <p>
+                    Visitors can browse programming resources without signing in. When an
+                    unregistered guest votes on a resource or submits a recommendation, a
+                    guest token is generated to enforce one-vote limits and track activity.
                 </p>
-                <p class="rg-card-body">
-                    The guest identifier does not verify a person's real-world identity.
-                </p>
-            </section>
+            </article>
 
-            <section class="rg-card" aria-labelledby="use-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="use-heading" class="rg-section-title">4. How We Use Information</h2>
-                <p class="rg-card-body">Information may be used to:</p>
-                <ul>
-                    <li>Manage user accounts.</li>
-                    <li>Display and organize learning resources.</li>
-                    <li>Review and manage recommendations.</li>
-                    <li>Help identify duplicate recommendations.</li>
-                    <li>Manage promotions and verify submitted payment evidence.</li>
-                    <li>Provide customer support and improve the platform.</li>
-                </ul>
-            </section>
-
-            <section class="rg-card" aria-labelledby="payment-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="payment-heading" class="rg-section-title">5. Payment Information</h2>
-                <p class="rg-card-body">
-                    Users requesting paid promotions may be required to submit
-                    payment evidence. This information is used for payment
-                    verification.
+            <article class="policy-card">
+                <h2>3. Moderation, Points &amp; Payments</h2>
+                <p>
+                    Administrators review referrals and resource submissions, while Customer
+                    Support Agents verify promotion payment proof and respond to support
+                    tickets, keeping users updated through internal notifications.
                 </p>
-            </section>
+            </article>
 
-            <section class="rg-card" aria-labelledby="sharing-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="sharing-heading" class="rg-section-title">6. Information Sharing</h2>
-                <p class="rg-card-body">
-                    We do not sell users' personal information. User information
-                    may be accessed by authorized platform administrators and
-                    support agents when necessary to manage accounts,
-                    recommendations, promotions, and customer support.
+            <article class="policy-card">
+                <h2>4. Questions &amp; Support</h2>
+                <p>
+                    For privacy or account questions, check the
+                    <a href="help.html">Help Center</a> or reach out on the
+                    <a href="contact.html">Contact</a> page.
                 </p>
-            </section>
-
-            <section class="rg-card" aria-labelledby="security-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="security-heading" class="rg-section-title">7. Data Security</h2>
-                <p class="rg-card-body">
-                    The platform aims to protect user information against
-                    unauthorized access, loss, or misuse through appropriate
-                    security measures.
-                </p>
-            </section>
-
-            <section class="rg-card" aria-labelledby="requests-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="requests-heading" class="rg-section-title">8. User Privacy Requests</h2>
-                <p class="rg-card-body">
-                    Users who have questions or concerns about their personal
-                    information can contact the platform's support team.
-                </p>
-            </section>
-
-            <section class="rg-card" aria-labelledby="changes-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="changes-heading" class="rg-section-title">9. Changes to This Privacy Policy</h2>
-                <p class="rg-card-body">
-                    This Privacy Policy may be updated when the platform's
-                    features or information-handling practices change.
-                    Any updated policy will be published on this page.
-                </p>
-            </section>
-
-            <section class="rg-card" aria-labelledby="contact-heading">
-                <h2 id="contact-heading" class="rg-section-title">10. Contact Us</h2>
-                <p class="rg-card-body">
-                    For questions about this Privacy Policy, please contact
-                    our customer support team.
-                </p>
-                <p class="rg-alert rg-alert--info">
-                    Customer Support:
-                    <a href="mailto:support@communitycareerplatform.com">
-                        support@communitycareerplatform.com
-                    </a>
-                </p>
-            </section>
-        </main>
-    </div>
-
-    <footer class="rg-footer">
-        <p style="margin: 0;">© 2026 Community-Driven Career Navigation Platform</p>
-        <div class="rg-footer-links">
-            <a href="help.html">Help</a>
-            <a href="terms.html">Terms</a>
-            <a href="promoter-support.html">Promoter Support</a>
-            <a href="contact.html">Contact</a>
-            <a href="about.html">About</a>
+            </article>
         </div>
+    </main>
+
+    <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="about.html">About</a>
+            <a href="help.html">Help</a>
+            <a href="contact.html">Contact</a>
+            <a href="promoter-support.html">Promoter Support</a>
+            <a href="privacy.html" aria-current="page">Privacy</a>
+            <a href="terms.html">Terms &amp; Conditions</a>
+        </nav>
     </footer>
-    <script src="../../js/homepage.js" defer></script>
 </body>
 </html>
