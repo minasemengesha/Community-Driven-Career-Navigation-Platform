@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Review promotion requirements, choose a placement, and request promotion of a learning resource on RightGuide.">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>New Promotion | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/new-promotion.css">
+</head>
+<body>
+    <a class="skip-link" href="#newPromotionMain">Skip to promotion form</a>
+    <header class="rg-navbar site-header promotion-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html">Explore</a>
+            <a href="new-promotion.html" aria-current="page">New Promotion</a>
+            <a href="../dashboard/promoter-dashbord.html#promotions">My Requests</a>
+            <a href="../dashboard/promoter-dashbord.html">Dashboard</a>
+        </nav>
+        <div class="header-actions">
+            <a class="profile-nav-link" href="../profiles/promoter-profile.html">Profile &amp; points</a>
+        </div>
+    </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Promotion menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Promoter workspace</span>
+        <a class="drawer-link" href="../dashboard/promoter-dashbord.html">Promoter Dashboard</a>
+        <a class="drawer-link" href="new-promotion.html" aria-current="page">Start a new promotion</a>
+        <a class="drawer-link" href="../dashboard/promoter-dashbord.html#promotions">My promotion requests</a>
+        <a class="drawer-link" href="submit-promotions.html">Continue approved setup</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Profile &amp; points</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html">Explore resources</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <div class="drawer-note">Bank details and verification proof are requested only after a promotion is approved.</div>
+    </aside>
+
+    <main class="rg-page-shell new-promotion-shell" id="newPromotionMain">
+        <section class="promotion-hero" aria-labelledby="newPromotionTitle">
+            <div>
+                <p class="page-eyebrow">Create a promotion request</p>
+                <h1 id="newPromotionTitle">Put a learning resource in the spotlight</h1>
+                <p>Review the quality requirements, choose a placement, and send your channel or website for review.</p>
+            </div>
+            <a class="hero-secondary-link" href="../dashboard/promoter-dashbord.html#promotions">View your requests <span aria-hidden="true">&rarr;</span></a>
+        </section>
+
+        <p class="sample-pricing-notice" role="note">
+            <strong>Sample pricing:</strong> The ETB rates and durations below are examples for this preview and must be confirmed before launch.
+        </p>
+
+        <section class="requirements-card" aria-labelledby="requirementsTitle">
+            <div class="requirements-heading">
+                <div>
+                    <p class="page-eyebrow">Before you continue</p>
+                    <h2 id="requirementsTitle">Promotion requirements</h2>
+                </div>
+                <span class="requirements-label">Required</span>
+            </div>
+            <ul class="requirements-list">
+                <li>Sign in with an eligible promoter or creator account.</li>
+                <li>Submit a working, safe website or YouTube channel focused on programming education.</li>
+                <li>Choose the correct language and clearly state whether learners need to pay to access it.</li>
+                <li>Do not include passwords, full card or bank details, or one-time codes in your description.</li>
+            </ul>
+            <p class="requirements-footnote">Each request is reviewed before a placement is approved. If approved, you’ll receive a separate setup link for the required bank details and verification proof.</p>
+        </section>
+
+        <form class="promotion-form" id="newPromotionForm">
+            <section class="form-section" aria-labelledby="placementTitle">
+                <div class="form-section-heading">
+                    <span class="step-number" aria-hidden="true">1</span>
+                    <div>
+                        <p class="page-eyebrow">Choose one placement</p>
+                        <h2 id="placementTitle">Promotion options</h2>
+                        <p>Select the placement that best fits your resource. The preview total updates with your choice.</p>
+                    </div>
+                </div>
+
+                <fieldset class="plan-fieldset">
+                    <legend class="sr-only">Choose a promotion placement</legend>
+                    <div class="plan-grid">
+                        <label class="plan-card is-selected">
+                            <input class="plan-radio" type="radio" name="promotionOption" value="browse-top" data-name="Browse page — top placement" data-duration="14 days" data-price="500" checked required>
+                            <span class="plan-card-top">
+                                <span class="plan-location">Browse page</span>
+                                <span class="plan-choice">Top placement</span>
+                            </span>
+                            <span class="plan-description">Featured near the top of the browse results for added visibility.</span>
+                            <span class="plan-details"><span>Duration</span><strong>14 days</strong></span>
+                            <span class="plan-price"><strong>500</strong><span>ETB</span></span>
+                            <span class="plan-sample">Sample rate</span>
+                        </label>
+
+                        <label class="plan-card">
+                            <input class="plan-radio" type="radio" name="promotionOption" value="browse-bottom" data-name="Browse page — bottom placement" data-duration="14 days" data-price="250">
+                            <span class="plan-card-top">
+                                <span class="plan-location">Browse page</span>
+                                <span class="plan-choice">Bottom placement</span>
+                            </span>
+                            <span class="plan-description">Feature your resource lower in the browse results at a lower sample rate.</span>
+                            <span class="plan-details"><span>Duration</span><strong>14 days</strong></span>
+                            <span class="plan-price"><strong>250</strong><span>ETB</span></span>
+                            <span class="plan-sample">Sample rate</span>
+                        </label>
+
+                        <label class="plan-card">
+                            <input class="plan-radio" type="radio" name="promotionOption" value="language-directory" data-name="Language directory spotlight" data-duration="7 days" data-price="250">
+                            <span class="plan-card-top">
+                                <span class="plan-location">Language directory</span>
+                                <span class="plan-choice">Directory spotlight</span>
+                            </span>
+                            <span class="plan-description">Highlight your resource in its selected programming-language directory.</span>
+                            <span class="plan-details"><span>Duration</span><strong>7 days</strong></span>
+                            <span class="plan-price"><strong>250</strong><span>ETB</span></span>
+                            <span class="plan-sample">Sample rate</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="price-summary" aria-live="polite" aria-atomic="true">
+                    <div>
+                        <span class="summary-label">Selected placement</span>
+                        <strong id="selectedPlanName">Browse page — top placement</strong>
+                    </div>
+                    <div class="summary-price"><strong id="selectedPlanPrice">500 ETB</strong><span id="selectedPlanDuration">14 days</span></div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="resourceTitle">
+                <div class="form-section-heading">
+                    <span class="step-number" aria-hidden="true">2</span>
+                    <div>
+                        <p class="page-eyebrow">Tell us about the resource</p>
+                        <h2 id="resourceTitle">Channel or website details</h2>
+                        <p>These details help the review team assess the resource and place it in the right category.</p>
+                    </div>
+                </div>
+
+                <div class="resource-form-grid">
+                    <label class="form-field">
+                        <span>Resource name</span>
+                        <input type="text" name="resourceName" maxlength="120" placeholder="e.g. Python Learning Hub" autocomplete="organization" required>
+                    </label>
+                    <label class="form-field">
+                        <span>Destination URL</span>
+                        <input type="url" name="resourceUrl" placeholder="https://example.com" inputmode="url" required>
+                    </label>
+                    <label class="form-field">
+                        <span>Resource type</span>
+                        <select name="resourceType" required>
+                            <option value="" selected disabled>Choose a format</option>
+                            <option value="website">Educational website</option>
+                            <option value="youtube">YouTube channel</option>
+                        </select>
+                    </label>
+                    <label class="form-field">
+                        <span>Programming language or topic</span>
+                        <select name="topic" required>
+                            <option value="" selected disabled>Choose a language or topic</option>
+                            <option>JavaScript</option>
+                            <option>Python</option>
+                            <option>Java</option>
+                            <option>HTML &amp; CSS</option>
+                            <option>PHP</option>
+                            <option>SQL</option>
+                            <option>Other programming topic</option>
+                        </select>
+                    </label>
+                    <label class="form-field">
+                        <span>Learner access</span>
+                        <select name="accessType" required>
+                            <option value="" selected disabled>Choose an access type</option>
+                            <option value="free">Free</option>
+                            <option value="paid">Paid or subscription</option>
+                        </select>
+                    </label>
+                    <label class="form-field form-field-wide">
+                        <span>Short description</span>
+                        <textarea name="description" rows="4" maxlength="600" placeholder="What can learners study, and what makes this resource useful?" required></textarea>
+                        <span class="field-help">Up to 600 characters. Do not include private account or payment details.</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="form-section review-section" aria-labelledby="reviewTitle">
+                <div class="form-section-heading">
+                    <span class="step-number" aria-hidden="true">3</span>
+                    <div>
+                        <p class="page-eyebrow">Review before sending</p>
+                        <h2 id="reviewTitle">Confirm your request</h2>
+                    </div>
+                </div>
+                <label class="confirmation-check">
+                    <input type="checkbox" name="confirmRequirements" required>
+                    <span>I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
+                </label>
+                <div class="after-approval-note">
+                    <strong>What happens next?</strong>
+                    <p>We’ll review the resource and placement request first. If it’s approved, you’ll receive a notification and a separate link to submit the required account-holder details and bank verification.</p>
+                </div>
+                <div class="form-actions">
+                    <p class="form-status" id="promotionFormStatus" role="status" aria-live="polite"></p>
+                    <button class="rg-btn rg-btn-primary" type="submit">Submit promotion request</button>
+                </div>
+            </section>
+        </form>
+    </main>
+
+    <footer class="rg-footer promotion-footer">
+        <p>&copy; 2026 RightGuide</p>
+        <div class="rg-footer-links">
+            <a href="../static/promoter-support.html">Promoter Support</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../../index.html">Return to RightGuide</a>
+        </div>
+    </footer>
+
+    <script src="../../js/new-promotion.js" defer></script>
+</body>
+</html>
