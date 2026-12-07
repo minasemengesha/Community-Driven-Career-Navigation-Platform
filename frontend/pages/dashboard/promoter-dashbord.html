@@ -23,7 +23,7 @@
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html">Explore</a>
             <a href="../promotions/new-promotion.html">New Promotion</a>
-            <a href="../promotions/promotions-center.html">Promotions Center</a>
+            <a href="promoter-dashbord.html#promotions">My Requests</a>
             <a href="../profiles/promoter-profile.html">Profile &amp; Points</a>
         </nav>
         <div class="header-actions">
@@ -43,8 +43,8 @@
         <span class="drawer-label">Promoter workspace</span>
         <a class="drawer-link" href="promoter-dashbord.html" aria-current="page">Dashboard</a>
         <a class="drawer-link" href="../promotions/new-promotion.html">Start a new promotion</a>
-        <a class="drawer-link" href="../promotions/promotions-center.html">My promotion requests</a>
-        <a class="drawer-link" href="../promotions/promotions-center.html#setup-due">Continue approved setup</a>
+        <a class="drawer-link" href="promoter-dashbord.html#promotions">My promotion requests</a>
+        <a class="drawer-link" href="promoter-dashbord.html#setup-due">Continue approved setup</a>
         <a class="drawer-link" href="../profiles/promoter-profile.html">Profile &amp; points</a>
         <span class="drawer-label">RightGuide</span>
         <a class="drawer-link" href="../../index.html">Explore resources</a>
@@ -111,16 +111,16 @@
                 <span class="status-pill status-needs-action">Action needed</span>
             </div>
             <p>Your approval notice explains what to submit and the deadline. This task remains on your dashboard if you dismiss the notification.</p>
-            <a class="text-action" href="../promotions/promotions-center.html#setup-due">Open approved setup <span aria-hidden="true">&rarr;</span></a>
+            <a class="text-action" href="promoter-dashbord.html#setup-due">Open approved setup <span aria-hidden="true">&rarr;</span></a>
         </section>
 
-        <section class="dashboard-section" aria-labelledby="promotionsTitle">
+        <section class="dashboard-section" id="promotions" aria-labelledby="promotionsTitle">
             <div class="section-heading-row promotions-heading">
                 <div>
                     <p class="card-eyebrow">Your channels</p>
                     <h2 id="promotionsTitle">Promotion activity</h2>
                 </div>
-                <a class="text-action" href="../promotions/promotions-center.html">View all requests <span aria-hidden="true">&rarr;</span></a>
+                <a class="text-action" href="promoter-dashbord.html#promotions">View all requests <span aria-hidden="true">&rarr;</span></a>
             </div>
             <div class="promotion-toolbar">
                 <div class="filter-group" role="group" aria-label="Filter promotion activity">
@@ -140,9 +140,9 @@
                             <span class="status-pill status-active">Active</span>
                         </div>
                         <p class="promotion-meta">Browse page <span aria-hidden="true">&middot;</span> Top placement</p>
-                        <p class="promotion-description">Your placement is live. Check the Promotions Center for its schedule and details.</p>
+                        <p class="promotion-description">Your placement is live. Review its schedule and details here.</p>
                     </div>
-                    <a class="text-action promotion-card-action" href="../promotions/promotions-center.html">View placement <span aria-hidden="true">&rarr;</span></a>
+                    <a class="text-action promotion-card-action" href="promoter-dashbord.html#promotions">View placement <span aria-hidden="true">&rarr;</span></a>
                 </article>
 
                 <article class="promotion-card rg-card" data-status="action">
@@ -154,7 +154,7 @@
                         <p class="promotion-meta">Approved <span aria-hidden="true">&middot;</span> Awaiting promoter details</p>
                         <p class="promotion-description">Provide the requested account-holder details and bank verification within the deadline in your approval notice.</p>
                     </div>
-                    <a class="rg-btn rg-btn-primary promotion-card-action" href="../promotions/promotions-center.html#setup-due">Continue setup</a>
+                    <a class="rg-btn rg-btn-primary promotion-card-action" href="promoter-dashbord.html#setup-due">Continue setup</a>
                 </article>
 
                 <article class="promotion-card rg-card" data-status="review">
@@ -166,7 +166,7 @@
                         <p class="promotion-meta">Resource review <span aria-hidden="true">&middot;</span> Promotion decision pending</p>
                         <p class="promotion-description">We’ll show the latest status here when the review is complete.</p>
                     </div>
-                    <a class="text-action promotion-card-action" href="../promotions/promotions-center.html">View request <span aria-hidden="true">&rarr;</span></a>
+                    <a class="text-action promotion-card-action" href="promoter-dashbord.html#promotions">View request <span aria-hidden="true">&rarr;</span></a>
                 </article>
             </div>
             <p class="empty-filter-state" id="emptyFilterState" hidden>No promotion requests match this filter.</p>
@@ -187,7 +187,7 @@
                         <div>
                             <h3>Promotion approved — setup required</h3>
                             <p>Complete the requested verification before the deadline in your approval notice.</p>
-                            <a class="text-action" href="../promotions/promotions-center.html#setup-due">Continue setup <span aria-hidden="true">&rarr;</span></a>
+                            <a class="text-action" href="promoter-dashbord.html#setup-due">Continue setup <span aria-hidden="true">&rarr;</span></a>
                         </div>
                         <button class="dismiss-notification" type="button" data-dismiss-notification aria-label="Dismiss approval notification">Dismiss</button>
                     </article>
@@ -196,7 +196,7 @@
                         <div>
                             <h3>Request is being reviewed</h3>
                             <p>Your channel and promotion details are awaiting review.</p>
-                            <a class="text-action" href="../promotions/promotions-center.html">View request <span aria-hidden="true">&rarr;</span></a>
+                            <a class="text-action" href="promoter-dashbord.html#promotions">View request <span aria-hidden="true">&rarr;</span></a>
                         </div>
                         <button class="dismiss-notification" type="button" data-dismiss-notification aria-label="Dismiss review notification">Dismiss</button>
                     </article>
