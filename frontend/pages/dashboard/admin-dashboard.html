@@ -9,6 +9,36 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <style>
+                .site-header .desktop-nav {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin-left: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .site-header .desktop-nav a {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .site-header .desktop-nav {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                white-space: nowrap;
+            }
+
+            .site-header .desktop-nav a {
+                padding: 8px 5px;
+                white-space: nowrap;
+            }
+
+            .site-header .header-actions {
+                gap: 6px;
+            }
+        }
         .admin-page {
             min-height: 100vh;
             background: var(--color-bg-page);
