@@ -142,13 +142,13 @@
         if (!setupForm.reportValidity()) return;
 
         if (!proofInput.files || proofInput.files.length === 0) {
-            proofStatus.textContent = "Choose a bank screenshot before submitting.";
+            proofStatus.textContent = "Choose a bank transfer receipt before submitting.";
             proofStatus.classList.add("is-error");
             proofInput.focus();
             return;
         }
 
-        setupFormStatus.textContent = "Preview only: nothing was sent or saved. Account verification must be connected to a secure service before real details can be submitted.";
+        setupFormStatus.textContent = "Preview only: nothing was sent or saved. Payment verification must be connected to a secure service before real details can be submitted.";
         setupForm.reset();
         clearProofPreview();
         proofStatus.textContent = "";
