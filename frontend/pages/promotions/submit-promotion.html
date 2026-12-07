@@ -1,2 +1,146 @@
-Show account number and name and uploading 
-screenshots of the bank statement for verification.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Promotion Request — RightGuide</title>
+</head>
+<body>
+  <header>
+    <a href="../../index.html">RightGuide</a>
+    <nav aria-label="Main navigation">
+      <a href="../../index.html">Browse</a>
+      <a href="../resources-pages/recommend.html">Recommend</a>
+      <a href="promotion-requirements.html">Requirements</a>
+      <a href="promotion-choose.html">Choose Plan</a>
+      <a href="submit-promotions.html" aria-current="page">Submit Promotion</a>
+      <a href="my-promotions.html">My Promotions</a>
+      <a href="../authentication-pages/login.html">Sign In</a>
+    </nav>
+  </header>
+
+  <section aria-labelledby="page-title">
+    <p>Step 3 of 4: Requirements &rarr; Choose Plan &rarr; <strong>3. Submit Request</strong> &rarr; 4. Track Status</p>
+    <h1 id="page-title">Submit Promotion Request</h1>
+    <p>Enter your learning resource details and complete your bank-transfer receipt upload or 20-point redemption.</p>
+  </section>
+
+  <main>
+    <form action="my-promotions.html" method="post" enctype="multipart/form-data">
+      <section aria-labelledby="plan-heading">
+        <h2 id="plan-heading">1. Promotion Plan &amp; Funding Method</h2>
+        <fieldset>
+          <legend>Selected Plan Details</legend>
+          <p>
+            <label for="promotion_tier"><strong>Placement Tier:</strong></label><br />
+            <select id="promotion_tier" name="promotion_tier" required>
+              <option value="language-spotlight">Language Directory Spotlight — 7 Days (250 ETB or 20 Points)</option>
+              <option value="homepage-featured">Homepage Featured Slot — 14 Days (500 ETB or 20 Points)</option>
+            </select>
+          </p>
+          <p>
+            <label for="promotion_type"><strong>Funding Method:</strong></label><br />
+            <select id="promotion_type" name="promotion_type" required>
+              <option value="Paid">Bank Transfer (Paid — Manual Support Verification)</option>
+              <option value="Points-Based">Contributor Points Redemption (Free — Requires 20+ Points)</option>
+            </select>
+          </p>
+        </fieldset>
+      </section>
+
+      <section aria-labelledby="resource-heading">
+        <h2 id="resource-heading">2. Learning Resource Information</h2>
+        <fieldset>
+          <legend>Resource Details (BR-16 &amp; BR-18)</legend>
+          <p>
+            <label for="title"><strong>Resource Title:</strong></label><br />
+            <input type="text" id="title" name="title" placeholder="e.g., Python Official Documentation" required />
+          </p>
+          <p>
+            <label for="resource_url"><strong>Destination URL (Website or YouTube Channel):</strong></label><br />
+            <input type="url" id="resource_url" name="resource_url" placeholder="https://example.com" required />
+          </p>
+          <p>
+            <label for="resource_type"><strong>Resource Format:</strong></label><br />
+            <select id="resource_type" name="resource_type" required>
+              <option value="Website">Educational Website</option>
+              <option value="YouTube Channel">YouTube Channel</option>
+            </select>
+          </p>
+          <p>
+            <label for="topic_id"><strong>Programming Language or Track:</strong></label><br />
+            <select id="topic_id" name="topic_id" required>
+              <option value="Python">Python</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="Java">Java</option>
+              <option value="C++">C++</option>
+              <option value="PHP">PHP</option>
+              <option value="Full-Stack Web (HTML, CSS, JS, PHP)">Full-Stack Web Developer (HTML, CSS, JS, PHP)</option>
+            </select>
+          </p>
+          <p>
+            <label for="access_type"><strong>Learner Access Type:</strong></label><br />
+            <select id="access_type" name="access_type" required>
+              <option value="Free">Free (Open access tutorials, docs, or public videos)</option>
+              <option value="Paid">Paid / Subscription (Paid course, subscription, or paid membership)</option>
+            </select>
+          </p>
+          <p>
+            <label for="description"><strong>Short Description:</strong></label><br />
+            <textarea id="description" name="description" rows="4" cols="50" placeholder="Briefly describe what learners will learn from this resource." required></textarea>
+          </p>
+        </fieldset>
+      </section>
+
+      <section aria-labelledby="payment-heading">
+        <h2 id="payment-heading">3. Bank-Transfer Payment Proof (For Paid Promotions)</h2>
+        <fieldset>
+          <legend>Payment Evidence Upload (NFR-15)</legend>
+          <table border="1">
+            <thead>
+              <tr>
+                <th scope="col">Bank Name</th>
+                <th scope="col">Account Name</th>
+                <th scope="col">Account Number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Commercial Bank of Ethiopia (CBE)</td>
+                <td>RightGuide Platform</td>
+                <td>1000315198047</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            <label for="payment_proof"><strong>Upload Transaction Receipt Screenshot (JPG, PNG, or WebP):</strong></label><br />
+            <input type="file" id="payment_proof" name="payment_proof" accept="image/jpeg,image/png,image/webp" />
+          </p>
+          <p>
+            <strong>Security Notice:</strong> Do not include passwords, full bank or card numbers, or one-time verification codes (OTP) in your description or uploaded files.
+          </p>
+        </fieldset>
+      </section>
+
+      <section aria-labelledby="submit-heading">
+        <h2 id="submit-heading">4. Submit</h2>
+        <p>
+          <a href="promotion-choose.html">&larr; Back to Choose Plan</a>
+          <button type="submit">Submit Promotion Request &rarr;</button>
+        </p>
+      </section>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 RightGuide</p>
+    <nav aria-label="Footer navigation">
+      <a href="../static-pages/about.html">About</a>
+      <a href="../static-pages/help.html">Help</a>
+      <a href="../static-pages/contact.html">Contact</a>
+      <a href="../support-pages/support.html">Support</a>
+      <a href="../../index.html">Return to RightGuide Home</a>
+    </nav>
+  </footer>
+</body>
+</html>
