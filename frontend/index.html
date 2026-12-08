@@ -55,7 +55,7 @@
             <a href="#recommendations">Explore</a>
             <a href="#recommendSection">Recommend</a>
             <a href="#newLanguageSection">Add Language</a>
-            <a href="pages/dashboard/promoter-dashbord.html">Promotions</a>
+            <a href="pages/promotions/promotion-center.html">Promotion Center</a>
         </nav>
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
@@ -78,12 +78,16 @@
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
         <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="#recommendations">Explore</a>
         <a class="drawer-link" href="#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="#newLanguageSection">Add new language</a>
         <a class="drawer-link" href="#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span>
-        <a class="drawer-link" href="pages/promotions/new-promotion.html">Promote a channel</a>
-        <a class="drawer-link" href="pages/dashboard/promoter-dashbord.html#promotions">My promotions</a>
+        <span class="drawer-label">Promotions</span>
+        <a class="drawer-link" href="pages/promotions/promotion-center.html">Promotion Center</a>
+        <a class="drawer-link" href="pages/promotions/new-promotion.html">New promotion</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" href="pages/profiles/user-profile.html">User Profile</a>
+        <a class="drawer-link" href="pages/profiles/promoter-profile.html">Promoter Profile</a>
         <span class="drawer-label">Information &amp; support</span>
         <a class="drawer-link" href="pages/static/about.html">About us</a>
         <a class="drawer-link" href="pages/static/contact.html">Contact</a>
@@ -91,14 +95,6 @@
         <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
         <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
         <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>
-        <span class="drawer-label">Profiles</span>
-        <a class="drawer-link" href="pages/profiles/user-profile.html">User Profile</a>
-        <a class="drawer-link" href="pages/profiles/promoter-profile.html">Promoter Profile</a>
-        <span class="drawer-label">Dashboards</span>
-        <a class="drawer-link" href="pages/dashboard/promoter-dashbord.html">Promoter Dashboard</a>
-        <a class="drawer-link" href="pages/dashboard/custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
-        <a class="drawer-link" href="pages/dashboard/admin-dashboard.html">Admin Dashboard</a>
-        <a class="drawer-link" href="pages/dashboard/owner-dashbord.html">Owner Dashboard</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
@@ -289,7 +285,7 @@
             <p>Log in, create an account, or continue as a guest to submit this recommendation.</p>
             <div class="vote-auth-options">
                 <a class="rg-btn rg-btn-secondary" href="pages/auth/login.html">Log in</a>
-                <a class="rg-btn rg-btn-secondary" href="pages/auth/registration.html">Register</a>
+                <a class="rg-btn rg-btn-secondary" href="pages/auth/register.html">Register</a>
                 <button class="rg-btn rg-btn-primary" id="continueRecommendationAsGuest" type="button">Continue as guest</button>
             </div>
             <p class="form-status" id="recommendationAuthStatus" role="status" aria-live="polite"></p>
@@ -305,7 +301,7 @@
             <p>Choose how you want to continue. Guest voting creates a browser-only ID to prevent repeat votes in this preview.</p>
             <div class="vote-auth-options">
                 <a class="rg-btn rg-btn-secondary" href="pages/auth/login.html">Log in</a>
-                <a class="rg-btn rg-btn-secondary" href="pages/auth/registration.html">Register</a>
+                <a class="rg-btn rg-btn-secondary" href="pages/auth/register.html">Register</a>
                 <button class="rg-btn rg-btn-primary" id="continueAsGuest" type="button">Continue as guest</button>
             </div>
             <p class="resource-note">Votes are stored locally for this frontend preview.</p>
