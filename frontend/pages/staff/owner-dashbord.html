@@ -20,13 +20,29 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../../pages/promotions/promotion-center.html">Promotions</a>
+            <a href="#overview">Overview</a>
+            <a href="#performance">Performance</a>
+            <a href="#promotions">Promotions</a>
+            <a href="#costs">SystemCosts</a>
+            <a href="#top-voted-resources">Top Resources</a>
         </nav>
-        </div>
-            <span class="owner-account-avatar" id="header-avatar" aria-hidden="true">SO</span>
+        <div class="header-actions">
+            <div class="owner-account-menu">
+                <button class="owner-profile-menu-toggle" id="header-avatar" type="button" aria-label="Open profile options" aria-controls="ownerProfileOptions" aria-expanded="false">
+                    <img id="header-avatar-image" src="../../assets/images/profile-user.svg" alt="">
+                </button>
+                <div class="owner-profile-options" id="ownerProfileOptions" aria-label="Profile options" hidden>
+                    <div class="owner-profile-options-heading">
+                        <img src="../../assets/images/profile-user.svg" alt="">
+                        <div>
+                            <strong id="header-owner-name">System Owner</strong>
+                            <span>Profile options</span>
+                        </div>
+                    </div>
+                    <a href="#profile">Profile details</a>
+                    <a href="#password-form">Password &amp; security</a>
+                </div>
+            </div>
             <a class="join-link" href="../../index.html">Exit</a>
         </div>
     </header>
@@ -348,7 +364,7 @@
             </div>
         </section>
 
-        <section class="owner-section" aria-labelledby="top-resources-title">
+        <section class="owner-section" id="top-voted-resources" aria-labelledby="top-resources-title">
             <div class="owner-section-heading">
                 <div>
                     <h2 id="top-resources-title">Top-voted resources</h2>

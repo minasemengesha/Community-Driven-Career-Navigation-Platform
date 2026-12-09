@@ -1,6 +1,38 @@
 const toast = document.getElementById("owner-toast");
+        const profileMenuToggle = document.getElementById("header-avatar");
+        const profileOptions = document.getElementById("ownerProfileOptions");
         let toastTimer;
         let previewUrl = "";
+
+        function setProfileOptionsOpen(isOpen) {
+            profileOptions.hidden = !isOpen;
+            profileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+            profileMenuToggle.setAttribute("aria-label", isOpen ? "Close profile options" : "Open profile options");
+        }
+
+        profileMenuToggle.addEventListener("click", () => {
+            setProfileOptionsOpen(profileMenuToggle.getAttribute("aria-expanded") !== "true");
+        });
+
+        profileOptions.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                setProfileOptionsOpen(false);
+            });
+        });
+
+        document.addEventListener("click", (event) => {
+            if (profileMenuToggle.getAttribute("aria-expanded") !== "true") return;
+            if (!profileOptions.contains(event.target) && !profileMenuToggle.contains(event.target)) {
+                setProfileOptionsOpen(false);
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && profileMenuToggle.getAttribute("aria-expanded") === "true") {
+                setProfileOptionsOpen(false);
+                profileMenuToggle.focus();
+            }
+        });
 
         function showToast(message) {
             toast.textContent = message;
@@ -113,7 +145,9 @@ const toast = document.getElementById("owner-toast");
             image.src = previewUrl;
             image.hidden = false;
             document.getElementById("profile-initials").hidden = true;
-            document.getElementById("header-avatar").innerHTML = `<img src="${previewUrl}" alt="">`;
+            const headerAvatarImage = document.getElementById("header-avatar-image");
+            headerAvatarImage.src = previewUrl;
+            headerAvatarImage.classList.add("is-profile-image");
             showToast("Profile image preview ready. It is not uploaded or saved in this prototype.");
         });
 
@@ -132,7 +166,6 @@ const toast = document.getElementById("owner-toast");
             document.getElementById("profile-display-username").textContent = `@${username.replace(/^@/, "")}`;
             document.getElementById("header-owner-name").textContent = name;
             if (!previewUrl) {
-                document.getElementById("header-avatar").textContent = initials;
                 document.getElementById("profile-initials").textContent = initials;
             }
             showToast("Profile preview updated. Changes are not saved to an account in this prototype.");
