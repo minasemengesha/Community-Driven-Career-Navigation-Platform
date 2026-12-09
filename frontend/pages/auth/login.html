@@ -22,6 +22,19 @@
             font-size: 12px;
         }
 
+        #rolePromptPanel:not([hidden]) {
+            display: block;
+        }
+
+        #rolePromptPanel .auth-submit {
+            display: flex;
+            visibility: visible;
+        }
+
+        #rolePromptPanel .auth-submit + .auth-submit {
+            margin-top: var(--space-3);
+        }
+
         @media (min-width: 768px) and (max-width: 1023px) {
             .site-header .desktop-nav {
                 display: flex;
