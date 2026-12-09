@@ -91,11 +91,6 @@
         <a class="drawer-link" href="../static/privacy.html">Privacy</a>
         <span class="drawer-label">Profiles</span>
         <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
-        <span class="drawer-label">Dashboards</span>
-        <a class="drawer-link" href="../promotions/promotion-center.html">Promoter Dashboard</a>
-        <a class="drawer-link" href="../staff/custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
-        <a class="drawer-link" href="../staff/admin-dashboard.html">Admin Dashboard</a>
-        <a class="drawer-link" href="../staff/owner-dashbord.html">Owner Dashboard</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
@@ -114,12 +109,21 @@
             </aside>
 
             <div class="auth-form-panel">
-                <form class="auth-form" action="../dashboard/user-dashboard.html" method="post">
+                <form
+                    class="auth-form"
+                    id="loginForm"
+                    method="post"
+                    data-login-url="/api/auth/login.php"
+                    data-promotion-center-url="../promotions/promotion-center.html"
+                    data-home-url="../../index.html"
+                    novalidate
+                >
                     <div class="auth-form-heading">
                         <span class="rg-badge rg-badge--info">Welcome back</span>
                         <h2 style="margin-top: var(--space-3);">Log in to your account</h2>
-                        <p>Enter your details to continue.</p>
+                        <p>Enter your username or email and password to continue.</p>
                     </div>
+                    <p class="form-status" id="loginStatus" role="status" aria-live="polite"></p>
 
                     <div class="rg-field">
                         <label class="rg-label" for="username">Username or email</label>
@@ -128,7 +132,7 @@
                             type="text"
                             id="username"
                             name="username"
-                            placeholder="name@example.com"
+                            placeholder="name@example.com or username"
                             autocomplete="username"
                             required
                         >
@@ -163,21 +167,64 @@
                     <div class="auth-divider"><span>New to RightGuide?</span></div>
                     <p class="auth-signup">Create an account to start discovering resources. <a href="register.html">Sign up</a></p>
                 </form>
+
+                <div
+                    class="auth-form"
+                    id="rolePromptPanel"
+                    role="region"
+                    aria-labelledby="rolePromptHeading"
+                    hidden
+                >
+                    <div class="auth-form-heading">
+                        <span class="rg-badge rg-badge--info">Account role check</span>
+                        <h2 id="rolePromptHeading" style="margin-top: var(--space-3);">Are you a promoter?</h2>
+                        <p id="rolePromptDescription">Select Yes to go to the Promotion Center, or No to continue as a registered user to the Home Page.</p>
+                    </div>
+                    <p class="form-status" id="rolePromptStatus" role="status" aria-live="polite"></p>
+
+                    <button class="rg-btn rg-btn-primary auth-submit" id="promoterYesBtn" type="button">Yes</button>
+                    <button class="rg-btn rg-btn-secondary auth-submit" id="promoterNoBtn" type="button">No</button>
+                    <button class="rg-btn rg-btn-secondary auth-submit" id="backFromRolePrompt" type="button">Back to login</button>
+                </div>
+
+                <form
+                    class="auth-form"
+                    id="staffOtpForm"
+                    method="post"
+                    data-otp-url="/api/auth/verify-otp.php"
+                    hidden
+                >
+                    <div class="auth-form-heading">
+                        <span class="rg-badge rg-badge--info">Staff security check</span>
+                        <h2 style="margin-top: var(--space-3);">Enter your verification code</h2>
+                        <p>For staff accounts (Admin, Customer Support Agent, and Owner), a one-time code is sent to the email address associated with the account.</p>
+                    </div>
+                    <p class="form-status" id="otpStatus" role="status" aria-live="polite"></p>
+
+                    <div class="rg-field">
+                        <label class="rg-label" for="staffOtp">One-time verification code</label>
+                        <input
+                            class="rg-input"
+                            type="text"
+                            id="staffOtp"
+                            name="otp"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            maxlength="6"
+                            pattern="[0-9]{6}"
+                            placeholder="Enter the 6-digit code"
+                            required
+                        >
+                    </div>
+
+                    <button class="rg-btn rg-btn-primary auth-submit" type="submit">Verify and continue</button>
+                    <button class="rg-btn rg-btn-secondary auth-submit" id="backToLogin" type="button">Back to login</button>
+                </form>
             </div>
         </section>
     </main>
 
-    <script>
-        const passwordInput = document.getElementById("password");
-        const passwordToggle = document.querySelector(".password-toggle");
-
-        passwordToggle.addEventListener("click", () => {
-            const showPassword = passwordInput.type === "password";
-            passwordInput.type = showPassword ? "text" : "password";
-            passwordToggle.textContent = showPassword ? "Hide" : "Show";
-            passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
-        });
-    </script>
+    <script src="../../js/login.js" defer></script>
     <script src="../../js/homepage.js" defer></script>
 </body>
 </html>
