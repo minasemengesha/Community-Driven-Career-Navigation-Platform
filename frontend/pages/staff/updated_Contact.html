@@ -1,0 +1,729 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Contact the RightGuide team for questions, feedback, and platform support.">
+
+    <title>Contact Us | RightGuide</title>
+
+    <!-- Existing CSS references: unchanged -->
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+
+    <style>
+
+        /* Header navigation */
+
+        .site-header .desktop-nav {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin-left: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .site-header .desktop-nav a {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+
+            .site-header .desktop-nav {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                white-space: nowrap;
+            }
+
+            .site-header .desktop-nav a {
+                padding: 8px 5px;
+                white-space: nowrap;
+            }
+
+            .site-header .header-actions {
+                gap: 6px;
+            }
+        }
+
+
+        /* Contact page general styles */
+
+        .contact-section {
+            margin-bottom: var(--space-6);
+        }
+
+        .contact-intro {
+            line-height: 1.7;
+            margin-bottom: var(--space-4);
+        }
+
+
+        /* Contact information cards */
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+
+        .contact-item {
+            padding: var(--space-4);
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .contact-item:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .contact-item h3 {
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .contact-item p {
+            margin: 0;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-item a {
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* FAQ section */
+
+        .faq-list {
+            display: grid;
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+
+        .faq-item {
+            padding: var(--space-3);
+            border-radius: 10px;
+            background: var(--surface-secondary, #f5f5f5);
+        }
+
+        .faq-item h3 {
+            font-size: 15px;
+            margin: 0 0 8px;
+        }
+
+        .faq-item p {
+            margin: 0;
+            line-height: 1.7;
+        }
+
+
+        /* Support categories */
+
+        .support-list {
+            padding-left: 22px;
+            line-height: 1.9;
+        }
+
+        .support-list li {
+            margin-bottom: 6px;
+        }
+
+
+        /* Support availability */
+
+        .availability-note {
+            line-height: 1.7;
+            margin-top: var(--space-3);
+        }
+
+
+        /* Promotion support */
+
+        .promotion-button {
+            display: inline-block;
+            margin-top: var(--space-3);
+        }
+
+        .promotion-warning {
+            margin-top: var(--space-3);
+            line-height: 1.7;
+        }
+
+
+        /* Mobile responsiveness */
+
+        @media (max-width: 600px) {
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-item:last-child {
+                grid-column: auto;
+            }
+
+            .contact-item {
+                padding: var(--space-3);
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="rg-navbar site-header">
+
+        <div class="header-start">
+
+            <a class="brand" href="../../index.html"
+               aria-label="RightGuide home">
+
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+
+            </a>
+
+        </div>
+
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+
+            <a href="../../index.html#recommendations">Explore</a>
+
+            <a href="../../index.html#recommendSection">Recommend</a>
+
+            <a href="../../index.html#newLanguageSection">Add Language</a>
+
+            <a href="../../pages/promotions/promotion-center.html">
+                Promotions
+            </a>
+
+        </nav>
+
+
+        <div class="header-actions">
+
+            <label class="sr-only" for="languageSelector">
+                Language
+            </label>
+
+            <select class="language-select"
+                    id="languageSelector"
+                    aria-label="Select language">
+
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+
+            </select>
+
+            <a class="login-link"
+               href="../../pages/auth/login.html">
+                Log in
+            </a>
+
+            <a class="join-link"
+               href="../../pages/auth/register.html">
+                Sign up
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- MOBILE MENU BUTTON -->
+
+    <button class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open menu"
+            aria-controls="siteMenu"
+            aria-expanded="false">
+
+        <span></span>
+        <span></span>
+        <span></span>
+
+    </button>
+
+
+    <!-- MOBILE MENU BACKDROP -->
+
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+
+
+    <!-- MOBILE MENU -->
+
+    <aside class="menu-drawer"
+           id="siteMenu"
+           aria-label="Site menu"
+           aria-hidden="true">
+
+
+        <div class="drawer-top">
+
+            <a class="brand" href="../../index.html">
+
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+
+            </a>
+
+            <button class="drawer-close"
+                    id="menuClose"
+                    type="button"
+                    aria-label="Close menu">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <span class="drawer-label">Discover</span>
+
+        <a class="drawer-link"
+           href="../../index.html#recommendSection">
+            Add a recommendation
+        </a>
+
+        <a class="drawer-link"
+           href="../../index.html#newLanguageSection">
+            Add New Language
+        </a>
+
+        <a class="drawer-link"
+           href="../../index.html#featured">
+            Promoted channels
+        </a>
+
+
+        <span class="drawer-label">Your community</span>
+
+        <a class="drawer-link"
+           href="../promotions/new-promotion.html">
+            Promote a channel
+        </a>
+
+        <a class="drawer-link"
+           href="../promotions/promotion-center.html#promotions">
+            My promotions
+        </a>
+
+
+        <span class="drawer-label">Information &amp; support</span>
+
+        <a class="drawer-link" href="about.html">About us</a>
+
+        <a class="drawer-link" href="contact.html">Contact</a>
+
+        <a class="drawer-link" href="help.html">Help Center</a>
+
+        <a class="drawer-link" href="promoter-support.html">
+            Promoter Support
+        </a>
+
+        <a class="drawer-link" href="terms.html">
+            Terms &amp; Conditions
+        </a>
+
+        <a class="drawer-link" href="privacy.html">Privacy</a>
+
+
+        <span class="drawer-label">Profiles</span>
+
+        <a class="drawer-link" href="../profiles/user-profile.html">
+            User Profile
+        </a>
+
+
+        <span class="drawer-label">Dashboards</span>
+
+        <a class="drawer-link"
+           href="../promotions/promotion-center.html">
+            Promoter Dashboard
+        </a>
+
+        <a class="drawer-link"
+           href="../staff/custemer-support-agent-dashboard.html">
+            Customer Support Agent Dashboard
+        </a>
+
+        <a class="drawer-link"
+           href="../staff/admin-dashboard.html">
+            Admin Dashboard
+        </a>
+
+        <a class="drawer-link"
+           href="../staff/owner-dashbord.html">
+            Owner Dashboard
+        </a>
+
+
+        <div class="drawer-note">
+            Learn together. Share the resources that helped you get there.
+        </div>
+
+    </aside>
+
+
+
+    <!-- MAIN PAGE -->
+
+    <div class="rg-page-shell">
+
+
+        <!-- HERO SECTION -->
+
+        <section class="rg-hero-banner"
+                 aria-labelledby="contact-heading">
+
+            <span class="rg-badge rg-badge--info">
+                Contact RightGuide
+            </span>
+
+            <h1 id="contact-heading">Contact Us</h1>
+
+            <p>
+                We're here to help! Reach out to our team with
+                questions, feedback, or assistance using the
+                RightGuide platform.
+            </p>
+
+        </section>
+
+
+
+        <main>
+
+
+            <!-- 1. CONTACT INFORMATION -->
+
+            <section class="rg-card contact-section"
+                     aria-labelledby="contact-info-heading">
+
+                <h2 id="contact-info-heading"
+                    class="rg-section-title">
+
+                    Our Contact Information
+
+                </h2>
+
+                <p class="rg-card-body contact-intro">
+
+                    You can reach us through the following
+                    contact details.
+
+                </p>
+
+
+                <div class="contact-grid">
+
+
+                    <div class="rg-alert rg-alert--info contact-item">
+
+                        <h3>Phone</h3>
+
+                        <p>
+                            <a href="tel:0935742889">
+                                0935742889
+                            </a>
+                        </p>
+
+                    </div>
+
+
+                    <div class="rg-alert rg-alert--info contact-item">
+
+                        <h3>Email</h3>
+
+                        <p>
+        <a href="mailto:minomengmain@gmail.com">
+            minomengmain@gmail.com
+        </a>
+    </p>
+
+
+                    <div class="rg-alert rg-alert--info contact-item">
+
+                        <h3>Location</h3>
+
+                        <p>Hossana, Ethiopia</p>
+
+                    </div>
+
+
+                </div>
+
+            </section>
+
+
+
+            <!-- 2. FREQUENTLY ASKED QUESTIONS -->
+
+            <section class="rg-card contact-section"
+                     aria-labelledby="faq-heading">
+
+                <h2 id="faq-heading" class="rg-section-title">
+
+                    Frequently Asked Questions
+
+                </h2>
+
+                <p class="rg-card-body contact-intro">
+
+                    Here are answers to some common questions
+                    about using RightGuide.
+
+                </p>
+
+
+                <div class="faq-list">
+
+
+                    <article class="faq-item">
+
+                        <h3>1. What is RightGuide?</h3>
+
+                        <p>
+                            RightGuide is a community-driven platform
+                            that helps learners discover and share
+                            useful educational resources and tutorials.
+                        </p>
+
+                    </article>
+
+
+                    <article class="faq-item">
+
+                        <h3>2. How can I recommend a learning resource?</h3>
+
+                        <p>
+                            Explore the recommendation section of
+                            the platform to learn how to share useful
+                            educational resources with the community.
+                        </p>
+
+                    </article>
+
+
+                    <article class="faq-item">
+
+                        <h3>3. How can I promote my channel?</h3>
+
+                        <p>
+                            Visit the promotion section to learn
+                            about the available channel promotion
+                            process and requirements.
+                        </p>
+
+                    </article>
+
+
+                    <article class="faq-item">
+
+                        <h3>4. What should I do if I have an account problem?</h3>
+
+                        <p>
+                            You can contact our Customer support agent for assistance
+                            with account access and general account
+                            related questions.
+                        </p>
+
+                    </article>
+
+
+                    <article class="faq-item">
+
+                        <h3>5. How can I report incorrect information?</h3>
+
+                        <p>
+                            Contact our Customer Support agent and explain the problem,
+                            including the relevant learning resource
+                            or page whenever possible.
+                        </p>
+
+                    </article>
+
+
+                </div>
+
+            </section>
+
+
+
+            <!-- 3. GENERAL SUPPORT TOPICS -->
+
+            <section class="rg-card contact-section"
+                     aria-labelledby="support-heading">
+
+                <h2 id="support-heading" class="rg-section-title">
+
+                    How Can We Help You?
+
+                </h2>
+
+                <p class="rg-card-body">
+
+                    You can contact us regarding the following matters:
+
+                </p>
+
+
+                <ul class="support-list">
+
+                    <li>
+                        Questions about using RightGuide and
+                        finding educational resources.
+                    </li>
+
+                    <li>
+                        Feedback about platform features
+                        and user experience.
+                    </li>
+
+                    <li>
+                        Reporting broken learning resource links.
+                    </li>
+
+                    <li>
+                        Reporting incorrect or misleading
+                        educational information.
+                    </li>
+
+                    <li>
+                        General account access and
+                        platform-related questions.
+                    </li>
+
+                </ul>
+
+            </section>
+
+
+
+            <!-- 4. SUPPORT AVAILABILITY -->
+
+            <section class="rg-card contact-section"
+                     aria-labelledby="availability-heading">
+
+                <h2 id="availability-heading" class="rg-section-title">
+
+                    Support Availability
+
+                </h2>
+
+                <p class="rg-card-body availability-note">
+
+                    For general inquiries, you can contact our team
+                    using the phone number or email address provided
+                    above. Response times may depend on the nature
+                    of your inquiry and team availability.
+
+                </p>
+
+            </section>
+
+
+
+            <!-- 5. SPECIALIZED PROMOTION SUPPORT -->
+
+            <section class="rg-card"
+                     aria-labelledby="promotion-heading">
+
+                <h2 id="promotion-heading" class="rg-section-title">
+
+                    Need Help With a Promotion?
+
+                </h2>
+
+                <p class="rg-card-body">
+
+                    For promotion requests, payment evidence,
+                    manual verification, or promotion status,
+                    contact the Customer Support Agent through
+                    the dedicated promoter support page.
+
+                </p>
+
+
+                <a href="promoter-support.html"
+                   class="rg-btn rg-btn-primary promotion-button">
+
+                    Go to Promoter Support
+
+                </a>
+
+
+                <div class="rg-alert rg-alert--warning promotion-warning">
+
+                    <strong>Security reminder:</strong>
+
+                    Never share passwords, one-time verification
+                    codes, full bank or card numbers, or online
+                    banking credentials in messages.
+
+                </div>
+
+            </section>
+
+
+        </main>
+
+    </div>
+
+
+
+    <!-- FOOTER -->
+
+    <footer class="rg-footer">
+
+        <p style="margin: 0;">
+            © 2026 Community-Driven Career Navigation Platform
+        </p>
+
+
+        <div class="rg-footer-links">
+
+            <a href="help.html">Help</a>
+
+            <a href="terms.html">Terms</a>
+
+            <a href="privacy.html">Privacy</a>
+
+            <a href="about.html">About</a>
+
+            <a href="promoter-support.html">
+                Promoter Support
+            </a>
+
+        </div>
+
+    </footer>
+
+
+    <script src="../../js/homepage.js" defer></script>
+
+</body>
+
+</html>
+```
