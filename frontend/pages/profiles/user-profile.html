@@ -1,2 +1,134 @@
-this page alows the user to view and manage 
-their points and if there have inup points to apply to promotions.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Right Guide - User Profile</title>
+   
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2 class="logo">Right Guide</h2>
+
+        <nav>
+            <a href="#dashboard" class="active">Profile</a>
+            <a href="#profile">My Profile</a>
+            <a href="#points">My Points</a>
+            <a href="#votes">My Votes</a>
+            <a href="#recommendations">My Recommendations</a>
+            <a href="#notifications">Notifications</a>
+            <a href="#settings">Settings</a>
+        </nav>
+
+        <a href="login.html" class="logout">Logout</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Welcome to Your Profile!</h1>
+                <p>Manage your profile and account settings.</p>
+            </div>
+            <div class="user-info">
+                <img src="images/profile.png" alt="Profile">
+                <span>Username</span>
+            </div>
+        </header>
+
+        <!-- Profile Overview -->
+        <section id="dashboard">
+            <h2>Dashboard Overview</h2>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Points</h3>
+                    <p>120</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Votes</h3>
+                    <p>15</p>
+                </div>
+
+                <div class="card">
+                    <h3>Recommendations</h3>
+                    <p>8</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile" class="section">
+            <h2>My Profile</h2>
+
+            <form>
+                <label>Username</label>
+                <input type="text" value="Username">
+
+                <label>Email Address</label>
+                <input type="email" value="user@gmail.com">
+
+                <label>Profile Image</label>
+                <input type="file" accept="image/*">
+
+                <button type="button">Update Profile</button>
+            </form>
+        </section>
+
+        <!-- Change Password -->
+        <section id="settings" class="section">
+            <h2>Change Password</h2>
+
+            <form>
+                <label>Current Password</label>
+                <input type="password"
+                       placeholder="Enter current password">
+
+                <label>New Password</label>
+                <input type="password"
+                       placeholder="Enter new password">
+
+                <label>Confirm New Password</label>
+                <input type="password"
+                       placeholder="Confirm new password">
+
+                <button type="button">Change Password</button>
+            </form>
+        </section>
+
+        <!-- Points -->
+        <section id="points" class="section">
+            <h2>My Points</h2>
+            <p>Your total earned points: <strong>120</strong></p>
+        </section>
+
+        <!-- Votes -->
+        <section id="votes" class="section">
+            <h2>My Votes</h2>
+            <p>You have voted for 15 resources.</p>
+        </section>
+
+        <!-- Recommendations -->
+        <section id="recommendations" class="section">
+            <h2>My Recommendations</h2>
+            <p>You have submitted 8 website recommendations.</p>
+        </section>
+
+        <!-- Notifications -->
+        <section id="notifications" class="section">
+            <h2>Notifications</h2>
+            <p>Welcome to Right Guide!</p>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Right Guide. All Rights Reserved.</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>
