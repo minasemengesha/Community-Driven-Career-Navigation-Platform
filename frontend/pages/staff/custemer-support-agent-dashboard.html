@@ -1,9 +1,349 @@
-It allows the customer support agent to manage and respond 
-to prommoters and manage the all types of promotions and related tasks. 
-The page includes features such as viewing and responding to prommoters' 
-inquiries, managing promotion requests, and tracking the status of each 
-promotion. Users can also filter promotions based on status, date, and 
-other criteria to quickly find the information they need. Additionally, 
-the interface is designed to be user-friendly, ensuring that even those 
-with limited technical knowledge 
-can navigate and utilize the platform efficiently.
+<!--
+  Customer Support Agent Dashboard for RightGuide.
+  Allows the customer support agent to manage and respond to promoters,
+  review promotion requests and payment proof, track promotion and ticket
+  statuses, filter records by status or date, and navigate easily.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RightGuide Customer Support Agent Dashboard for managing promotions, payment verification, and support tickets.">
+    <title>Customer Support Dashboard | RightGuide</title>
+
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/support-dashboard.css">
+</head>
+<body>
+
+    <header class="rg-navbar site-header support-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Dashboard sections">
+            <a href="#overview">Overview</a>
+            <a href="#promotions">Promotions</a>
+            <a href="#payments">Payments</a>
+            <a href="#tickets">Tickets</a>
+        </nav>
+
+        <div class="header-actions">
+            
+            <span class="agent-badge">Customer Support Agent</span>
+            <a class="login-link" href="../../index.html">Home</a>
+        </div>
+    </header>
+
+    <div class="page-wrap rg-page-shell support-shell">
+
+        <aside class="support-sidebar" aria-label="Dashboard navigation">
+            <h2>Dashboard Navigation</h2>
+            <nav aria-label="Support dashboard menu">
+                <ul class="support-nav-list">
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#promotions">Promotions &amp; Inquiries</a></li>
+                    <li><a href="#payments">Payment Verification</a></li>
+                    <li><a href="#tickets">Support Tickets</a></li>
+                    <li><a href="#recent-activities">Recent Activities</a></li>
+                    <li><a href="#account">My Account</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="support-main">
+
+            <section class="section-heading">
+                <div>
+                    <p class="section-kicker">SUPPORT MANAGEMENT</p>
+                    <h1>Customer Support Dashboard</h1>
+                    <p class="section-subtitle">
+                        Manage promoter inquiries, track promotion statuses, review payment
+                        evidence, and resolve user support tickets.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Overview -->
+            <section id="overview" class="support-section" aria-labelledby="overview-heading">
+                <h2 id="overview-heading">Overview</h2>
+
+                <div class="rg-stats-grid">
+                    <article class="rg-stat-card">
+                        <span class="rg-stat-label">Pending Payments</span>
+                        <p class="rg-stat-value">12</p>
+                    </article>
+
+                    <article class="rg-stat-card">
+                        <span class="rg-stat-label">Verified Payments</span>
+                        <p class="rg-stat-value">35</p>
+                    </article>
+
+                    <article class="rg-stat-card">
+                        <span class="rg-stat-label">Open Support Tickets</span>
+                        <p class="rg-stat-value">8</p>
+                    </article>
+
+                    <article class="rg-stat-card">
+                        <span class="rg-stat-label">Resolved Tickets</span>
+                        <p class="rg-stat-value">24</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Promotions & Inquiries -->
+            <section id="promotions" class="support-section" aria-labelledby="promotions-heading">
+                <h2 id="promotions-heading">Promotions &amp; Promoter Inquiries</h2>
+                <p class="section-copy">
+                    Manage promotion requests, track status, and respond to promoter inquiries.
+                </p>
+
+                <form class="support-filters" aria-label="Filter promotions and inquiries">
+                    <div class="filter-field">
+                        <label class="rg-label" for="promo-search">Search</label>
+                        <input class="rg-input" id="promo-search" type="search" placeholder="Search ID, promoter, or inquiry...">
+                    </div>
+
+                    <div class="filter-field">
+                        <label class="rg-label" for="promo-status">Status</label>
+                        <select class="rg-select" id="promo-status">
+                            <option value="all">All Statuses</option>
+                            <option value="pending">Pending Review</option>
+                            <option value="active">Active</option>
+                            <option value="ended">Ended</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label class="rg-label" for="promo-date">Date</label>
+                        <input class="rg-input" id="promo-date" type="date">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
+                    </div>
+                </form>
+
+                <div class="rg-table-wrap">
+                    <table class="rg-table">
+                        <thead>
+                            <tr>
+                                <th>Promotion ID</th>
+                                <th>Promoter</th>
+                                <th>Promotion / Inquiry</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PRM-001</td>
+                                <td>Sample Promoter</td>
+                                <td>Featured Channel Placement Inquiry</td>
+                                <td>2026-12-03</td>
+                                <td><span class="rg-badge rg-badge--warning">Pending Review</span></td>
+                                <td class="table-actions">
+                                    <button class="rg-btn rg-btn-secondary" type="button">Respond</button>
+                                    <button class="rg-btn rg-btn-primary" type="button">Approve</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PRM-002</td>
+                                <td>Sample Promoter 2</td>
+                                <td>20-Point Reward Placement</td>
+                                <td>2026-12-05</td>
+                                <td><span class="rg-badge rg-badge--success">Active</span></td>
+                                <td class="table-actions">
+                                    <button class="rg-btn rg-btn-secondary" type="button">View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Payment Verification -->
+            <section id="payments" class="support-section" aria-labelledby="payments-heading">
+                <h2 id="payments-heading">Payment Verification</h2>
+                <p class="section-copy">
+                    Review submitted bank-transfer payment proof and verify promotion payment requests.
+                </p>
+
+                <form class="support-filters" aria-label="Filter payments">
+                    <div class="filter-field">
+                        <label class="rg-label" for="payment-search">Search</label>
+                        <input class="rg-input" id="payment-search" type="search" placeholder="Search payment ID or promoter...">
+                    </div>
+
+                    <div class="filter-field">
+                        <label class="rg-label" for="payment-status">Status</label>
+                        <select class="rg-select" id="payment-status">
+                            <option value="all">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label class="rg-label" for="payment-date">Submission Date</label>
+                        <input class="rg-input" id="payment-date" type="date">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
+                    </div>
+                </form>
+
+                <div class="rg-table-wrap">
+                    <table class="rg-table">
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Promoter</th>
+                                <th>Amount</th>
+                                <th>Submission Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PAY-001</td>
+                                <td>Sample User</td>
+                                <td>500 ETB</td>
+                                <td>2026-12-01</td>
+                                <td><span class="rg-badge rg-badge--warning">Pending</span></td>
+                                <td class="table-actions">
+                                    <button class="rg-btn rg-btn-secondary" type="button">View Proof</button>
+                                    <button class="rg-btn rg-btn-primary" type="button">Verify</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button">Reject</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PAY-002</td>
+                                <td>Sample User</td>
+                                <td>800 ETB</td>
+                                <td>2026-12-02</td>
+                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                                <td class="table-actions">
+                                    <button class="rg-btn rg-btn-secondary" type="button">View Proof</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Support Tickets -->
+            <section id="tickets" class="support-section" aria-labelledby="tickets-heading">
+                <h2 id="tickets-heading">Support Tickets</h2>
+                <p class="section-copy">
+                    Review and respond to questions or problems submitted by platform users.
+                </p>
+
+                <form class="support-filters" aria-label="Filter support tickets">
+                    <div class="filter-field">
+                        <label class="rg-label" for="ticket-search">Search</label>
+                        <input class="rg-input" id="ticket-search" type="search" placeholder="Search ticket ID, subject, or user...">
+                    </div>
+
+                    <div class="filter-field">
+                        <label class="rg-label" for="ticket-status">Status</label>
+                        <select class="rg-select" id="ticket-status">
+                            <option value="all">All Statuses</option>
+                            <option value="open">Open</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label class="rg-label" for="ticket-date">Date</label>
+                        <input class="rg-input" id="ticket-date" type="date">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
+                    </div>
+                </form>
+
+                <div class="rg-table-wrap">
+                    <table class="rg-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Submitted By</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TKT-001</td>
+                                <td>Promotion Payment Issue</td>
+                                <td>Sample Promoter</td>
+                                <td>2026-12-03</td>
+                                <td><span class="rg-badge rg-badge--warning">Open</span></td>
+                                <td class="table-actions">
+                                    <button class="rg-btn rg-btn-primary" type="button">Reply</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button">Mark Resolved</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TKT-002</td>
+                                <td>Account Assistance</td>
+                                <td>Sample User</td>
+                                <td>2026-12-04</td>
+                                <td><span class="rg-badge rg-badge--success">Resolved</span></td>
+                                <td class="table-actions">
+                                    <button class="rg-btn rg-btn-secondary" type="button">View Thread</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Recent Activities -->
+            <section id="recent-activities" class="support-section" aria-labelledby="activities-heading">
+                <h2 id="activities-heading">Recent Activities</h2>
+                <ul class="support-activity-list">
+                    <li>Payment verification completed for PAY-002.</li>
+                    <li>A new support ticket (TKT-001) was submitted.</li>
+                    <li>A promoter inquiry was reviewed and updated.</li>
+                </ul>
+            </section>
+
+            <!-- Account -->
+            <section id="account" class="support-section" aria-labelledby="account-heading">
+                <h2 id="account-heading">My Account</h2>
+                <p class="section-copy">Name: Customer Support Agent</p>
+                <p class="section-copy">Role: Customer Support Agent</p>
+                <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html">View Profile</a>
+            </section>
+
+        </main>
+    </div>
+
+    <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="rg-footer-links" aria-label="Footer navigation">
+            <a href="../static/about.html">About</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../static/contact.html">Contact</a>
+            <a href="../static/promoter-support.html">Promoter Support</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../static/terms.html">Terms &amp; Conditions</a>
+        </nav>
+    </footer>
+
+</body>
+</html>
