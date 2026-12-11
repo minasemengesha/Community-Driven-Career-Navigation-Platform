@@ -27,22 +27,12 @@
             <a href="#top-voted-resources">Top Resources</a>
         </nav>
         <div class="header-actions">
-            <div class="owner-account-menu">
-                <button class="owner-profile-menu-toggle" id="header-avatar" type="button" aria-label="Open profile options" aria-controls="ownerProfileOptions" aria-expanded="false">
-                    <img id="header-avatar-image" src="../../assets/images/profile-user.svg" alt="">
-                </button>
-                <div class="owner-profile-options" id="ownerProfileOptions" aria-label="Profile options" hidden>
-                    <div class="owner-profile-options-heading">
-                        <img src="../../assets/images/profile-user.svg" alt="">
-                        <div>
-                            <strong id="header-owner-name">System Owner</strong>
-                            <span>Profile options</span>
-                        </div>
-                    </div>
-                    <a href="#profile">Profile details</a>
-                    <a href="#password-form">Password &amp; security</a>
-                </div>
-            </div>
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
+            <span class="owner-account-avatar" id="header-avatar" aria-hidden="true">Hy</span>
             <a class="join-link" href="../../index.html">Exit</a>
         </div>
     </header>
