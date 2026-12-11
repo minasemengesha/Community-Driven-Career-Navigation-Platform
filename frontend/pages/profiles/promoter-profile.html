@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your RightGuide promoter profile, contact details, profile photo, and password.">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Promoter Profile | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/promoter-profile.css">
+</head>
+<body>
+    <a class="skip-link" href="#profileMain">Skip to profile settings</a>
+    <header class="rg-navbar site-header promoter-profile-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html">Explore</a>
+            <a href="../promotions/new-promotion.html">New Promotion</a>
+            <a href="../promotions/promotion-center.html#promotions">My Requests</a>
+            <a class="is-active" href="promoter-profile.html" aria-current="page">Promoter Profile</a>
+        </nav>
+        <div class="header-actions">
+            <a class="profile-nav-link" href="../promotions/promotion-center.html">Promotion Center</a>
+    </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Promoter &amp; workspace</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html">Start a new promotion</a>
+        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotion requests</a>
+        <a class="drawer-link" href="promoter-profile.html" aria-current="page">My profile</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html#recommendations">Explore resources</a>
+        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">Add new language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="pages/static/about.html">About us</a>
+        <a class="drawer-link" href="pages/static/contact.html">Contact</a>
+        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
+        <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>        
+        <div class="drawer-note">Your account details are private. Payment and bank information are requested only after a promotion is approved.</div>
+    </aside>
+
+    <main class="rg-page-shell promoter-profile-shell" id="profileMain">
+        <section class="profile-hero" aria-labelledby="profileTitle">
+            <div>
+                <p class="page-eyebrow">Promoter workspace</p>
+                <h1 id="profileTitle">Your profile</h1>
+                <p>Manage the contact details and security information associated with your promoter account.</p>
+            </div>
+            <a class="rg-btn rg-btn-secondary profile-dashboard-link" href="../promotions/promotion-center.html">Back to promotion center</a>
+        </section>
+
+        <p class="profile-preview-notice" role="note">
+            <strong>Preview only:</strong> Profile changes and photos are not saved or uploaded because account services are not connected yet.
+        </p>
+
+        <div class="profile-layout">
+            <div class="profile-settings-column">
+                <section class="profile-panel" aria-labelledby="detailsTitle">
+                    <div class="profile-panel-heading">
+                        <div>
+                            <p class="page-eyebrow">Personal information</p>
+                            <h2 id="detailsTitle">Profile details</h2>
+                            <p>Keep your name and contact details current so the support team can identify your account.</p>
+                        </div>
+                    </div>
+
+                    <div class="photo-editor">
+                        <div class="profile-photo" id="profilePhoto" aria-label="Profile photo preview">
+                            <img id="photoPreview" alt="" hidden>
+                            <span id="photoInitials" aria-hidden="true">P</span>
+                        </div>
+                        <div class="photo-editor-content">
+                            <h3>Profile photo</h3>
+                            <p>Choose an image to preview it on this device. It will not be uploaded.</p>
+                            <div class="photo-controls">
+                                <div class="photo-upload-control">
+                                    <input class="profile-file-input" id="profilePhotoInput" type="file" accept="image/*" aria-describedby="photoHelp photoStatus">
+                                    <label class="rg-btn rg-btn-secondary" for="profilePhotoInput">Choose image</label>
+                                </div>
+                                <button class="photo-remove-button" id="removePhotoButton" type="button" hidden>Remove image</button>
+                            </div>
+                            <p class="photo-help" id="photoHelp">Image files only, up to 5 MB.</p>
+                            <p class="photo-status" id="photoStatus" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
+
+                    <form class="profile-form" id="profileDetailsForm" autocomplete="on">
+                        <div class="profile-field-grid">
+                            <div class="profile-field">
+                                <label for="fullName">Full name</label>
+                                <input class="rg-input" id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="profile-field">
+                                <label for="emailAddress">Email address</label>
+                                <input class="rg-input" id="emailAddress" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                            </div>
+                            <div class="profile-field profile-field-full">
+                                <label for="phoneNumber">Phone number <span>(optional)</span></label>
+                                <input class="rg-input" id="phoneNumber" name="phone" type="tel" autocomplete="tel" placeholder="Add a contact number">
+                                <p class="field-help">Only add a number you can access. Do not enter bank or card information here.</p>
+                            </div>
+                        </div>
+                        <div class="profile-form-actions">
+                            <p class="form-status" id="profileFormStatus" role="status" aria-live="polite"></p>
+                            <button class="rg-btn rg-btn-primary" type="submit">Save profile</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="profile-panel security-panel" aria-labelledby="securityTitle">
+                    <div class="profile-panel-heading">
+                        <div>
+                            <p class="page-eyebrow">Account security</p>
+                            <h2 id="securityTitle">Change password</h2>
+                            <p>Use a unique password. Never share your password or one-time verification codes.</p>
+                        </div>
+                        <span class="security-mark" aria-hidden="true">Secure</span>
+                    </div>
+
+                    <form class="profile-form" id="passwordForm" autocomplete="off">
+                        <div class="profile-field-grid">
+                            <div class="profile-field profile-field-full">
+                                <label for="currentPassword">Current password</label>
+                                <input class="rg-input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
+                            </div>
+                            <div class="profile-field">
+                                <label for="newPassword">New password</label>
+                                <input class="rg-input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+                                <p class="field-help">Use at least 8 characters.</p>
+                            </div>
+                            <div class="profile-field">
+                                <label for="confirmPassword">Confirm new password</label>
+                                <input class="rg-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                        </div>
+                        <div class="profile-form-actions">
+                            <p class="form-status" id="passwordFormStatus" role="status" aria-live="polite"></p>
+                            <button class="rg-btn rg-btn-secondary" type="submit">Update password</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <aside class="profile-sidebar" aria-label="Account information">
+                <section class="account-status-card">
+                    <span class="account-status-icon" aria-hidden="true">P</span>
+                    <p class="page-eyebrow">Account status</p>
+                    <h2>Not connected</h2>
+                    <p>Personal details and contributor points will appear here after account data is connected.</p>
+                    <a class="text-action" href="../promotions/promotion-center.html">View promoter dashboard <span aria-hidden="true">&rarr;</span></a>
+                </section>
+
+                <section class="profile-info-card" aria-labelledby="privacyTitle">
+                    <span class="info-card-icon" aria-hidden="true">i</span>
+                    <h2 id="privacyTitle">Keep sensitive details safe</h2>
+                    <p>Do not add bank account numbers, payment screenshots, passwords, or one-time codes to your profile.</p>
+                    <a class="text-action" href="../static/promoter-support.html">Get promoter support <span aria-hidden="true">&rarr;</span></a>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+   <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="pages/static/about.html">About</a>
+            <a href="pages/static/help.html">Help</a>
+            <a href="pages/static/contact.html">Contact</a>
+            <a href="pages/static/promoter-support.html">Promoter Support</a>
+            <a href="pages/static/privacy.html">Privacy</a>
+            <a href="pages/static/terms.html">Terms &amp; Conditions</a>
+        </nav>
+    </footer>
+
+    <script src="../../js/promoter-profile.js" defer></script>
+</body>
+</html>

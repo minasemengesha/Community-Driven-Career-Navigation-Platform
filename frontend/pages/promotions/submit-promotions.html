@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Submit bank transfer proof for an approved RightGuide promotion.">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Payment Verification | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/submit-promotions.css">
+</head>
+<body>
+    <a class="skip-link" href="#setupMain">Skip to promotion setup</a>
+    <header class="rg-navbar site-header promoter-setup-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html">Explore</a>
+            <a href="new-promotion.html">New Promotion</a>
+            <a href="promotion-center.html#promotions">My Requests</a>
+            <a class="is-active" href="submit-promotions.html" aria-current="page">Payment Proof</a>
+        </nav>
+        <div class="header-actions">
+            <a class="profile-nav-link" href="../profiles/promoter-profile.html">Promoter profile</a>
+        </div>
+    </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Promoter workspace</span>
+        <a class="drawer-link" href="promotion-center.html">Promtion center</a>
+        <a class="drawer-link" href="new-promotion.html">Start a new promotion</a>
+        <a class="drawer-link" href="promotion-center.html#promotions">My promotion requests</a>
+        <a class="drawer-link" href="submit-promotions.html" aria-current="page">Submit payment proof</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Promotere profile</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html">Explore resources</a>
+        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <a <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="pages/static/about.html">About us</a>
+        <a class="drawer-link" href="pages/static/contact.html">Contact</a>
+        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
+        <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>
+        <div class="drawer-note">Submit a transfer receipt only after your promotion request is approved. Never provide a PIN, password, or one-time code.</div>
+    </aside>
+
+    <main class="rg-page-shell promoter-setup-shell" id="setupMain">
+        <section class="setup-hero" aria-labelledby="setupTitle">
+            <div>
+                <p class="page-eyebrow">After the first approval</p>
+                <h1 id="setupTitle">Submit bank transfer proof</h1>
+                <p>After your channel and placement are approved, make the transfer described in your approval notice and submit its receipt for payment verification.</p>
+            </div>
+            <a class="rg-btn rg-btn-secondary setup-dashboard-link" href="promotion-center.html#setup-due">Back to dashboard</a>
+        </section>
+
+        <p class="setup-preview-notice" role="note">
+            <strong>Preview only:</strong> This page does not send or save payment or bank details or files. Connect a secure, authenticated backend before collecting real information.
+        </p>
+
+        <div class="setup-layout">
+            <form class="setup-form" id="promotionSetupForm" autocomplete="off">
+                <section class="setup-panel" aria-labelledby="requestTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">1</span>
+                        <div>
+                            <p class="page-eyebrow">Match this to your approval</p>
+                            <h2 id="requestTitle">Approved promotion request</h2>
+                            <p>Use the reference from the first approval notice so payment verification can be attached to the right request.</p>
+                        </div>
+                    </div>
+                    <div class="setup-field">
+                        <label for="approvalReference">Approved request reference</label>
+                        <input class="rg-input" id="approvalReference" name="approvalReference" type="text" maxlength="64" placeholder="Enter the reference in your approval notice" required>
+                        <p class="field-help">Approved requests are not connected in this preview. The reference is not a password or verification code.</p>
+                    </div>
+                </section>
+
+                <section class="setup-panel" aria-labelledby="bankDetailsTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">2</span>
+                        <div>
+                            <p class="page-eyebrow">Transfer details</p>
+                            <h2 id="bankDetailsTitle">Bank account used for the transfer</h2>
+                            <p>Enter the sender account details requested in your approval notice and use the same account shown on your receipt.</p>
+                        </div>
+                    </div>
+
+                    <div class="setup-field-grid">
+                        <div class="setup-field">
+                            <label for="bankName">Sending bank</label>
+                            <input class="rg-input" id="bankName" name="bankName" type="text" maxlength="100" placeholder="Enter the bank name" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="accountHolderName">Name on sending account</label>
+                            <input class="rg-input" id="accountHolderName" name="accountHolderName" type="text" autocomplete="name" maxlength="120" placeholder="Name registered with the bank" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="accountNumber">Sending account number</label>
+                            <input class="rg-input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" aria-describedby="accountNumberHelp" placeholder="Enter the account number" required>
+                            <p class="field-help" id="accountNumberHelp">Use the account number only. Never enter a card number, PIN, password, or one-time code.</p>
+                        </div>
+                        <div class="setup-field">
+                            <label for="confirmAccountNumber">Confirm account number</label>
+                            <input class="rg-input" id="confirmAccountNumber" name="confirmAccountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" required>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="setup-panel" aria-labelledby="proofTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">3</span>
+                        <div>
+                            <p class="page-eyebrow">Second approval step</p>
+                            <h2 id="proofTitle">Transfer receipt screenshot</h2>
+                            <p>Choose a clear screenshot of the successful transfer. The support agent will compare it with the approved promotion and payment amount.</p>
+                        </div>
+                    </div>
+
+                    <div class="proof-guidance" role="note">
+                        <strong>Protect your financial privacy</strong>
+                        <p>Keep the transfer amount, date, recipient, and transaction reference visible if shown. Do not include login details, PINs, passwords, one-time codes, card numbers, or unrelated balance and transactions.</p>
+                    </div>
+
+                    <div class="proof-upload">
+                        <input class="proof-file-input" id="proofFileInput" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="proofHelp proofStatus">
+                        <label class="proof-upload-label" for="proofFileInput">
+                            <span class="upload-mark" aria-hidden="true">+</span>
+                            <span><strong>Choose a transfer receipt</strong><small>PNG, JPG, or WebP · up to 5 MB</small></span>
+                        </label>
+                        <p class="field-help" id="proofHelp">The image is previewed on this device only. It will not be uploaded.</p>
+                        <p class="proof-status" id="proofStatus" role="status" aria-live="polite"></p>
+                    </div>
+
+                    <div class="proof-preview" id="proofPreview" hidden>
+                        <img id="proofImage" alt="Selected bank transfer receipt preview">
+                        <div class="proof-file-details">
+                            <strong id="proofFileName"></strong>
+                            <span id="proofFileSize"></span>
+                        </div>
+                        <button class="remove-proof-button" id="removeProofButton" type="button">Remove screenshot</button>
+                    </div>
+
+                    <label class="setup-confirmation">
+                        <input id="verificationConsent" name="verificationConsent" type="checkbox" required>
+                        <span>I confirm this receipt is for the approved promotion and does not expose a PIN, password, or one-time code.</span>
+                    </label>
+                </section>
+
+                <section class="setup-panel submit-panel" aria-labelledby="submitTitle">
+                    <div class="submit-summary">
+                        <p class="page-eyebrow">Awaiting the second approval</p>
+                        <h2 id="submitTitle">Payment verification is required before activation</h2>
+                        <p>This preview does not load approval dates or request status. The promotion becomes active only after an agent verifies the transfer proof.</p>
+                    </div>
+                    <div class="setup-form-actions">
+                        <p class="setup-form-status" id="setupFormStatus" role="status" aria-live="polite"></p>
+                        <button class="rg-btn rg-btn-primary" type="submit">Submit payment proof</button>
+                    </div>
+                </section>
+            </form>
+
+            <aside class="setup-sidebar" aria-label="Promotion setup guidance">
+                <section class="setup-side-card deadline-card" aria-labelledby="deadlineTitle">
+                    <span class="side-card-icon" aria-hidden="true">!</span>
+                    <p class="page-eyebrow">Time-sensitive</p>
+                    <h2 id="deadlineTitle">Use your payment deadline</h2>
+                    <p>Submit your receipt within the time window shown in your first approval notice. No deadline is available in this preview.</p>
+                    <a class="text-action" href="promotion-center.html#setup-due">Review promotion center action <span aria-hidden="true">&rarr;</span></a>
+                </section>
+
+                <section class="setup-side-card safety-card" aria-labelledby="safetyTitle">
+                    <span class="side-card-icon" aria-hidden="true">i</span>
+                    <h2 id="safetyTitle">What this form will need</h2>
+                    <ul>
+                        <li>Approved request reference</li>
+                        <li>Sending bank and account details</li>
+                        <li>Account number confirmation</li>
+                        <li>One clear transfer receipt</li>
+                    </ul>
+                    <p>After submission, an agent must verify the payment before the promotion can go live. Never share bank login credentials or one-time codes.</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="page-wrap rg-footer site-footer">
+        <span>&copy; 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="../static/about.html">About</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../static/contact.html">Contact</a>
+            <a href="../static/promoter-support.html">Promoter Support</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../static/terms.html">Terms &amp; Conditions</a>
+        </nav>
+    </footer>
+
+    <script src="../../js/submit-promotions.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage promotion requests, active placements, and account actions in your RightGuide promoter dashboard.">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Promoter Dashboard | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/promoter-dashboard.css">
+</head>
+<body>
+    <a class="skip-link" href="#dashboardMain">Skip to dashboard content</a>
+    <header class="rg-navbar site-header promoter-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html">Explore</a>
+            <a href="../promotions/new-promotion.html">New Promotion</a>
+            <a href="promotion-center.html#promotions">My Promotions</a>
+            <a href="../promotions/new-promotion.html#requirementsTitle">Promotion Criteria</a>
+        </nav>
+        <div class="header-actions">
+            <div class="account-menu">
+                <button class="profile-menu-toggle" id="profileMenuToggle" type="button" aria-label="Open profile options" aria-controls="profileOptions" aria-expanded="false">
+                    <img src="../../assets/images/profile-user.svg" alt="">
+                </button>
+                <div class="profile-options" id="profileOptions" aria-label="Profile options" hidden>
+                    <div class="profile-options-heading">
+                        <img src="../../assets/images/profile-user.svg" alt="">
+                        <div>
+                            <strong>Promoter account</strong>
+                            <span>Profile options</span>
+                        </div>
+                    </div>
+                    <a href="../profiles/promoter-profile.html#detailsTitle">Profile details</a>
+                    <a href="../profiles/promoter-profile.html#securityTitle">Password &amp; security</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Promoter workspace</span>
+        <a class="drawer-link" href="promotion-center.html" aria-current="page">Dashboard</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html">New Promotion</a>
+        <a class="drawer-link" href="promotion-center.html#promotions">My Promotions</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html#requirementsTitle">Promotion Criteria</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html">Submit payment proof</a>
+        <span class="drawer-label">Profiles</span>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Profile</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html">Explore resources</a>
+        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <span 
+        <div class="drawer-note">Your approved payment task stays here, even if you dismiss a notification.</div>
+    </aside>
+
+    <main class="page-wrap rg-page-shell promoter-shell" id="dashboardMain">
+        <section class="dashboard-welcome" aria-labelledby="dashboardGreeting">
+            <div class="welcome-copy">
+                <div class="welcome-meta">
+                    <span class="workspace-label">Promoter workspace</span>
+                    <time id="dashboardDate">Your dashboard</time>
+                </div>
+                <h1 id="dashboardGreeting">Your promotions, at a glance</h1>
+                <p>Keep track of channel reviews, active placements, and required payment steps from one place.</p>
+            </div>
+            <a class="rg-btn rg-btn-primary welcome-action" href="../promotions/new-promotion.html">Start a new promotion</a>
+        </section>
+
+        <p class="preview-notice" role="note">
+            <strong>Preview data:</strong> The promotion examples below are illustrative and are not connected to a signed-in account.
+        </p>
+
+        <section class="stats-grid" aria-label="Promotion summary">
+            <article class="stat-card rg-card">
+                <p class="stat-label">Active placements</p>
+                <p class="stat-value">1</p>
+                <p class="stat-note">Currently promoting</p>
+            </article>
+            <article class="stat-card rg-card">
+                <p class="stat-label">Requests under review</p>
+                <p class="stat-value">1</p>
+                <p class="stat-note">First approval pending</p>
+            </article>
+            <article class="stat-card stat-card-action rg-card">
+                <p class="stat-label">Payment due</p>
+                <p class="stat-value">1</p>
+                <p class="stat-note">Second approval follows receipt review</p>
+            </article>
+        </section>
+
+        <section class="dashboard-section action-section" id="setup-due" aria-labelledby="actionTitle">
+            <div class="section-heading-row">
+                <div>
+                    <p class="card-eyebrow">Next step</p>
+                    <h2 id="actionTitle">An approved promotion needs payment</h2>
+                </div>
+                <span class="status-pill status-needs-action">Action needed</span>
+            </div>
+            <p>Your approval notice explains how to pay and gives the deadline. After the transfer, submit its receipt here. This task remains if you dismiss the notification.</p>
+            <a class="text-action" href="../promotions/submit-promotions.html">Submit payment proof <span aria-hidden="true">&rarr;</span></a>
+        </section>
+
+        <section class="dashboard-section" id="promotions" aria-labelledby="promotionsTitle">
+            <div class="section-heading-row promotions-heading">
+                <div>
+                    <p class="card-eyebrow">Your channels</p>
+                    <h2 id="promotionsTitle">Promotion activity</h2>
+                </div>
+                <a class="text-action" href="promotion-center.html#promotions">View all requests <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <div class="promotion-toolbar">
+                <div class="filter-group" role="group" aria-label="Filter promotion activity">
+                    <button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true">All</button>
+                    <button class="filter-button" type="button" data-filter="action" aria-pressed="false">Needs action</button>
+                    <button class="filter-button" type="button" data-filter="review" aria-pressed="false">In review</button>
+                    <button class="filter-button" type="button" data-filter="active" aria-pressed="false">Active</button>
+                </div>
+                <a class="rg-btn rg-btn-secondary new-request-link" href="../promotions/new-promotion.html">New request</a>
+            </div>
+
+            <div class="promotion-list" id="promotionList">
+                <article class="promotion-card rg-card" data-status="active">
+                    <div class="promotion-card-main">
+                        <div class="promotion-title-row">
+                            <h3>Modern JavaScript Learning Channel</h3>
+                            <span class="status-pill status-active">Active</span>
+                        </div>
+                        <p class="promotion-meta">Browse page <span aria-hidden="true">&middot;</span> Top placement</p>
+                        <p class="promotion-description">Your placement is live. Review its schedule and details here.</p>
+                    </div>
+                    <a class="text-action promotion-card-action" href="promotion-center.html#promotions">View placement <span aria-hidden="true">&rarr;</span></a>
+                </article>
+
+                <article class="promotion-card rg-card" data-status="action">
+                    <div class="promotion-card-main">
+                        <div class="promotion-title-row">
+                            <h3>Practical Web Learning Hub</h3>
+                            <span class="status-pill status-needs-action">Payment required</span>
+                        </div>
+                        <p class="promotion-meta">Request approved <span aria-hidden="true">&middot;</span> Payment pending</p>
+                        <p class="promotion-description">Make the transfer using your approval notice, then submit the receipt for a second review.</p>
+                    </div>
+                    <a class="rg-btn rg-btn-primary promotion-card-action" href="../promotions/submit-promotions.html">Submit payment proof</a>
+                </article>
+
+                <article class="promotion-card rg-card" data-status="review">
+                    <div class="promotion-card-main">
+                        <div class="promotion-title-row">
+                            <h3>Data Skills Tutorial Series</h3>
+                            <span class="status-pill status-review">In review</span>
+                        </div>
+                        <p class="promotion-meta">Resource review <span aria-hidden="true">&middot;</span> Promotion decision pending</p>
+                        <p class="promotion-description">We’ll show the latest status here when the review is complete.</p>
+                    </div>
+                    <a class="text-action promotion-card-action" href="promotion-center.html#promotions">View request <span aria-hidden="true">&rarr;</span></a>
+                </article>
+            </div>
+            <p class="empty-filter-state" id="emptyFilterState" hidden>No promotion requests match this filter.</p>
+        </section>
+
+        <div class="dashboard-lower-grid">
+            <section class="dashboard-section notifications-section" aria-labelledby="notificationsTitle">
+                <div class="section-heading-row">
+                    <div>
+                        <p class="card-eyebrow">Recent updates</p>
+                        <h2 id="notificationsTitle">Notifications</h2>
+                    </div>
+                    <a class="text-action" href="#setup-due">View action items <span aria-hidden="true">&rarr;</span></a>
+                </div>
+                <div class="notification-list" id="notificationList" aria-live="polite">
+                    <article class="notification-item" data-notification="approval">
+                        <span class="notification-marker" aria-hidden="true"></span>
+                        <div>
+                            <h3>Request approved — payment needed</h3>
+                            <p>Make the transfer and submit its receipt before the deadline in your approval notice.</p>
+                            <a class="text-action" href="../promotions/submit-promotions.html">Submit payment proof <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                        <button class="dismiss-notification" type="button" data-dismiss-notification aria-label="Dismiss approval notification">Dismiss</button>
+                    </article>
+                    <article class="notification-item" data-notification="review">
+                        <span class="notification-marker notification-marker-muted" aria-hidden="true"></span>
+                        <div>
+                            <h3>Request is being reviewed</h3>
+                            <p>Your channel and promotion details are awaiting review.</p>
+                            <a class="text-action" href="promotion-center.html#promotions">View request <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                        <button class="dismiss-notification" type="button" data-dismiss-notification aria-label="Dismiss review notification">Dismiss</button>
+                    </article>
+                </div>
+                <p class="notification-status" id="notificationStatus" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="dashboard-section codes-section" aria-labelledby="codesTitle">
+                <div>
+                    <p class="card-eyebrow">Offers &amp; eligibility</p>
+                    <h2 id="codesTitle">Trial codes</h2>
+                </div>
+                <p class="empty-codes-title">No active trial codes are configured in this preview.</p>
+                <p>When codes are available, this area can show each code’s eligible placement, value, expiry date, and redemption status.</p>
+                <a class="text-action" href="../promotions/new-promotion.html">Review promotion options <span aria-hidden="true">&rarr;</span></a>
+            </section>
+        </div>
+
+        <section class="requirements-strip" aria-labelledby="requirementsTitle">
+            <div>
+                <p class="card-eyebrow">Before requesting a promotion</p>
+                <h2 id="requirementsTitle">A quick eligibility check</h2>
+            </div>
+            <ul>
+                <li>Use a working, safe destination link.</li>
+                <li>Choose an eligible website or YouTube channel.</li>
+                <li>Describe access and pricing accurately.</li>
+                <li>Submit transfer proof only after your request is approved.</li>
+            </ul>
+            <a class="text-action" href="../promotions/new-promotion.html">Read requirements and start <span aria-hidden="true">&rarr;</span></a>
+        </section>
+    </main>
+
+    <footer class="page-wrap rg-footer site-footer">
+        <span>&copy; 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="../static/about.html">About</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../static/contact.html">Contact</a>
+            <a href="../static/promoter-support.html">Promoter Support</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../static/terms.html">Terms &amp; Conditions</a>
+        </nav>
+    </footer>
+
+    <script src="../../js/promoter-dashboard.js" defer></script>
+</body>
+</html>
