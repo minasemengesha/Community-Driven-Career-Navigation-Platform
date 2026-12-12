@@ -1,44 +1,25 @@
--- MySQL 8.0.16+ (CHECK constraints are enforced from this version).
-CREATE DATABASE IF NOT EXISTS careerNavigationPlatform
+-- Active: 1797085378778@@127.0.0.1@3306@rightguide
+-- Active: 1797085378778@@127.0.0.1@3306@rightguide
+-- RightGuide database schema
+-- Requires MySQL 8.0.16+ for enforced CHECK constraints.
+CREATE DATABASE IF NOT EXISTS rightguide
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-
-USE careerNavigationPlatform;
+USE rightguide;
 
 CREATE TABLE users (
-    userId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    fullName VARCHAR(150) NOT NULL,
-    username VARCHAR(50) NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
     email VARCHAR(254) NOT NULL,
-    passwordHash VARCHAR(255) NOT NULL,
-    accountStatus ENUM('active', 'suspended', 'disabled') NOT NULL DEFAULT 'active',
+    username VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    `role` VARCHAR(50) NOT NULL DEFAULT 'registered_user',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (userId),
+    PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username),
     UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB;
-
-CREATE TABLE roles (
-    roleId SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    roleName VARCHAR(50) NOT NULL,
-    description VARCHAR(255) NULL,
-    PRIMARY KEY (roleId),
-    UNIQUE KEY uq_roles_roleName (roleName)
-) ENGINE=InnoDB;
-
-CREATE TABLE userRoles (
-    userId BIGINT UNSIGNED NOT NULL,
-    roleId SMALLINT UNSIGNED NOT NULL,
-    assignedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (userId, roleId),
-    CONSTRAINT fk_userRoles_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
-        ON DELETE CASCADE,
-    CONSTRAINT fk_userRoles_role
-        FOREIGN KEY (roleId) REFERENCES roles (roleId)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
 CREATE TABLE guestIdentifiers (
     guestId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     identifierHash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -114,7 +95,7 @@ CREATE TABLE recommendations (
         FOREIGN KEY (resourceId) REFERENCES resources (resourceId)
         ON DELETE SET NULL,
     CONSTRAINT fk_recommendations_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE RESTRICT,
     CONSTRAINT fk_recommendations_guest
         FOREIGN KEY (guestId) REFERENCES guestIdentifiers (guestId)
@@ -137,7 +118,7 @@ CREATE TABLE votes (
         FOREIGN KEY (resourceId) REFERENCES resources (resourceId)
         ON DELETE CASCADE,
     CONSTRAINT fk_votes_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE CASCADE,
     CONSTRAINT fk_votes_guest
         FOREIGN KEY (guestId) REFERENCES guestIdentifiers (guestId)
@@ -155,7 +136,7 @@ CREATE TABLE topicRequests (
     KEY idx_topicRequests_userId (userId),
     KEY idx_topicRequests_status (requestStatus),
     CONSTRAINT fk_topicRequests_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -190,7 +171,7 @@ CREATE TABLE promotionRequests (
     CONSTRAINT chk_promotionRequests_fee
         CHECK ((promotionType = 'paid') OR (promotionType = 'points' AND feeAmount = 0)),
     CONSTRAINT fk_promotionRequests_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE RESTRICT,
     CONSTRAINT fk_promotionRequests_resource
         FOREIGN KEY (resourceId) REFERENCES resources (resourceId)
@@ -230,7 +211,7 @@ CREATE TABLE paymentVerifications (
         FOREIGN KEY (evidenceId) REFERENCES paymentEvidence (evidenceId)
         ON DELETE CASCADE,
     CONSTRAINT fk_paymentVerifications_agent
-        FOREIGN KEY (agentId) REFERENCES users (userId)
+        FOREIGN KEY (agentId) REFERENCES users (id)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -266,7 +247,7 @@ CREATE TABLE promotionComplaints (
         FOREIGN KEY (promotionRequestId) REFERENCES promotionRequests (promotionRequestId)
         ON DELETE CASCADE,
     CONSTRAINT fk_promotionComplaints_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -283,7 +264,7 @@ CREATE TABLE pointTransactions (
     KEY idx_pointTransactions_userId_createdAt (userId, createdAt),
     CONSTRAINT chk_pointTransactions_points CHECK (points > 0),
     CONSTRAINT fk_pointTransactions_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE RESTRICT,
     CONSTRAINT fk_pointTransactions_recommendation
         FOREIGN KEY (recommendationId) REFERENCES recommendations (recommendationId)
@@ -303,7 +284,7 @@ CREATE TABLE rewardRedemptions (
     KEY idx_rewardRedemptions_status (redemptionStatus),
     CONSTRAINT chk_rewardRedemptions_points CHECK (pointsUsed > 0),
     CONSTRAINT fk_rewardRedemptions_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE RESTRICT,
     CONSTRAINT fk_rewardRedemptions_promotionRequest
         FOREIGN KEY (promotionRequestId) REFERENCES promotionRequests (promotionRequestId)
@@ -320,7 +301,7 @@ CREATE TABLE notifications (
     PRIMARY KEY (notificationId),
     KEY idx_notifications_user_read_created (userId, isRead, createdAt),
     CONSTRAINT fk_notifications_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -335,7 +316,7 @@ CREATE TABLE announcements (
     PRIMARY KEY (announcementId),
     KEY idx_announcements_status_publishedAt (announcementStatus, publishedAt),
     CONSTRAINT fk_announcements_admin
-        FOREIGN KEY (adminId) REFERENCES users (userId)
+        FOREIGN KEY (adminId) REFERENCES users (id)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -352,7 +333,7 @@ CREATE TABLE supportTickets (
     KEY idx_supportTickets_promotionRequestId (promotionRequestId),
     KEY idx_supportTickets_status_updatedAt (ticketStatus, updatedAt),
     CONSTRAINT fk_supportTickets_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users (id)
         ON DELETE RESTRICT,
     CONSTRAINT fk_supportTickets_promotionRequest
         FOREIGN KEY (promotionRequestId) REFERENCES promotionRequests (promotionRequestId)
@@ -372,7 +353,7 @@ CREATE TABLE supportMessages (
         FOREIGN KEY (ticketId) REFERENCES supportTickets (ticketId)
         ON DELETE CASCADE,
     CONSTRAINT fk_supportMessages_sender
-        FOREIGN KEY (senderId) REFERENCES users (userId)
+        FOREIGN KEY (senderId) REFERENCES users (id)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -386,6 +367,6 @@ CREATE TABLE staticPages (
     PRIMARY KEY (pageId),
     UNIQUE KEY uq_staticPages_pageSlug (pageSlug),
     CONSTRAINT fk_staticPages_updatedBy
-        FOREIGN KEY (updatedBy) REFERENCES users (userId)
+        FOREIGN KEY (updatedBy) REFERENCES users (id)
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
