@@ -370,3 +370,17 @@ CREATE TABLE staticPages (
         FOREIGN KEY (updatedBy) REFERENCES users (id)
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+USE rightguide;
+
+INSERT INTO users
+    (name, email, username, password_hash, role, is_active)
+VALUES
+    (
+        'System Owner',
+        'minomengmain@gmail.com',
+        NULL,
+        '$2y$12$QLuR2i19CqmGTgg5hdrkG.CC6FKsYmt4OspZABU3hYdY3wkLZoZiO',
+        'owner',
+        1
+    );

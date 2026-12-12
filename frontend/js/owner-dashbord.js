@@ -195,3 +195,169 @@ const toast = document.getElementById("owner-toast");
         });
 
         applyReportRange();
+
+// ==========================================
+// OWNER STAFF MANAGEMENT API
+// ==========================================
+
+const staffApiUrl = "/api/owner/staff";
+
+const staffForm = document.getElementById("staff-create-form");
+const staffTable = document.getElementById("staff-list");
+const staffMessage = document.getElementById("staff-form-message");
+const createStaffButton = document.getElementById("create-staff-button");
+const refreshStaffButton = document.getElementById("refresh-staff-button");
+
+let staffCsrfToken = "";
+
+function setStaffMessage(message, isError = false) {
+    staffMessage.textContent = message;
+    staffMessage.style.color = isError ? "#dc2626" : "";
+}
+
+function formatStaffDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(String(value).replace(" ", "T"));
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+    }).format(date);
+}
+
+function getStaffRoleLabel(role) {
+    const roles = {
+        admin: "Administrator",
+        customer_support_agent: "Customer Support Agent"
+    };
+
+    return roles[role] || role;
+}
+
+function renderStaffAccounts(staff) {
+    staffTable.replaceChildren();
+
+    if (!Array.isArray(staff) || staff.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "No staff accounts found.";
+
+        row.appendChild(cell);
+        staffTable.appendChild(row);
+        return;
+    }
+
+    staff.forEach((member) => {
+        const row = document.createElement("tr");
+
+        const values = [
+            member.name,
+            member.email,
+            getStaffRoleLabel(member.role),
+            Number(member.is_active) === 1 || member.is_active === true
+                ? "Active"
+                : "Inactive",
+            formatStaffDate(member.createdAt)
+        ];
+
+        values.forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "—";
+            row.appendChild(cell);
+        });
+
+        staffTable.appendChild(row);
+    });
+}
+
+async function loadStaffAccounts() {
+    refreshStaffButton.disabled = true;
+    staffTable.innerHTML = '<tr><td colspan="5">Loading staff accounts...</td></tr>';
+
+    try {
+        const response = await fetch(staffApiUrl, {
+            method: "GET",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to load staff accounts.");
+        }
+
+        staffCsrfToken = result.csrf_token;
+        renderStaffAccounts(result.staff);
+
+        setStaffMessage("Staff accounts loaded successfully.");
+    } catch (error) {
+        staffTable.innerHTML =
+            '<tr><td colspan="5">Unable to load staff accounts.</td></tr>';
+
+        setStaffMessage(error.message, true);
+    } finally {
+        refreshStaffButton.disabled = false;
+    }
+}
+
+staffForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!staffForm.reportValidity()) return;
+
+    if (!staffCsrfToken) {
+        setStaffMessage("Security token unavailable. Refresh the staff list first.", true);
+        return;
+    }
+
+    createStaffButton.disabled = true;
+    createStaffButton.textContent = "Creating account...";
+
+    try {
+        const formData = new FormData(staffForm);
+
+        const response = await fetch(staffApiUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json",
+                "X-CSRF-Token": staffCsrfToken
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Staff account creation failed.");
+        }
+
+        staffForm.reset();
+
+        setStaffMessage(result.message || "Staff account created successfully.");
+
+        await loadStaffAccounts();
+
+    } catch (error) {
+        setStaffMessage(error.message, true);
+    } finally {
+        createStaffButton.disabled = false;
+        createStaffButton.textContent = "Create staff account";
+    }
+});
+
+refreshStaffButton.addEventListener("click", loadStaffAccounts);
+
+// Load staff records and obtain the CSRF token when the dashboard opens.
+loadStaffAccounts();

@@ -301,7 +301,9 @@
             </ul><div class="owner-note">Never send temporary passwords through public channels. Provide credentials securely.</div></article>
         </div>
         <article class="owner-card"><div class="owner-section-heading"><div><h3 class="owner-panel-title">Staff accounts</h3><p class="owner-panel-copy">Registered staff accounts will appear here after the API is connected.</p></div><button class="rg-btn rg-btn-secondary" id="refresh-staff-button" type="button">Refresh list</button></div>
-            <div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Name</th><th>Email</th><th>Username</th><th>Role</th><th>Status</th><th>Created</th></tr></thead><tbody id="staff-list"><tr><td colspan="6">Connect the secure Owner API to load staff accounts.</td></tr></tbody></table></div>
+            <div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th></tr></thead><tbody id="staff-list">
+    <tr>
+        <td colspan="5">Loading staff accounts...</td></tr></tbody></table></div>
         </article>
     </section>
 
@@ -321,7 +323,7 @@
                     <div class="rg-field"><label class="rg-label" for="new-password">New password</label><input class="rg-input" id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
                     <div class="rg-field"><label class="rg-label" for="confirm-password">Confirm new password</label><input class="rg-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div>
                     <button class="rg-btn rg-btn-primary" type="submit">Validate password change</button>
-                    <p class="owner-muted">Password changes require a secure backend endpoint; this page does not store passwords.</p>
+                    <p class="owner-muted" id="staff-form-message" role="status" aria-live="polite">Staff account creation is connected to the secure Owner API.</p>
                 </form>
             </div>
         </div>
