@@ -84,7 +84,9 @@ class AuthController
             )));
 
             if (empty($roles)) {
-                $roles = ['registered_user'];
+                Response::json(403, [
+                    'message' => 'Your account has no active role assigned. Please contact the system administrator.'
+                    ]);
             }
 
             $primaryRole = $this->getPrimaryRole($roles);
