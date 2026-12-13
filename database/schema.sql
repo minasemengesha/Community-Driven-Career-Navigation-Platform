@@ -407,7 +407,7 @@ CREATE TABLE staticPages (
 USE rightGuideDB;
 
 INSERT INTO users
-    (name, email, username, password_hash)
+    (name, email, username, passwordHash)
 VALUES
     (
         'System Owner',
