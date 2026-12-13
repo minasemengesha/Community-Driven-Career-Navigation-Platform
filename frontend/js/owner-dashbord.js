@@ -231,14 +231,26 @@ function formatStaffDate(value) {
     }).format(date);
 }
 
-function getStaffRoleLabel(role) {
-    const roles = {
+
+function getStaffRoleLabel(roles) {
+    const roleLabels = {
+        owner: "Owner",
         admin: "Administrator",
-        customer_support_agent: "Customer Support Agent"
+        customer_support_agent: "Customer Support Agent",
+        registered_user: "Registered User",
+        promoter: "Promoter",
+        guest_user: "Guest User"
     };
 
-    return roles[role] || role;
+    const roleList = Array.isArray(roles)
+        ? roles
+        : (roles ? String(roles).split(",") : []);
+
+    return roleList
+        .map(role => roleLabels[role.trim()] || role.trim())
+        .join(", ") || "—";
 }
+
 
 function renderStaffAccounts(staff) {
     staffTable.replaceChildren();
@@ -258,13 +270,15 @@ function renderStaffAccounts(staff) {
     staff.forEach((member) => {
         const row = document.createElement("tr");
 
+        const isActive =
+            member.isActive === true ||
+            Number(member.isActive) === 1;
+
         const values = [
             member.name,
             member.email,
-            getStaffRoleLabel(member.role),
-            Number(member.is_active) === 1 || member.is_active === true
-                ? "Active"
-                : "Inactive",
+            getStaffRoleLabel(member.roles),
+            isActive ? "Active" : "Inactive",
             formatStaffDate(member.createdAt)
         ];
 

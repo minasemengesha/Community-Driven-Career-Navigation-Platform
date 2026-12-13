@@ -1,21 +1,24 @@
--- Active: 1797085378778@@127.0.0.1@3306@communityDrivenCareerNavigationPlatform
--- Active: 1797085378778@@127.0.0.1@3306@communityDrivenCareerNavigationPlatform
+-- Active: 1797085378778@@127.0.0.1@3306@rightGuideDB
+-- Active: 1797085378778@@127.0.0.1@3306@rightGuideDB
 -- Community-Driven Career Navigation Platform database schema
 -- Requires MySQL 8.0.16+ for enforced CHECK constraints.
-CREATE DATABASE IF NOT EXISTS communityDrivenCareerNavigationPlatform
+CREATE DATABASE IF NOT EXISTS rightGuideDB
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-USE communityDrivenCareerNavigationPlatform;
+USE rightGuideDB;
 
 CREATE TABLE users (
     userId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    userName VARCHAR(150) NOT NULL,
+    name VARCHAR(150) NOT NULL,
     email VARCHAR(254) NOT NULL,
-    username VARCHAR(50) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
+    username VARCHAR(50) NULL,
+    passwordHash VARCHAR(255) NOT NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
     PRIMARY KEY (userId),
-    UNIQUE KEY uq_users_username (username),
-    UNIQUE KEY uq_users_email (email)
+    UNIQUE KEY uqUsersEmail (email),
+    UNIQUE KEY uqUsersUsername (username)
 ) ENGINE=InnoDB;
 
 
@@ -294,7 +297,7 @@ CREATE TABLE pointTransactions (
     KEY idx_pointTransactions_userId_createdAt (userId, createdAt),
     CONSTRAINT chk_pointTransactions_points CHECK (points > 0),
     CONSTRAINT fk_pointTransactions_user
-        FOREIGN KEY (userId) REFERENCES users (id)
+        FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE RESTRICT,
     CONSTRAINT fk_pointTransactions_recommendation
         FOREIGN KEY (recommendationId) REFERENCES recommendations (recommendationId)
@@ -314,7 +317,7 @@ CREATE TABLE rewardRedemptions (
     KEY idx_rewardRedemptions_status (redemptionStatus),
     CONSTRAINT chk_rewardRedemptions_points CHECK (pointsUsed > 0),
     CONSTRAINT fk_rewardRedemptions_user
-        FOREIGN KEY (userId) REFERENCES users (id)
+        FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE RESTRICT,
     CONSTRAINT fk_rewardRedemptions_promotionRequest
         FOREIGN KEY (promotionRequestId) REFERENCES promotionRequests (promotionRequestId)
@@ -331,7 +334,7 @@ CREATE TABLE notifications (
     PRIMARY KEY (notificationId),
     KEY idx_notifications_user_read_created (userId, isRead, createdAt),
     CONSTRAINT fk_notifications_user
-        FOREIGN KEY (userId) REFERENCES users (id)
+        FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -346,7 +349,7 @@ CREATE TABLE announcements (
     PRIMARY KEY (announcementId),
     KEY idx_announcements_status_publishedAt (announcementStatus, publishedAt),
     CONSTRAINT fk_announcements_admin
-        FOREIGN KEY (adminId) REFERENCES users (id)
+        FOREIGN KEY (adminId) REFERENCES users (userId)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -363,7 +366,7 @@ CREATE TABLE supportTickets (
     KEY idx_supportTickets_promotionRequestId (promotionRequestId),
     KEY idx_supportTickets_status_updatedAt (ticketStatus, updatedAt),
     CONSTRAINT fk_supportTickets_user
-        FOREIGN KEY (userId) REFERENCES users (id)
+        FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE RESTRICT,
     CONSTRAINT fk_supportTickets_promotionRequest
         FOREIGN KEY (promotionRequestId) REFERENCES promotionRequests (promotionRequestId)
@@ -383,7 +386,7 @@ CREATE TABLE supportMessages (
         FOREIGN KEY (ticketId) REFERENCES supportTickets (ticketId)
         ON DELETE CASCADE,
     CONSTRAINT fk_supportMessages_sender
-        FOREIGN KEY (senderId) REFERENCES users (id)
+        FOREIGN KEY (senderId) REFERENCES users (userId)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -397,14 +400,14 @@ CREATE TABLE staticPages (
     PRIMARY KEY (pageId),
     UNIQUE KEY uq_staticPages_pageSlug (pageSlug),
     CONSTRAINT fk_staticPages_updatedBy
-        FOREIGN KEY (updatedBy) REFERENCES users (id)
+        FOREIGN KEY (updatedBy) REFERENCES users (userId)
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
-USE communityDrivenCareerNavigationPlatform;
+USE rightGuideDB;
 
 INSERT INTO users
-    (name, email, username, password_hash, role, is_active)
+    (name, email, username, password_hash)
 VALUES
     (
         'System Owner',
@@ -414,7 +417,7 @@ VALUES
         );
 
 
-INSERT INTO roles (roleName, description)
+INSERT INTO roles (roleName, roleDescription)
 VALUES
 ('owner', 'The system owner'),
 ('admin', 'The system administrator that focus more in technical works'),
@@ -424,9 +427,11 @@ VALUES
 ('guest_user', 'Unregistered platform user consider he not register he handled only by automatic tokens');
 
 
-INSERT IGNORE INTO userRoles (userId, roleId)
-SELECT u.id, r.roleId
+INSERT INTO userRoles (userId, roleId)
+SELECT
+    u.userId,
+    r.roleId
 FROM users u
 JOIN roles r
-    ON u.role = r.roleName
-WHERE u.id = 1;
+    ON r.roleName = 'owner'
+WHERE u.email = 'minomengmain@gmail.com';

@@ -14,14 +14,26 @@ class StaffController
     {
     }
 
+    /**
+     * Ensure the current user is authenticated and has the owner role.
+     */
     private function requireOwner(): void
     {
         $authUser = $_SESSION['auth_user'] ?? null;
 
+        $roles = is_array($authUser)
+            ? ($authUser['roles'] ?? [$authUser['role'] ?? ''])
+            : [];
+
+        $roles = array_map(
+            static fn($role) => OtpService::normalizeRole((string)$role),
+            $roles
+        );
+
         if (
             !is_array($authUser) ||
             ($authUser['verified'] ?? false) !== true ||
-            OtpService::normalizeRole((string)($authUser['role'] ?? '')) !== 'owner'
+            !in_array('owner', $roles, true)
         ) {
             Response::json(403, [
                 'message' => 'Access denied. Owner authentication is required.'
@@ -29,6 +41,9 @@ class StaffController
         }
     }
 
+    /**
+     * Verify the CSRF token for state-changing requests.
+     */
     private function verifyCsrfToken(): void
     {
         $sessionToken = $_SESSION['csrf_token'] ?? '';
@@ -47,14 +62,20 @@ class StaffController
         }
     }
 
+    /**
+     * Create an Admin or Customer Support Agent account.
+     */
     public function create(): void
     {
         $this->requireOwner();
-        $this->verifyCsrfToken();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            Response::json(405, ['message' => 'Method not allowed.']);
+            Response::json(405, [
+                'message' => 'Method not allowed.'
+            ]);
         }
+
+        $this->verifyCsrfToken();
 
         $name = trim((string)($_POST['name'] ?? ''));
         $email = trim((string)($_POST['email'] ?? ''));
@@ -62,11 +83,15 @@ class StaffController
         $role = strtolower(trim((string)($_POST['role'] ?? '')));
 
         if ($name === '' || mb_strlen($name) > 150) {
-            Response::json(422, ['message' => 'Enter a valid staff name.']);
+            Response::json(422, [
+                'message' => 'Enter a valid staff name.'
+            ]);
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            Response::json(422, ['message' => 'Enter a valid email address.']);
+            Response::json(422, [
+                'message' => 'Enter a valid email address.'
+            ]);
         }
 
         if (strlen($password) < 12) {
@@ -76,7 +101,9 @@ class StaffController
         }
 
         if (!in_array($role, ['admin', 'customer_support_agent'], true)) {
-            Response::json(422, ['message' => 'Select a valid staff role.']);
+            Response::json(422, [
+                'message' => 'Select a valid staff role.'
+            ]);
         }
 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -88,12 +115,22 @@ class StaffController
                 $passwordHash,
                 $role
             );
+
         } catch (PDOException $exception) {
             if ($exception->getCode() === '23000') {
                 Response::json(409, [
                     'message' => 'An account with this email address already exists.'
                 ]);
             }
+
+            error_log('Staff creation database error: ' . $exception->getMessage());
+
+            Response::json(500, [
+                'message' => 'Unable to create the staff account.'
+            ]);
+
+        } catch (\Throwable $exception) {
+            error_log('Staff creation error: ' . $exception->getMessage());
 
             Response::json(500, [
                 'message' => 'Unable to create the staff account.'
@@ -103,32 +140,46 @@ class StaffController
         Response::json(201, [
             'message' => 'Staff account created successfully.',
             'staff' => [
-                'id' => $staffId,
+                'userId' => $staffId,
                 'name' => $name,
                 'email' => $email,
-                'role' => $role,
-                'is_active' => true
+                'roles' => [$role],
+                'isActive' => true
             ]
         ]);
     }
 
+    /**
+     * Retrieve staff accounts for the Owner Dashboard.
+     */
     public function index(): void
     {
         $this->requireOwner();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-            Response::json(405, ['message' => 'Method not allowed.']);
+            Response::json(405, [
+                'message' => 'Method not allowed.'
+            ]);
         }
 
         if (empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
-        $staff = $this->users->getStaffAccounts();
+        try {
+            $staff = $this->users->getStaffAccounts();
 
-        Response::json(200, [
-            'staff' => $staff,
-            'csrf_token' => $_SESSION['csrf_token']
-        ]);
+            Response::json(200, [
+                'staff' => $staff,
+                'csrf_token' => $_SESSION['csrf_token']
+            ]);
+
+        } catch (\Throwable $exception) {
+            error_log('Staff retrieval error: ' . $exception->getMessage());
+
+            Response::json(500, [
+                'message' => 'Unable to retrieve staff accounts.'
+            ]);
+        }
     }
 }
