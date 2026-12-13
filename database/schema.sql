@@ -20,6 +20,39 @@ CREATE TABLE users (
     UNIQUE KEY uq_users_username (username),
     UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB;
+
+
+CREATE TABLE roles (
+    roleId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    roleName VARCHAR(50) NOT NULL,
+    description VARCHAR(255) NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (roleId),
+    UNIQUE KEY uqRolesRoleName (roleName)
+) ENGINE=InnoDB;
+
+CREATE TABLE userRoles (
+    userId BIGINT UNSIGNED NOT NULL,
+    roleId BIGINT UNSIGNED NOT NULL,
+    assignedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (userId, roleId),
+
+    KEY idxUserRolesRoleId (roleId),
+
+    CONSTRAINT fkUserRolesUser
+        FOREIGN KEY (userId)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fkUserRolesRole
+        FOREIGN KEY (roleId)
+        REFERENCES roles(roleId)
+        ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
 CREATE TABLE guestIdentifiers (
     guestId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     identifierHash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -384,3 +417,63 @@ VALUES
         'owner',
         1
     );
+
+
+INSERT INTO roles (roleName, description)
+VALUES
+('owner', 'The system owner'),
+('admin', 'The system administrator that focus more in technical works'),
+('customer_support_agent', 'The customer support agent is mainly resposiblle for handling promtion service'),
+('registered_user', 'Registered platform user'),
+('promoter', 'Promoter of the platform'),
+('guest_user', 'Unregistered platform user consider he not register he handled only by automatic tokens');
+
+
+USE rightguide;
+
+SELECT
+    `role`,
+    COUNT(*) AS totalUsers
+FROM users
+GROUP BY `role`
+ORDER BY `role`;
+
+SELECT roleId, roleName
+FROM roles
+ORDER BY roleId;
+
+SELECT
+    u.id,
+    u.name,
+    u.role AS currentRole,
+    r.roleId,
+    r.roleName
+FROM users u
+LEFT JOIN roles r
+    ON u.role = r.roleName;
+
+    INSERT IGNORE INTO userRoles (userId, roleId)
+SELECT u.id, r.roleId
+FROM users u
+JOIN roles r
+    ON u.role = r.roleName
+WHERE u.id = 1;
+
+SELECT
+    u.id AS userId,
+    u.name,
+    r.roleId,
+    r.roleName,
+    ur.assignedAt
+FROM userRoles ur
+JOIN users u ON ur.userId = u.id
+JOIN roles r ON ur.roleId = r.roleId;
+
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    CONSTRAINT_NAME
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE REFERENCED_TABLE_SCHEMA = 'rightguide'
+  AND REFERENCED_TABLE_NAME = 'users'
+ORDER BY TABLE_NAME, COLUMN_NAME;
