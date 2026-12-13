@@ -2,53 +2,81 @@
 declare(strict_types=1);
 
 use Controllers\AuthController;
+use Controllers\StaffController;
 use Core\Database;
 use Core\Response;
 use Middleware\SessionMiddleware;
 use Models\UserModel;
-use Controllers\StaffController;
 
 $baseDir = dirname(__DIR__);
+
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
+// Autoload application classes.
 spl_autoload_register(static function (string $class) use ($baseDir): void {
     $path = $baseDir . '/' . str_replace('\\', '/', $class) . '.php';
+
     if (is_file($path)) {
         require_once $path;
     }
 });
 
+// Start the session before accessing authentication data.
 SessionMiddleware::start();
 
+// Connect to the database.
 $dbConfig = require $baseDir . '/config/database.php';
 $pdo = Database::connect($dbConfig);
-$authController = new AuthController(new UserModel($pdo));
-$staffController = new StaffController(new UserModel($pdo));
 
-$uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+// Initialize models and controllers.
+$userModel = new UserModel($pdo);
+
+$authController = new AuthController($userModel);
+$staffController = new StaffController($userModel);
+
+// Resolve the requested API path.
+$uriPath = parse_url(
+    $_SERVER['REQUEST_URI'] ?? '/',
+    PHP_URL_PATH
+) ?: '/';
+
 $path = rtrim($uriPath, '/');
 
-if (str_ends_with($path, '/api/auth/login.php') || str_ends_with($path, '/api/auth/login')) {
-    $authController->login();
+if ($path === '') {
+    $path = '/';
 }
 
-if (str_ends_with($path, '/api/auth/verify-otp.php') || str_ends_with($path, '/api/auth/verify-otp')) {
-    $authController->verifyOtp();
+// Authentication routes.
+switch ($path) {
+    case '/api/auth/login.php':
+    case '/api/auth/login':
+        $authController->login();
+        break;
+
+    case '/api/auth/verify-otp.php':
+    case '/api/auth/verify-otp':
+        $authController->verifyOtp();
+        break;
+
+    // Owner staff-management routes.
+    case '/api/owner/staff.php':
+    case '/api/owner/staff':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $staffController->create();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $staffController->index();
+        }
+
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+
+    default:
+        Response::json(404, [
+            'message' => 'Endpoint not found.'
+        ]);
 }
-// Owner: create staff account
-if (
-    str_ends_with($path, '/api/owner/staff.php') ||
-    str_ends_with($path, '/api/owner/staff')
-) {
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $staffController->create();
-    }
-
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $staffController->index();
-    }
-
-    Response::json(405, ['message' => 'Method not allowed.']);
-}
-
-Response::json(404, ['message' => 'Endpoint not found.']);

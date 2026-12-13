@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace Models;
 
 use PDO;
+use InvalidArgumentException;
+use RuntimeException;
 
 class UserModel
 {
@@ -13,32 +15,66 @@ class UserModel
 
     /**
      * Find a user using either email or username.
-     * Preserves regular-user login compatibility.
+     * Retrieve all roles assigned to the user.
      */
     public function findByIdentifier(string $identifier): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT id, name, email, username, password_hash, role, is_active
+            'SELECT
+                userId,
+                name,
+                email,
+                username,
+                passwordHash,
+                isActive,
+                createdAt
              FROM users
-             WHERE LOWER(email) = LOWER(:email_id)
-                OR LOWER(username) = LOWER(:user_id)
+             WHERE LOWER(email) = LOWER(:emailId)
+                OR LOWER(username) = LOWER(:userId)
              LIMIT 1'
         );
 
         $stmt->execute([
-            'email_id' => $identifier,
-            'user_id' => $identifier,
+            'emailId' => $identifier,
+            'userId' => $identifier,
         ]);
 
-        $user = $stmt->fetch();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $user ?: null;
+        if (!$user) {
+            return null;
+        }
+
+        $user['roles'] = $this->getUserRoles((int) $user['userId']);
+
+        return $user;
+    }
+
+    /**
+     * Retrieve all roles assigned to a user.
+     */
+    public function getUserRoles(int $userId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT r.roleName
+             FROM userRoles ur
+             INNER JOIN roles r
+                ON ur.roleId = r.roleId
+             WHERE ur.userId = :userId
+               AND r.isActive = TRUE
+             ORDER BY r.roleName'
+        );
+
+        $stmt->execute([
+            'userId' => $userId,
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
     /**
      * Create an Admin or Customer Support account.
      * Staff accounts do not have usernames.
-     *
      * The password must already be securely hashed.
      */
     public function createStaffAccount(
@@ -53,50 +89,122 @@ class UserModel
         ];
 
         if (!in_array($role, $allowedRoles, true)) {
-            throw new \InvalidArgumentException('Invalid staff role.');
+            throw new InvalidArgumentException('Invalid staff role.');
         }
 
-        $stmt = $this->db->prepare(
-            'INSERT INTO users
-                (name, email, username, password_hash, role, is_active)
-             VALUES
-                (:name, :email, NULL, :password_hash, :role, TRUE)'
-        );
+        $this->db->beginTransaction();
 
-        $stmt->execute([
-            'name' => $name,
-            'email' => $email,
-            'password_hash' => $passwordHash,
-            'role' => $role,
-        ]);
+        try {
+            // Find the requested role.
+            $roleStmt = $this->db->prepare(
+                'SELECT roleId
+                 FROM roles
+                 WHERE roleName = :roleName
+                   AND isActive = TRUE
+                 LIMIT 1'
+            );
 
-        return (int) $this->db->lastInsertId();
+            $roleStmt->execute([
+                'roleName' => $role,
+            ]);
+
+            $roleId = $roleStmt->fetchColumn();
+
+            if (!$roleId) {
+                throw new RuntimeException('The requested role does not exist or is inactive.');
+            }
+
+            // Create the user account.
+            $userStmt = $this->db->prepare(
+                'INSERT INTO users
+                    (name, email, username, passwordHash, isActive)
+                 VALUES
+                    (:name, :email, NULL, :passwordHash, TRUE)'
+            );
+
+            $userStmt->execute([
+                'name' => $name,
+                'email' => $email,
+                'passwordHash' => $passwordHash,
+            ]);
+
+            $userId = (int) $this->db->lastInsertId();
+
+            // Assign the role through the junction table.
+            $assignmentStmt = $this->db->prepare(
+                'INSERT INTO userRoles (userId, roleId)
+                 VALUES (:userId, :roleId)'
+            );
+
+            $assignmentStmt->execute([
+                'userId' => $userId,
+                'roleId' => $roleId,
+            ]);
+
+            $this->db->commit();
+
+            return $userId;
+
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     /**
      * Retrieve all Admin and Customer Support accounts.
-     * Does not return password hashes.
+     * Supports users with multiple roles.
      */
     public function getStaffAccounts(): array
     {
         $stmt = $this->db->prepare(
             'SELECT
-                id,
-                name,
-                email,
-                role,
-                is_active,
-                createdAt
-             FROM users
-             WHERE role IN (:admin_role, :support_role)
-             ORDER BY createdAt DESC'
+                u.userId,
+                u.name,
+                u.email,
+                u.isActive,
+                u.createdAt,
+                GROUP_CONCAT(
+                    r.roleName
+                    ORDER BY r.roleName
+                    SEPARATOR ","
+                ) AS roles
+             FROM users u
+             INNER JOIN userRoles ur
+                ON u.userId = ur.userId
+             INNER JOIN roles r
+                ON ur.roleId = r.roleId
+             WHERE r.roleName IN (
+                :adminRole,
+                :supportRole
+             )
+             GROUP BY
+                u.userId,
+                u.name,
+                u.email,
+                u.isActive,
+                u.createdAt
+             ORDER BY u.createdAt DESC'
         );
 
         $stmt->execute([
-            'admin_role' => 'admin',
-            'support_role' => 'customer_support_agent',
+            'adminRole' => 'admin',
+            'supportRole' => 'customer_support_agent',
         ]);
 
-        return $stmt->fetchAll();
+        $staff = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($staff as &$account) {
+            $account['roles'] = $account['roles'] !== null
+                ? explode(',', $account['roles'])
+                : [];
+        }
+
+        unset($account);
+
+        return $staff;
     }
 }
