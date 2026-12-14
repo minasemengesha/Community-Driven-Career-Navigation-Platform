@@ -1,7 +1,7 @@
 # Build folders
 build/
 bin/
-
+vendor/
 # VS Code
 .vscode/
 .vscode/launch.json
@@ -10,3 +10,5 @@ bin/
 Thumbs.db
 /vendor/
 /.env
+# Backup files
+database/schema_backup.sql
