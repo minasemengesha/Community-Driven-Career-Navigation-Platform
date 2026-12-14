@@ -1,41 +1,55 @@
--- MySQL 8.0.16+ (CHECK constraints are enforced from this version).
-CREATE DATABASE IF NOT EXISTS careerNavigationPlatform
+-- Active: 1797085378778@@127.0.0.1@3306@rightguidedb
+-- Active: 1797085378778@@127.0.0.1@3306@rightGuideDB
+-- Community-Driven Career Navigation Platform database schema
+-- Requires MySQL 8.0.16+ for enforced CHECK constraints.
+CREATE DATABASE IF NOT EXISTS rightGuideDB
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-
-USE careerNavigationPlatform;
+USE rightGuideDB;
 
 CREATE TABLE users (
     userId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    fullName VARCHAR(150) NOT NULL,
-    username VARCHAR(50) NOT NULL,
+    name VARCHAR(150) NOT NULL,
     email VARCHAR(254) NOT NULL,
+    username VARCHAR(50) NULL,
     passwordHash VARCHAR(255) NOT NULL,
-    accountStatus ENUM('active', 'suspended', 'disabled') NOT NULL DEFAULT 'active',
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
     PRIMARY KEY (userId),
-    UNIQUE KEY uq_users_username (username),
-    UNIQUE KEY uq_users_email (email)
+    UNIQUE KEY uqUsersEmail (email),
+    UNIQUE KEY uqUsersUsername (username)
 ) ENGINE=InnoDB;
 
+
 CREATE TABLE roles (
-    roleId SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    roleId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     roleName VARCHAR(50) NOT NULL,
-    description VARCHAR(255) NULL,
+    roleDescription VARCHAR(255) NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
     PRIMARY KEY (roleId),
-    UNIQUE KEY uq_roles_roleName (roleName)
+    UNIQUE KEY uqRolesRoleName (roleName)
 ) ENGINE=InnoDB;
 
 CREATE TABLE userRoles (
     userId BIGINT UNSIGNED NOT NULL,
-    roleId SMALLINT UNSIGNED NOT NULL,
+    roleId BIGINT UNSIGNED NOT NULL,
     assignedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
     PRIMARY KEY (userId, roleId),
-    CONSTRAINT fk_userRoles_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+
+    KEY idxUserRolesRoleId (roleId),
+
+    CONSTRAINT fkUserRolesUser
+        FOREIGN KEY (userId)
+        REFERENCES users(userId)
         ON DELETE CASCADE,
-    CONSTRAINT fk_userRoles_role
-        FOREIGN KEY (roleId) REFERENCES roles (roleId)
+
+    CONSTRAINT fkUserRolesRole
+        FOREIGN KEY (roleId)
+        REFERENCES roles(roleId)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -389,3 +403,43 @@ CREATE TABLE staticPages (
         FOREIGN KEY (updatedBy) REFERENCES users (userId)
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+USE rightGuideDB;
+
+INSERT INTO users
+    (name, email, username, passwordHash)
+VALUES
+(
+    'System Owner',
+    'minomengmain@gmail.com',
+    NULL,
+    '$2y$12$QLuR2i19CqmGTgg5hdrkG.CC6FKsYmt4OspZABU3hYdY3wkLZoZiO'
+);
+
+INSERT INTO roles (roleName, roleDescription)
+VALUES
+('owner', 'The system owner'),
+('admin', 'The system administrator that focus more in technical works'),
+('customer_support_agent', 'Customer support agent'),
+('registered_user', 'Registered platform user'),
+('promoter', 'Promoter of the platform'),
+('guest_user', 'Unregistered platform user');
+
+INSERT INTO userRoles (userId, roleId)
+SELECT u.userId, r.roleId
+FROM users u
+JOIN roles r ON r.roleName = 'owner'
+WHERE u.email = 'minomengmain@gmail.com';
+
+USE rightGuideDB;
+
+SELECT
+    u.userId,
+    u.name,
+    u.email,
+    u.isActive,
+    r.roleName
+FROM users u
+LEFT JOIN userRoles ur ON u.userId = ur.userId
+LEFT JOIN roles r ON ur.roleId = r.roleId
+ORDER BY u.userId;
