@@ -49,6 +49,11 @@ html[lang="am"] body {
   color: var(--color-text-primary);
 }
 
+.preview-notice {
+  margin: var(--space-4) 0;
+  line-height: var(--leading-relaxed);
+}
+
 .referral-summary {
   display: grid;
   grid-template-columns: 1fr;
@@ -97,7 +102,8 @@ html[lang="am"] body {
   color: var(--color-text-primary);
 }
 
-.referral-panel > p {
+.referral-panel > p,
+.history-intro {
   margin: 0 0 var(--space-4);
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
@@ -146,6 +152,13 @@ html[lang="am"] body {
   grid-column: 1 / -1;
 }
 
+.field-help {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
 .terms-check {
   display: flex;
   align-items: flex-start;
@@ -167,19 +180,28 @@ html[lang="am"] body {
   gap: var(--space-3);
 }
 
+.referral-form-actions button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.submission-disabled-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
 .after-submit-note {
   margin-bottom: var(--space-4);
   line-height: var(--leading-relaxed);
 }
 
-.after-submit-note a {
-  color: var(--color-primary);
-  font-weight: var(--font-semibold);
-  text-decoration: none;
-}
-
-.after-submit-note a:hover {
-  text-decoration: underline;
+.deduction-note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
 }
 
 @media (min-width: 768px) {

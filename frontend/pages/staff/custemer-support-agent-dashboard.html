@@ -1,8 +1,8 @@
 <!--
   Customer Support Agent Dashboard for RightGuide.
-  Allows the customer support agent to manage and respond to promoters,
-  review promotion requests and payment proof, track promotion and ticket
-  statuses, filter records by status or date, and navigate easily.
+  This is a front-end prototype with sample records.
+  Filtering, replies, approvals, payment verification, and ticket updates
+  will be connected during the JavaScript/backend implementation stage.
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -12,10 +12,12 @@
     <meta name="description" content="RightGuide Customer Support Agent Dashboard for managing promotions, payment verification, and support tickets.">
     <title>Customer Support Dashboard | RightGuide</title>
 
+    <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/support-dashboard.css">
 </head>
+<script src="../../js/homepage.js" defer></script>
 <body>
 
     <header class="rg-navbar site-header support-header">
@@ -34,12 +36,61 @@
         </nav>
 
         <div class="header-actions">
-            
             <span class="agent-badge">Customer Support Agent</span>
             <a class="login-link" href="../../index.html">Home</a>
         </div>
     </header>
+  <button class="menu-toggle" id="menuToggle" type="button"
+        aria-label="Open menu" aria-controls="siteMenu"
+        aria-expanded="false">
+    <span></span><span></span><span></span>
+</button>
 
+<div class="menu-backdrop" id="menuBackdrop"></div>
+
+<aside class="menu-drawer" id="siteMenu"
+       aria-label="Site menu" aria-hidden="true">
+    <div class="drawer-top">
+        <a class="brand" href="../../index.html">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>RightGuide</span>
+        </a>
+        <button class="drawer-close" id="menuClose"
+                type="button" aria-label="Close menu">&times;</button>
+
+    </div>
+
+    <span class="drawer-label">Discover</span>
+    <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendations</a>
+    <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+
+    <span class="drawer-label">Your community</span>
+    <a class="drawer-link" href="../referrals/refer-user.html">Refer a User</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html">Promote a Channel</a>
+    <a class="drawer-link" href="../promotions/promotion-center.html">My promotions</a>
+
+     <span class="drawer-label">Information &amp; support</span>
+    <a class="drawer-link" href="../static/about.html">About us</a>
+    <a class="drawer-link" href="../static/contact.html">Contact</a>
+    <a class="drawer-link" href="../static/help.html">Help Center</a>
+    <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+    <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+    <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+
+    <span class="drawer-label">Profiles</span>
+    <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
+
+    <span class="drawer-label">Dashboards</span>
+      <a class="drawer-link" href="admin-dashboard.html">Admin Dashboard</a>
+      <a class="drawer-link" href="owner-dashbord.html">Owner Dashboard</a>
+      <a class="drawer-link" href="../promotions/promotion-center.html">Promoter Dashboard</a>
+      <a class="drawer-link" href="custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
+
+    <div class="drawer-note">
+        Learn together. Share the resources that helped you get there.
+    </div>
+</aside>
     <div class="page-wrap rg-page-shell support-shell">
 
         <aside class="support-sidebar" aria-label="Dashboard navigation">
@@ -57,17 +108,21 @@
         </aside>
 
         <main class="support-main">
-
-            <section class="section-heading">
+            <section class="section-heading" aria-labelledby="page-title">
                 <div>
                     <p class="section-kicker">SUPPORT MANAGEMENT</p>
-                    <h1>Customer Support Dashboard</h1>
+                    <h1 id="page-title">Customer Support Dashboard</h1>
                     <p class="section-subtitle">
                         Manage promoter inquiries, track promotion statuses, review payment
                         evidence, and resolve user support tickets.
                     </p>
                 </div>
             </section>
+
+            <p class="rg-alert rg-alert--info prototype-notice" role="note">
+                Prototype view: the records below are sample data. Search, filtering, and
+                management actions will work after JavaScript and backend integration.
+            </p>
 
             <!-- Overview -->
             <section id="overview" class="support-section" aria-labelledby="overview-heading">
@@ -96,22 +151,23 @@
                 </div>
             </section>
 
-            <!-- Promotions & Inquiries -->
+            <!-- Promotions and promoter inquiries -->
             <section id="promotions" class="support-section" aria-labelledby="promotions-heading">
                 <h2 id="promotions-heading">Promotions &amp; Promoter Inquiries</h2>
                 <p class="section-copy">
-                    Manage promotion requests, track status, and respond to promoter inquiries.
+                    Manage promotion requests, track their status, and respond to promoter inquiries.
                 </p>
 
-                <form class="support-filters" aria-label="Filter promotions and inquiries">
+                <form class="support-filters" aria-label="Promotion filters" action="#" method="get">
                     <div class="filter-field">
-                        <label class="rg-label" for="promo-search">Search</label>
-                        <input class="rg-input" id="promo-search" type="search" placeholder="Search ID, promoter, or inquiry...">
+                        <label class="rg-label" for="promo-search">Search promotions</label>
+                        <input class="rg-input" id="promo-search" name="promotion-search"
+                               type="search" placeholder="Search ID, promoter, or inquiry...">
                     </div>
 
                     <div class="filter-field">
-                        <label class="rg-label" for="promo-status">Status</label>
-                        <select class="rg-select" id="promo-status">
+                        <label class="rg-label" for="promo-status">Promotion status</label>
+                        <select class="rg-select" id="promo-status" name="promotion-status">
                             <option value="all">All Statuses</option>
                             <option value="pending">Pending Review</option>
                             <option value="active">Active</option>
@@ -120,8 +176,8 @@
                     </div>
 
                     <div class="filter-field">
-                        <label class="rg-label" for="promo-date">Date</label>
-                        <input class="rg-input" id="promo-date" type="date">
+                        <label class="rg-label" for="promo-date">Promotion date</label>
+                        <input class="rg-input" id="promo-date" name="promotion-date" type="date">
                     </div>
 
                     <div class="filter-actions">
@@ -129,16 +185,17 @@
                     </div>
                 </form>
 
-                <div class="rg-table-wrap">
+                <div class="rg-table-wrap" role="region" aria-label="Promotion records" tabindex="0">
                     <table class="rg-table">
+                        <caption class="sr-only">Sample promotion requests and promoter inquiries</caption>
                         <thead>
                             <tr>
-                                <th>Promotion ID</th>
-                                <th>Promoter</th>
-                                <th>Promotion / Inquiry</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th scope="col">Promotion ID</th>
+                                <th scope="col">Promoter</th>
+                                <th scope="col">Promotion / Inquiry</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -146,21 +203,24 @@
                                 <td>PRM-001</td>
                                 <td>Sample Promoter</td>
                                 <td>Featured Channel Placement Inquiry</td>
-                                <td>2026-12-03</td>
+                                <td><time datetime="2026-12-03">Dec 3, 2026</time></td>
                                 <td><span class="rg-badge rg-badge--warning">Pending Review</span></td>
                                 <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button">Respond</button>
-                                    <button class="rg-btn rg-btn-primary" type="button">Approve</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">Respond</button>
+                                    <button class="rg-btn rg-btn-primary" type="button" disabled
+                                            title="Available after application functionality is added">Approve</button>
                                 </td>
                             </tr>
                             <tr>
                                 <td>PRM-002</td>
                                 <td>Sample Promoter 2</td>
                                 <td>20-Point Reward Placement</td>
-                                <td>2026-12-05</td>
+                                <td><time datetime="2026-12-05">Dec 5, 2026</time></td>
                                 <td><span class="rg-badge rg-badge--success">Active</span></td>
                                 <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button">View</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">View</button>
                                 </td>
                             </tr>
                         </tbody>
@@ -168,22 +228,23 @@
                 </div>
             </section>
 
-            <!-- Payment Verification -->
+            <!-- Payment verification -->
             <section id="payments" class="support-section" aria-labelledby="payments-heading">
                 <h2 id="payments-heading">Payment Verification</h2>
                 <p class="section-copy">
                     Review submitted bank-transfer payment proof and verify promotion payment requests.
                 </p>
 
-                <form class="support-filters" aria-label="Filter payments">
+                <form class="support-filters" aria-label="Payment filters" action="#" method="get">
                     <div class="filter-field">
-                        <label class="rg-label" for="payment-search">Search</label>
-                        <input class="rg-input" id="payment-search" type="search" placeholder="Search payment ID or promoter...">
+                        <label class="rg-label" for="payment-search">Search payments</label>
+                        <input class="rg-input" id="payment-search" name="payment-search"
+                               type="search" placeholder="Search payment ID or promoter...">
                     </div>
 
                     <div class="filter-field">
-                        <label class="rg-label" for="payment-status">Status</label>
-                        <select class="rg-select" id="payment-status">
+                        <label class="rg-label" for="payment-status">Payment status</label>
+                        <select class="rg-select" id="payment-status" name="payment-status">
                             <option value="all">All Statuses</option>
                             <option value="pending">Pending</option>
                             <option value="verified">Verified</option>
@@ -192,8 +253,8 @@
                     </div>
 
                     <div class="filter-field">
-                        <label class="rg-label" for="payment-date">Submission Date</label>
-                        <input class="rg-input" id="payment-date" type="date">
+                        <label class="rg-label" for="payment-date">Submission date</label>
+                        <input class="rg-input" id="payment-date" name="payment-date" type="date">
                     </div>
 
                     <div class="filter-actions">
@@ -201,16 +262,17 @@
                     </div>
                 </form>
 
-                <div class="rg-table-wrap">
+                <div class="rg-table-wrap" role="region" aria-label="Payment records" tabindex="0">
                     <table class="rg-table">
+                        <caption class="sr-only">Sample promotion payment records</caption>
                         <thead>
                             <tr>
-                                <th>Payment ID</th>
-                                <th>Promoter</th>
-                                <th>Amount</th>
-                                <th>Submission Date</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th scope="col">Payment ID</th>
+                                <th scope="col">Promoter</th>
+                                <th scope="col">Amount</th>
+                                <th scope="col">Submission Date</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -218,22 +280,26 @@
                                 <td>PAY-001</td>
                                 <td>Sample User</td>
                                 <td>500 ETB</td>
-                                <td>2026-12-01</td>
+                                <td><time datetime="2026-12-01">Dec 1, 2026</time></td>
                                 <td><span class="rg-badge rg-badge--warning">Pending</span></td>
                                 <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button">View Proof</button>
-                                    <button class="rg-btn rg-btn-primary" type="button">Verify</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button">Reject</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">View Proof</button>
+                                    <button class="rg-btn rg-btn-primary" type="button" disabled
+                                            title="Available after application functionality is added">Verify</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">Reject</button>
                                 </td>
                             </tr>
                             <tr>
                                 <td>PAY-002</td>
                                 <td>Sample User</td>
                                 <td>800 ETB</td>
-                                <td>2026-12-02</td>
+                                <td><time datetime="2026-12-02">Dec 2, 2026</time></td>
                                 <td><span class="rg-badge rg-badge--success">Verified</span></td>
                                 <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button">View Proof</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">View Proof</button>
                                 </td>
                             </tr>
                         </tbody>
@@ -241,22 +307,23 @@
                 </div>
             </section>
 
-            <!-- Support Tickets -->
+            <!-- Support tickets -->
             <section id="tickets" class="support-section" aria-labelledby="tickets-heading">
                 <h2 id="tickets-heading">Support Tickets</h2>
                 <p class="section-copy">
                     Review and respond to questions or problems submitted by platform users.
                 </p>
 
-                <form class="support-filters" aria-label="Filter support tickets">
+                <form class="support-filters" aria-label="Support ticket filters" action="#" method="get">
                     <div class="filter-field">
-                        <label class="rg-label" for="ticket-search">Search</label>
-                        <input class="rg-input" id="ticket-search" type="search" placeholder="Search ticket ID, subject, or user...">
+                        <label class="rg-label" for="ticket-search">Search tickets</label>
+                        <input class="rg-input" id="ticket-search" name="ticket-search"
+                               type="search" placeholder="Search ticket ID, subject, or user...">
                     </div>
 
                     <div class="filter-field">
-                        <label class="rg-label" for="ticket-status">Status</label>
-                        <select class="rg-select" id="ticket-status">
+                        <label class="rg-label" for="ticket-status">Ticket status</label>
+                        <select class="rg-select" id="ticket-status" name="ticket-status">
                             <option value="all">All Statuses</option>
                             <option value="open">Open</option>
                             <option value="resolved">Resolved</option>
@@ -264,8 +331,8 @@
                     </div>
 
                     <div class="filter-field">
-                        <label class="rg-label" for="ticket-date">Date</label>
-                        <input class="rg-input" id="ticket-date" type="date">
+                        <label class="rg-label" for="ticket-date">Submission date</label>
+                        <input class="rg-input" id="ticket-date" name="ticket-date" type="date">
                     </div>
 
                     <div class="filter-actions">
@@ -273,16 +340,17 @@
                     </div>
                 </form>
 
-                <div class="rg-table-wrap">
+                <div class="rg-table-wrap" role="region" aria-label="Support ticket records" tabindex="0">
                     <table class="rg-table">
+                        <caption class="sr-only">Sample user support tickets</caption>
                         <thead>
                             <tr>
-                                <th>Ticket ID</th>
-                                <th>Subject</th>
-                                <th>Submitted By</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th scope="col">Ticket ID</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Submitted By</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -290,21 +358,24 @@
                                 <td>TKT-001</td>
                                 <td>Promotion Payment Issue</td>
                                 <td>Sample Promoter</td>
-                                <td>2026-12-03</td>
+                                <td><time datetime="2026-12-03">Dec 3, 2026</time></td>
                                 <td><span class="rg-badge rg-badge--warning">Open</span></td>
                                 <td class="table-actions">
-                                    <button class="rg-btn rg-btn-primary" type="button">Reply</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button">Mark Resolved</button>
+                                    <button class="rg-btn rg-btn-primary" type="button" disabled
+                                            title="Available after application functionality is added">Reply</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">Mark Resolved</button>
                                 </td>
                             </tr>
                             <tr>
                                 <td>TKT-002</td>
                                 <td>Account Assistance</td>
                                 <td>Sample User</td>
-                                <td>2026-12-04</td>
+                                <td><time datetime="2026-12-04">Dec 4, 2026</time></td>
                                 <td><span class="rg-badge rg-badge--success">Resolved</span></td>
                                 <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button">View Thread</button>
+                                    <button class="rg-btn rg-btn-secondary" type="button" disabled
+                                            title="Available after application functionality is added">View Thread</button>
                                 </td>
                             </tr>
                         </tbody>
@@ -312,7 +383,7 @@
                 </div>
             </section>
 
-            <!-- Recent Activities -->
+            <!-- Recent activities -->
             <section id="recent-activities" class="support-section" aria-labelledby="activities-heading">
                 <h2 id="activities-heading">Recent Activities</h2>
                 <ul class="support-activity-list">
@@ -327,9 +398,8 @@
                 <h2 id="account-heading">My Account</h2>
                 <p class="section-copy">Name: Customer Support Agent</p>
                 <p class="section-copy">Role: Customer Support Agent</p>
-                <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html">View Profile</a>
+                <a class="rg-btn rg-btn-secondary profile-link" href="../profiles/user-profile.html">View Profile</a>
             </section>
-
         </main>
     </div>
 
