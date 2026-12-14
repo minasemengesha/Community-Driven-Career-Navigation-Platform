@@ -1,0 +1,82 @@
+<?php
+declare(strict_types=1);
+
+use Controllers\AuthController;
+use Controllers\StaffController;
+use Core\Database;
+use Core\Response;
+use Middleware\SessionMiddleware;
+use Models\UserModel;
+
+$baseDir = dirname(__DIR__);
+
+require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+
+// Autoload application classes.
+spl_autoload_register(static function (string $class) use ($baseDir): void {
+    $path = $baseDir . '/' . str_replace('\\', '/', $class) . '.php';
+
+    if (is_file($path)) {
+        require_once $path;
+    }
+});
+
+// Start the session before accessing authentication data.
+SessionMiddleware::start();
+
+// Connect to the database.
+$dbConfig = require $baseDir . '/config/database.php';
+$pdo = Database::connect($dbConfig);
+
+// Initialize models and controllers.
+$userModel = new UserModel($pdo);
+
+$authController = new AuthController($userModel);
+$staffController = new StaffController($userModel);
+
+// Resolve the requested API path.
+$uriPath = parse_url(
+    $_SERVER['REQUEST_URI'] ?? '/',
+    PHP_URL_PATH
+) ?: '/';
+
+$path = rtrim($uriPath, '/');
+
+if ($path === '') {
+    $path = '/';
+}
+
+// Authentication routes.
+switch ($path) {
+    case '/api/auth/login.php':
+    case '/api/auth/login':
+        $authController->login();
+        break;
+
+    case '/api/auth/verify-otp.php':
+    case '/api/auth/verify-otp':
+        $authController->verifyOtp();
+        break;
+
+    // Owner staff-management routes.
+    case '/api/owner/staff.php':
+    case '/api/owner/staff':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $staffController->create();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $staffController->index();
+        }
+
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+
+    default:
+        Response::json(404, [
+            'message' => 'Endpoint not found.'
+        ]);
+}

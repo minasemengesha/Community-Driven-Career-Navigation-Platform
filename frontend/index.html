@@ -11,6 +11,33 @@
     <link rel="stylesheet" href="css/homepage.css">
     <link rel="stylesheet" href="css/recommendations.css">
     <style>
+        :root { scroll-behavior: smooth; scroll-padding-top: 88px; }
+        /* Keep anchor targets clear of the fixed/sticky site header. */
+        #recommendations-title, #recommendHeading, #newLanguageHeading,
+        #featured-title { scroll-margin-top: 88px; }
+        .settings-wrap { position: relative; display: inline-flex; align-items: center; }
+        .settings-toggle { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid var(--border-color, #d9deea); background: transparent; color: inherit; border-radius: 8px; cursor: pointer; font: inherit; font-size: 18px; line-height: 1; }
+        .settings-wrap { flex: 0 0 34px; width: 34px; height: 34px; }
+        .site-header .header-actions { min-width: 0; gap: 8px; }
+        .settings-panel { position: absolute; z-index: 1000; top: calc(100% + 10px); right: 0; width: min(280px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--border-color, #d9deea); border-radius: 12px; background: var(--surface, #fff); color: var(--text, #172033); box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+        .settings-panel[hidden] { display: none; }
+        .settings-panel h2 { margin: 0 0 12px; font-size: 1rem; }
+        .settings-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; font-size: .92rem; }
+        .settings-option select { max-width: 125px; padding: 6px; border-radius: 6px; }
+        .settings-option input { accent-color: var(--primary, #4f46e5); }
+        html[data-theme="dark"] { color-scheme: dark; --surface: #172033; --text: #edf2ff; --border-color: #3b465d; --page-bg: #101827; }
+        html[data-theme="dark"] body { background: var(--page-bg) !important; color: var(--text) !important; }
+        html[data-theme="dark"] .rg-navbar, html[data-theme="dark"] .site-header,
+        html[data-theme="dark"] .recommendation-landing-card, html[data-theme="dark"] .spotlight-card,
+        html[data-theme="dark"] .recommend-submit, html[data-theme="dark"] .settings-panel,
+        html[data-theme="dark"] dialog { background: #172033 !important; color: #edf2ff !important; border-color: #3b465d !important; }
+        html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea,
+        html[data-theme="dark"] fieldset { background-color: #202c40 !important; color: #edf2ff !important; border-color: #536078 !important; }
+        html[data-theme="dark"] a { color: #a9c4ff; }
+        html[data-theme="dark"] .rg-btn-primary, html[data-theme="dark"] .hero-primary { color: #fff; }
+        html[data-font-size="small"] body { font-size: 14px; }
+        html[data-font-size="large"] body { font-size: 18px; }
+        html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, html[data-reduce-motion="true"] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
         .site-header .desktop-nav {
             position: absolute;
             top: 50%;
@@ -52,9 +79,9 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="#recommendations">Explore</a>
-            <a href="#recommendSection">Recommend</a>
-            <a href="#newLanguageSection">Add Language</a>
+            <a href="#recommendations-title">Explore</a>
+            <a href="#recommendHeading">Recommend</a>
+            <a href="#newLanguageHeading">Add Language</a>
             <a href="pages/promotions/promotion-center.html">Promotion Center</a>
         </nav>
         <div class="header-actions">
@@ -63,6 +90,15 @@
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2>Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
             <a class="login-link" href="pages/auth/login.html">Log in</a>
             <a class="join-link" href="pages/auth/register.html">Sign up</a>
         </div>
@@ -78,9 +114,9 @@
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
         <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="#recommendations">Explore</a>
-        <a class="drawer-link" href="#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="#newLanguageSection">Add new language</a>
+        <a class="drawer-link" href="#recommendations-title">Explore</a>
+        <a class="drawer-link" href="#recommendHeading">Add a recommendation</a>
+        <a class="drawer-link" href="#newLanguageHeading">Add new language</a>
         <a class="drawer-link" href="#featured">Promoted channels</a>
         <span class="drawer-label">Promotions</span>
         <a class="drawer-link" href="pages/promotions/promotion-center.html">Promotion Center</a>
@@ -105,8 +141,8 @@
                 <h1 id="hero-title">Find your path.<br>Build what’s next.</h1>
                 <p>Find a YouTube channel or website, explore learner-recommended resources, and share a new one with the community.</p>
                 <div class="hero-actions">
-                    <a class="hero-primary" href="#newLanguageSection">Add New Language <span aria-hidden="true">&nbsp;→</span></a>
-                    <a class="hero-secondary" href="#recommendSection">Add Your Recommendation</a>
+                    <a class="hero-primary" href="#newLanguageHeading">Add New Language <span aria-hidden="true">&nbsp;→</span></a>
+                    <a class="hero-secondary" href="#recommendHeading">Add Your Recommendation</a>
                 </div>
             </div>
             <div class="hero-art" aria-hidden="true">
@@ -134,7 +170,7 @@
                     <p class="section-subtitle">Explore websites and YouTube channels recommended by learners.</p>
                 </div>
             </div>
-            <div class="recommendation-landing-card">
+            <div class="recommendation-landing-card"  id="expoyre">
                 <div>
                     <p class="section-kicker">Choose your learning format</p>
                     <h3>Find a resource that fits your goals</h3>
@@ -322,5 +358,90 @@
     </footer>
 
     <script src="js/homepage.js" defer></script>
+    <script defer>
+    (() => {
+        const root = document.documentElement;
+        const $ = (id) => document.getElementById(id);
+
+        // Page settings: retain preferences between visits.
+        const settingsToggle = $('settingsToggle');
+        const settingsPanel = $('settingsPanel');
+        settingsToggle?.addEventListener('click', () => {
+            const isOpen = settingsPanel.hidden;
+            settingsPanel.hidden = !isOpen;
+            settingsToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        document.addEventListener('click', (event) => {
+            if (settingsPanel && !event.target.closest('.settings-wrap')) {
+                settingsPanel.hidden = true;
+                settingsToggle?.setAttribute('aria-expanded', 'false');
+            }
+        });
+        const savedTheme = localStorage.getItem('rightguide-theme') || 'light';
+        const savedFont = localStorage.getItem('rightguide-font-size') || 'normal';
+        const savedMotion = localStorage.getItem('rightguide-reduce-motion') === 'true';
+        root.dataset.theme = savedTheme;
+        root.dataset.fontSize = savedFont;
+        root.dataset.reduceMotion = String(savedMotion);
+        $('themeToggle').checked = savedTheme === 'dark';
+        $('fontSizeSetting').value = savedFont;
+        $('motionSetting').checked = savedMotion;
+        $('themeToggle')?.addEventListener('change', (event) => {
+            const theme = event.target.checked ? 'dark' : 'light';
+            root.dataset.theme = theme;
+            localStorage.setItem('rightguide-theme', theme);
+        });
+        $('fontSizeSetting')?.addEventListener('change', (event) => {
+            root.dataset.fontSize = event.target.value;
+            localStorage.setItem('rightguide-font-size', event.target.value);
+        });
+        $('motionSetting')?.addEventListener('change', (event) => {
+            root.dataset.reduceMotion = String(event.target.checked);
+            localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
+        });
+
+        // Translation fallback for static homepage text. This also covers text nodes
+        // inserted later by homepage.js, without replacing elements or event handlers.
+        const translations = {
+            'Explore':'ይመልከቱ','Recommend':'ይመክሩ','Add Language':'ቋንቋ ያክሉ','Promotion Center':'የማስተዋወቂያ ማዕከል',
+            'Log in':'ግባ','Sign up':'ይመዝገቡ','Settings':'ቅንብሮች','Page settings':'የገጽ ቅንብሮች','Dark mode':'ጨለማ ሁነታ','Text size':'የጽሑፍ መጠን','Default':'መደበኛ','Small':'ትንሽ','Large':'ትልቅ','Reduce animations':'እንቅስቃሴዎችን ቀንስ',
+            'Discover':'ያግኙ','Add a recommendation':'ምክረ ሃሳብ ያክሉ','Add new language':'አዲስ ቋንቋ ያክሉ','Promoted channels':'የተደገፉ ቻናሎች','Promotions':'ማስተዋወቂያዎች','Accounts':'መለያዎች','Information & support':'መረጃ እና ድጋፍ','About us':'ስለ እኛ','Contact':'ያግኙን','Help Center':'የእገዛ ማዕከል','Promoter Support':'ለአስተዋዋቂ ድጋፍ','Terms & Conditions':'ውሎች እና ሁኔታዎች','Privacy':'ግላዊነት',
+            'Your next skill starts here':'ቀጣዩ ክህሎትዎ እዚህ ይጀምራል','Find your path.':'መንገድዎን ያግኙ።','Build what’s next.':'ቀጣዩን ነገር ይገንቡ።','Add New Language':'አዲስ ቋንቋ ያክሉ','Add Your Recommendation':'የእርስዎን ምክረ ሃሳብ ያክሉ',
+            'Learner-picked resources':'በተማሪዎች የተመረጡ ምንጮች','Recommendations':'ምክረ ሃሳቦች','Explore websites and YouTube channels recommended by learners.':'በተማሪዎች የተመከሩ ድረገጾችን እና የYouTube ቻናሎችን ያስሱ።','Choose your learning format':'የመማሪያ ዘዴዎን ይምረጡ','Find a resource that fits your goals':'ከግቦችዎ ጋር የሚስማማ ምንጭ ያግኙ','What are you looking for?':'ምን እየፈለጉ ነው?','YouTube channel':'የYouTube ቻናል','Website':'ድረገጽ','Programming language':'የፕሮግራሚንግ ቋንቋ','All languages':'ሁሉም ቋንቋዎች','Search channels or websites...':'ቻናሎችን ወይም ድረገጾችን ይፈልጉ...','No recommendations match these filters. Try another language or search term.':'ከእነዚህ ማጣሪያዎች ጋር የሚስማሙ ምክረ ሃሳቦች የሉም። ሌላ ቋንቋ ወይም የፍለጋ ቃል ይሞክሩ።',
+            'Share with the community':'ከማህበረሰቡ ጋር ያጋሩ','Recommend a New Channel':'አዲስ ቻናል ይመክሩ','Resource name':'የምንጭ ስም','Resource URL':'የምንጭ URL','Short description':'አጭር መግለጫ','Suggest language':'ቋንቋ ይጠቁሙ','Add a New Programming Language':'አዲስ የፕሮግራሚንግ ቋንቋ ያክሉ','Programming language title':'የፕሮግራሚንግ ቋንቋ ርዕስ',
+            'Community spotlight':'የማህበረሰብ ትኩረት','Promoted learning channels':'የተደገፉ የመማሪያ ቻናሎች','Promote your channel':'ቻናልዎን ያስተዋውቁ','Promoted':'የተደገፈ','Details':'ዝርዝሮች','Visit channel →':'ቻናሉን ይጎብኙ →','About':'ስለ እኛ','Help':'እገዛ','Register':'ይመዝገቡ'
+        };
+        const reverse = Object.fromEntries(Object.entries(translations).map(([en, am]) => [am, en]));
+        const translateText = (value, language) => {
+            const trimmed = value.trim();
+            if (!trimmed) return value;
+            const translated = language === 'am' ? translations[trimmed] : reverse[trimmed];
+            return translated ? value.replace(trimmed, translated) : value;
+        };
+        const translateNode = (node, language) => {
+            if (node.nodeType === Node.TEXT_NODE) node.nodeValue = translateText(node.nodeValue, language);
+            else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','NOSCRIPT'].includes(node.tagName)) {
+                for (const child of node.childNodes) translateNode(child, language);
+                for (const attr of ['placeholder','aria-label','title']) {
+                    if (node.hasAttribute(attr)) node.setAttribute(attr, translateText(node.getAttribute(attr), language));
+                }
+            }
+        };
+        const languageSelector = $('languageSelector');
+        const applySupplementalTranslations = () => {
+            const language = languageSelector?.value || 'en';
+            translateNode(document.body, language);
+            document.documentElement.lang = language;
+        };
+        languageSelector?.addEventListener('change', applySupplementalTranslations);
+        const translationObserver = new MutationObserver((records) => {
+            const language = languageSelector?.value || 'en';
+            if (language !== 'am') return;
+            records.forEach((record) => record.addedNodes.forEach((node) => translateNode(node, language)));
+        });
+        translationObserver.observe(document.body, { childList: true, subtree: true });
+        if (languageSelector?.value === 'am') applySupplementalTranslations();
+    })();
+    </script>
 </body>
 </html>

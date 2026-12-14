@@ -1,0 +1,275 @@
+<?php
+declare(strict_types=1);
+
+namespace Controllers;
+
+use Core\Response;
+use Models\UserModel;
+use Services\OtpService;
+use Throwable;
+
+class AuthController
+{
+    public function __construct(private UserModel $users)
+    {
+    }
+
+    /**
+     * Select the user's primary role for redirects and compatibility.
+     * All assigned roles are still preserved in the session.
+     */
+    private function getPrimaryRole(array $roles): string
+    {
+        $priority = [
+            'owner',
+            'admin',
+            'customer_support_agent',
+            'promoter',
+            'registered_user',
+            'guest_user',
+        ];
+
+        foreach ($priority as $role) {
+            if (in_array($role, $roles, true)) {
+                return $role;
+            }
+        }
+
+        return 'registered_user';
+    }
+
+    public function login(): never
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::json(405, ['message' => 'Method not allowed.']);
+        }
+
+        $identifier = trim(
+            (string)($_POST['username'] ?? $_POST['email'] ?? '')
+        );
+
+        $password = (string)($_POST['password'] ?? '');
+        $remember = !empty($_POST['remember']);
+
+        if ($identifier === '' || $password === '') {
+            Response::json(400, [
+                'message' => 'Please enter your username or email and password.'
+            ]);
+        }
+
+        try {
+            $user = $this->users->findByIdentifier($identifier);
+
+            if (
+                !$user ||
+                !password_verify($password, (string)$user['passwordHash'])
+            ) {
+                Response::json(401, [
+                    'message' => 'Invalid credentials.'
+                ]);
+            }
+
+            if (!(bool)$user['isActive']) {
+                Response::json(403, [
+                    'message' => 'This account is inactive.'
+                ]);
+            }
+
+            // Normalize and collect all assigned roles.
+            $roles = array_values(array_unique(array_filter(
+                array_map(
+                    static fn($role) => OtpService::normalizeRole((string)$role),
+                    $user['roles'] ?? []
+                )
+            )));
+
+            if (empty($roles)) {
+                Response::json(403, [
+                    'message' => 'Your account has no active role assigned. Please contact the system administrator.'
+                    ]);
+            }
+
+            $primaryRole = $this->getPrimaryRole($roles);
+
+            // Check whether the user has at least one staff role.
+            $requiresOtp = false;
+
+            foreach ($roles as $role) {
+                if (OtpService::isStaffRole($role)) {
+                    $requiresOtp = true;
+                    break;
+                }
+            }
+
+            $userId = (int)$user['userId'];
+            $email = (string)$user['email'];
+            $name = (string)($user['name'] ?? '');
+
+            // Staff accounts require email OTP verification.
+            if ($requiresOtp) {
+                if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+                    Response::json(401, [
+                        'message' => 'Staff accounts must sign in using their registered email address.'
+                    ]);
+                }
+
+                $otpCode = OtpService::generateCode();
+
+                unset($_SESSION['auth_user']);
+
+                $_SESSION['pending_otp'] = [
+                    'user_id' => $userId,
+                    'email' => $email,
+                    'name' => $name,
+                    'role' => $primaryRole,
+                    'roles' => $roles,
+                    'otp_hash' => password_hash($otpCode, PASSWORD_DEFAULT),
+                    'expires_at' => time() + 600,
+                    'attempts' => 0,
+                    'remember' => $remember,
+                ];
+
+                if (!OtpService::sendEmail($email, $otpCode, $primaryRole)) {
+                    unset($_SESSION['pending_otp']);
+
+                    Response::json(500, [
+                        'message' => 'Unable to send the verification code email.'
+                    ]);
+                }
+
+                Response::json(200, [
+                    'message' => 'A 6-digit verification code has been sent to your email.',
+                    'role' => $primaryRole,
+                    'roles' => $roles,
+                    'email' => $email,
+                    'name' => $name,
+                    'requiresOtp' => true,
+                ]);
+            }
+
+            // Regular users can log in without OTP.
+            session_regenerate_id(true);
+
+$_SESSION['auth_user'] = [
+    'id' => $userId,
+    'userId' => $userId,
+    'email' => $email,
+    'username' => (string)($user['username'] ?? ''),
+    'name' => $name,
+    'role' => $primaryRole,
+    'roles' => $roles,
+    'verified' => true,
+];
+
+            $askPromoterPrompt = in_array('registered_user', $roles, true);
+
+            $redirectUrl = in_array('promoter', $roles, true)
+                ? '../promotions/promotion-center.html'
+                : '../../index.html';
+
+            Response::json(200, [
+                'message' => 'Login successful.',
+                'role' => $primaryRole,
+                'roles' => $roles,
+                'requiresOtp' => false,
+                'askPromoterPrompt' => $askPromoterPrompt,
+                'redirectUrl' => $redirectUrl,
+            ]);
+
+        } catch (Throwable $e) {
+            error_log('Login error: ' . $e->getMessage());
+
+            Response::json(500, [
+                'message' => 'An error occurred while processing your login.'
+            ]);
+        }
+    }
+
+    public function verifyOtp(): never
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::json(405, [
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $submittedOtp = trim((string)($_POST['otp'] ?? ''));
+
+        if (!preg_match('/^\d{6}$/', $submittedOtp)) {
+            Response::json(400, [
+                'message' => 'Enter a valid 6-digit verification code.'
+            ]);
+        }
+
+        $pending = $_SESSION['pending_otp'] ?? null;
+
+        if (!is_array($pending)) {
+            Response::json(400, [
+                'message' => 'No active verification request found. Please log in again.'
+            ]);
+        }
+
+        if (time() > (int)$pending['expires_at']) {
+            unset($_SESSION['pending_otp']);
+
+            Response::json(401, [
+                'message' => 'Verification code has expired. Please log in again.'
+            ]);
+        }
+
+        if ((int)$pending['attempts'] >= 5) {
+            unset($_SESSION['pending_otp']);
+
+            Response::json(429, [
+                'message' => 'Too many invalid attempts. Please log in again.'
+            ]);
+        }
+
+        if (!password_verify(
+            $submittedOtp,
+            (string)$pending['otp_hash']
+        )) {
+            $_SESSION['pending_otp']['attempts'] =
+                (int)$pending['attempts'] + 1;
+
+            Response::json(401, [
+                'message' => 'Invalid verification code.'
+            ]);
+        }
+
+        $roles = $pending['roles'] ?? [
+            $pending['role'] ?? 'registered_user'
+        ];
+
+        $roles = array_values(array_unique(array_filter(
+            array_map(
+                static fn($role) => OtpService::normalizeRole((string)$role),
+                $roles
+            )
+        )));
+
+        $primaryRole = $this->getPrimaryRole($roles);
+
+        session_regenerate_id(true);
+
+$_SESSION['auth_user'] = [
+    'id' => (int)$pending['user_id'],
+    'userId' => (int)$pending['user_id'],
+    'email' => (string)$pending['email'],
+    'name' => (string)$pending['name'],
+    'role' => $primaryRole,
+    'roles' => $roles,
+    'verified' => true,
+];
+
+        unset($_SESSION['pending_otp']);
+
+        Response::json(200, [
+            'message' => 'Verification successful.',
+            'role' => $primaryRole,
+            'roles' => $roles,
+            'email' => (string)$_SESSION['auth_user']['email'],
+            'name' => (string)$_SESSION['auth_user']['name'],
+        ]);
+    }
+}

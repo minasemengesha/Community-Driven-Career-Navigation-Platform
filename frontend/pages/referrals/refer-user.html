@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Redeem 20 contributor points to submit a free channel promotion request on RightGuide.">
+    <title>Free Channel Promotion Request | RightGuide</title>
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/referrals.css">
+</head>
+<body>
+    <header class="rg-navbar site-header referral-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html#recommendations">Explore</a>
+            <a href="../../index.html#recommendSection">Recommend</a>
+            <a href="../profiles/user-profile.html">My Profile</a>
+            <a href="../static/help.html">Help</a>
+        </nav>
+
+        <div class="header-actions">
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
+            <a class="login-link" href="../auth/login.html">Log in</a>
+            <a class="join-link" href="../auth/register.html">Sign up</a>
+        </div>
+    </header>
+
+    <main class="page-wrap rg-page-shell referral-page">
+        <!-- Page Heading -->
+        <section class="section-heading">
+            <div>
+                <p class="section-kicker">20-POINT CREATOR REWARD</p>
+                <h1>Channel Promotion Request</h1>
+                <p class="section-subtitle">
+                    Redeem 20 earned contributor points to request a free featured promotion
+                    for your educational website or YouTube channel.
+                </p>
+            </div>
+        </section>
+
+        <!-- 1. Eligibility & Points Status -->
+        <section class="referral-summary" aria-label="Eligibility and points status">
+            <article class="referral-stat-card">
+                <span class="referral-stat-label">Your Available Points</span>
+                <p class="referral-stat-value">24 pts</p>
+            </article>
+
+            <article class="referral-stat-card">
+                <span class="referral-stat-label">Required Threshold</span>
+                <p class="referral-stat-value">20 pts</p>
+            </article>
+
+            <article class="referral-stat-card">
+                <span class="referral-stat-label">Eligibility Status</span>
+                <p class="referral-stat-value">Eligible</p>
+            </article>
+        </section>
+
+        <!-- 2. Eligibility Rules, Required Details & Content Standards -->
+        <section class="referral-panel" aria-labelledby="rules-heading">
+            <h2 id="rules-heading">Eligibility Rules, Content Standards & Promotion Terms</h2>
+            <p>
+                Please review the requirements below before submitting your channel promotion request:
+            </p>
+
+            <div class="rules-grid">
+                <article class="rule-box">
+                    <h3>1. 20-Point Eligibility & Deduction Rule</h3>
+                    <ul>
+                        <li>Only authenticated <strong>Registered Users / Creators</strong> with at least <strong>20 contributor points</strong> may submit a free promotion request.</li>
+                        <li>Points are earned from Administrator-approved resource recommendations and verified user referrals (guest referrals are excluded).</li>
+                        <li><strong>20 points are deducted only upon Administrator approval</strong>; if a request is rejected, your points remain intact.</li>
+                    </ul>
+                </article>
+
+                <article class="rule-box">
+                    <h3>2. Required Channel Details & Content Standards</h3>
+                    <ul>
+                        <li><strong>Valid Educational Source:</strong> Must be an active YouTube channel or learning website focused on a supported programming language.</li>
+                        <li><strong>Accurate Metadata:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and clear summary.</li>
+                        <li><strong>Content & Pricing Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- 3. Channel Promotion Request Form -->
+        <section class="referral-panel" aria-labelledby="submit-promo-heading">
+            <h2 id="submit-promo-heading">Submit Channel Promotion Request</h2>
+            <p>
+                Complete all required channel details below to send your request to the Administrator for review.
+            </p>
+
+            <form class="referral-form-grid" action="#" method="post">
+                <div class="rg-field">
+                    <label class="rg-label" for="channelTitle">Channel or Website Title</label>
+                    <input class="rg-input" id="channelTitle" name="channel_title" type="text" required placeholder="e.g. Ethiopian Dev Academy">
+                </div>
+
+                <div class="rg-field">
+                    <label class="rg-label" for="channelUrl">Channel or Website URL</label>
+                    <input class="rg-input" id="channelUrl" name="channel_url" type="url" required placeholder="https://www.youtube.com/@yourchannel">
+                </div>
+
+                <div class="rg-field">
+                    <label class="rg-label" for="targetLanguage">Target Programming Language</label>
+                    <select class="rg-select" id="targetLanguage" name="programming_language" required>
+                        <option value="">Select a programming language</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="html-css">HTML & CSS</option>
+                        <option value="php">PHP</option>
+                    </select>
+                </div>
+
+                <div class="rg-field">
+                    <label class="rg-label" for="resourceCost">Resource Access Type</label>
+                    <select class="rg-select" id="resourceCost" name="cost_type" required>
+                        <option value="free">Free</option>
+                        <option value="paid">Paid</option>
+                        <option value="freemium">Free & Paid Content</option>
+                    </select>
+                </div>
+
+                <div class="rg-field referral-field-full">
+                    <label class="rg-label" for="channelSummary">Channel Description & Learning Value</label>
+                    <textarea class="rg-textarea" id="channelSummary" name="description" rows="4" required placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
+                </div>
+
+                <div class="rg-field referral-field-full">
+                    <label class="terms-check" for="agreeTerms">
+                        <input id="agreeTerms" name="agree_terms" type="checkbox" required>
+                        <span>
+                            I confirm that this resource meets RightGuide content standards and agree to the deduction of 20 contributor points upon Administrator approval.
+                        </span>
+                    </label>
+                </div>
+
+                <div class="referral-form-actions referral-field-full">
+                    <button class="rg-btn rg-btn-primary" type="submit">Submit Promotion Request (20 pts)</button>
+                    <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html">Back to My Profile</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- 4. What Happens After Submission & Request Tracking -->
+        <section class="referral-history" aria-labelledby="tracking-heading">
+            <h2 id="tracking-heading">After Submission & Request Status Tracking</h2>
+            <div class="rg-alert rg-alert--info after-submit-note">
+                <strong>Review Process & Timeline:</strong> Once submitted, your request is routed to the
+                <strong>Administrator</strong> for content and eligibility verification (typically reviewed within
+                <strong>24–48 hours</strong>). You will receive an internal notification when a decision is made,
+                and you can track live statuses below or in your
+                <a href="../promotion/my-promotions.html">My Promotions</a> page.
+            </div>
+
+            <div class="rg-table-wrap">
+                <table class="rg-table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Channel / Resource</th>
+                            <th>Language</th>
+                            <th>Submitted Date</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PRM-201</td>
+                            <td>CodeWithAbel YouTube</td>
+                            <td>Python</td>
+                            <td>2026-12-03</td>
+                            <td>-20 pts (Deducted)</td>
+                            <td><span class="rg-badge rg-badge--success">Approved</span></td>
+                        </tr>
+                        <tr>
+                            <td>PRM-205</td>
+                            <td>WebDev Addis Tutorials</td>
+                            <td>JavaScript</td>
+                            <td>2026-12-07</td>
+                            <td>20 pts (Reserved)</td>
+                            <td><span class="rg-badge rg-badge--warning">Pending Admin Review</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="rg-footer-links" aria-label="Footer navigation">
+            <a href="../static/about.html">About</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../static/contact.html">Contact</a>
+            <a href="../static/promoter-support.html">Promoter Support</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../static/terms.html">Terms & Conditions</a>
+        </nav>
+    </footer>
+</body>
+</html>
