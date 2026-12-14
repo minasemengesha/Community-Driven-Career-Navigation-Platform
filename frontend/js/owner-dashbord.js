@@ -1,31 +1,57 @@
+
 const toast = document.getElementById("owner-toast");
-        const profileMenuToggle = document.getElementById("header-avatar");
-        const profileOptions = document.getElementById("ownerProfileOptions");
-        let toastTimer;
-        let previewUrl = "";
+const profileMenuToggle = document.getElementById("header-avatar");
+const profileOptions = document.getElementById("ownerProfileOptions");
 
-        function setProfileOptionsOpen(isOpen) {
-            profileOptions.hidden = !isOpen;
-            profileMenuToggle.setAttribute("aria-expanded", String(isOpen));
-            profileMenuToggle.setAttribute("aria-label", isOpen ? "Close profile options" : "Open profile options");
+let toastTimer;
+let previewUrl = "";
+
+function setProfileOptionsOpen(isOpen) {
+    if (!profileMenuToggle || !profileOptions) return;
+
+    profileOptions.hidden = !isOpen;
+    profileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+    profileMenuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close profile options" : "Open profile options"
+    );
+}
+
+if (profileMenuToggle && profileOptions) {
+    profileMenuToggle.addEventListener("click", () => {
+        setProfileOptionsOpen(
+            profileMenuToggle.getAttribute("aria-expanded") !== "true"
+        );
+    });
+
+    profileOptions.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+            setProfileOptionsOpen(false);
+        });
+    });
+
+    document.addEventListener("click", (event) => {
+        if (profileMenuToggle.getAttribute("aria-expanded") !== "true") return;
+
+        if (
+            !profileOptions.contains(event.target) &&
+            !profileMenuToggle.contains(event.target)
+        ) {
+            setProfileOptionsOpen(false);
         }
+    });
 
-        profileMenuToggle.addEventListener("click", () => {
-            setProfileOptionsOpen(profileMenuToggle.getAttribute("aria-expanded") !== "true");
-        });
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            profileMenuToggle.getAttribute("aria-expanded") === "true"
+        ) {
+            setProfileOptionsOpen(false);
+            profileMenuToggle.focus();
+        }
+    });
+}
 
-        profileOptions.querySelectorAll("a").forEach((link) => {
-            link.addEventListener("click", () => {
-                setProfileOptionsOpen(false);
-            });
-        });
-
-        document.addEventListener("click", (event) => {
-            if (profileMenuToggle.getAttribute("aria-expanded") !== "true") return;
-            if (!profileOptions.contains(event.target) && !profileMenuToggle.contains(event.target)) {
-                setProfileOptionsOpen(false);
-            }
-        });
 
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape" && profileMenuToggle.getAttribute("aria-expanded") === "true") {

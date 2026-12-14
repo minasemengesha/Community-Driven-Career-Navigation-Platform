@@ -1,4 +1,4 @@
--- Active: 1797085378778@@127.0.0.1@3306@rightGuideDB
+-- Active: 1797085378778@@127.0.0.1@3306@rightguidedb
 -- Active: 1797085378778@@127.0.0.1@3306@rightGuideDB
 -- Community-Driven Career Navigation Platform database schema
 -- Requires MySQL 8.0.16+ for enforced CHECK constraints.
@@ -409,29 +409,37 @@ USE rightGuideDB;
 INSERT INTO users
     (name, email, username, passwordHash)
 VALUES
-    (
-        'System Owner',
-        'minomengmain@gmail.com',
-        NULL,
-        '$2y$12$QLuR2i19CqmGTgg5hdrkG.CC6FKsYmt4OspZABU3hYdY3wkLZoZiO'
-        );
-
+(
+    'System Owner',
+    'minomengmain@gmail.com',
+    NULL,
+    '$2y$12$QLuR2i19CqmGTgg5hdrkG.CC6FKsYmt4OspZABU3hYdY3wkLZoZiO'
+);
 
 INSERT INTO roles (roleName, roleDescription)
 VALUES
 ('owner', 'The system owner'),
 ('admin', 'The system administrator that focus more in technical works'),
-('customer_support_agent', 'The customer support agent is mainly resposiblle for handling promtion service'),
+('customer_support_agent', 'Customer support agent'),
 ('registered_user', 'Registered platform user'),
 ('promoter', 'Promoter of the platform'),
-('guest_user', 'Unregistered platform user consider he not register he handled only by automatic tokens');
-
+('guest_user', 'Unregistered platform user');
 
 INSERT INTO userRoles (userId, roleId)
+SELECT u.userId, r.roleId
+FROM users u
+JOIN roles r ON r.roleName = 'owner'
+WHERE u.email = 'minomengmain@gmail.com';
+
+USE rightGuideDB;
+
 SELECT
     u.userId,
-    r.roleId
+    u.name,
+    u.email,
+    u.isActive,
+    r.roleName
 FROM users u
-JOIN roles r
-    ON r.roleName = 'owner'
-WHERE u.email = 'minomengmain@gmail.com';
+LEFT JOIN userRoles ur ON u.userId = ur.userId
+LEFT JOIN roles r ON ur.roleId = r.roleId
+ORDER BY u.userId;
