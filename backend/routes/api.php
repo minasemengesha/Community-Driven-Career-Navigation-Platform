@@ -52,6 +52,11 @@ switch ($path) {
     case '/api/auth/login':
         $authController->login();
         break;
+        
+    case '/api/auth/register.php':
+    case '/api/auth/register':
+        $authController->register();
+        break;
 
     case '/api/auth/verify-otp.php':
     case '/api/auth/verify-otp':
