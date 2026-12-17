@@ -385,13 +385,29 @@ public function forgotPassword(): never
         Response::json(405, ['message' => 'Method not allowed.']);
     }
 
-    $email = trim((string)($_POST['email'] ?? ''));
+    
+$email = trim((string)($_POST['email'] ?? ''));
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        Response::json(400, [
-            'message' => 'Please enter a valid email address.'
-        ]);
-    }
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    Response::json(400, [
+        'message' => 'Please enter a valid email address.'
+    ]);
+}
+
+// Allow only one recovery request per session every 60 seconds.
+$lastRequest = (int)($_SESSION['recovery_last_sent_at'] ?? 0);
+
+if ($lastRequest > 0 && (time() - $lastRequest) < 60) {
+    Response::json(429, [
+        'message' => 'Please wait 60 seconds before requesting another code.'
+    ]);
+}
+
+// Invalidate any previous recovery request.
+unset($_SESSION['password_recovery']);
+
+// Record the new request time.
+$_SESSION['recovery_last_sent_at'] = time();
 
     try {
         $user = $this->users->findActiveUserByEmail($email);
