@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Redeem 20 contributor points to submit a free channel promotion request on RightGuide.">
+    <meta name="description" content="Submit a free channel promotion request on RightGuide using contributor points.">
     <title>Free Channel Promotion Request | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
@@ -37,80 +37,81 @@
     </header>
 
     <main class="page-wrap rg-page-shell referral-page">
-        <!-- Page Heading -->
         <section class="section-heading">
             <div>
                 <p class="section-kicker">20-POINT CREATOR REWARD</p>
-                <h1>Channel Promotion Request</h1>
+                <h1>Free Channel Promotion Request</h1>
                 <p class="section-subtitle">
-                    Redeem 20 earned contributor points to request a free featured promotion
+                    Use 20 earned contributor points to request a free featured promotion
                     for your educational website or YouTube channel.
                 </p>
             </div>
         </section>
 
-        <!-- 1. Eligibility & Points Status -->
-        <section class="referral-summary" aria-label="Eligibility and points status">
+        <div class="rg-alert rg-alert--info preview-notice" role="note">
+            <strong>Preview:</strong> The points and request history below are sample information.
+            Live account data and request submission are not connected yet.
+        </div>
+
+        <section class="referral-summary" aria-label="Example eligibility and points status">
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Your Available Points</span>
+                <span class="referral-stat-label">Example Available Points</span>
                 <p class="referral-stat-value">24 pts</p>
             </article>
 
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Required Threshold</span>
+                <span class="referral-stat-label">Points Required</span>
                 <p class="referral-stat-value">20 pts</p>
             </article>
 
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Eligibility Status</span>
+                <span class="referral-stat-label">Example Eligibility</span>
                 <p class="referral-stat-value">Eligible</p>
             </article>
         </section>
 
-        <!-- 2. Eligibility Rules, Required Details & Content Standards -->
         <section class="referral-panel" aria-labelledby="rules-heading">
             <h2 id="rules-heading">Eligibility Rules, Content Standards & Promotion Terms</h2>
-            <p>
-                Please review the requirements below before submitting your channel promotion request:
-            </p>
+            <p>Please review the requirements before preparing your channel promotion request.</p>
 
             <div class="rules-grid">
                 <article class="rule-box">
-                    <h3>1. 20-Point Eligibility & Deduction Rule</h3>
+                    <h3>1. Eligibility & Point Deduction</h3>
                     <ul>
-                        <li>Only authenticated <strong>Registered Users / Creators</strong> with at least <strong>20 contributor points</strong> may submit a free promotion request.</li>
-                        <li>Points are earned from Administrator-approved resource recommendations and verified user referrals (guest referrals are excluded).</li>
-                        <li><strong>20 points are deducted only upon Administrator approval</strong>; if a request is rejected, your points remain intact.</li>
+                        <li>Only authenticated <strong>Registered Users / Content Creators</strong> with at least <strong>20 available contributor points</strong> may request a free promotion.</li>
+                        <li>Points may be earned from Administrator-approved resource recommendations and approved referrals from registered users. Guest referrals do not count.</li>
+                        <li><strong>20 points are deducted only after the Administrator approves the request.</strong> Pending and rejected requests do not deduct or reserve points.</li>
                     </ul>
                 </article>
 
                 <article class="rule-box">
-                    <h3>2. Required Channel Details & Content Standards</h3>
+                    <h3>2. Channel Details & Content Standards</h3>
                     <ul>
-                        <li><strong>Valid Educational Source:</strong> Must be an active YouTube channel or learning website focused on a supported programming language.</li>
-                        <li><strong>Accurate Metadata:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and clear summary.</li>
-                        <li><strong>Content & Pricing Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.</li>
+                        <li><strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.</li>
+                        <li><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and a clear summary.</li>
+                        <li><strong>Content Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.</li>
                     </ul>
                 </article>
             </div>
         </section>
 
-        <!-- 3. Channel Promotion Request Form -->
         <section class="referral-panel" aria-labelledby="submit-promo-heading">
-            <h2 id="submit-promo-heading">Submit Channel Promotion Request</h2>
-            <p>
-                Complete all required channel details below to send your request to the Administrator for review.
-            </p>
+            <h2 id="submit-promo-heading">Prepare a Channel Promotion Request</h2>
+            <p>Complete the required details below. This preview form is not connected to a submission service yet.</p>
 
-            <form class="referral-form-grid" action="#" method="post">
+            <form class="referral-form-grid" method="post">
                 <div class="rg-field">
                     <label class="rg-label" for="channelTitle">Channel or Website Title</label>
-                    <input class="rg-input" id="channelTitle" name="channel_title" type="text" required placeholder="e.g. Ethiopian Dev Academy">
+                    <input class="rg-input" id="channelTitle" name="channel_title" type="text"
+                           maxlength="120" required placeholder="e.g. Ethiopian Dev Academy">
                 </div>
 
                 <div class="rg-field">
                     <label class="rg-label" for="channelUrl">Channel or Website URL</label>
-                    <input class="rg-input" id="channelUrl" name="channel_url" type="url" required placeholder="https://www.youtube.com/@yourchannel">
+                    <input class="rg-input" id="channelUrl" name="channel_url" type="url"
+                           pattern="https://.+" title="Enter a URL that starts with https://"
+                           maxlength="500" required placeholder="https://www.youtube.com/@yourchannel">
+                    <small class="field-help">Use a secure URL beginning with https://.</small>
                 </div>
 
                 <div class="rg-field">
@@ -136,34 +137,43 @@
 
                 <div class="rg-field referral-field-full">
                     <label class="rg-label" for="channelSummary">Channel Description & Learning Value</label>
-                    <textarea class="rg-textarea" id="channelSummary" name="description" rows="4" required placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
+                    <textarea class="rg-textarea" id="channelSummary" name="description" rows="4"
+                              maxlength="1000" required
+                              placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
                 </div>
 
                 <div class="rg-field referral-field-full">
                     <label class="terms-check" for="agreeTerms">
                         <input id="agreeTerms" name="agree_terms" type="checkbox" required>
                         <span>
-                            I confirm that this resource meets RightGuide content standards and agree to the deduction of 20 contributor points upon Administrator approval.
+                            I confirm that this resource meets RightGuide content standards and understand
+                            that 20 points will be deducted only if the Administrator approves my request.
                         </span>
                     </label>
                 </div>
 
                 <div class="referral-form-actions referral-field-full">
-                    <button class="rg-btn rg-btn-primary" type="submit">Submit Promotion Request (20 pts)</button>
+                    <button class="rg-btn rg-btn-primary" type="button" disabled>
+                        Submission unavailable in preview
+                    </button>
                     <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html">Back to My Profile</a>
+                    <p class="submission-disabled-note">
+                        Request submission will be enabled after backend integration.
+                    </p>
                 </div>
             </form>
         </section>
 
-        <!-- 4. What Happens After Submission & Request Tracking -->
         <section class="referral-history" aria-labelledby="tracking-heading">
-            <h2 id="tracking-heading">After Submission & Request Status Tracking</h2>
+            <h2 id="tracking-heading">Example Request History</h2>
+            <p class="history-intro">
+                These sample records demonstrate how request statuses and point deductions should appear.
+            </p>
+
             <div class="rg-alert rg-alert--info after-submit-note">
-                <strong>Review Process & Timeline:</strong> Once submitted, your request is routed to the
-                <strong>Administrator</strong> for content and eligibility verification (typically reviewed within
-                <strong>24–48 hours</strong>). You will receive an internal notification when a decision is made,
-                and you can track live statuses below or in your
-                <a href="../promotion/my-promotions.html">My Promotions</a> page.
+                <strong>Review Process:</strong> After submission is connected, the Administrator will review
+                the channel details and eligibility. The request status will then be updated to approved or
+                rejected. Live tracking and notifications are not available in this preview.
             </div>
 
             <div class="rg-table-wrap">
@@ -192,12 +202,17 @@
                             <td>WebDev Addis Tutorials</td>
                             <td>JavaScript</td>
                             <td>2026-12-07</td>
-                            <td>20 pts (Reserved)</td>
+                            <td>No deduction yet</td>
                             <td><span class="rg-badge rg-badge--warning">Pending Admin Review</span></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
+
+            <p class="deduction-note">
+                <strong>Point deduction rule:</strong> An approved request deducts 20 points.
+                A pending or rejected request does not deduct points.
+            </p>
         </section>
     </main>
 
