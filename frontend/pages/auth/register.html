@@ -5,10 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Create your RightGuide account.">
     <title>Create account | RightGuide</title>
+
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
+
     <style>
+        /* Header navigation */
         .site-header .desktop-nav {
             position: absolute;
             top: 50%;
@@ -39,159 +42,406 @@
                 gap: 6px;
             }
         }
+
+        /* Promoter selection */
+        .promoter-field {
+            margin-top: 18px;
+            margin-bottom: 18px;
+        }
+
+        .promoter-field legend {
+            display: block;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text, #172033);
+        }
+
+        .promoter-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .promoter-option {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 15px;
+            border: 1px solid var(--color-border, #dce2ea);
+            border-radius: 10px;
+            background: var(--color-surface, #ffffff);
+            cursor: pointer;
+            transition: border-color 0.2s ease,
+                        background-color 0.2s ease;
+        }
+
+        .promoter-option:hover {
+            border-color: var(--color-primary, #5865e8);
+        }
+
+        .promoter-option input[type="radio"] {
+            width: 17px;
+            height: 17px;
+            margin: 0;
+            accent-color: var(--color-primary, #5865e8);
+            cursor: pointer;
+        }
+
+        .promoter-option span {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text, #172033);
+        }
+
+        .promoter-option:has(input:checked) {
+            border-color: var(--color-primary, #5865e8);
+            background: var(--color-primary-light, #f0f2ff);
+        }
+
+        .promoter-option:focus-within {
+            outline: 2px solid var(--color-primary, #5865e8);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 480px) {
+            .promoter-options {
+                gap: 8px;
+            }
+
+            .promoter-option {
+                padding: 11px;
+            }
+        }
+        #register-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        }
+
+        #register-btn:not(:disabled) {
+        opacity: 1;
+        cursor: pointer;
+        }
     </style>
 </head>
+
 <body class="auth-page">
+
+    <!-- Header -->
     <header class="rg-navbar site-header">
         <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+            <a class="brand" href="../../index.html"
+               aria-label="RightGuide home">
                 <span class="brand-mark" aria-hidden="true">R</span>
                 <span>RightGuide</span>
             </a>
         </div>
+
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations">Explore</a>
             <a href="../../index.html#recommendSection">Recommend</a>
             <a href="../../index.html#newLanguageSection">Add Language</a>
             <a href="../promotions/promotion-center.html">Promotions</a>
         </nav>
+
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
-            <select class="language-select" id="languageSelector" aria-label="Select language"><option value="en">EN</option><option value="am">አማ</option></select>
+
+            <select class="language-select" id="languageSelector"
+                    aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
+
             <a class="login-link" href="login.html">Log in</a>
-            <a class="join-link" href="register.html" aria-current="page">Sign up</a>
+            <a class="join-link" href="register.html"
+               aria-current="page">Sign up</a>
         </div>
     </header>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+
+    <!-- Mobile navigation -->
+    <button class="menu-toggle" id="menuToggle"
+            type="button"
+            aria-label="Open menu"
+            aria-controls="siteMenu"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
     <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
-        <div class="drawer-top"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
-        <span class="drawer-label">Discover</span><a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a><a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a><a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span><a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a><a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
-        <span class="drawer-label">Information &amp; support</span><a class="drawer-link" href="../static/about.html">About us</a><a class="drawer-link" href="../static/contact.html">Contact</a><a class="drawer-link" href="../static/help.html">Help Center</a><a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a><a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a><a class="drawer-link" href="../static/privacy.html">Privacy</a>
-        <span class="drawer-label">Profiles</span><a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
-        <span class="drawer-label">Dashboards</span><a class="drawer-link" href="../promotions/promotion-center.html">Promoter Dashboard</a><a class="drawer-link" href="../staff/custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a><a class="drawer-link" href="../staff/admin-dashboard.html">Admin Dashboard</a><a class="drawer-link" href="../staff/owner-dashbord.html">Owner Dashboard</a>
-        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+
+    <aside class="menu-drawer" id="siteMenu"aria-label="Site menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu"> &times; </button>
+        </div>
+        <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendSection">
+            Add a recommendation
+        </a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">
+            Add New Language
+        </a>
+        <a class="drawer-link" href="../../index.html#featured">
+            Promoted channels
+        </a>
+
+        <span class="drawer-label">Your community</span>
+        <a class="drawer-link" href="../promotions/new-promotion.html">
+            Promote a channel
+        </a>
+        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">
+            My promotions
+        </a>
+
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">
+            Promoter Support
+        </a>
+        <a class="drawer-link" href="../static/terms.html">
+            Terms &amp; Conditions
+        </a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+
+        <span class="drawer-label">Profiles</span>
+        <a class="drawer-link" href="../profiles/user-profile.html">
+            User Profile
+        </a>
+
+        <div class="drawer-note">
+            Learn together. Share the resources that helped you get there.
+        </div>
     </aside>
 
+    <!-- Registration page -->
     <main class="auth-shell">
-        <section class="auth-card" aria-label="Create a RightGuide account">
+
+        <section class="auth-card"
+                 aria-label="Create a RightGuide account">
+
+            <!-- Introduction -->
             <aside class="auth-intro">
                 <div>
                     <span class="auth-intro-mark" aria-hidden="true">R</span>
+
                     <h1>Start discovering what comes next</h1>
-                    <p>Create an account to save recommendations, share useful resources, and take part in the learning community.</p>
+
+                    <p>
+                        Create an account to save recommendations,
+                        share useful resources, and take part in
+                        the learning community.
+                    </p>
                 </div>
+
                 <div class="auth-intro-footer">
                     <span aria-hidden="true">●</span>
                     <span>Free to join and explore</span>
                 </div>
             </aside>
 
+            <!-- Registration form -->
             <div class="auth-form-panel">
-                <form class="auth-form" action="../dashboard/user-dashboard.html" method="post">
+
+                <form class="auth-form"
+                      action="../dashboard/user-dashboard.html"
+                      method="post">
+
                     <div class="auth-form-heading">
-                        <span class="rg-badge rg-badge--info">Join RightGuide</span>
-                        <h2 style="margin-top: var(--space-3);">Create your account</h2>
+                        <span class="rg-badge rg-badge--info">
+                            Join RightGuide
+                        </span>
+
+                        <h2 style="margin-top: var(--space-3);">
+                            Create your account
+                        </h2>
+
                         <p>Set up your profile in a few simple steps.</p>
                     </div>
 
+                    <!-- Full name -->
                     <div class="rg-field">
-                        <label class="rg-label" for="full-name">Full name</label>
-                        <input
-                            class="rg-input"
-                            type="text"
-                            id="full-name"
-                            name="fullName"
-                            placeholder="Enter your full name"
-                            autocomplete="name"
-                            required
-                        >
+                        <label class="rg-label" for="full-name">
+                            Full name * <!--* Indicates a required field-->
+                        </label>
+
+                        <input class="rg-input"
+                               type="text"
+                               id="full-name"
+                               name="full_name"
+                               placeholder="Enter your full name"
+                               autocomplete="name"
+                               required>
                     </div>
 
+                    <!-- Username -->
                     <div class="rg-field">
-                        <label class="rg-label" for="username">Username</label>
-                        <input
-                            class="rg-input"
-                            type="text"
-                            id="username"
-                            name="username"
-                            placeholder="Choose a unique username"
-                            autocomplete="username"
-                            required
-                        >
+                        <label class="rg-label" for="username">
+                            Username (Optional)
+                        </label>
+
+                        <input class="rg-input"
+                               type="text"
+                               id="username"
+                               name="username"
+                               placeholder="Choose a unique username"
+                               autocomplete="username">
                     </div>
 
+                    <!-- Email -->
                     <div class="rg-field">
-                        <label class="rg-label" for="email">Email address</label>
-                        <input
-                            class="rg-input"
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="name@example.com"
-                            autocomplete="email"
-                            required
-                        >
+                        <label class="rg-label" for="email">
+                            Email address * 
+                        </label>
+                        <input class="rg-input"
+                               type="email"
+                               id="email"
+                               name="email"
+                               placeholder="name@example.com"
+                               autocomplete="email"
+                               required>
                     </div>
 
+                    <!-- Password -->
                     <div class="rg-field">
-                        <label class="rg-label" for="password">Password</label>
+                        <label class="rg-label" for="password">
+                            Password *
+                        </label>
+
                         <div class="password-wrap">
-                            <input
-                                class="rg-input"
-                                type="password"
-                                id="password"
-                                name="password"
-                                placeholder="Create a strong password"
-                                autocomplete="new-password"
-                                minlength="8"
-                                required
-                            >
-                            <button class="password-toggle" type="button" data-password-target="password" aria-controls="password" aria-label="Show password">Show</button>
+                            <input class="rg-input"
+                                   type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Create a strong password"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   required>
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-password-target="password"
+                                    aria-controls="password"
+                                    aria-label="Show password">
+                                Show
+                            </button>
                         </div>
                     </div>
 
+                    <!-- Confirm password -->
                     <div class="rg-field">
-                        <label class="rg-label" for="confirm-password">Confirm password</label>
+                        <label class="rg-label" for="confirm-password">
+                            Confirm password *
+                        </label>
+
                         <div class="password-wrap">
-                            <input
-                                class="rg-input"
-                                type="password"
-                                id="confirm-password"
-                                name="confirmPassword"
-                                placeholder="Re-enter your password"
-                                autocomplete="new-password"
-                                minlength="8"
-                                required
-                            >
-                            <button class="password-toggle" type="button" data-password-target="confirm-password" aria-controls="confirm-password" aria-label="Show confirmation password">Show</button>
+                            <input class="rg-input"
+                                   type="password"
+                                   id="confirm-password"
+                                   name="confirm_password"
+                                   placeholder="Re-enter your password"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   required>
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-password-target="confirm-password"
+                                    aria-controls="confirm-password"
+                                    aria-label="Show confirmation password">
+                                Show
+                            </button>
                         </div>
                     </div>
 
+                    <!-- Promoter selection -->
+                    <fieldset class="promoter-field">
+                        <legend>Are you a promoter? *</legend>
+
+                        <div class="promoter-options">
+
+                            <label class="promoter-option">
+                                <input type="radio"
+                                       name="intended_role"
+                                       value="promoter"
+                                       required>
+
+                                <span>Yes</span>
+                            </label>
+
+                            <label class="promoter-option">
+                                <input type="radio"
+                                       name="intended_role"
+                                       value="registered_user"
+                                       required>
+
+                                <span>No</span>
+                            </label>
+
+                        </div>
+                    </fieldset>
+
+                    <!-- Terms and privacy -->
                     <div class="auth-options">
                         <label>
-                            <input type="checkbox" name="terms" required>
-                            <span>I agree to the <a href="../static/terms.html">Terms</a> and <a href="../static/privacy.html">Privacy Policy</a></span>
+                            <input type="checkbox"
+                                   name="terms"
+                                   value="1"
+                                   required>
+
+                            <span>
+                                I agree to the *
+                                <a href="../static/terms.html">Terms</a>
+                                and
+                                <a href="../static/privacy.html">
+                                    Privacy Policy
+                                </a>
+                            </span>
                         </label>
                     </div>
 
-                    <button class="rg-btn rg-btn-primary auth-submit" type="submit">Create account</button>
+                    <!-- Submit -->
+                    <button class="rg-btn rg-btn-primary auth-submit" id="register-btn"
+                            type="submit" disabled>
+                        Create account
+                    </button>
+                    <div class="auth-divider">
+                        <span>Already have an account?</span>
+                    </div>
 
-                    <div class="auth-divider"><span>Already have an account?</span></div>
-                    <p class="auth-signup">Return to <a href="login.html">Log in</a></p>
+                    <p class="auth-signup">
+                        Return to <a href="login.html">Log in</a>
+                    </p>
+
                 </form>
             </div>
         </section>
     </main>
 
+    <!-- Password visibility and confirmation -->
     <script>
         document.querySelectorAll(".password-toggle").forEach((toggle) => {
             toggle.addEventListener("click", () => {
-                const passwordInput = document.getElementById(toggle.dataset.passwordTarget);
-                const showPassword = passwordInput.type === "password";
+                const passwordInput = document.getElementById(
+                    toggle.dataset.passwordTarget
+                );
+
+                const showPassword =
+                    passwordInput.type === "password";
+
                 passwordInput.type = showPassword ? "text" : "password";
+
                 toggle.textContent = showPassword ? "Hide" : "Show";
+
                 toggle.setAttribute(
                     "aria-label",
                     showPassword ? "Hide password" : "Show password"
@@ -200,20 +450,39 @@
         });
 
         const password = document.getElementById("password");
-        const confirmPassword = document.getElementById("confirm-password");
+        const confirmPassword =
+            document.getElementById("confirm-password");
 
-        confirmPassword.addEventListener("input", () => {
+        function validatePasswordConfirmation() {
             confirmPassword.setCustomValidity(
-                confirmPassword.value === password.value ? "" : "Passwords do not match"
+                confirmPassword.value === password.value
+                    ? ""
+                    : "Passwords do not match"
             );
+        }
+
+        confirmPassword.addEventListener(
+            "input",
+            validatePasswordConfirmation
+        );
+
+        password.addEventListener(
+            "input",
+            validatePasswordConfirmation
+        );
+        const form = document.querySelector('.auth-form');
+        const submitBtn = document.getElementById('register-btn');
+
+        form.addEventListener('input', () => {
+         submitBtn.disabled = !form.checkValidity();
         });
 
-        password.addEventListener("input", () => {
-            if (confirmPassword.value) {
-                confirmPassword.dispatchEvent(new Event("input"));
-            }
+        form.addEventListener('change', () => {
+        submitBtn.disabled = !form.checkValidity();
         });
     </script>
+
     <script src="../../js/homepage.js" defer></script>
+
 </body>
 </html>
