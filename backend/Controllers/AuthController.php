@@ -147,7 +147,7 @@ class AuthController
                 ]);
             }
 
-            // Regular users can log in without OTP.
+        // Regular users can log in without OTP.
             session_regenerate_id(true);
 
 $_SESSION['auth_user'] = [
@@ -184,7 +184,110 @@ $_SESSION['auth_user'] = [
             ]);
         }
     }
+    /**
+     * Register a new public user account.
+     */
+    public function register(): never
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::json(405, [
+                'message' => 'Method not allowed.'
+            ]);
+        }
 
+        // Collect form data.
+        $name = trim((string)($_POST['full_name'] ?? ''));
+        $email = trim((string)($_POST['email'] ?? ''));
+        $username = trim((string)($_POST['username'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+        $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+        $role = trim((string)($_POST['intended_role'] ?? ''));
+
+        // Validate required fields.
+        if (
+            $name === '' ||
+            $email === '' ||
+            $password === '' ||
+            $confirmPassword === '' ||
+            $role === ''
+        ) {
+            Response::json(400, [
+                'message' => 'Please complete all required fields.'
+            ]);
+        }
+
+        // Validate name.
+        if (mb_strlen($name) > 100) {
+            Response::json(400, [
+                'message' => 'Full name must not exceed 100 characters.'
+            ]);
+        }
+
+        // Validate email.
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Response::json(400, [
+                'message' => 'Please enter a valid email address.'
+            ]);
+        }
+
+        // Validate optional username.
+        if ($username !== '' && !preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
+            Response::json(400, [
+                'message' => 'Username must contain 3–30 letters, numbers, or underscores.'
+            ]);
+        }
+
+        // Validate password.
+        if (strlen($password) < 8) {
+            Response::json(400, [
+                'message' => 'Password must contain at least 8 characters.'
+            ]);
+        }
+
+        if ($password !== $confirmPassword) {
+            Response::json(400, [
+                'message' => 'Passwords do not match.'
+            ]);
+        }
+
+        // Public registration must never create staff accounts.
+        $allowedRoles = [
+            'registered_user',
+            'promoter'
+        ];
+
+        if (!in_array($role, $allowedRoles, true)) {
+            Response::json(400, [
+                'message' => 'Invalid account type selected.'
+            ]);
+        }
+
+        try {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            $userId = $this->users->createRegisteredUser(
+                $name,
+                $email,
+                $username !== '' ? $username : null,
+                $passwordHash,
+                $role
+            );
+
+            Response::json(201, [
+                'message' => 'Your account has been created successfully.',
+                'userId' => $userId,
+                'role' => $role
+            ]);
+
+        } catch (Throwable $e) {
+            error_log('Registration error: ' . $e->getMessage());
+
+            Response::json(500, [
+                'message' => 'Unable to create your account. Please try again.'
+            ]);
+        }
+    }
+    
     public function verifyOtp(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

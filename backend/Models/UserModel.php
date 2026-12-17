@@ -6,6 +6,7 @@ namespace Models;
 use PDO;
 use InvalidArgumentException;
 use RuntimeException;
+use Throwable;
 
 class UserModel
 {
@@ -154,6 +155,84 @@ class UserModel
         }
     }
 
+/**
+ * Create a new public user account and assign its role.
+ */
+public function createRegisteredUser(
+    string $name,
+    string $email,
+    ?string $username,
+    string $passwordHash,
+    string $role
+): int {
+    // Only these roles are allowed for public registration.
+    $allowedRoles = [
+        'registered_user',
+        'promoter'
+    ];
+
+    if (!in_array($role, $allowedRoles, true)) {
+        throw new InvalidArgumentException('Invalid registration role.');
+    }
+
+    try {
+        $this->db->beginTransaction();
+
+        // Find the requested active role.
+        $roleStmt = $this->db->prepare(
+            'SELECT roleId FROM roles
+             WHERE roleName = :roleName AND isActive = 1
+             LIMIT 1'
+        );
+
+        $roleStmt->execute(['roleName' => $role]);
+
+        $roleId = $roleStmt->fetchColumn();
+
+        if (!$roleId) {
+            throw new RuntimeException('Requested role does not exist or is inactive.');
+        }
+
+        // Create the user account.
+        $userStmt = $this->db->prepare(
+            'INSERT INTO users
+                (name, email, username, passwordHash, isActive)
+             VALUES
+                (:name, :email, :username, :passwordHash, 1)'
+        );
+
+        $userStmt->execute([
+            'name' => $name,
+            'email' => $email,
+            'username' => $username,
+            'passwordHash' => $passwordHash
+        ]);
+
+        $userId = (int)$this->db->lastInsertId();
+
+        // Assign the selected role to the new user.
+        $assignStmt = $this->db->prepare(
+            'INSERT INTO userRoles (userId, roleId)
+             VALUES (:userId, :roleId)'
+        );
+
+        $assignStmt->execute([
+            'userId' => $userId,
+            'roleId' => $roleId
+        ]);
+
+        $this->db->commit();
+
+        return $userId;
+
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
     /**
      * Retrieve all Admin and Customer Support accounts.
      * Supports users with multiple roles.
