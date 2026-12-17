@@ -286,4 +286,49 @@ public function createRegisteredUser(
 
         return $staff;
     }
+
+/**
+ * Find an active user by email for password recovery.
+ */
+public function findActiveUserByEmail(string $email): ?array
+{
+    $stmt = $this->db->prepare(
+        'SELECT userId, email
+         FROM users
+         WHERE LOWER(email) = LOWER(:email)
+           AND isActive = 1
+         LIMIT 1'
+    );
+
+    $stmt->execute([
+        'email' => trim($email),
+    ]);
+
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $user ?: null;
+}
+
+/**
+ * Update a user's password using their database ID.
+ * The password must already be securely hashed.
+ */
+public function updatePasswordById(
+    int $userId,
+    string $passwordHash
+): bool {
+    $stmt = $this->db->prepare(
+        'UPDATE users
+         SET passwordHash = :passwordHash
+         WHERE userId = :userId
+           AND isActive = 1'
+    );
+
+    $stmt->execute([
+        'passwordHash' => $passwordHash,
+        'userId' => $userId,
+    ]);
+
+    return $stmt->rowCount() === 1;
+}
 }
