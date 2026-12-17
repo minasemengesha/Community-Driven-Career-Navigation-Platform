@@ -99,4 +99,68 @@ class OtpService
             return false;
         }
     }
+
+    public static function sendRecoveryEmail(
+        string $toEmail,
+        string $otpCode
+        ): bool {
+        $config = require dirname(__DIR__) . '/config/mail.php';
+
+        if (
+            empty($config['username']) ||
+            empty($config['password']) ||
+            empty($config['from_email'])
+        ) {
+            error_log('RightGuide SMTP configuration is incomplete.');
+            return false;
+            }
+
+        $mail = new PHPMailer(true);
+
+        try {
+            $mail->isSMTP();
+            $mail->Host = $config['host'];
+            $mail->SMTPAuth = true;
+            $mail->Username = $config['username'];
+            $mail->Password = $config['password'];
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port = (int) $config['port'];
+
+            $mail->CharSet = 'UTF-8';
+
+            $mail->setFrom(
+                $config['from_email'],
+                $config['from_name']
+            );
+
+        $mail->addAddress($toEmail);
+
+        $mail->isHTML(true);
+        $mail->Subject = 'RightGuide Password Recovery Code';
+
+        $mail->Body = "
+            <div style='font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:25px;'>
+                <h2 style='color:#2563eb;'>RightGuide Password Recovery</h2>
+                <p>Hello,</p>
+                <p>Use this code to verify your password recovery request:</p>
+                <h1 style='letter-spacing:8px;color:#2563eb;'>{$otpCode}</h1>
+                <p>This code expires in 10 minutes.</p>
+                <p>If you did not request a password reset, please ignore this email.</p>
+            </div>
+        ";
+
+        $mail->AltBody =
+            "Your RightGuide password recovery code is: {$otpCode}\n"
+            . "This code expires in 10 minutes.";
+
+        $mail->send();
+
+        return true;
+
+    } catch (Exception $exception) {
+        error_log('RightGuide recovery email failed: ' . $mail->ErrorInfo);
+        return false;
+    }
+    }
+
 }
