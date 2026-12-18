@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/login.css">
     <style>
         .site-header .desktop-nav {
             position: absolute;
@@ -24,33 +25,6 @@
 
         #rolePromptPanel:not([hidden]) {
             display: block;
-        }
-
-        #rolePromptPanel .auth-submit {
-            display: flex;
-            visibility: visible;
-        }
-
-        #rolePromptPanel .auth-submit + .auth-submit {
-            margin-top: var(--space-3);
-        }
-
-        @media (min-width: 768px) and (max-width: 1023px) {
-            .site-header .desktop-nav {
-                display: flex;
-                align-items: center;
-                gap: 2px;
-                white-space: nowrap;
-            }
-
-            .site-header .desktop-nav a {
-                padding: 8px 5px;
-                white-space: nowrap;
-            }
-
-            .site-header .header-actions {
-                gap: 6px;
-            }
         }
     </style>
 </head>
@@ -236,7 +210,24 @@
             </div>
         </section>
     </main>
+    <script>
+    // ==========================================
+    // RETURN TO LOGIN FROM OTP PANEL
+    // ==========================================
 
+    backToLogin?.addEventListener("click", () => {
+        clearNonStaffState();
+
+        showPanel(loginForm);
+
+        loginForm.querySelector("#password").value = "";
+        document.getElementById("staffOtp").value = "";
+
+        setStatus(loginStatus, "", false);
+
+        document.getElementById("username").focus();
+    });
+    </script>
     <script src="../../js/login.js" defer></script>
     <script src="../../js/homepage.js" defer></script>
 </body>

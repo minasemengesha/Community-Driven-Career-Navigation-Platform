@@ -2,6 +2,11 @@
 build/
 bin/
 vendor/
+# Build files
+php-errors.log
+start-project.bat
+composer.json
+composer.lock
 # VS Code
 .vscode/
 .vscode/launch.json
