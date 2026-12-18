@@ -1,0 +1,981 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Private RightGuide system owner reports and account profile.">
+    <title>Owner reports | RightGuide</title>
+
+    <link rel="stylesheet" href="../../components/tokens.css">
+    <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/owner-dashbord.css">
+
+    <script src="../../js/owner-dashbord.js" defer></script>
+</head>
+
+<body class="owner-page">
+
+    <!-- Allows keyboard users to skip navigation -->
+    <a class="sr-only" href="#overview">Skip to main content</a>
+
+    <!-- Main navigation -->
+    <header class="rg-navbar site-header">
+        <div class="header-start">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>
+                    RightGuide
+                    <span class="rg-badge rg-badge--info">System owner</span>
+                </span>
+            </a>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="../../index.html#recommendations">Explore</a>
+            <a href="../../index.html#recommendSection">Recommend</a>
+            <a href="../../index.html#newLanguageSection">Add Language</a>
+            <a href="../../pages/promotions/promotion-center.html">Promotions</a>
+        </nav>
+
+        <div class="header-actions">
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
+
+            <span class="owner-account-avatar" id="header-avatar" aria-hidden="true">Hy</span>
+
+            <a class="join-link" href="../../index.html">Exit</a>
+        </div>
+    </header>
+
+    <!-- Mobile navigation button -->
+    <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="siteMenu"
+        aria-expanded="false"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+
+    <!-- Mobile navigation drawer -->
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html">
+                <span class="brand-mark" aria-hidden="true">R</span>
+                <span>RightGuide</span>
+            </a>
+
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">
+                &times;
+            </button>
+        </div>
+
+        <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+
+        <span class="drawer-label">Your community</span>
+        <a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a>
+        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
+
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+
+        <span class="drawer-label">Dashboards</span>
+        <a class="drawer-link" href="admin-dashboard.html">Admin Dashboard</a>
+        <a class="drawer-link" href="owner-dashbord.html">Owner Dashboard</a>
+        <a class="drawer-link" href="../promotions/promotion-center.html">Promoter Dashboard</a>
+        <a class="drawer-link" href="custemer-support-agent-dashboard.html">Customer Support Agent Dashboard</a>
+
+        <div class="drawer-note">
+            Learn together. Share the resources that helped you get there.
+        </div>
+    </aside>
+
+    <!-- Main dashboard content -->
+    <main class="rg-page-shell owner-main" id="overview">
+
+        <!-- Dashboard introduction -->
+        <section class="rg-hero-banner owner-hero" aria-labelledby="owner-title">
+            <div>
+                <span class="rg-badge rg-badge--info">System owner reports</span>
+
+                <h1 id="owner-title">Platform overview</h1>
+
+                <p>
+                    Read-only insights into verified promotion revenue, user growth,
+                    platform engagement, and top-voted resources.
+                </p>
+            </div>
+
+            <div class="owner-hero-meta">
+                <span class="rg-badge rg-badge--warning">Demo data</span>
+
+                <span class="rg-badge rg-badge--success">
+                    Owner access · Reports &amp; account settings
+                </span>
+            </div>
+        </section>
+
+        <!-- Report date filter -->
+        <section class="owner-card" aria-label="Report date range">
+            <form class="owner-report-filter" id="report-range">
+
+                <div class="rg-field">
+                    <label class="rg-label" for="date-from">From</label>
+                    <input
+                        class="rg-input"
+                        id="date-from"
+                        name="dateFrom"
+                        type="month"
+                        value="2026-07"
+                        required
+                    >
+                </div>
+
+                <div class="rg-field">
+                    <label class="rg-label" for="date-to">To</label>
+                    <input
+                        class="rg-input"
+                        id="date-to"
+                        name="dateTo"
+                        type="month"
+                        value="2026-12"
+                        required
+                    >
+                </div>
+
+                <button class="rg-btn rg-btn-primary" type="submit">
+                    Apply date range
+                </button>
+            </form>
+
+            <p class="owner-report-period">
+                Report period:
+                <strong id="period-label">July 2026 – December 2026</strong>
+            </p>
+        </section>
+
+        <!-- Key platform statistics -->
+        <section class="owner-stats-grid" aria-label="Key platform metrics">
+
+            <article class="owner-stat">
+                <div class="owner-stat-top">
+                    <span class="owner-stat-label">Verified promotion revenue</span>
+                    <span class="owner-stat-icon" aria-hidden="true">ETB</span>
+                </div>
+
+                <div class="owner-stat-value" id="revenue-total">ETB 48,500</div>
+
+                <div class="owner-stat-note">
+                    Paid promotions with verified payments
+                </div>
+            </article>
+
+            <article class="owner-stat">
+                <div class="owner-stat-top">
+                    <span class="owner-stat-label">New users</span>
+                    <span class="owner-stat-icon" aria-hidden="true">+</span>
+                </div>
+
+                <div class="owner-stat-value" id="new-users-total">1,284</div>
+
+                <div class="owner-stat-note">
+                    Registered during the selected period
+                </div>
+            </article>
+
+            <article class="owner-stat">
+                <div class="owner-stat-top">
+                    <span class="owner-stat-label">Platform interactions</span>
+                    <span class="owner-stat-icon" aria-hidden="true">↗</span>
+                </div>
+
+                <div class="owner-stat-value" id="interactions-total">23,910</div>
+
+                <div class="owner-stat-note">
+                    Votes, searches, and resource views
+                </div>
+            </article>
+
+            <article class="owner-stat">
+                <div class="owner-stat-top">
+                    <span class="owner-stat-label">Estimated system costs</span>
+                    <span class="owner-stat-icon" aria-hidden="true">−</span>
+                </div>
+
+                <div class="owner-stat-value" id="cost-total">ETB 36,200</div>
+
+                <div class="owner-stat-note">
+                    Illustrative operating-cost estimate
+                </div>
+            </article>
+        </section>
+
+        <!-- Monthly platform performance -->
+        <section class="owner-section" id="performance" aria-labelledby="performance-title">
+
+            <div class="owner-section-heading">
+                <div>
+                    <h2 id="performance-title">Monthly platform performance</h2>
+                    <p>
+                        Growth and engagement trends across the selected reporting period.
+                    </p>
+                </div>
+
+                <span class="rg-badge rg-badge--info">Monthly view</span>
+            </div>
+
+            <div class="owner-report-grid">
+
+                <!-- Engagement chart -->
+                <article class="owner-card">
+                    <h3 class="owner-panel-title">Monthly engagement</h3>
+
+                    <p class="owner-panel-copy">
+                        Platform interactions by month
+                    </p>
+
+                    <div
+                        class="owner-chart"
+                        id="engagement-chart"
+                        role="img"
+                        aria-label="Monthly platform interactions from July to December"
+                    >
+                        <div class="owner-chart-month" data-month="2026-07">
+                            <div class="owner-chart-column">
+                                <span
+                                    class="owner-chart-bar"
+                                    style="--bar-height: 58%;"
+                                    aria-label="July: 2,950 interactions"
+                                ></span>
+                            </div>
+                            <span class="owner-chart-label">Jul</span>
+                        </div>
+
+                        <div class="owner-chart-month" data-month="2026-08">
+                            <div class="owner-chart-column">
+                                <span
+                                    class="owner-chart-bar"
+                                    style="--bar-height: 62%;"
+                                    aria-label="August: 3,180 interactions"
+                                ></span>
+                            </div>
+                            <span class="owner-chart-label">Aug</span>
+                        </div>
+
+                        <div class="owner-chart-month" data-month="2026-09">
+                            <div class="owner-chart-column">
+                                <span
+                                    class="owner-chart-bar"
+                                    style="--bar-height: 73%;"
+                                    aria-label="September: 3,720 interactions"
+                                ></span>
+                            </div>
+                            <span class="owner-chart-label">Sep</span>
+                        </div>
+
+                        <div class="owner-chart-month" data-month="2026-10">
+                            <div class="owner-chart-column">
+                                <span
+                                    class="owner-chart-bar"
+                                    style="--bar-height: 82%;"
+                                    aria-label="October: 4,190 interactions"
+                                ></span>
+                            </div>
+                            <span class="owner-chart-label">Oct</span>
+                        </div>
+
+                        <div class="owner-chart-month" data-month="2026-11">
+                            <div class="owner-chart-column">
+                                <span
+                                    class="owner-chart-bar"
+                                    style="--bar-height: 93%;"
+                                    aria-label="November: 4,750 interactions"
+                                ></span>
+                            </div>
+                            <span class="owner-chart-label">Nov</span>
+                        </div>
+
+                        <div class="owner-chart-month" data-month="2026-12">
+                            <div class="owner-chart-column">
+                                <span
+                                    class="owner-chart-bar"
+                                    style="--bar-height: 100%;"
+                                    aria-label="December: 5,120 interactions"
+                                ></span>
+                            </div>
+                            <span class="owner-chart-label">Dec</span>
+                        </div>
+                    </div>
+
+                    <span class="owner-muted">
+                        Interactions include votes, searches, and resource views.
+                    </span>
+                </article>
+
+                <!-- Community growth -->
+                <article class="owner-card">
+                    <h3 class="owner-panel-title">Community growth</h3>
+
+                    <p class="owner-panel-copy">
+                        Registered user growth by month
+                    </p>
+
+                    <ul class="owner-growth-list" id="growth-list">
+
+                        <li data-month="2026-07">
+                            <div class="owner-growth-item">
+                                <span class="owner-growth-label">July</span>
+                                <strong class="owner-growth-value">+162</strong>
+                            </div>
+                            <div class="owner-growth-meter">
+                                <span style="--meter-width: 66%;"></span>
+                            </div>
+                        </li>
+
+                        <li data-month="2026-08">
+                            <div class="owner-growth-item">
+                                <span class="owner-growth-label">August</span>
+                                <strong class="owner-growth-value">+188</strong>
+                            </div>
+                            <div class="owner-growth-meter">
+                                <span style="--meter-width: 77%;"></span>
+                            </div>
+                        </li>
+
+                        <li data-month="2026-09">
+                            <div class="owner-growth-item">
+                                <span class="owner-growth-label">September</span>
+                                <strong class="owner-growth-value">+214</strong>
+                            </div>
+                            <div class="owner-growth-meter">
+                                <span style="--meter-width: 88%;"></span>
+                            </div>
+                        </li>
+
+                        <li data-month="2026-10">
+                            <div class="owner-growth-item">
+                                <span class="owner-growth-label">October</span>
+                                <strong class="owner-growth-value">+230</strong>
+                            </div>
+                            <div class="owner-growth-meter">
+                                <span style="--meter-width: 94%;"></span>
+                            </div>
+                        </li>
+
+                        <li data-month="2026-11">
+                            <div class="owner-growth-item">
+                                <span class="owner-growth-label">November</span>
+                                <strong class="owner-growth-value">+246</strong>
+                            </div>
+                            <div class="owner-growth-meter">
+                                <span style="--meter-width: 100%;"></span>
+                            </div>
+                        </li>
+
+                        <li data-month="2026-12">
+                            <div class="owner-growth-item">
+                                <span class="owner-growth-label">December</span>
+                                <strong class="owner-growth-value">+244</strong>
+                            </div>
+                            <div class="owner-growth-meter">
+                                <span style="--meter-width: 99%;"></span>
+                            </div>
+                        </li>
+
+                    </ul>
+                </article>
+            </div>
+
+            <!-- Monthly report table -->
+            <article class="owner-card">
+                <h3 class="owner-panel-title">Monthly report</h3>
+
+                <p class="owner-panel-copy">
+                    A read-only summary of user growth, engagement, and verified promotion revenue.
+                </p>
+
+                <div class="owner-table-wrap">
+                    <table class="rg-table owner-table">
+
+                        <caption class="sr-only">
+                            Monthly platform report showing new users, interactions,
+                            verified promotion revenue, and estimated costs.
+                        </caption>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">New users</th>
+                                <th scope="col">Interactions</th>
+                                <th scope="col">Verified revenue</th>
+                                <th scope="col">Estimated costs</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="monthly-report-rows">
+
+                            <tr data-month="2026-07" data-users="162" data-interactions="2950" data-revenue="6200" data-costs="5000">
+                                <th scope="row">July 2026</th>
+                                <td>162</td>
+                                <td>2,950</td>
+                                <td>ETB 6,200</td>
+                                <td>ETB 5,000</td>
+                            </tr>
+
+                            <tr data-month="2026-08" data-users="188" data-interactions="3180" data-revenue="8500" data-costs="5200">
+                                <th scope="row">August 2026</th>
+                                <td>188</td>
+                                <td>3,180</td>
+                                <td>ETB 8,500</td>
+                                <td>ETB 5,200</td>
+                            </tr>
+
+                            <tr data-month="2026-09" data-users="214" data-interactions="3720" data-revenue="7200" data-costs="5800">
+                                <th scope="row">September 2026</th>
+                                <td>214</td>
+                                <td>3,720</td>
+                                <td>ETB 7,200</td>
+                                <td>ETB 5,800</td>
+                            </tr>
+
+                            <tr data-month="2026-10" data-users="230" data-interactions="4190" data-revenue="14500" data-costs="6200">
+                                <th scope="row">October 2026</th>
+                                <td>230</td>
+                                <td>4,190</td>
+                                <td>ETB 14,500</td>
+                                <td>ETB 6,200</td>
+                            </tr>
+
+                            <tr data-month="2026-11" data-users="246" data-interactions="4750" data-revenue="0" data-costs="6800">
+                                <th scope="row">November 2026</th>
+                                <td>246</td>
+                                <td>4,750</td>
+                                <td>ETB 0</td>
+                                <td>ETB 6,800</td>
+                            </tr>
+
+                            <tr data-month="2026-12" data-users="244" data-interactions="5120" data-revenue="12100" data-costs="7200">
+                                <th scope="row">December 2026</th>
+                                <td>244</td>
+                                <td>5,120</td>
+                                <td>ETB 12,100</td>
+                                <td>ETB 7,200</td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <!-- Promotion revenue report -->
+        <section class="owner-section" id="promotions" aria-labelledby="promotions-title">
+
+            <div class="owner-section-heading">
+                <div>
+                    <h2 id="promotions-title">Promotion revenue report</h2>
+                    <p>
+                        Promotion fees are included in revenue only when payment is
+                        verified by an authorized staff member.
+                    </p>
+                </div>
+
+                <span class="rg-badge rg-badge--success">Read-only</span>
+            </div>
+
+            <article class="owner-card">
+                <div class="owner-table-wrap">
+                    <table class="rg-table owner-table">
+
+                        <caption class="sr-only">
+                            Promotion report showing placement details, payment status,
+                            promotion fees, and request dates.
+                        </caption>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Promotion / resource</th>
+                                <th scope="col">Placement</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Payment status</th>
+                                <th scope="col">Fee</th>
+                                <th scope="col">Requested</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="promotion-report-rows">
+
+                            <tr data-date="2026-07-12" data-type="paid" data-status="verified" data-fee="3900">
+                                <td>
+                                    <strong>JavaScript essentials</strong>
+                                    <span class="owner-table-note">CodePath Academy</span>
+                                </td>
+                                <td>Language directory</td>
+                                <td>Paid</td>
+                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                                <td>ETB 3,900</td>
+                                <td>Jul 12, 2026</td>
+                            </tr>
+
+                            <tr data-date="2026-07-21" data-type="paid" data-status="verified" data-fee="2300">
+                                <td>
+                                    <strong>Frontend Mentor</strong>
+                                    <span class="owner-table-note">Learning resource</span>
+                                </td>
+                                <td>Featured placement</td>
+                                <td>Paid</td>
+                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                                <td>ETB 2,300</td>
+                                <td>Jul 21, 2026</td>
+                            </tr>
+
+                            <tr data-date="2026-08-08" data-type="paid" data-status="verified" data-fee="8500">
+                                <td>
+                                    <strong>Python bootcamp</strong>
+                                    <span class="owner-table-note">LearnLab</span>
+                                </td>
+                                <td>Homepage feature</td>
+                                <td>Paid</td>
+                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                                <td>ETB 8,500</td>
+                                <td>Aug 8, 2026</td>
+                            </tr>
+
+                            <tr data-date="2026-09-16" data-type="points" data-status="approved" data-fee="0">
+                                <td>
+                                    <strong>Open-source learning path</strong>
+                                    <span class="owner-table-note">Community creator</span>
+                                </td>
+                                <td>Language directory</td>
+                                <td>Points redemption</td>
+                                <td><span class="rg-badge rg-badge--info">Approved · no payment</span></td>
+                                <td>ETB 0</td>
+                                <td>Sep 16, 2026</td>
+                            </tr>
+
+                            <tr data-date="2026-10-04" data-type="paid" data-status="verified" data-fee="14500">
+                                <td>
+                                    <strong>Data skills academy</strong>
+                                    <span class="owner-table-note">DataTrack</span>
+                                </td>
+                                <td>Homepage feature</td>
+                                <td>Paid</td>
+                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                                <td>ETB 14,500</td>
+                                <td>Oct 4, 2026</td>
+                            </tr>
+
+                            <tr data-date="2026-12-02" data-type="paid" data-status="verified" data-fee="12100">
+                                <td>
+                                    <strong>Web developer pathway</strong>
+                                    <span class="owner-table-note">SkillSpring</span>
+                                </td>
+                                <td>Featured placement</td>
+                                <td>Paid</td>
+                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                                <td>ETB 12,100</td>
+                                <td>Dec 2, 2026</td>
+                            </tr>
+
+                            <tr data-date="2026-12-04" data-type="paid" data-status="pending" data-fee="5900">
+                                <td>
+                                    <strong>Cloud certification prep</strong>
+                                    <span class="owner-table-note">CloudPath</span>
+                                </td>
+                                <td>Language directory</td>
+                                <td>Paid</td>
+                                <td><span class="rg-badge rg-badge--warning">Awaiting verification</span></td>
+                                <td>Not counted</td>
+                                <td>Dec 4, 2026</td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="owner-muted" style="margin: var(--space-3) 0 0;">
+                    Points-based placements are reported separately and do not count
+                    as cash revenue. Payment evidence is not exposed in owner reports.
+                </p>
+            </article>
+        </section>
+
+        <!-- System costs -->
+        <section class="owner-section" id="costs" aria-labelledby="costs-title">
+
+            <div class="owner-section-heading">
+                <div>
+                    <h2 id="costs-title">System costs</h2>
+                    <p>Illustrative operating costs for the selected period.</p>
+                </div>
+
+                <span class="rg-badge rg-badge--warning">Estimate · demo data</span>
+            </div>
+
+            <div class="owner-cost-grid">
+
+                <article class="owner-card">
+                    <h3 class="owner-panel-title">Estimated cost breakdown</h3>
+
+                    <p class="owner-panel-copy">
+                        Sample cost categories; totals follow the selected months.
+                    </p>
+
+                    <ul class="owner-cost-list" id="cost-breakdown-list">
+
+                        <li class="owner-cost-item">
+                            <span class="owner-cost-name">Hosting &amp; infrastructure</span>
+
+                            <span class="owner-cost-track">
+                                <span style="--cost-width: 62%;"></span>
+                            </span>
+
+                            <span class="owner-cost-value" data-cost-share="0.34254">
+                                ETB 12,400
+                            </span>
+                        </li>
+
+                        <li class="owner-cost-item">
+                            <span class="owner-cost-name">Platform operations</span>
+
+                            <span class="owner-cost-track">
+                                <span style="--cost-width: 78%;"></span>
+                            </span>
+
+                            <span class="owner-cost-value" data-cost-share="0.43094">
+                                ETB 15,600
+                            </span>
+                        </li>
+
+                        <li class="owner-cost-item">
+                            <span class="owner-cost-name">Support &amp; services</span>
+
+                            <span class="owner-cost-track">
+                                <span style="--cost-width: 41%;"></span>
+                            </span>
+
+                            <span class="owner-cost-value" data-cost-remainder>
+                                ETB 8,200
+                            </span>
+                        </li>
+
+                    </ul>
+                </article>
+
+                <article class="owner-card">
+                    <span class="rg-badge rg-badge--info" id="net-period-label">
+                        Selected period
+                    </span>
+
+                    <h3 class="owner-panel-title" style="margin-top: var(--space-3);">
+                        Revenue after estimated costs
+                    </h3>
+
+                    <div class="owner-net-value" id="net-total">ETB 12,300</div>
+
+                    <p class="owner-panel-copy">
+                        Verified promotion revenue minus the illustrative cost estimate.
+                        This is not audited profit.
+                    </p>
+                </article>
+
+          
+        </section>
+
+        <!-- Top-voted resources -->
+        <section
+            class="owner-section"
+            id="top-resources"
+            aria-labelledby="top-resources-title"
+        >
+
+            <div class="owner-section-heading">
+                <div>
+                    <h2 id="top-resources-title">Top-voted resources</h2>
+                    <p>
+                        Most popular resources in the selected report dataset.
+                    </p>
+                </div>
+
+                <span class="rg-badge rg-badge--info">Read-only</span>
+            </div>
+
+            <article class="owner-card">
+                <div class="owner-table-wrap">
+                    <table class="rg-table owner-table" style="min-width: 520px;">
+
+                        <caption class="sr-only">
+                            Top-voted learning resources ranked by their number of votes.
+                        </caption>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">Resource</th>
+                                <th scope="col">Topic</th>
+                                <th scope="col">Votes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <th scope="row">01</th>
+                                <td>
+                                    <strong>freeCodeCamp</strong>
+                                    <span class="owner-table-note">freecodecamp.org</span>
+                                </td>
+                                <td>Web development</td>
+                                <td>1,842</td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">02</th>
+                                <td>
+                                    <strong>CS50</strong>
+                                    <span class="owner-table-note">cs50.harvard.edu</span>
+                                </td>
+                                <td>Computer science</td>
+                                <td>1,426</td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">03</th>
+                                <td>
+                                    <strong>MDN Web Docs</strong>
+                                    <span class="owner-table-note">developer.mozilla.org</span>
+                                </td>
+                                <td>JavaScript</td>
+                                <td>1,108</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <!-- Owner profile -->
+        <section class="owner-section" id="profile" aria-labelledby="profile-title">
+
+            <div class="owner-section-heading">
+                <div>
+                    <h2 id="profile-title">Owner profile</h2>
+                    <p>
+                        Update your account details and profile image.
+                        Profile changes belong to your account, not the reports.
+                    </p>
+                </div>
+
+                <span class="rg-badge rg-badge--info">Private account</span>
+            </div>
+
+            <div class="owner-profile-grid">
+
+                <!-- Profile image and preview -->
+                <article class="owner-card owner-profile-card">
+
+                    <div class="owner-profile-avatar" id="profile-avatar">
+                        <span id="profile-initials" aria-hidden="true">AM</span>
+
+                        <img
+                            id="profile-image"
+                            alt="Owner profile preview"
+                            hidden
+                        >
+                    </div>
+
+                    <h3 id="profile-display-name">System Owner</h3>
+                    <p id="profile-display-username">@owner.admin</p>
+
+                    <label class="rg-btn rg-btn-secondary" for="profile-image-input">
+                        Choose profile image
+                    </label>
+
+                    <input
+                        class="owner-file-input"
+                        id="profile-image-input"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        aria-describedby="profile-image-help"
+                    >
+
+                    <span class="owner-muted" id="profile-image-help">
+                        PNG, JPG, or WebP · maximum 5 MB
+                    </span>
+
+                    <span class="owner-muted">
+                        Image selection is a local preview until profile storage is connected.
+                    </span>
+
+                </article>
+
+                <div>
+
+                    <!-- Profile information form -->
+                    <form class="owner-card owner-profile-form" id="profile-form">
+
+                        <div class="rg-field">
+                            <label class="rg-label" for="owner-full-name">
+                                Full name
+                            </label>
+
+                            <input
+                                class="rg-input"
+                                id="owner-full-name"
+                                name="fullName"
+                                type="text"
+                                value="System Owner"
+                                autocomplete="name"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="rg-field">
+                            <label class="rg-label" for="owner-username">
+                                Username
+                            </label>
+
+                            <input
+                                class="rg-input"
+                                id="owner-username"
+                                name="username"
+                                type="text"
+                                value="owner.admin"
+                                autocomplete="username"
+                                minlength="3"
+                                maxlength="30"
+                                required
+                            >
+                        </div>
+
+                        <div class="owner-profile-actions">
+                            <button class="rg-btn rg-btn-primary" type="submit">
+                                Update profile preview
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <!-- Password change form -->
+                    <form
+                        class="owner-card owner-password-form"
+                        id="password-form"
+                        style="margin-top: var(--space-4);"
+                    >
+
+                        <h3 class="owner-panel-title">Change password</h3>
+
+                        <p class="owner-panel-copy" id="password-help">
+                            Use your current password and choose a new one.
+                            Your new password must contain at least 8 characters.
+                        </p>
+
+                        <div class="rg-field">
+                            <label class="rg-label" for="current-password">
+                                Current password
+                            </label>
+
+                            <input
+                                class="rg-input"
+                                id="current-password"
+                                name="currentPassword"
+                                type="password"
+                                autocomplete="current-password"
+                                aria-describedby="password-help"
+                                required
+                            >
+                        </div>
+
+                        <div class="rg-field">
+                            <label class="rg-label" for="new-password">
+                                New password
+                            </label>
+
+
+
+                            <input
+                                class="rg-input"
+                                id="new-password"
+                                name="newPassword"
+                                type="password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                aria-describedby="password-help"
+                                required
+                            >
+                        </div>
+
+                        <div class="rg-field">
+                            <label class="rg-label" for="confirm-password">
+                                Confirm new password
+                            </label>
+
+                            <input
+                                class="rg-input"
+                                id="confirm-password"
+                                name="confirmPassword"
+                                type="password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                aria-describedby="password-help"
+                                required
+                            >
+                        </div>
+
+                        <button class="rg-btn rg-btn-primary" type="submit">
+                            Validate password change
+                        </button>
+
+                        <p class="owner-muted" style="margin-bottom: 0;">
+                            This static prototype never stores or changes passwords.
+                            A secure backend endpoint is required to complete the update.
+                        </p>
+
+                    </form>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Important report notice -->
+        <div class="owner-note">
+            Demo Notice: The figures displayed on this dashboard are sample data and do not represent actual platform 
+ financial or performance records.
+        </div>
+
+    </main>
+
+    <!-- Notification message -->
+    <div
+        class="owner-toast"
+        id="owner-toast"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
+    <script src="../../js/homepage.js" defer></script>
+
+</body>
+</html>
