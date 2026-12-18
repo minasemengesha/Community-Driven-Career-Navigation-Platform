@@ -1,0 +1,26 @@
+        #rolePromptPanel .auth-submit {
+            display: flex;
+            visibility: visible;
+        }
+
+        #rolePromptPanel .auth-submit + .auth-submit {
+            margin-top: var(--space-3);
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .site-header .desktop-nav {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                white-space: nowrap;
+            }
+
+            .site-header .desktop-nav a {
+                padding: 8px 5px;
+                white-space: nowrap;
+            }
+
+            .site-header .header-actions {
+                gap: 6px;
+            }
+        }

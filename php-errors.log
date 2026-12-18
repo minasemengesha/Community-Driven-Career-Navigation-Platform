@@ -1,0 +1,31 @@
+[17-Dec-2026 22:55:37 UTC] RightGuide SMTP configuration is incomplete.
+[17-Dec-2026 23:03:55 UTC] RightGuide SMTP configuration is incomplete.
+[17-Dec-2026 23:05:17 UTC] RightGuide SMTP configuration is incomplete.
+[17-Dec-2026 23:11:25 UTC] RIGHTGUIDE RECOVERY EMAIL ERROR: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bd8977c8d4sm326897015e9.4 - gsmtp
+
+[17-Dec-2026 23:11:25 UTC] PHPMailer details: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bd8977c8d4sm326897015e9.4 - gsmtp
+ SMTP server error: QUIT command failed
+[17-Dec-2026 23:12:31 UTC] RIGHTGUIDE RECOVERY EMAIL ERROR: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials ffacd0b85a97d-4ea5c327e6asm16314038f8f.35 - gsmtp
+
+[17-Dec-2026 23:12:31 UTC] PHPMailer details: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials ffacd0b85a97d-4ea5c327e6asm16314038f8f.35 - gsmtp
+ SMTP server error: QUIT command failed
+[17-Dec-2026 23:14:15 UTC] RIGHTGUIDE RECOVERY EMAIL ERROR: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bd8977c8d4sm327039365e9.4 - gsmtp
+
+[17-Dec-2026 23:14:15 UTC] PHPMailer details: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bd8977c8d4sm327039365e9.4 - gsmtp
+ SMTP server error: QUIT command failed
+[17-Dec-2026 23:27:03 UTC] RIGHTGUIDE RECOVERY EMAIL ERROR: SMTP Error: Could not connect to SMTP host. Failed to connect to server stream_socket_client(): Unable to connect to smtp.gmail.com:587 (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond) A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+[17-Dec-2026 23:27:03 UTC] PHPMailer details: SMTP Error: Could not connect to SMTP host. Failed to connect to server stream_socket_client(): Unable to connect to smtp.gmail.com:587 (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond) A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond SMTP server error: Failed to connect to server Detail: stream_socket_client(): Unable to connect to smtp.gmail.com:587 (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond) A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond SMTP code: 10060 Additional SMTP info: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+[17-Dec-2026 23:35:22 UTC] RightGuide recovery email failed: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bda36c77eesm9051795e9.1 - gsmtp
+ SMTP server error: QUIT command failed
+[17-Dec-2026 23:35:22 UTC] Password recovery email could not be sent.
+[17-Dec-2026 23:36:32 UTC] RightGuide recovery email failed: SMTP Error: Could not authenticate. Password command failed Username and Password not accepted. For more information, go to
+ https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bd8977c55dsm248108065e9.3 - gsmtp
+ SMTP server error: QUIT command failed
+[17-Dec-2026 23:36:32 UTC] Password recovery email could not be sent.
