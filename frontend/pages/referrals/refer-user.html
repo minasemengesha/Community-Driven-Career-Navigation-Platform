@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Submit a free channel promotion request on RightGuide using contributor points.">
-    <title>Free Channel Promotion Request | RightGuide</title>
+    <meta name="description" content="Refer learners to RightGuide and redeem 20 contributor points for a free featured channel promotion.">
+    <title>Referrals &amp; Free Channel Promotion | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
+    <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/referrals.css">
 </head>
 <body>
@@ -19,10 +20,10 @@
         </div>
 
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../profiles/user-profile.html">My Profile</a>
-            <a href="../static/help.html">Help</a>
+            <a href="../../index.html#recommendations-title">Explore</a>
+            <a href="../../index.html#recommendHeading">Recommend</a>
+            <a href="../../index.html#newLanguageHeading">Add Language</a>
+            <a href="../promotions/promotion-center.html">Promotion Center</a>
         </nav>
 
         <div class="header-actions">
@@ -31,32 +32,67 @@
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2>Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
             <a class="login-link" href="../auth/login.html">Log in</a>
             <a class="join-link" href="../auth/register.html">Sign up</a>
         </div>
     </header>
 
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading">Add new language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <span class="drawer-label">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html">New promotion</a>
+        <a class="drawer-link" href="refer-user.html" aria-current="page">Refer &amp; Earn Points</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Promoter Profile</a>
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+    </aside>
+
     <main class="page-wrap rg-page-shell referral-page">
         <section class="section-heading">
             <div>
-                <p class="section-kicker">20-POINT CREATOR REWARD</p>
-                <h1>Free Channel Promotion Request</h1>
+                <p class="section-kicker">REFERRALS &amp; 20-POINT CREATOR REWARD</p>
+                <h1>Refer Learners &amp; Redeem Free Promotions</h1>
                 <p class="section-subtitle">
-                    Use 20 earned contributor points to request a free featured promotion
-                    for your educational website or YouTube channel.
+                    Invite fellow learners with your referral link to earn contributor points, and redeem 20 points
+                    for a free featured promotion of your educational website or YouTube channel.
                 </p>
             </div>
         </section>
 
-        <div class="rg-alert rg-alert--info preview-notice" role="note">
-            <strong>Preview:</strong> The points and request history below are sample information.
-            Live account data and request submission are not connected yet.
-        </div>
-
-        <section class="referral-summary" aria-label="Example eligibility and points status">
+        <section class="referral-summary" aria-label="Points and eligibility status">
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Example Available Points</span>
-                <p class="referral-stat-value">24 pts</p>
+                <span class="referral-stat-label">Available Points</span>
+                <p class="referral-stat-value" id="availablePointsValue">24 pts</p>
             </article>
 
             <article class="referral-stat-card">
@@ -65,27 +101,42 @@
             </article>
 
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Example Eligibility</span>
-                <p class="referral-stat-value">Eligible</p>
+                <span class="referral-stat-label">Eligibility Status</span>
+                <p class="referral-stat-value" id="eligibilityStatusValue">Eligible</p>
             </article>
         </section>
 
+        <section class="referral-panel" aria-labelledby="invite-heading">
+            <h2 id="invite-heading">Share Your Referral Link</h2>
+            <p>
+                Share this link with friends or classmates. Points are awarded once the referred user registers
+                and their first approved activity is verified.
+            </p>
+            <div class="referral-invite-box">
+                <label class="sr-only" for="referralLinkInput">Your referral link</label>
+                <input class="rg-input" id="referralLinkInput" type="text" readonly
+                       value="https://rightguide.app/register?ref=RG-USER-2026">
+                <button class="rg-btn rg-btn-primary" id="copyReferralBtn" type="button">Copy Referral Link</button>
+            </div>
+            <p class="referral-status-msg" id="copyReferralStatus" role="status" aria-live="polite" hidden></p>
+        </section>
+
         <section class="referral-panel" aria-labelledby="rules-heading">
-            <h2 id="rules-heading">Eligibility Rules, Content Standards & Promotion Terms</h2>
-            <p>Please review the requirements before preparing your channel promotion request.</p>
+            <h2 id="rules-heading">Eligibility Rules, Content Standards &amp; Promotion Terms</h2>
+            <p>Please review the requirements before submitting your channel promotion request.</p>
 
             <div class="rules-grid">
                 <article class="rule-box">
-                    <h3>1. Eligibility & Point Deduction</h3>
+                    <h3>1. Eligibility &amp; Point Deduction</h3>
                     <ul>
                         <li>Only authenticated <strong>Registered Users / Content Creators</strong> with at least <strong>20 available contributor points</strong> may request a free promotion.</li>
-                        <li>Points may be earned from Administrator-approved resource recommendations and approved referrals from registered users. Guest referrals do not count.</li>
-                        <li><strong>20 points are deducted only after the Administrator approves the request.</strong> Pending and rejected requests do not deduct or reserve points.</li>
+                        <li>Points are earned from Administrator-approved resource recommendations and verified referrals from registered users. Guest referrals do not count.</li>
+                        <li><strong>20 points are deducted only after the Administrator approves the request.</strong> Pending, cancelled, and rejected requests do not deduct points.</li>
                     </ul>
                 </article>
 
                 <article class="rule-box">
-                    <h3>2. Channel Details & Content Standards</h3>
+                    <h3>2. Channel Details &amp; Content Standards</h3>
                     <ul>
                         <li><strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.</li>
                         <li><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and a clear summary.</li>
@@ -96,10 +147,10 @@
         </section>
 
         <section class="referral-panel" aria-labelledby="submit-promo-heading">
-            <h2 id="submit-promo-heading">Prepare a Channel Promotion Request</h2>
-            <p>Complete the required details below. This preview form is not connected to a submission service yet.</p>
+            <h2 id="submit-promo-heading">Submit a 20-Point Channel Promotion Request</h2>
+            <p>Complete the required details below to queue your channel for Administrator review.</p>
 
-            <form class="referral-form-grid" method="post">
+            <form class="referral-form-grid" id="referralPromoForm" action="#" method="post">
                 <div class="rg-field">
                     <label class="rg-label" for="channelTitle">Channel or Website Title</label>
                     <input class="rg-input" id="channelTitle" name="channel_title" type="text"
@@ -118,11 +169,12 @@
                     <label class="rg-label" for="targetLanguage">Target Programming Language</label>
                     <select class="rg-select" id="targetLanguage" name="programming_language" required>
                         <option value="">Select a programming language</option>
-                        <option value="javascript">JavaScript</option>
-                        <option value="python">Python</option>
-                        <option value="java">Java</option>
-                        <option value="html-css">HTML & CSS</option>
-                        <option value="php">PHP</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Python">Python</option>
+                        <option value="Java">Java</option>
+                        <option value="HTML & CSS">HTML &amp; CSS</option>
+                        <option value="PHP">PHP</option>
+                        <option value="SQL">SQL</option>
                     </select>
                 </div>
 
@@ -131,12 +183,11 @@
                     <select class="rg-select" id="resourceCost" name="cost_type" required>
                         <option value="free">Free</option>
                         <option value="paid">Paid</option>
-                        <option value="freemium">Free & Paid Content</option>
                     </select>
                 </div>
 
                 <div class="rg-field referral-field-full">
-                    <label class="rg-label" for="channelSummary">Channel Description & Learning Value</label>
+                    <label class="rg-label" for="channelSummary">Channel Description &amp; Learning Value</label>
                     <textarea class="rg-textarea" id="channelSummary" name="description" rows="4"
                               maxlength="1000" required
                               placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
@@ -153,27 +204,25 @@
                 </div>
 
                 <div class="referral-form-actions referral-field-full">
-                    <button class="rg-btn rg-btn-primary" type="button" disabled>
-                        Submission unavailable in preview
+                    <button class="rg-btn rg-btn-primary" id="submitPromoRequestBtn" type="submit">
+                        Submit Promotion Request
                     </button>
                     <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html">Back to My Profile</a>
-                    <p class="submission-disabled-note">
-                        Request submission will be enabled after backend integration.
-                    </p>
                 </div>
+
+                <p class="referral-status-msg referral-field-full" id="referralFormStatus" role="status" aria-live="polite" hidden></p>
             </form>
         </section>
 
         <section class="referral-history" aria-labelledby="tracking-heading">
-            <h2 id="tracking-heading">Example Request History</h2>
+            <h2 id="tracking-heading">Reward Redemption History</h2>
             <p class="history-intro">
-                These sample records demonstrate how request statuses and point deductions should appear.
+                Track your 20-point channel promotion requests and point deductions.
             </p>
 
             <div class="rg-alert rg-alert--info after-submit-note">
-                <strong>Review Process:</strong> After submission is connected, the Administrator will review
-                the channel details and eligibility. The request status will then be updated to approved or
-                rejected. Live tracking and notifications are not available in this preview.
+                <strong>Review Process:</strong> After submission, the Administrator reviews channel details and
+                eligibility. Approved requests deduct 20 points and schedule your featured placement.
             </div>
 
             <div class="rg-table-wrap">
@@ -186,24 +235,29 @@
                             <th>Submitted Date</th>
                             <th>Points</th>
                             <th>Status</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
+                    <tbody id="referralHistoryBody">
+                        <tr data-id="PRM-201" data-status="approved">
                             <td>PRM-201</td>
                             <td>CodeWithAbel YouTube</td>
                             <td>Python</td>
                             <td>2026-12-03</td>
                             <td>-20 pts (Deducted)</td>
                             <td><span class="rg-badge rg-badge--success">Approved</span></td>
+                            <td>—</td>
                         </tr>
-                        <tr>
+                        <tr data-id="PRM-205" data-status="pending">
                             <td>PRM-205</td>
                             <td>WebDev Addis Tutorials</td>
                             <td>JavaScript</td>
                             <td>2026-12-07</td>
                             <td>No deduction yet</td>
                             <td><span class="rg-badge rg-badge--warning">Pending Admin Review</span></td>
+                            <td>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="cancel-request">Cancel</button>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -211,7 +265,7 @@
 
             <p class="deduction-note">
                 <strong>Point deduction rule:</strong> An approved request deducts 20 points.
-                A pending or rejected request does not deduct points.
+                A pending, cancelled, or rejected request does not deduct points.
             </p>
         </section>
     </main>
@@ -224,8 +278,11 @@
             <a href="../static/contact.html">Contact</a>
             <a href="../static/promoter-support.html">Promoter Support</a>
             <a href="../static/privacy.html">Privacy</a>
-            <a href="../static/terms.html">Terms & Conditions</a>
+            <a href="../static/terms.html">Terms &amp; Conditions</a>
         </nav>
     </footer>
+
+    <script src="../../js/homepage.js" defer></script>
+    <script src="../../js/referrals.js" defer></script>
 </body>
 </html>
