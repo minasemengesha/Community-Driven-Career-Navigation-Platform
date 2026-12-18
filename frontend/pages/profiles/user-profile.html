@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,298 +10,255 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/user-profile.css">
+<style>
+/* Header language selector */
+.header-actions{display:flex;align-items:center;gap:12px}
+.rg-language-switcher{position:relative;z-index:500}
+.rg-language-trigger{height:38px;min-width:62px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #e3e6ec;border-radius:9px;background:#fff;color:#263247;font:inherit;font-size:13px;cursor:pointer}
+.rg-language-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:145px;padding:6px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;box-shadow:0 12px 30px #0f172a24}
+.rg-language-menu[hidden]{display:none!important}
+.rg-language-option{display:block;width:100%;padding:10px;border:0;border-radius:7px;background:transparent;color:#263247;text-align:left;font:inherit;cursor:pointer}
+.rg-language-option:hover,.rg-language-option.is-selected{background:#f1f4f9}
+.rg-language-option.is-selected:after{content:"✓";float:right}
+.rg-header-settings-button{width:38px;height:38px;display:grid;place-items:center;border:1px solid #e3e6ec;border-radius:9px;background:#fff;color:#273244;cursor:pointer}
+.rg-header-settings-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.rg-modal-backdrop{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:#0c142359;overflow:auto}
+.rg-modal-backdrop[hidden]{display:none!important}
+.rg-modal{position:relative;width:min(100%,760px);max-height:calc(100vh - 40px);overflow:auto;padding:28px;border:1px solid #e7eaf0;border-radius:18px;background:#fff;color:#202b3c;box-shadow:0 25px 80px #0003}
+.rg-modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border:0;border-radius:9px;background:#f0f2f6;font-size:25px;cursor:pointer}
+.rg-modal-heading{display:flex;justify-content:space-between;align-items:flex-start}
+.rg-settings-group{padding:18px 0;border-bottom:1px solid #edf0f4}
+.rg-settings-group h3{margin:0 0 5px;font-size:15px}
+.rg-settings-group p,.rg-theme-choice-row small{color:#718096;font-size:13px}
+.rg-theme-choice-row{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.rg-theme-choice-row span{display:flex;flex-direction:column;gap:4px}
+.rg-switch{position:relative;display:inline-block;width:44px;height:25px}
+.rg-switch input{position:absolute;opacity:0}
+.rg-switch-track{position:absolute;inset:0;border-radius:20px;background:#cbd2df;cursor:pointer}
+.rg-switch-track:before{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:white;transition:transform .2s}
+.rg-switch input:checked+.rg-switch-track{background:#425fc4}
+.rg-switch input:checked+.rg-switch-track:before{transform:translateX(19px)}
+.rg-settings-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px}
+body.rg-modal-open{overflow:hidden}
+body.rg-dark-mode{background:#111827!important;color:#e5e7eb!important}
+body.rg-dark-mode .user-profile-shell,body.rg-dark-mode .profile-panel,body.rg-dark-mode .member-card,body.rg-dark-mode .account-status-card,body.rg-dark-mode .profile-info-card{background:#1f2937!important;color:#e5e7eb!important;border-color:#374151!important}
+body.rg-dark-mode .profile-panel p,body.rg-dark-mode .member-bio,body.rg-dark-mode .member-meta,body.rg-dark-mode .profile-panel-heading p{color:#c2cad6!important}
+body.rg-dark-mode .rg-modal,body.rg-dark-mode .rg-language-menu{background:#1f2937!important;color:#e5e7eb!important;border-color:#374151!important}
+body.rg-dark-mode .rg-language-trigger,body.rg-dark-mode .rg-header-settings-button,body.rg-dark-mode .rg-language-option{background:#1f2937;color:#e5e7eb;border-color:#4b5563}
+body.rg-dark-mode .rg-language-option:hover,body.rg-dark-mode .rg-language-option.is-selected{background:#374151}
+body.rg-reduce-motion *,body.rg-reduce-motion *:before,body.rg-reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.rg-profile-preview-trigger{cursor:pointer}
+.rg-profile-preview-trigger:focus-visible{outline:3px solid #6b83d6;outline-offset:3px}
+.rg-profile-details-modal .profile-panel{margin:0;padding:0;border:0;box-shadow:none}
+@media(max-width:700px){.header-actions{gap:7px}.rg-language-trigger{min-width:54px;height:36px;padding:0 9px}.rg-modal{padding:20px}.rg-settings-footer{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
-    <a class="skip-link" href="#profileMain">Skip to your profile</a>
+<a class="skip-link" href="#profileMain">Skip to your profile</a>
+<header class="rg-navbar site-header user-profile-header">
+ <div class="header-start"><a class="brand" href="../../index.html" aria-label="RightGuide home"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a></div>
+ <nav class="desktop-nav" aria-label="Main navigation">
+  <a href="../../index.html#recommendations">Explore</a><a href="../../index.html#recommendSection">Recommend</a><a href="../../index.html#newLanguageSection">Add Language</a><a href="../promotions/promotion-center.html">Promotion Center</a>
+ </nav>
+ <div class="header-actions">
+  <div class="rg-language-switcher" id="profileLanguageSwitcher">
+   <button class="rg-language-trigger" id="languageSwitcherTrigger" type="button" aria-expanded="false" aria-controls="languageSwitcherMenu" aria-label="Choose language"><span id="selectedLanguageCode">EN</span><span aria-hidden="true">⌄</span></button>
+   <div class="rg-language-menu" id="languageSwitcherMenu" hidden>
+    <button type="button" class="rg-language-option" data-language="en">English</button>
+    <button type="button" class="rg-language-option" data-language="am">አማርኛ</button>
+   </div>
+  </div>
+  <button class="rg-header-settings-button" id="openGeneralSettings" type="button" aria-label="Open settings" aria-haspopup="dialog" aria-controls="generalSettingsModal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.4v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1H15v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+  <a class="login-link" href="../auth/login.html">Log in</a><a class="join-link" href="../auth/register.html">Sign up</a>
+ </div>
+</header>
 
-    <header class="rg-navbar site-header user-profile-header">
-        <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
-                <span class="brand-mark" aria-hidden="true">R</span>
-                <span>RightGuide</span>
-            </a>
-        </div>
-        <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../promotions/promotion-center.html">Promotion Center</a>
-        </nav>
-        <div class="header-actions">
-            <a class="login-link" href="../auth/login.html">Log in</a>
-            <a class="join-link" href="../auth/register.html">Sign up</a>
-        </div>
-    </header>
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+ <div class="drawer-top"><a class="brand" href="../../index.html"><span class="brand-mark">R</span><span>RightGuide</span></a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
+ <span class="drawer-label">Discover</span><a class="drawer-link" href="../../index.html#recommendations">Explore resources</a><a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a><a class="drawer-link" href="../../index.html#newLanguageSection">Add a programming language</a><a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+ <span class="drawer-label">Your account</span><a class="drawer-link" href="user-profile.html" aria-current="page">My profile</a><a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
+ <span class="drawer-label">Information &amp; support</span><a class="drawer-link" href="../static/about.html">About us</a><a class="drawer-link" href="../static/help.html">Help Center</a><a class="drawer-link" href="../static/contact.html">Contact</a><a class="drawer-link" href="../static/privacy.html">Privacy</a><a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+ <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+</aside>
 
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
-        <span></span><span></span><span></span>
-    </button>
-    <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
-        <div class="drawer-top">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
-                <span class="brand-mark" aria-hidden="true">R</span>
-                <span>RightGuide</span>
-            </a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
-        </div>
-        <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendations">Explore resources</a>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add a programming language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your account</span>
-        <a class="drawer-link" href="user-profile.html" aria-current="page">My profile</a>
-        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="../static/about.html">About us</a>
-        <a class="drawer-link" href="../static/help.html">Help Center</a>
-        <a class="drawer-link" href="../static/contact.html">Contact</a>
-        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
-        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
-        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
-    </aside>
+<main class="page-wrap rg-page-shell user-profile-shell" id="profileMain">
+ <section class="profile-hero" aria-labelledby="profileTitle"><div><p class="page-eyebrow">Community member</p><h1 id="profileTitle">Your profile</h1><p>Keep your learning profile up to date and see the difference you are making in the RightGuide community.</p></div><a class="rg-btn rg-btn-secondary profile-dashboard-link" href="../../index.html#recommendations">Explore resources</a></section>
+ <p class="profile-preview-notice" role="note"><strong>Preview only:</strong> Profile and password changes are not saved or sent to a server. Connect account services to enable updates.</p>
+ <section class="member-card rg-profile-preview-trigger" id="dashboard" aria-labelledby="memberName" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="profileDetailsModal" aria-label="Open and edit your profile details">
+  <div class="member-avatar" aria-hidden="true">AM</div><div class="member-details"><p class="page-eyebrow">Learner profile</p><h2 id="memberName">Alex Morgan</h2><p class="member-handle">@alexmorgan <span aria-hidden="true">·</span> Community member</p><p class="member-bio">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</p><div class="member-meta"><span><span aria-hidden="true">⌖</span> Addis Ababa, Ethiopia</span><span><span aria-hidden="true">◷</span> Learning since 2024</span></div></div>
+  <button class="member-edit-link rg-profile-edit-button" id="openProfileDetails" type="button">Edit profile <span aria-hidden="true">→</span></button>
+ </section>
+ <div class="profile-layout"><div class="profile-settings-column">
+  <section class="profile-panel" aria-labelledby="contributionsTitle"><div class="profile-panel-heading"><div><p class="page-eyebrow">Your community impact</p><h2 id="contributionsTitle">Contribution overview</h2><p>Your activity helps other learners find useful, trusted resources.</p></div></div>
+   <div class="user-stats-grid"><a class="user-stat-card" href="#points"><span class="user-stat-icon points-icon" aria-hidden="true">✦</span><span class="user-stat-label">Points earned</span><strong class="user-stat-value">120</strong><span class="user-stat-detail">Keep sharing knowledge</span></a><a class="user-stat-card" href="#votes"><span class="user-stat-icon votes-icon" aria-hidden="true">↑</span><span class="user-stat-label">Resources voted</span><strong class="user-stat-value">15</strong><span class="user-stat-detail">Your voice helps surface quality</span></a><a class="user-stat-card" href="#recommendations"><span class="user-stat-icon recommendations-icon" aria-hidden="true">+</span><span class="user-stat-label">Recommendations</span><strong class="user-stat-value">8</strong><span class="user-stat-detail">Resources shared with learners</span></a></div>
+  </section>
+  <section class="profile-panel notifications-panel" id="notifications" aria-labelledby="notificationsTitle"><div class="profile-panel-heading"><div><p class="page-eyebrow">Stay in the loop</p><h2 id="notificationsTitle">Notifications</h2><p>Updates about your profile and community activity.</p></div><span class="notification-count">1 new</span></div><article class="notification-item"><span class="notification-dot" aria-hidden="true"></span><div><h3>Welcome to RightGuide</h3><p>Thanks for helping learners find their next learning resource. Complete your profile to get started.</p><time datetime="2026-12-11">Recently</time></div><span class="rg-badge rg-badge--info">Welcome</span></article></section>
+  <section class="profile-panel security-panel" id="settings" aria-labelledby="securityTitle"><div class="profile-panel-heading"><div><p class="page-eyebrow">Account preferences</p><h2 id="securityTitle">Account settings</h2><p>Manage your account security from this menu.</p></div></div><div class="rg-smart-menu" id="accountSmartMenu"><button class="rg-smart-menu-trigger" id="accountMenuTrigger" type="button" aria-expanded="false" aria-controls="accountMenuOptions"><span class="rg-smart-menu-icon" aria-hidden="true">⚙</span><span class="rg-smart-menu-copy"><strong>Account &amp; security</strong><small>Manage your password and account protection</small></span><span class="rg-smart-menu-chevron" aria-hidden="true">⌄</span></button><div class="rg-smart-menu-options" id="accountMenuOptions" hidden><button class="rg-smart-menu-option" id="openPasswordModal" type="button"><span class="rg-smart-menu-option-icon" aria-hidden="true">⌑</span><span class="rg-smart-menu-copy"><strong>Change password</strong><small>Update the password for your account</small></span><span class="rg-smart-menu-arrow" aria-hidden="true">→</span></button></div></div></section>
+ </div>
+ <aside class="profile-sidebar" aria-label="Profile information"><section class="account-status-card"><span class="account-status-icon" aria-hidden="true">✓</span><p class="page-eyebrow">Your community</p><h2>Learning together</h2><p>Your recommendations and votes help learners discover trusted resources for their next step.</p><a class="text-action" href="../../index.html#recommendations">Explore recommendations <span aria-hidden="true">→</span></a></section><section class="profile-info-card" aria-labelledby="privacyTitle"><span class="info-card-icon" aria-hidden="true">i</span><h2 id="privacyTitle">Keep your account safe</h2><p>Your email address is for account use. Do not share passwords, payment information, or one-time codes in your profile.</p><a class="text-action" href="../static/privacy.html">Read our privacy policy <span aria-hidden="true">→</span></a></section></aside></div>
 
-    <main class="page-wrap rg-page-shell user-profile-shell" id="profileMain">
-        <section class="profile-hero" aria-labelledby="profileTitle">
-            <div>
-                <p class="page-eyebrow">Community member</p>
-                <h1 id="profileTitle">Your profile</h1>
-                <p>Keep your learning profile up to date and see the difference you are making in the RightGuide community.</p>
-            </div>
-            <a class="rg-btn rg-btn-secondary profile-dashboard-link" href="../../index.html#recommendations">Explore resources</a>
-        </section>
+ <div class="rg-password-backdrop" id="passwordModal" hidden><section class="rg-password-modal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle" aria-describedby="passwordModalDescription"><div class="rg-password-modal-heading"><div><p class="page-eyebrow">Account security</p><h2 id="passwordModalTitle">Change password</h2></div><button class="rg-password-close" id="closePasswordModal" type="button" aria-label="Close password dialog">&times;</button></div><p class="rg-password-description" id="passwordModalDescription">Choose a strong password that you do not use on other websites.</p><form class="profile-form" id="passwordForm" autocomplete="off"><div class="profile-field-grid"><div class="profile-field profile-field-full"><label for="currentPassword">Current password</label><input class="rg-input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></div><div class="profile-field"><label for="newPassword">New password</label><input class="rg-input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required><p class="field-help">Use at least 8 characters.</p></div><div class="profile-field"><label for="confirmPassword">Confirm new password</label><input class="rg-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div></div><div class="profile-form-actions rg-password-actions"><p class="form-status" id="passwordFormStatus" role="status" aria-live="polite"></p><button class="rg-btn rg-btn-secondary" type="submit">Update password</button></div></form><p class="rg-password-note">Preview only: this form is not connected to the password-update backend yet.</p></section></div>
 
-        <p class="profile-preview-notice" role="note">
-            <strong>Preview only:</strong> Profile and password changes are not saved or sent to a server. Connect account services to enable updates.
-        </p>
+ <div class="rg-modal-backdrop" id="profileDetailsModal" hidden><section class="rg-modal rg-profile-details-modal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><button class="rg-modal-close" type="button" data-close-modal="profileDetailsModal" aria-label="Close profile details">&times;</button><section class="profile-panel" id="profile" aria-labelledby="detailsTitle"><div class="profile-panel-heading"><div><p class="page-eyebrow">Personal information</p><h2 id="detailsTitle">Profile details</h2><p>Share a little about yourself and choose how the community can identify your profile.</p></div></div>
+  <div class="photo-editor"><div class="profile-photo" id="profilePhoto" aria-label="Profile photo preview"><img id="photoPreview" alt="" hidden><span id="photoInitials" aria-hidden="true">AM</span></div><div class="photo-editor-content"><h3>Profile photo</h3><p>Choose an image to preview it on this device. It will not be uploaded.</p><div class="photo-controls"><div class="photo-upload-control"><input class="profile-file-input" id="profilePhotoInput" type="file" accept="image/*" aria-describedby="photoHelp photoStatus"><label class="rg-btn rg-btn-secondary" for="profilePhotoInput">Choose image</label></div><button class="photo-remove-button" id="removePhotoButton" type="button" hidden>Remove image</button></div><p class="photo-help" id="photoHelp">Image files only, up to 5 MB.</p><p class="photo-status" id="photoStatus" role="status" aria-live="polite"></p></div></div>
+  <form class="profile-form" id="profileDetailsForm" autocomplete="on"><div class="profile-field-grid"><div class="profile-field"><label for="fullName">Full name</label><input class="rg-input" id="fullName" name="fullName" type="text" autocomplete="name" value="Alex Morgan" required></div><div class="profile-field"><label for="username">Username</label><input class="rg-input" id="username" name="username" type="text" autocomplete="nickname" value="alexmorgan" required></div><div class="profile-field"><label for="emailAddress">Email address</label><input class="rg-input" id="emailAddress" name="email" type="email" autocomplete="email" value="alex.morgan@example.com" required></div><div class="profile-field"><label for="location">Location <span>(optional)</span></label><input class="rg-input" id="location" name="location" type="text" autocomplete="address-level2" value="Addis Ababa, Ethiopia"></div><div class="profile-field profile-field-full"><label for="bio">About you</label><textarea class="rg-textarea" id="bio" name="bio" rows="4" maxlength="300">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</textarea><p class="field-help">A short introduction helps other learners connect with your interests.</p></div></div><div class="profile-form-actions"><p class="form-status" id="profileFormStatus" role="status" aria-live="polite"></p><button class="rg-btn rg-btn-primary" type="submit">Save profile</button></div></form>
+ </section></section></div>
 
-        <section class="member-card" id="dashboard" aria-labelledby="memberName">
-            <div class="member-avatar" aria-hidden="true">AM</div>
-            <div class="member-details">
-                <p class="page-eyebrow">Learner profile</p>
-                <h2 id="memberName">Alex Morgan</h2>
-                <p class="member-handle">@alexmorgan <span aria-hidden="true">·</span> Community member</p>
-                <p class="member-bio">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</p>
-                <div class="member-meta">
-                    <span><span aria-hidden="true">⌖</span> Addis Ababa, Ethiopia</span>
-                    <span><span aria-hidden="true">◷</span> Learning since 2024</span>
-                </div>
-            </div>
-            <a class="member-edit-link" href="#profile">Edit profile <span aria-hidden="true">→</span></a>
-        </section>
+ <div class="rg-modal-backdrop" id="generalSettingsModal" hidden><section class="rg-modal rg-general-settings-modal" role="dialog" aria-modal="true" aria-labelledby="generalSettingsTitle"><div class="rg-modal-heading"><div><p class="page-eyebrow">Preferences</p><h2 id="generalSettingsTitle">Settings</h2></div><button class="rg-modal-close" type="button" data-close-modal="generalSettingsModal" aria-label="Close settings">&times;</button></div><div class="rg-settings-group"><h3>Appearance</h3><p>Choose how RightGuide looks on this device.</p><div class="rg-theme-choice-row"><span><strong>Dark mode</strong><small>Switch between day and night appearance.</small></span><label class="rg-switch"><input type="checkbox" id="darkModeToggle" aria-label="Enable dark mode"><span class="rg-switch-track"></span></label></div></div><div class="rg-settings-group"><h3>Display</h3><div class="rg-theme-choice-row"><span><strong>Reduce motion</strong><small>Reduce decorative transitions and animations.</small></span><label class="rg-switch"><input type="checkbox" id="reduceMotionToggle" aria-label="Reduce motion"><span class="rg-switch-track"></span></label></div></div><div class="rg-settings-footer"><span id="settingsSaveStatus" role="status" aria-live="polite">Settings are saved on this device.</span><button class="rg-btn rg-btn-secondary" type="button" data-close-modal="generalSettingsModal">Done</button></div></section></div>
+</main>
 
-        <div class="profile-layout">
-            <div class="profile-settings-column">
-                <section class="profile-panel" aria-labelledby="contributionsTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Your community impact</p>
-                            <h2 id="contributionsTitle">Contribution overview</h2>
-                            <p>Your activity helps other learners find useful, trusted resources.</p>
-                        </div>
-                    </div>
-                    <div class="user-stats-grid">
-                        <a class="user-stat-card" href="#points">
-                            <span class="user-stat-icon points-icon" aria-hidden="true">✦</span>
-                            <span class="user-stat-label">Points earned</span>
-                            <strong class="user-stat-value">120</strong>
-                            <span class="user-stat-detail">Keep sharing knowledge</span>
-                        </a>
-                        <a class="user-stat-card" href="#votes">
-                            <span class="user-stat-icon votes-icon" aria-hidden="true">↑</span>
-                            <span class="user-stat-label">Resources voted</span>
-                            <strong class="user-stat-value">15</strong>
-                            <span class="user-stat-detail">Your voice helps surface quality</span>
-                        </a>
-                        <a class="user-stat-card" href="#recommendations">
-                            <span class="user-stat-icon recommendations-icon" aria-hidden="true">+</span>
-                            <span class="user-stat-label">Recommendations</span>
-                            <strong class="user-stat-value">8</strong>
-                            <span class="user-stat-detail">Resources shared with learners</span>
-                        </a>
-                    </div>
-                </section>
+<footer class="page-wrap rg-footer site-footer"><span>© 2026 RightGuide · Learn together, grow together.</span><nav class="footer-links" aria-label="Footer navigation"><a href="../static/about.html">About</a><a href="../static/help.html">Help</a><a href="../static/contact.html">Contact</a><a href="../static/promoter-support.html">Promoter Support</a><a href="../static/privacy.html">Privacy</a><a href="../static/terms.html">Terms &amp; Conditions</a></nav></footer>
 
-                <section class="profile-panel" id="profile" aria-labelledby="detailsTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Personal information</p>
-                            <h2 id="detailsTitle">Profile details</h2>
-                            <p>Share a little about yourself and choose how the community can identify your profile.</p>
-                        </div>
-                    </div>
+<script src="../../js/user-profile.js" defer></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const trigger = $("languageSwitcherTrigger"), menu = $("languageSwitcherMenu"), code = $("selectedLanguageCode");
 
-                    <div class="photo-editor">
-                        <div class="profile-photo" id="profilePhoto" aria-label="Profile photo preview">
-                            <img id="photoPreview" alt="" hidden>
-                            <span id="photoInitials" aria-hidden="true">AM</span>
-                        </div>
-                        <div class="photo-editor-content">
-                            <h3>Profile photo</h3>
-                            <p>Choose an image to preview it on this device. It will not be uploaded.</p>
-                            <div class="photo-controls">
-                                <div class="photo-upload-control">
-                                    <input class="profile-file-input" id="profilePhotoInput" type="file" accept="image/*" aria-describedby="photoHelp photoStatus">
-                                    <label class="rg-btn rg-btn-secondary" for="profilePhotoInput">Choose image</label>
-                                </div>
-                                <button class="photo-remove-button" id="removePhotoButton" type="button" hidden>Remove image</button>
-                            </div>
-                            <p class="photo-help" id="photoHelp">Image files only, up to 5 MB.</p>
-                            <p class="photo-status" id="photoStatus" role="status" aria-live="polite"></p>
-                        </div>
-                    </div>
+/* One translation dictionary controls the entire page. */
+const dictionary = {
+"Skip to your profile":"ወደ መገለጫዎ ይሂዱ","Explore":"ያስሱ","Recommend":"ይመክሩ","Add Language":"ቋንቋ ያክሉ","Promotion Center":"የማስተዋወቂያ ማዕከል","Log in":"ግባ","Sign up":"ይመዝገቡ","Discover":"ያግኙ","Explore resources":"መርጃዎችን ያስሱ","Add a recommendation":"ምክረ ሀሳብ ያክሉ","Add a programming language":"የፕሮግራም ቋንቋ ያክሉ","Promoted channels":"የተደገፉ ቻናሎች","Your account":"የእርስዎ መለያ","My profile":"የእኔ መገለጫ","Information & support":"መረጃ እና ድጋፍ","About us":"ስለ እኛ","Help Center":"የእገዛ ማዕከል","Contact":"ያግኙን","Privacy":"ግላዊነት","Terms & Conditions":"ውሎች እና ሁኔታዎች","Your profile":"የእርስዎ መገለጫ","Community member":"የማህበረሰብ አባል","Keep your learning profile up to date and see the difference you are making in the RightGuide community.":"የትምህርት መገለጫዎን ያዘምኑ እና በRightGuide ማህበረሰብ ውስጥ የሚያደርጉትን አስተዋፅኦ ይመልከቱ።","Preview only:":"ለቅድመ እይታ ብቻ፦","Profile and password changes are not saved or sent to a server. Connect account services to enable updates.":"የመገለጫ እና የይለፍ ቃል ለውጦች አልተቀመጡም። ለውጦችን ለማስቻል የመለያ አገልግሎቶችን ያገናኙ።","Learner profile":"የተማሪ መገለጫ","Edit profile":"መገለጫን ያርትዑ","Contribution overview":"የአስተዋፅኦ አጠቃላይ እይታ","Your community impact":"ለማህበረሰቡ ያደረጉት አስተዋፅኦ","Your activity helps other learners find useful, trusted resources.":"እንቅስቃሴዎ ሌሎች ተማሪዎች ጠቃሚ እና ታማኝ መርጃዎችን እንዲያገኙ ይረዳል።","Points earned":"ያገኙት ነጥብ","Keep sharing knowledge":"እውቀትዎን ማጋራትዎን ይቀጥሉ","Resources voted":"ድምጽ የሰጡባቸው መርጃዎች","Your voice helps surface quality":"ድምጽዎ ጥራት ያላቸውን መርጃዎች ለማግኘት ይረዳል","Recommendations":"ምክረ ሀሳቦች","Resources shared with learners":"ለተማሪዎች ያጋሯቸው መርጃዎች","Notifications":"ማሳወቂያዎች","Stay in the loop":"ከዜናዎች ጋር ይቆዩ","Updates about your profile and community activity.":"ስለ መገለጫዎ እና የማህበረሰብ እንቅስቃሴ ዝማኔዎች።","Welcome to RightGuide":"ወደ RightGuide እንኳን በደህና መጡ","Thanks for helping learners find their next learning resource. Complete your profile to get started.":"ተማሪዎች ቀጣዩን የትምህርት መርጃ እንዲያገኙ ስለረዱ እናመሰግናለን። ለመጀመር መገለጫዎን ያጠናቅቁ።","Recently":"በቅርቡ","Welcome":"እንኳን ደህና መጡ","Account preferences":"የመለያ ምርጫዎች","Account settings":"የመለያ ቅንብሮች","Manage your account security from this menu.":"የመለያዎን ደህንነት ከዚህ ምናሌ ያስተዳድሩ።","Account & security":"መለያ እና ደህንነት","Manage your password and account protection":"የይለፍ ቃልዎን እና የመለያ ጥበቃዎን ያስተዳድሩ","Change password":"የይለፍ ቃል ይቀይሩ","Update the password for your account":"የመለያዎን የይለፍ ቃል ያዘምኑ","Your community":"የእርስዎ ማህበረሰብ","Learning together":"አብረን እንማር","Your recommendations and votes help learners discover trusted resources for their next step.":"ምክረ ሀሳቦችዎ እና ድምጾችዎ ተማሪዎች ታማኝ መርጃዎችን እንዲያገኙ ይረዳሉ።","Explore recommendations":"ምክረ ሀሳቦችን ያስሱ","Keep your account safe":"መለያዎን ይጠብቁ","Your email address is for account use. Do not share passwords, payment information, or one-time codes in your profile.":"የኢሜይል አድራሻዎ ለመለያ አገልግሎት ብቻ ነው። የይለፍ ቃሎችን፣ የክፍያ መረጃዎችን ወይም የአንድ ጊዜ ኮዶችን አያጋሩ።","Read our privacy policy":"የግላዊነት መመሪያችንን ያንብቡ","Account security":"የመለያ ደህንነት","Choose a strong password that you do not use on other websites.":"በሌሎች ድረ-ገጾች ላይ ያልተጠቀሙበትን ጠንካራ የይለፍ ቃል ይምረጡ።","Current password":"የአሁኑ የይለፍ ቃል","New password":"አዲስ የይለፍ ቃል","Use at least 8 characters.":"ቢያንስ 8 ቁምፊዎችን ይጠቀሙ።","Confirm new password":"አዲሱን የይለፍ ቃል ያረጋግጡ","Update password":"የይለፍ ቃልን ያዘምኑ","Preview only: this form is not connected to the password-update backend yet.":"ለቅድመ እይታ ብቻ፦ ይህ ቅጽ ከይለፍ ቃል ማዘመኛ ሰርቨር ጋር አልተገናኘም።","Personal information":"የግል መረጃ","Profile details":"የመገለጫ ዝርዝሮች","Share a little about yourself and choose how the community can identify your profile.":"ስለራስዎ ትንሽ ያጋሩ እና ማህበረሰቡ መገለጫዎን እንዴት እንዲያውቅ እንደሚፈልጉ ይምረጡ።","Profile photo":"የመገለጫ ፎቶ","Choose an image to preview it on this device. It will not be uploaded.":"በዚህ መሳሪያ ላይ ለማየት ምስል ይምረጡ። ወደ ሰርቨር አይላክም።","Choose image":"ምስል ይምረጡ","Remove image":"ምስሉን ያስወግዱ","Image files only, up to 5 MB.":"እስከ 5 MB የሚደርሱ የምስል ፋይሎች ብቻ።","Full name":"ሙሉ ስም","Username":"የተጠቃሚ ስም","Email address":"የኢሜይል አድራሻ","Location":"አካባቢ","optional":"አማራጭ","About you":"ስለ እርስዎ","A short introduction helps other learners connect with your interests.":"አጭር መግቢያ ሌሎች ተማሪዎች ከፍላጎቶችዎ ጋር እንዲገናኙ ይረዳል።","Save profile":"መገለጫን ያስቀምጡ","Preferences":"ምርጫዎች","Settings":"ቅንብሮች","Appearance":"ገጽታ","Choose how RightGuide looks on this device.":"RightGuide በዚህ መሳሪያ ላይ እንዴት እንደሚታይ ይምረጡ።","Dark mode":"የሌሊት ገጽታ","Switch between day and night appearance.":"በቀን እና በሌሊት ገጽታ መካከል ይቀያይሩ።","Display":"ማሳያ","Reduce motion":"እንቅስቃሴን ይቀንሱ","Reduce decorative transitions and animations.":"የማስዋቢያ እንቅስቃሴዎችን እና አኒሜሽኖችን ይቀንሱ።","Settings are saved on this device.":"ቅንብሮች በዚህ መሳሪያ ላይ ይቀመጣሉ።","Done":"ጨርስ","About":"ስለ እኛ","Help":"እገዛ","Promoter Support":"ለአስተዋዋቂዎች ድጋፍ","Learn together, grow together.":"አብረን እንማር፣ አብረን እናድግ።"
+};
 
-                    <form class="profile-form" id="profileDetailsForm" autocomplete="on">
-                        <div class="profile-field-grid">
-                            <div class="profile-field">
-                                <label for="fullName">Full name</label>
-                                <input class="rg-input" id="fullName" name="fullName" type="text" autocomplete="name" value="Alex Morgan" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="username">Username</label>
-                                <input class="rg-input" id="username" name="username" type="text" autocomplete="nickname" value="alexmorgan" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="emailAddress">Email address</label>
-                                <input class="rg-input" id="emailAddress" name="email" type="email" autocomplete="email" value="alex.morgan@example.com" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="location">Location <span>(optional)</span></label>
-                                <input class="rg-input" id="location" name="location" type="text" autocomplete="address-level2" value="Addis Ababa, Ethiopia">
-                            </div>
-                            <div class="profile-field profile-field-full">
-                                <label for="bio">About you</label>
-                                <textarea class="rg-textarea" id="bio" name="bio" rows="4" maxlength="300">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</textarea>
-                                <p class="field-help">A short introduction helps other learners connect with your interests.</p>
-                            </div>
-                        </div>
-                        <div class="profile-form-actions">
-                            <p class="form-status" id="profileFormStatus" role="status" aria-live="polite"></p>
-                            <button class="rg-btn rg-btn-primary" type="submit">Save profile</button>
-                        </div>
-                    </form>
-                </section>
+/* Store each original text node once, then translate without replacing HTML. */
+const originalNodes = new Map();
+const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+let textNode;
+while ((textNode = walker.nextNode())) originalNodes.set(textNode, textNode.nodeValue);
 
-                <section class="profile-panel activity-panel" aria-labelledby="activityTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Recent activity</p>
-                            <h2 id="activityTitle">Your contributions</h2>
-                            <p>A snapshot of how you have been contributing to the community.</p>
-                        </div>
-                    </div>
-                    <div class="activity-list">
-                        <article class="activity-item" id="recommendations">
-                            <span class="activity-mark recommendation-mark" aria-hidden="true">+</span>
-                            <div>
-                                <h3>Recommendations shared</h3>
-                                <p>You have submitted <strong>8 resource recommendations</strong> for other learners to discover.</p>
-                            </div>
-                            <a href="../../index.html#recommendSection">Share a resource <span aria-hidden="true">→</span></a>
-                        </article>
-                        <article class="activity-item" id="votes">
-                            <span class="activity-mark vote-mark" aria-hidden="true">↑</span>
-                            <div>
-                                <h3>Community votes</h3>
-                                <p>You have voted for <strong>15 resources</strong> to help the community find helpful learning material.</p>
-                            </div>
-                            <a href="../../index.html#recommendations">Explore resources <span aria-hidden="true">→</span></a>
-                        </article>
-                        <article class="activity-item" id="points">
-                            <span class="activity-mark points-mark" aria-hidden="true">✦</span>
-                            <div>
-                                <h3>Community points</h3>
-                                <p>You have earned <strong>120 points</strong> through your contributions.</p>
-                            </div>
-                        </article>
-                    </div>
-                </section>
+const originalAttributes = new Map();
+document.querySelectorAll("[aria-label],[placeholder],[title]").forEach(el => {
+ ["aria-label","placeholder","title"].forEach(attr => {
+  if (el.hasAttribute(attr)) originalAttributes.set(el, {...(originalAttributes.get(el)||{}),[attr]:el.getAttribute(attr)});
+ });
+});
 
-                <section class="profile-panel notifications-panel" id="notifications" aria-labelledby="notificationsTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Stay in the loop</p>
-                            <h2 id="notificationsTitle">Notifications</h2>
-                            <p>Updates about your profile and community activity.</p>
-                        </div>
-                        <span class="notification-count">1 new</span>
-                    </div>
-                    <article class="notification-item">
-                        <span class="notification-dot" aria-hidden="true"></span>
-                        <div>
-                            <h3>Welcome to RightGuide</h3>
-                            <p>Thanks for helping learners find their next learning resource. Complete your profile to get started.</p>
-                            <time datetime="2026-12-11">Recently</time>
-                        </div>
-                        <span class="rg-badge rg-badge--info">Welcome</span>
-                    </article>
-                </section>
+function applyLanguage(language) {
+ const am = language === "am";
+ document.documentElement.lang = am ? "am" : "en";
+ for (const [node, original] of originalNodes) {
+  const key = original.trim();
+  if (!key) continue;
+  const translated = am ? dictionary[key] : null;
+  node.nodeValue = translated ? original.replace(key, translated) : original;
+ }
+ for (const [el, attrs] of originalAttributes) {
+  for (const [attr, original] of Object.entries(attrs)) {
+   el.setAttribute(attr, am ? (dictionary[original] || original) : original);
+  }
+ }
+ document.querySelectorAll(".rg-language-option").forEach(button => {
+  const active = button.dataset.language === language;
+  button.classList.toggle("is-selected", active);
+  button.setAttribute("aria-pressed", String(active));
+ });
+ if (code) code.textContent = am ? "AM" : "EN";
+ try { localStorage.setItem("rightguide-language", language); } catch (e) {}
+}
+function closeLanguageMenu() {
+ if (!menu) return;
+ menu.hidden = true;
+ trigger?.setAttribute("aria-expanded","false");
+}
+trigger?.addEventListener("click", () => {
+ if (!menu) return;
+ menu.hidden = !menu.hidden;
+ trigger.setAttribute("aria-expanded", String(!menu.hidden));
+});
+menu?.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => {
+ applyLanguage(button.dataset.language);
+ closeLanguageMenu();
+}));
+document.addEventListener("click", e => {
+ if (!e.target.closest("#profileLanguageSwitcher")) closeLanguageMenu();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLanguageMenu(); });
+let initialLanguage = "en";
+try { initialLanguage = localStorage.getItem("rightguide-language") || "en"; } catch(e) {}
+applyLanguage(initialLanguage);
 
-                <section class="profile-panel security-panel" id="settings" aria-labelledby="securityTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Account security</p>
-                            <h2 id="securityTitle">Change password</h2>
-                            <p>Choose a unique password and never share it or one-time verification codes.</p>
-                        </div>
-                        <span class="security-mark" aria-hidden="true">Secure</span>
-                    </div>
-                    <form class="profile-form" id="passwordForm" autocomplete="off">
-                        <div class="profile-field-grid">
-                            <div class="profile-field profile-field-full">
-                                <label for="currentPassword">Current password</label>
-                                <input class="rg-input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="newPassword">New password</label>
-                                <input class="rg-input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
-                                <p class="field-help">Use at least 8 characters.</p>
-                            </div>
-                            <div class="profile-field">
-                                <label for="confirmPassword">Confirm new password</label>
-                                <input class="rg-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
-                            </div>
-                        </div>
-                        <div class="profile-form-actions">
-                            <p class="form-status" id="passwordFormStatus" role="status" aria-live="polite"></p>
-                            <button class="rg-btn rg-btn-secondary" type="submit">Update password</button>
-                        </div>
-                    </form>
-                </section>
-            </div>
+/* Profile details and general settings modals */
+let lastFocus = null;
+function openModal(id) {
+ const modal = $(id);
+ if (!modal) return;
+ lastFocus = document.activeElement;
+ modal.hidden = false;
+ document.body.classList.add("rg-modal-open");
+ modal.querySelector("input,button,textarea,select")?.focus();
+}
+function closeModal(id) {
+ const modal = $(id);
+ if (!modal) return;
+ modal.hidden = true;
+ if (!document.querySelector(".rg-modal-backdrop:not([hidden]),.rg-password-backdrop:not([hidden])")) document.body.classList.remove("rg-modal-open");
+ lastFocus?.focus?.();
+}
+$("dashboard")?.addEventListener("click", e => { if (!e.target.closest("a,button")) openModal("profileDetailsModal"); });
+$("dashboard")?.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal("profileDetailsModal"); } });
+$("openProfileDetails")?.addEventListener("click", e => { e.stopPropagation(); openModal("profileDetailsModal"); });
+$("openGeneralSettings")?.addEventListener("click", () => openModal("generalSettingsModal"));
+document.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", () => closeModal(button.dataset.closeModal)));
+document.querySelectorAll(".rg-modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(backdrop.id); }));
 
-            <aside class="profile-sidebar" aria-label="Profile information">
-                <section class="account-status-card">
-                    <span class="account-status-icon" aria-hidden="true">✓</span>
-                    <p class="page-eyebrow">Your community</p>
-                    <h2>Learning together</h2>
-                    <p>Your recommendations and votes help learners discover trusted resources for their next step.</p>
-                    <a class="text-action" href="../../index.html#recommendations">Explore recommendations <span aria-hidden="true">→</span></a>
-                </section>
+/* Password menu and popup */
+$("accountMenuTrigger")?.addEventListener("click", () => {
+ const options = $("accountMenuOptions"), button = $("accountMenuTrigger");
+ if (!options) return;
+ options.hidden = !options.hidden;
+ button.setAttribute("aria-expanded", String(!options.hidden));
+});
+const passwordModal = $("passwordModal");
+function closePassword() {
+ if (!passwordModal) return;
+ passwordModal.hidden = true;
+ if (!document.querySelector(".rg-modal-backdrop:not([hidden])")) document.body.classList.remove("rg-modal-open");
+ $("openPasswordModal")?.focus();
+}
+$("openPasswordModal")?.addEventListener("click", () => {
+ passwordModal.hidden = false;
+ document.body.classList.add("rg-modal-open");
+ $("currentPassword")?.focus();
+});
+$("closePasswordModal")?.addEventListener("click", closePassword);
+passwordModal?.addEventListener("click", e => { if (e.target === passwordModal) closePassword(); });
+$("passwordForm")?.addEventListener("submit", e => {
+ e.preventDefault();
+ const current = $("currentPassword").value, next = $("newPassword").value, confirm = $("confirmPassword").value;
+ const status = $("passwordFormStatus");
+ if (!current || !next || !confirm) status.textContent = "Please complete all password fields.";
+ else if (next.length < 8) status.textContent = "Your new password must contain at least 8 characters.";
+ else if (next !== confirm) status.textContent = "The new passwords do not match.";
+ else status.textContent = "The form is ready, but password updates are not connected to the server yet.";
+});
 
-                <section class="profile-info-card" aria-labelledby="privacyTitle">
-                    <span class="info-card-icon" aria-hidden="true">i</span>
-                    <h2 id="privacyTitle">Keep your account safe</h2>
-                    <p>Your email address is for account use. Do not share passwords, payment information, or one-time codes in your profile.</p>
-                    <a class="text-action" href="../static/privacy.html">Read our privacy policy <span aria-hidden="true">→</span></a>
-                </section>
-            </aside>
-        </div>
-    </main>
-
-    <footer class="page-wrap rg-footer site-footer">
-        <span>© 2026 RightGuide · Learn together, grow together.</span>
-        <nav class="footer-links" aria-label="Footer navigation">
-            <a href="../static/about.html">About</a>
-            <a href="../static/help.html">Help</a>
-            <a href="../static/contact.html">Contact</a>
-            <a href="../static/promoter-support.html">Promoter Support</a>
-            <a href="../static/privacy.html">Privacy</a>
-            <a href="../static/terms.html">Terms &amp; Conditions</a>
-        </nav>
-    </footer>
-
-    <script src="../../js/user-profile.js" defer></script>
+/* Persistent appearance preferences */
+const darkToggle = $("darkModeToggle"), motionToggle = $("reduceMotionToggle");
+function setDark(enabled) {
+ document.body.classList.toggle("rg-dark-mode", enabled);
+ if (darkToggle) darkToggle.checked = enabled;
+ try { localStorage.setItem("rightguide-dark-mode", enabled ? "1" : "0"); } catch(e) {}
+}
+function setMotion(enabled) {
+ document.body.classList.toggle("rg-reduce-motion", enabled);
+ if (motionToggle) motionToggle.checked = enabled;
+ try { localStorage.setItem("rightguide-reduce-motion", enabled ? "1" : "0"); } catch(e) {}
+}
+let dark = false, motion = false;
+try { dark = localStorage.getItem("rightguide-dark-mode") === "1"; motion = localStorage.getItem("rightguide-reduce-motion") === "1"; } catch(e) {}
+setDark(dark); setMotion(motion);
+darkToggle?.addEventListener("change", () => setDark(darkToggle.checked));
+motionToggle?.addEventListener("change", () => setMotion(motionToggle.checked));
+document.addEventListener("keydown", e => {
+ if (e.key === "Escape") {
+  document.querySelectorAll(".rg-modal-backdrop:not([hidden])").forEach(modal => closeModal(modal.id));
+  if (passwordModal && !passwordModal.hidden) closePassword();
+ }
+});
+})();
+</script>
 </body>
 </html>
