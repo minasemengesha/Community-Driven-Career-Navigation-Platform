@@ -1,40 +1,112 @@
 /* ==========================================================================
-   RightGuide — Free Channel Promotion Request Page (refer-user.html)
-   Depends on: tokens.css, layout-pages.css
+   RightGuide — Referrals & 20-Point Channel Promotion (refer-user.html)
+   Depends on: tokens.css, layout-pages.css, homepage.css
    ========================================================================== */
 
-html[lang="am"] body {
-  font-family: "Nyala", "Noto Sans Ethiopic", var(--font-sans);
-}
-
-.sr-only {
+.site-header .desktop-nav {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.language-select {
-  min-height: 36px;
-  width: auto;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  cursor: pointer;
-}
-
-.referral-header .header-start {
+  top: 50%;
+  left: 50%;
   margin-left: 0;
-  gap: 10px;
+  transform: translate(-50%, -50%);
+}
+
+.site-header .desktop-nav a {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .site-header .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+
+  .site-header .desktop-nav a {
+    padding: 8px 5px;
+    white-space: nowrap;
+  }
+
+  .site-header .header-actions {
+    gap: 6px;
+  }
+}
+
+.site-header .header-actions {
+  min-width: 0;
+  gap: 8px;
+}
+
+/* Settings toggle & panel (matches index.html) */
+.settings-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+
+.settings-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.settings-panel {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-panel h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+
+.settings-option select {
+  max-width: 125px;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.settings-option input {
+  accent-color: var(--color-primary);
 }
 
 .referral-page .section-heading {
@@ -47,11 +119,6 @@ html[lang="am"] body {
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
   color: var(--color-text-primary);
-}
-
-.preview-notice {
-  margin: var(--space-4) 0;
-  line-height: var(--leading-relaxed);
 }
 
 .referral-summary {
@@ -107,6 +174,30 @@ html[lang="am"] body {
   margin: 0 0 var(--space-4);
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
+}
+
+.referral-invite-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.referral-invite-box .rg-input {
+  flex: 1 1 280px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.referral-status-msg {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+  font-weight: var(--font-medium);
+}
+
+.referral-status-msg[hidden] {
+  display: none;
 }
 
 .rules-grid {
@@ -180,18 +271,6 @@ html[lang="am"] body {
   gap: var(--space-3);
 }
 
-.referral-form-actions button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.submission-disabled-note {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
 .after-submit-note {
   margin-bottom: var(--space-4);
   line-height: var(--leading-relaxed);
@@ -204,6 +283,12 @@ html[lang="am"] body {
   line-height: var(--leading-relaxed);
 }
 
+.rg-footer.site-footer {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 @media (min-width: 768px) {
   .referral-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -213,4 +298,89 @@ html[lang="am"] body {
   .referral-form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Theme, font-size, and reduced-motion preferences (matches index.html) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg-page: #101827;
+  --color-bg-surface: #172033;
+  --color-bg-subtle: #202c40;
+  --color-text-primary: #edf2ff;
+  --color-text-secondary: #c5d0e6;
+  --color-text-muted: #9aa7c0;
+  --color-border: #3b465d;
+  --color-border-strong: #536078;
+  --color-primary: #7c9cff;
+  --color-primary-hover: #5c76f3;
+  --color-primary-tint: rgba(124, 156, 255, 0.16);
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
+}
+
+html[data-theme="dark"] .rg-navbar,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .referral-stat-card,
+html[data-theme="dark"] .referral-panel,
+html[data-theme="dark"] .referral-history,
+html[data-theme="dark"] .rule-box,
+html[data-theme="dark"] .rg-table-wrap,
+html[data-theme="dark"] .settings-panel,
+html[data-theme="dark"] .menu-drawer {
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+html[data-theme="dark"] .menu-toggle,
+html[data-theme="dark"] .language-select {
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+html[data-theme="dark"] .menu-toggle span {
+  background-color: var(--color-text-primary);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+html[data-theme="dark"] .rg-btn-primary {
+  background-color: #4f46e5;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .rg-btn-secondary {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+html[data-theme="dark"] .rg-footer a {
+  color: #a9c4ff;
+}
+
+html[data-font-size="small"] body {
+  font-size: 14px;
+}
+
+html[data-font-size="large"] body {
+  font-size: 18px;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

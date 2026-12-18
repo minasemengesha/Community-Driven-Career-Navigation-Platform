@@ -9,38 +9,6 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/privacy.css">
-    <style>
-        .site-header .desktop-nav {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-left: 0;
-            transform: translate(-50%, -50%);
-        }
-
-        .site-header .desktop-nav a {
-            padding: 8px 10px;
-            font-size: 12px;
-        }
-
-        @media (min-width: 768px) and (max-width: 1023px) {
-            .site-header .desktop-nav {
-                display: flex;
-                align-items: center;
-                gap: 2px;
-                white-space: nowrap;
-            }
-
-            .site-header .desktop-nav a {
-                padding: 8px 5px;
-                white-space: nowrap;
-            }
-
-            .site-header .header-actions {
-                gap: 6px;
-            }
-        }
-    </style>
 </head>
 <body>
     <header class="rg-navbar site-header">
@@ -51,10 +19,10 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../../pages/promotions/promotion-center.html">Promotions</a>
+            <a href="../../index.html#recommendations-title">Explore</a>
+            <a href="../../index.html#recommendHeading">Recommend</a>
+            <a href="../../index.html#newLanguageHeading">Add Language</a>
+            <a href="../promotions/promotion-center.html">Promotion Center</a>
         </nav>
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
@@ -62,6 +30,15 @@
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2>Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
             <a class="login-link" href="../auth/login.html">Log in</a>
             <a class="join-link" href="../auth/register.html">Sign up</a>
         </div>
@@ -77,12 +54,16 @@
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
         <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
+        <a class="drawer-link" href="../../index.html#recommendations-title">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading">Add new language</a>
         <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span>
-        <a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a>
-        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
+        <span class="drawer-label">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html">New promotion</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Promoter Profile</a>
         <span class="drawer-label">Information &amp; support</span>
         <a class="drawer-link" href="about.html">About us</a>
         <a class="drawer-link" href="contact.html">Contact</a>
@@ -90,8 +71,6 @@
         <a class="drawer-link" href="promoter-support.html">Promoter Support</a>
         <a class="drawer-link" href="terms.html">Terms &amp; Conditions</a>
         <a class="drawer-link" href="privacy.html" aria-current="page">Privacy</a>
-        <span class="drawer-label">Profiles</span>
-        <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
@@ -99,59 +78,112 @@
         <section class="rg-hero-banner" aria-labelledby="privacy-heading">
             <span class="rg-badge rg-badge--info">Privacy &amp; Data</span>
             <h1 id="privacy-heading">Privacy Policy</h1>
-            <p>How RightGuide handles account details, guest browsing tokens, promotion payment evidence, and support records.</p>
+            <p>How RightGuide collects, uses, and protects account details, guest browsing tokens, promotion payment evidence, and support records.</p>
+            <p class="privacy-meta">Last updated: December 2026</p>
         </section>
 
         <section class="privacy-grid" aria-label="Privacy policy sections">
             <article class="rg-card privacy-card">
                 <h2 class="rg-section-title">1. Information We Collect</h2>
                 <p class="rg-card-body">
-                    We collect account registration details (such as name, email, and role),
-                    submitted learning resource links, referral records, support tickets,
-                    and bank-transfer payment screenshots submitted for promotion review.
+                    When you create an account, we collect your name, email address, optional username,
+                    hashed password, and assigned role. When you participate, we store submitted learning
+                    resource recommendations, topic requests, support ticket messages, and bank-transfer
+                    payment evidence uploaded for promotion verification.
                 </p>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">2. Guest Browsing &amp; Tokens</h2>
+                <h2 class="rg-section-title">2. Guest Browsing, Sessions &amp; Local Preferences</h2>
                 <p class="rg-card-body">
-                    Visitors can browse programming resources without signing in. When an
-                    unregistered guest votes on a resource or submits a recommendation, a
-                    guest token is generated to enforce one-vote limits and track activity.
+                    You can browse resources without signing in. Guest votes and recommendations use a
+                    hashed guest identifier to enforce one-vote limits. Signed-in sessions use secure
+                    <code>HttpOnly</code> cookies, and display preferences (language, dark mode, text size,
+                    and reduced motion) are stored locally in your browser.
                 </p>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">3. Moderation, Points &amp; Payments</h2>
+                <h2 class="rg-section-title">3. Moderation, Staff Security &amp; Payments</h2>
                 <p class="rg-card-body">
-                    Administrators review referrals and resource submissions, while Customer
-                    Support Agents verify promotion payment proof and respond to support
-                    tickets, keeping users updated through internal notifications.
+                    Administrators review submitted recommendations and topic requests, while Customer
+                    Support Agents inspect uploaded payment receipts and respond to support tickets.
+                    Staff accounts use email-based one-time verification codes (OTP) during sign-in to
+                    protect moderation and payment workflows.
                 </p>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">4. Questions &amp; Support</h2>
+                <h2 class="rg-section-title">4. External Links &amp; Your Privacy Rights</h2>
                 <p class="rg-card-body">
-                    For privacy or account questions, check the
-                    <a href="help.html">Help Center</a> or reach out on the
+                    RightGuide links to external YouTube channels and educational websites whose privacy
+                    practices are governed by their own policies. To ask about your data or request
+                    account assistance, visit the <a href="help.html">Help Center</a> or reach out on the
                     <a href="contact.html">Contact</a> page.
                 </p>
             </article>
         </section>
     </main>
 
-    <footer class="rg-footer">
-        <p>© 2026 Community-Driven Career Navigation Platform</p>
-        <div class="rg-footer-links">
+    <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="rg-footer-links" aria-label="Footer navigation">
+            <a href="about.html">About</a>
             <a href="help.html">Help</a>
+            <a href="contact.html">Contact</a>
             <a href="promoter-support.html">Promoter Support</a>
             <a href="privacy.html" aria-current="page">Privacy</a>
-            <a href="contact.html">Contact</a>
-            <a href="about.html">About</a>
-            <a href="terms.html">Terms</a>
-        </div>
+            <a href="terms.html">Terms &amp; Conditions</a>
+        </nav>
     </footer>
+
     <script src="../../js/homepage.js" defer></script>
+    <script defer>
+    (() => {
+        const root = document.documentElement;
+        const $ = (id) => document.getElementById(id);
+        const settingsToggle = $('settingsToggle');
+        const settingsPanel = $('settingsPanel');
+
+        settingsToggle?.addEventListener('click', () => {
+            if (!settingsPanel) return;
+            const isOpen = settingsPanel.hidden;
+            settingsPanel.hidden = !isOpen;
+            settingsToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (settingsPanel && !event.target.closest('.settings-wrap')) {
+                settingsPanel.hidden = true;
+                settingsToggle?.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        const savedTheme = localStorage.getItem('rightguide-theme') || 'light';
+        const savedFont = localStorage.getItem('rightguide-font-size') || 'normal';
+        const savedMotion = localStorage.getItem('rightguide-reduce-motion') === 'true';
+        root.dataset.theme = savedTheme;
+        root.dataset.fontSize = savedFont;
+        root.dataset.reduceMotion = String(savedMotion);
+
+        if ($('themeToggle')) $('themeToggle').checked = savedTheme === 'dark';
+        if ($('fontSizeSetting')) $('fontSizeSetting').value = savedFont;
+        if ($('motionSetting')) $('motionSetting').checked = savedMotion;
+
+        $('themeToggle')?.addEventListener('change', (event) => {
+            const theme = event.target.checked ? 'dark' : 'light';
+            root.dataset.theme = theme;
+            localStorage.setItem('rightguide-theme', theme);
+        });
+        $('fontSizeSetting')?.addEventListener('change', (event) => {
+            root.dataset.fontSize = event.target.value;
+            localStorage.setItem('rightguide-font-size', event.target.value);
+        });
+        $('motionSetting')?.addEventListener('change', (event) => {
+            root.dataset.reduceMotion = String(event.target.checked);
+            localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
+        });
+    })();
+    </script>
 </body>
 </html>
