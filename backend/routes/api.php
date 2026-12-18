@@ -52,12 +52,32 @@ switch ($path) {
     case '/api/auth/login':
         $authController->login();
         break;
+        
+    case '/api/auth/register.php':
+    case '/api/auth/register':
+        $authController->register();
+        break;
 
     case '/api/auth/verify-otp.php':
     case '/api/auth/verify-otp':
         $authController->verifyOtp();
         break;
+    
+    // Password recovery routes.
+    case '/api/auth/forgot-password.php':
+    case '/api/auth/forgot-password':
+        $authController->forgotPassword();
+        break;
 
+    case '/api/auth/verify-recovery-otp.php':
+    case '/api/auth/verify-recovery-otp':
+        $authController->verifyRecoveryOtp();
+        break;
+
+    case '/api/auth/reset-password.php':
+    case '/api/auth/reset-password':
+        $authController->resetPassword();
+        break;
     // Owner staff-management routes.
     case '/api/owner/staff.php':
     case '/api/owner/staff':

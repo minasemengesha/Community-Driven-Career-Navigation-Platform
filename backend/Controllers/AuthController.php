@@ -147,7 +147,7 @@ class AuthController
                 ]);
             }
 
-            // Regular users can log in without OTP.
+        // Regular users can log in without OTP.
             session_regenerate_id(true);
 
 $_SESSION['auth_user'] = [
@@ -184,7 +184,110 @@ $_SESSION['auth_user'] = [
             ]);
         }
     }
+    /**
+     * Register a new public user account.
+     */
+    public function register(): never
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::json(405, [
+                'message' => 'Method not allowed.'
+            ]);
+        }
 
+        // Collect form data.
+        $name = trim((string)($_POST['full_name'] ?? ''));
+        $email = trim((string)($_POST['email'] ?? ''));
+        $username = trim((string)($_POST['username'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+        $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+        $role = trim((string)($_POST['intended_role'] ?? ''));
+
+        // Validate required fields.
+        if (
+            $name === '' ||
+            $email === '' ||
+            $password === '' ||
+            $confirmPassword === '' ||
+            $role === ''
+        ) {
+            Response::json(400, [
+                'message' => 'Please complete all required fields.'
+            ]);
+        }
+
+        // Validate name.
+        if (mb_strlen($name) > 100) {
+            Response::json(400, [
+                'message' => 'Full name must not exceed 100 characters.'
+            ]);
+        }
+
+        // Validate email.
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Response::json(400, [
+                'message' => 'Please enter a valid email address.'
+            ]);
+        }
+
+        // Validate optional username.
+        if ($username !== '' && !preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
+            Response::json(400, [
+                'message' => 'Username must contain 3–30 letters, numbers, or underscores.'
+            ]);
+        }
+
+        // Validate password.
+        if (strlen($password) < 8) {
+            Response::json(400, [
+                'message' => 'Password must contain at least 8 characters.'
+            ]);
+        }
+
+        if ($password !== $confirmPassword) {
+            Response::json(400, [
+                'message' => 'Passwords do not match.'
+            ]);
+        }
+
+        // Public registration must never create staff accounts.
+        $allowedRoles = [
+            'registered_user',
+            'promoter'
+        ];
+
+        if (!in_array($role, $allowedRoles, true)) {
+            Response::json(400, [
+                'message' => 'Invalid account type selected.'
+            ]);
+        }
+
+        try {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            $userId = $this->users->createRegisteredUser(
+                $name,
+                $email,
+                $username !== '' ? $username : null,
+                $passwordHash,
+                $role
+            );
+
+            Response::json(201, [
+                'message' => 'Your account has been created successfully.',
+                'userId' => $userId,
+                'role' => $role
+            ]);
+
+        } catch (Throwable $e) {
+            error_log('Registration error: ' . $e->getMessage());
+
+            Response::json(500, [
+                'message' => 'Unable to create your account. Please try again.'
+            ]);
+        }
+    }
+    
     public function verifyOtp(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -272,4 +375,213 @@ $_SESSION['auth_user'] = [
             'name' => (string)$_SESSION['auth_user']['name'],
         ]);
     }
+
+/**
+ * Request a password recovery OTP.
+ */
+public function forgotPassword(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, ['message' => 'Method not allowed.']);
+    }
+
+    
+$email = trim((string)($_POST['email'] ?? ''));
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    Response::json(400, [
+        'message' => 'Please enter a valid email address.'
+    ]);
+}
+
+// Allow only one recovery request per session every 60 seconds.
+$lastRequest = (int)($_SESSION['recovery_last_sent_at'] ?? 0);
+
+if ($lastRequest > 0 && (time() - $lastRequest) < 60) {
+    Response::json(429, [
+        'message' => 'Please wait 60 seconds before requesting another code.'
+    ]);
+}
+
+// Invalidate any previous recovery request.
+unset($_SESSION['password_recovery']);
+
+// Record the new request time.
+$_SESSION['recovery_last_sent_at'] = time();
+
+    try {
+        $user = $this->users->findActiveUserByEmail($email);
+
+        // Do not reveal whether an email is registered.
+        $genericMessage = 'If an account exists for this email, a verification code has been sent.';
+
+        if (!$user) {
+            Response::json(200, ['message' => $genericMessage]);
+        }
+
+        $otpCode = OtpService::generateCode();
+
+        $_SESSION['password_recovery'] = [
+            'user_id' => (int)$user['userId'],
+            'email' => (string)$user['email'],
+            'otp_hash' => password_hash($otpCode, PASSWORD_DEFAULT),
+            'expires_at' => time() + 600,
+            'attempts' => 0,
+            'verified' => false,
+        ];
+
+        if (!OtpService::sendRecoveryEmail(
+            (string)$user['email'],
+            $otpCode
+        )) {
+            unset($_SESSION['password_recovery']);
+            error_log('Password recovery email could not be sent.');
+        }
+
+        Response::json(200, ['message' => $genericMessage]);
+
+    } catch (Throwable $e) {
+        error_log('Forgot password error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'message' => 'Unable to process your request. Please try again.'
+        ]);
+    }
+}
+
+/**
+ * Verify the password recovery OTP.
+ */
+public function verifyRecoveryOtp(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, ['message' => 'Method not allowed.']);
+    }
+
+    $email = trim((string)($_POST['email'] ?? ''));
+    $otp = trim((string)($_POST['otp'] ?? ''));
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        !preg_match('/^\d{6}$/', $otp)) {
+        Response::json(400, [
+            'message' => 'Enter your registered email and a valid 6-digit code.'
+        ]);
+    }
+
+    $recovery = $_SESSION['password_recovery'] ?? null;
+
+    if (!is_array($recovery) ||
+        strtolower($email) !== strtolower((string)$recovery['email'])) {
+        Response::json(400, [
+            'message' => 'No matching recovery request found. Please try again.'
+        ]);
+    }
+
+    if (time() > (int)$recovery['expires_at']) {
+        unset($_SESSION['password_recovery']);
+
+        Response::json(401, [
+            'message' => 'Verification code expired. Please request a new one.'
+        ]);
+    }
+
+    if ((int)$recovery['attempts'] >= 5) {
+        unset($_SESSION['password_recovery']);
+
+        Response::json(429, [
+            'message' => 'Too many invalid attempts. Please request a new code.'
+        ]);
+    }
+
+    if (!password_verify($otp, (string)$recovery['otp_hash'])) {
+        $_SESSION['password_recovery']['attempts'] =
+            (int)$recovery['attempts'] + 1;
+
+        Response::json(401, [
+            'message' => 'Invalid verification code.'
+        ]);
+    }
+
+    // Mark the recovery request as verified.
+    $_SESSION['password_recovery']['verified'] = true;
+    $_SESSION['password_recovery']['reset_expires_at'] = time() + 600;
+
+    // Regenerate session ID after successful verification.
+    session_regenerate_id(true);
+
+    Response::json(200, [
+        'message' => 'Email verified successfully. You can now reset your password.'
+    ]);
+}
+
+/**
+ * Save the new password after successful OTP verification.
+ */
+public function resetPassword(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, ['message' => 'Method not allowed.']);
+    }
+
+    $password = (string)($_POST['password'] ?? '');
+    $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+
+    if (strlen($password) < 8) {
+        Response::json(400, [
+            'message' => 'Password must contain at least 8 characters.'
+        ]);
+    }
+
+    if ($password !== $confirmPassword) {
+        Response::json(400, [
+            'message' => 'Passwords do not match.'
+        ]);
+    }
+
+    $recovery = $_SESSION['password_recovery'] ?? null;
+
+    if (
+        !is_array($recovery) ||
+        empty($recovery['verified']) ||
+        time() > (int)($recovery['reset_expires_at'] ?? 0)
+    ) {
+        unset($_SESSION['password_recovery']);
+
+        Response::json(401, [
+            'message' => 'Your recovery verification has expired. Please start again.'
+        ]);
+    }
+
+    try {
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+        $updated = $this->users->updatePasswordById(
+            (int)$recovery['user_id'],
+            $passwordHash
+        );
+
+        if (!$updated) {
+            Response::json(500, [
+                'message' => 'Unable to update your password. Please try again.'
+            ]);
+        }
+
+        // Recovery code must not be reused.
+        unset($_SESSION['password_recovery']);
+
+        // Remove any pending staff login verification in this session.
+        unset($_SESSION['pending_otp']);
+
+        Response::json(200, [
+            'message' => 'Your password has been reset successfully. Please log in.'
+        ]);
+
+    } catch (Throwable $e) {
+        error_log('Password reset error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'message' => 'Unable to reset your password. Please try again.'
+        ]);
+    }
+}
 }
