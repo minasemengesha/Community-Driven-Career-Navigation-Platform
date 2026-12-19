@@ -3,195 +3,1292 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manage your RightGuide promoter profile, contact details, profile photo, and password.">
+    <meta name="description" content="Manage your RightGuide promoter profile, contact details, profile photo, password, and promotion history.">
     <meta name="theme-color" content="#f7f8fc">
+
     <title>Promoter Profile | RightGuide</title>
+
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
-    <link rel="stylesheet" href="../../css/promoter-profile.css">
+    <link rel="stylesheet" href="../../css/user-profile.css">
+
+    <style>
+        /* Reduce motion */
+        body.rg-reduce-motion *,
+        body.rg-reduce-motion *:before,
+        body.rg-reduce-motion *:after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        .rg-profile-preview-trigger { cursor: pointer; }
+        .rg-profile-preview-trigger:focus-visible { outline: 3px solid #6b83d6; outline-offset: 3px; }
+
+        .rg-profile-details-modal .profile-panel {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            box-shadow: none;
+        }
+
+        /* One column: every section has the same width */
+        .profile-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        .profile-settings-column { min-width: 0; width: 100%; max-width: none; }
+
+        main .profile-panel,
+        main .member-card,
+        main .profile-info-card {
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+        }
+
+        .rg-profile-details-modal .profile-panel { width: auto; }
+
+        /* Promoter workspace hero actions */
+        .promoter-hero-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pp-menu { position: relative; }
+
+        .pp-menu-list {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            z-index: 60;
+            min-width: 230px;
+            padding: 8px;
+            border: 1px solid var(--color-border, #e2e6ef);
+            border-radius: 14px;
+            background: var(--color-surface, #fff);
+            box-shadow: 0 16px 40px rgba(20, 28, 50, .18);
+        }
+
+        .pp-menu-list[hidden] { display: none; }
+
+        .pp-menu-list a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: var(--color-text, #202638);
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .pp-menu-list a:hover,
+        .pp-menu-list a:focus-visible {
+            background: var(--color-page, #f2f4f8);
+            color: var(--color-primary, #4c56a6);
+        }
+
+        /* Overview */
+        .pp-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .pp-stat {
+            display: block;
+            padding: 18px 20px;
+            border: 1px solid var(--color-border, #e5e7eb);
+            border-radius: 16px;
+            background: var(--color-surface, #fff);
+            color: inherit;
+        }
+
+        .pp-stat-icon {
+            display: block;
+            margin-bottom: 14px;
+            font-size: 18px;
+            color: var(--color-muted, #667085);
+        }
+
+        .pp-stat-label {
+            display: block;
+            margin-top: 2px;
+            font-size: 13px;
+            color: var(--color-muted, #667085);
+        }
+
+        .pp-stat-value {
+            display: block;
+            margin: 6px 0;
+            font-size: 30px;
+            line-height: 1.1;
+            color: var(--color-primary, #3f63c8);
+        }
+
+        /* Promotion history */
+        .pp-history-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .pp-search { flex: 1 1 240px; max-width: 340px; }
+        .pp-search .rg-input { width: 100%; box-sizing: border-box; }
+
+        .pp-sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        .pp-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .pp-filter {
+            min-height: 36px;
+            padding: 0 14px;
+            border: 1px solid var(--color-border, #d5d9e5);
+            border-radius: 10px;
+            background: var(--color-surface, #fff);
+            color: var(--color-text, #202638);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .pp-filter:hover { border-color: #5964bd; }
+
+        .pp-filter.is-selected {
+            background: #e5ebff;
+            border-color: #8fa2ee;
+            color: #3446a3;
+        }
+
+        .pp-table-wrap {
+            margin-top: 18px;
+            overflow-x: auto;
+            border: 1px solid var(--color-border, #e5e7eb);
+            border-radius: 16px;
+        }
+
+        .pp-table-wrap:focus-visible { outline: 3px solid #6b83d6; outline-offset: 2px; }
+
+        .pp-status-table {
+            width: 100%;
+            min-width: 820px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .pp-status-table th,
+        .pp-status-table td {
+            padding: 14px 16px;
+            text-align: left;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--color-border, #e5e7eb);
+        }
+
+        .pp-status-table thead th {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--color-muted, #667085);
+            background: var(--color-page, #f6f7fb);
+        }
+
+        .pp-status-table tbody tr:last-child th,
+        .pp-status-table tbody tr:last-child td { border-bottom: 0; }
+
+        .pp-status-table tbody th {
+            font-weight: 700;
+            color: var(--color-text, #202638);
+            white-space: nowrap;
+        }
+
+        .pp-status-table td { color: var(--color-muted, #667085); line-height: 1.5; }
+
+        .pp-status-table td small {
+            display: block;
+            margin-top: 3px;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--color-muted, #667085);
+        }
+
+        .pp-status-table td strong {
+            display: block;
+            color: var(--color-text, #202638);
+            font-weight: 650;
+        }
+
+        .pp-status-table td .pp-pill + small { margin-top: 5px; }
+        .pp-status-table tr[hidden] { display: none; }
+
+        .pp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .pp-pill-ok { background: #e3f6ea; color: #17653a; }
+        .pp-pill-pending { background: #fff2d6; color: #8a5a00; }
+        .pp-pill-bad { background: #fde4e4; color: #9b1c1c; }
+
+        .pp-empty {
+            margin: 16px 0 0;
+            font-size: 14px;
+            color: var(--color-muted, #667085);
+        }
+
+        .pp-empty[hidden] { display: none; }
+
+        @media (max-width: 900px) {
+            .pp-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 700px) {
+            .header-actions { gap: 7px; }
+            .rg-language-trigger { min-width: 54px; height: 36px; padding: 0 9px; }
+            .rg-modal { padding: 20px; }
+            .rg-settings-footer { align-items: flex-start; flex-direction: column; }
+            .promoter-hero-actions { width: 100%; }
+            .pp-menu-list { left: 0; right: auto; }
+        }
+
+        @media (max-width: 480px) {
+            .pp-overview-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
+
 <body>
-    <a class="skip-link" href="#profileMain">Skip to profile settings</a>
-    <header class="rg-navbar site-header promoter-profile-header">
-        <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
-                <span class="brand-mark" aria-hidden="true">R</span>
-                <span>RightGuide</span>
-            </a>
-        </div>
-        <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html">Explore</a>
-            <a href="../promotions/new-promotion.html">New Promotion</a>
-            <a href="../promotions/promotion-center.html#promotions">My Requests</a>
-            <a class="is-active" href="promoter-profile.html" aria-current="page">Promoter Profile</a>
-        </nav>
-        <div class="header-actions">
-            <a class="profile-nav-link" href="../promotions/promotion-center.html">Promotion Center</a>
-    </header>
 
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
-        <span></span><span></span><span></span>
-    </button>
-    <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
-        <div class="drawer-top">
-            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
-        </div>
-        <span class="drawer-label">Promoter &amp; workspace</span>
-        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion center</a>
-        <a class="drawer-link" href="../promotions/new-promotion.html">Start a new promotion</a>
-        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotion requests</a>
-        <a class="drawer-link" href="promoter-profile.html" aria-current="page">My profile</a>
-        <span class="drawer-label">RightGuide</span>
-        <a class="drawer-link" href="../../index.html#recommendations">Explore resources</a>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add new language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="pages/static/about.html">About us</a>
-        <a class="drawer-link" href="pages/static/contact.html">Contact</a>
-        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
-        <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>        
-        <div class="drawer-note">Your account details are private. Payment and bank information are requested only after a promotion is approved.</div>
-    </aside>
+<a class="skip-link" href="#profileMain" data-pp-i18n="skip">Skip to your profile</a>
 
-    <main class="rg-page-shell promoter-profile-shell" id="profileMain">
-        <section class="profile-hero" aria-labelledby="profileTitle">
-            <div>
-                <p class="page-eyebrow">Promoter workspace</p>
-                <h1 id="profileTitle">Your profile</h1>
-                <p>Manage the contact details and security information associated with your promoter account.</p>
+<!-- Header (same as user profile) -->
+<header class="rg-navbar site-header user-profile-header">
+
+    <div class="header-start">
+        <a class="brand" href="../../index.html" aria-label="RightGuide home">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>RightGuide</span>
+        </a>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="../../index.html" data-i18n="explore">Explore</a>
+        <a href="../../index.html#recommendHeading">Recommend</a>
+        <a href="../promotions/new-promotion.html" data-i18n="newPromotion">New Promotion</a>
+        <a href="../promotions/submit-promotions.html" data-i18n="submitProof">Submit Proof</a>
+    </nav>
+
+    <div class="header-actions">
+
+        <div class="rg-language-switcher" id="profileLanguageSwitcher">
+
+            <button
+                class="rg-language-trigger"
+                id="languageSwitcherTrigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="languageSwitcherMenu"
+                aria-label="Choose language">
+
+                <span id="selectedLanguageCode">EN</span>
+                <span aria-hidden="true">⌄</span>
+            </button>
+
+            <div class="rg-language-menu" id="languageSwitcherMenu" hidden>
+
+                <button type="button" class="rg-language-option" data-language="en">
+                    English
+                </button>
+
+                <button type="button" class="rg-language-option" data-language="am">
+                    አማርኛ
+                </button>
+
             </div>
-            <a class="rg-btn rg-btn-secondary profile-dashboard-link" href="../promotions/promotion-center.html">Back to promotion center</a>
+        </div>
+
+        <button
+            class="rg-header-settings-button"
+            id="openGeneralSettings"
+            type="button"
+            aria-label="Open settings"
+            data-pp-i18n-aria="openSettings"
+            aria-haspopup="dialog"
+            aria-controls="generalSettingsModal">
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.4v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1H15v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+            </svg>
+        </button>
+
+        <a class="login-link" href="../auth/login.html" data-pp-i18n="login">Log in</a>
+        <a class="join-link" href="../auth/register.html" data-pp-i18n="signup">Sign up</a>
+
+    </div>
+</header>
+
+<!-- Mobile navigation -->
+<button class="menu-toggle" id="menuToggle" type="button"
+    aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
+
+<div class="menu-backdrop" id="menuBackdrop"></div>
+
+<aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+
+    <div class="drawer-top">
+        <a class="brand" href="../../index.html">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>RightGuide</span>
+        </a>
+
+        <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">
+            &times;
+        </button>
+    </div>
+
+    <span class="drawer-label" data-pp-i18n="promoterWorkspace">Promoter workspace</span>
+    <a class="drawer-link" href="../promotions/promotion-center.html" data-pp-i18n="promotionCenter">Promotion center</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html" data-pp-i18n="newPromotion">New promotion</a>
+    <a class="drawer-link" href="../promotions/submit-promotions.html" data-pp-i18n="promotionProof">Promotion proof</a>
+    <a class="drawer-link" href="promoter-profile.html#dashboard" aria-current="page" data-pp-i18n="myProfile">My profile</a>
+    <a class="drawer-link" href="../profiles/promoter-profile.html#account-status" data-pp-i18n="myStatus">My promotion status</a>
+
+    <span class="drawer-label" data-pp-i18n="discover">Discover</span>
+    <a class="drawer-link" href="../../index.html#recommendations" data-pp-i18n="exploreResources">Explore resources</a>
+    <a class="drawer-link" href="../../index.html#recommendSection" data-pp-i18n="addRecommendation">Add a recommendation</a>
+    <a class="drawer-link" href="../../index.html#newLanguageSection" data-pp-i18n="addProgLang">Add a programming language</a>
+    <a class="drawer-link" href="../../index.html#featured" data-pp-i18n="promotedChannels">Promoted channels</a>
+
+    <span class="drawer-label" data-pp-i18n="infoSupport">Information &amp; support</span>
+    <a class="drawer-link" href="../static/contact.html" data-pp-i18n="contact">Contact</a>
+    <a class="drawer-link" href="../static/privacy.html" data-pp-i18n="privacy">Privacy</a>
+    <a class="drawer-link" href="../static/about.html" data-pp-i18n="aboutUs">About us</a>
+    <a class="drawer-link" href="../static/help.html" data-pp-i18n="helpCenter">Help Center</a>
+    <a class="drawer-link" href="../static/promoter-support.html" data-pp-i18n="promoterSupport">Promoter Support</a>
+    <a class="drawer-link" href="../static/terms.html" data-pp-i18n="terms">Terms &amp; Conditions</a>
+
+    <div class="drawer-note" data-pp-i18n="drawerNote">
+        Your account details are private. Payment and bank information are requested only after a promotion is approved.
+    </div>
+
+</aside>
+
+<main class="page-wrap rg-page-shell user-profile-shell" id="profileMain">
+
+    <!-- Promoter workspace hero -->
+    <section class="profile-hero" aria-labelledby="profileTitle">
+
+        <div>
+            <p class="page-eyebrow" data-pp-i18n="promoterWorkspace">Promoter workspace</p>
+            <h1 id="profileTitle" data-pp-i18n="yourProfile">Your profile</h1>
+            <p data-pp-i18n="heroText">
+                Manage the contact details and security information associated with your promoter account.
+            </p>
+        </div>
+
+        <div class="promoter-hero-actions">
+
+            <a class="rg-btn rg-btn-secondary profile-dashboard-link"
+                href="../promotions/promotion-center.html" data-pp-i18n="promotionCenter">Promotion Center</a>
+
+            <div class="pp-menu" id="newPromotionMenu">
+
+                <button
+                    class="rg-btn rg-btn-primary"
+                    id="newPromotionMenuButton"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="newPromotionMenuList">
+                    <span data-pp-i18n="newPromo">New promotion</span> <span aria-hidden="true">⌄</span>
+                </button>
+
+                <div class="pp-menu-list" id="newPromotionMenuList" hidden>
+                    <a href="../promotions/new-promotion.html" data-pp-i18n="startNew">Start a new promotion</a>
+                    <a href="../promotions/new-promotion.html#requirements" data-pp-i18n="criteria">Promotion criteria</a>
+                    <a href="../promotions/new-promotion.html#newPromotionForm" data-pp-i18n="options">Promotion options</a>
+                    <a href="../promotions/new-promotion.html#ChannelOrWebsiteDetails" data-pp-i18n="entry">New promotion entry</a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Overview -->
+    <section class="profile-panel" id="overview" aria-labelledby="overviewTitle">
+
+        <div class="profile-panel-heading">
+            <div>
+                <p class="page-eyebrow" data-pp-i18n="yourActivity">Your promotion activity</p>
+                <h2 id="overviewTitle" data-pp-i18n="overviewTitle">Promotion Overview</h2>
+                <p data-pp-i18n="overviewSub">A quick summary of your promotion activity</p>
+            </div>
+        </div>
+
+        <div class="pp-overview-grid">
+
+            <div class="pp-stat">
+                <span class="pp-stat-icon" aria-hidden="true">&#9636;</span>
+                <strong class="pp-stat-value">4</strong>
+                <span class="pp-stat-label" data-pp-i18n="totalRequests">Total Requests</span>
+            </div>
+
+            <div class="pp-stat">
+                <span class="pp-stat-icon" aria-hidden="true">&#10003;</span>
+                <strong class="pp-stat-value">2</strong>
+                <span class="pp-stat-label" data-pp-i18n="approvedPlacements">Approved Placements</span>
+            </div>
+
+            <div class="pp-stat">
+                <span class="pp-stat-icon" aria-hidden="true">&#9719;</span>
+                <strong class="pp-stat-value">1</strong>
+                <span class="pp-stat-label" data-pp-i18n="pendingVerification">Pending Verification</span>
+            </div>
+
+            <div class="pp-stat">
+                <span class="pp-stat-icon" aria-hidden="true">&#9733;</span>
+                <strong class="pp-stat-value">24</strong>
+                <span class="pp-stat-label" data-pp-i18n="contributorPoints">Contributor Points</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Promoter profile card -->
+    <section
+        class="member-card rg-profile-preview-trigger"
+        id="dashboard"
+        aria-labelledby="memberName"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        aria-controls="profileDetailsModal"
+        aria-label="Open and edit your profile details"
+        data-pp-i18n-aria="openProfileAria">
+
+        <div class="member-avatar" aria-hidden="true">JL</div>
+
+        <div class="member-details">
+
+            <p class="page-eyebrow" data-pp-i18n="promoterProfile">Promoter profile</p>
+
+            <h2 id="memberName">Jordan Lee</h2>
+
+            <p class="member-handle">
+                <span data-pp-i18n="promoter">Promoter</span>
+                <span aria-hidden="true">·</span>
+                jordan.lee@example.com
+            </p>
+
+            <div class="member-meta">
+                <span>
+                    <span aria-hidden="true">✉</span>
+                    <span data-pp-i18n="emailOnFile">Email on file</span>
+                </span>
+
+                <span>
+                    <span aria-hidden="true">☎</span>
+                    +251 900 000 000
+                </span>
+            </div>
+
+        </div>
+
+        <button class="member-edit-link rg-profile-edit-button"
+            id="openProfileDetails" type="button">
+            <span data-pp-i18n="editProfile">Edit profile</span> <span aria-hidden="true">→</span>
+        </button>
+
+    </section>
+
+    <div class="profile-layout">
+
+        <div class="profile-settings-column">
+
+            <!-- Account settings -->
+            <section class="profile-panel security-panel"
+                id="settings" aria-labelledby="securityTitle">
+
+                <div class="profile-panel-heading">
+
+                    <div>
+                        <p class="page-eyebrow" data-pp-i18n="accountSecurity">Account security</p>
+                        <h2 id="securityTitle" data-pp-i18n="changePassword">Change password</h2>
+                        <p data-pp-i18n="passwordIntro">
+                            Use a unique password. Never share your password or one-time verification codes.
+                        </p>
+                    </div>
+
+                    <button
+                        class="member-edit-link rg-profile-edit-button"
+                        id="openPasswordModal"
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-controls="passwordModal">
+                        <span data-pp-i18n="changePassword">Change password</span> <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Promotion history matrix -->
+            <section class="profile-panel" id="account-status" aria-labelledby="statusTitle">
+
+                <div class="profile-panel-heading">
+                    <div>
+                        <p class="page-eyebrow" data-pp-i18n="smartStatus">Smart account status</p>
+                        <h2 id="statusTitle" data-pp-i18n="historyTitle">Promotion History</h2>
+                        <p data-pp-i18n="historySub">Search and track your submitted learning resources</p>
+                    </div>
+                </div>
+
+                <div class="pp-history-toolbar">
+
+                    <div class="pp-search">
+                        <label class="pp-sr" for="ppHistorySearch" data-pp-i18n="searchLabel">Search resource or request ID</label>
+                        <input class="rg-input" id="ppHistorySearch" type="search"
+                            placeholder="Search resource or request ID"
+                            data-pp-i18n-placeholder="searchLabel"
+                            autocomplete="off">
+                    </div>
+
+                    <div class="pp-filters" role="group" aria-label="Filter promotion history" data-pp-i18n-aria="filterAria">
+                        <button class="pp-filter is-selected" type="button" data-filter="all" aria-pressed="true" data-pp-i18n="all">All</button>
+                        <button class="pp-filter" type="button" data-filter="pending" aria-pressed="false" data-pp-i18n="pending">Pending</button>
+                        <button class="pp-filter" type="button" data-filter="approved" aria-pressed="false" data-pp-i18n="approved">Approved</button>
+                        <button class="pp-filter" type="button" data-filter="unsuccessful" aria-pressed="false" data-pp-i18n="unsuccessful">Unsuccessful</button>
+                    </div>
+
+                </div>
+
+                <div class="pp-table-wrap" role="region" aria-label="Promotion history matrix" data-pp-i18n-aria="tableAria" tabindex="0">
+
+                    <table class="pp-status-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col" data-pp-i18n="colRequestId">Request ID</th>
+                                <th scope="col" data-pp-i18n="colResource">Resource</th>
+                                <th scope="col" data-pp-i18n="colFormat">Format</th>
+                                <th scope="col" data-pp-i18n="colAccess">Access</th>
+                                <th scope="col" data-pp-i18n="colPlan">Plan &amp; Funding</th>
+                                <th scope="col" data-pp-i18n="colStatus">Status</th>
+                                <th scope="col" data-pp-i18n="colPlacement">Placement</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ppHistoryBody">
+
+                            <tr data-status="pending">
+                                <th scope="row">#PRM-1051</th>
+                                <td><strong>Full-Stack Web Developer</strong><small>HTML, CSS, JS &amp; PHP</small></td>
+                                <td><span data-pp-i18n="website">Website</span><small>Full-Stack</small></td>
+                                <td data-pp-i18n="paid">Paid</td>
+                                <td><span data-pp-i18n="homepageFeatured">Homepage Featured</span><small data-pp-i18n="etb500">500 ETB</small></td>
+                                <td><span class="pp-pill pp-pill-pending" data-pp-i18n="pending">Pending</span><small data-pp-i18n="receiptReview">Receipt review</small></td>
+                                <td data-pp-i18n="afterApproval">After approval</td>
+                            </tr>
+
+                            <tr data-status="approved">
+                                <th scope="row">#PRM-1042</th>
+                                <td><strong>Corey Schafer Tutorials</strong><small>Python</small></td>
+                                <td>YouTube</td>
+                                <td data-pp-i18n="free">Free</td>
+                                <td><span data-pp-i18n="homepageFeatured">Homepage Featured</span><small data-pp-i18n="etb500">500 ETB</small></td>
+                                <td><span class="pp-pill pp-pill-ok" data-pp-i18n="approved">Approved</span><small data-pp-i18n="paymentVerified">Payment verified</small></td>
+                                <td>Dec 01&ndash;15, 2026</td>
+                            </tr>
+
+                            <tr data-status="approved">
+                                <th scope="row">#PRM-1038</th>
+                                <td><strong>Modern JavaScript Tutorial</strong><small>javascript.info</small></td>
+                                <td data-pp-i18n="website">Website</td>
+                                <td data-pp-i18n="free">Free</td>
+                                <td><span data-pp-i18n="languageSpotlight">Language Spotlight</span><small data-pp-i18n="points20">20 Points</small></td>
+                                <td><span class="pp-pill pp-pill-ok" data-pp-i18n="approved">Approved</span><small data-pp-i18n="verified">Verified</small></td>
+                                <td>Dec 03&ndash;10, 2026</td>
+                            </tr>
+
+                            <tr data-status="unsuccessful">
+                                <th scope="row">#PRM-1029</th>
+                                <td><strong>C++ Bootcamp Course</strong></td>
+                                <td data-pp-i18n="website">Website</td>
+                                <td data-pp-i18n="paid">Paid</td>
+                                <td><span data-pp-i18n="languageSpotlight">Language Spotlight</span><small data-pp-i18n="etb250">250 ETB</small></td>
+                                <td><span class="pp-pill pp-pill-bad" data-pp-i18n="unsuccessful">Unsuccessful</span><small data-pp-i18n="receiptUnclear">Receipt unclear</small></td>
+                                <td data-pp-i18n="notScheduled">Not scheduled</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="pp-empty" id="ppHistoryEmpty" role="status" hidden data-pp-i18n="historyEmpty">
+                    No promotion requests match your search or filter.
+                </p>
+
+            </section>
+
+            <!-- Keep sensitive details safe -->
+            <section class="profile-info-card" aria-labelledby="privacyTitle">
+
+                <span class="info-card-icon" aria-hidden="true">i</span>
+
+                <h2 id="privacyTitle" data-pp-i18n="privacyTitle">Keep sensitive details safe</h2>
+
+                <p data-pp-i18n="privacyText">
+                    Do not add bank account numbers, payment screenshots,
+                    passwords, or one-time codes to your profile.
+                </p>
+
+                <a class="text-action" href="../static/promoter-support.html">
+                    <span data-pp-i18n="getSupport">Get promoter support</span> <span aria-hidden="true">→</span>
+                </a>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- Password modal -->
+    <div class="rg-modal-backdrop" id="passwordModal" hidden>
+
+        <section
+            class="rg-modal rg-password-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="passwordModalTitle"
+            aria-describedby="passwordModalDescription">
+
+            <button
+                class="rg-modal-close"
+                id="closePasswordModal"
+                type="button"
+                aria-label="Close password dialog"
+                data-pp-i18n-aria="closeDialog">
+                &times;
+            </button>
+
+            <div class="profile-panel-heading">
+
+                <div>
+                    <p class="page-eyebrow" data-pp-i18n="accountSecurity">Account security</p>
+                    <h2 id="passwordModalTitle" data-pp-i18n="changePassword">Change password</h2>
+
+                    <p id="passwordModalDescription" data-pp-i18n="passwordModalIntro">
+                        Choose a strong password that you do not use on other websites.
+                    </p>
+                </div>
+
+            </div>
+
+            <form class="profile-form" id="passwordForm" autocomplete="off">
+
+                <div class="profile-field-grid">
+
+                    <div class="profile-field profile-field-full">
+
+                        <label for="currentPassword" data-pp-i18n="currentPassword">Current password</label>
+
+                        <input
+                            class="rg-input"
+                            id="currentPassword"
+                            name="currentPassword"
+                            type="password"
+                            autocomplete="current-password"
+                            required>
+
+                    </div>
+
+                    <div class="profile-field">
+
+                        <label for="newPassword" data-pp-i18n="newPassword">New password</label>
+
+                        <input
+                            class="rg-input"
+                            id="newPassword"
+                            name="newPassword"
+                            type="password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required>
+
+                        <p class="field-help" data-pp-i18n="min8">Use at least 8 characters.</p>
+
+                    </div>
+
+                    <div class="profile-field">
+
+                        <label for="confirmPassword" data-pp-i18n="confirmPassword">Confirm new password</label>
+
+                        <input
+                            class="rg-input"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            type="password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required>
+
+                    </div>
+
+                </div>
+
+                <div class="profile-form-actions">
+
+                    <p
+                        class="form-status"
+                        id="passwordFormStatus"
+                        role="status"
+                        aria-live="polite">
+                    </p>
+
+                    <button class="rg-btn rg-btn-primary" type="submit" data-pp-i18n="updatePassword">Update password</button>
+
+                </div>
+
+            </form>
+
+            <p class="rg-password-note" data-pp-i18n="passwordNote">
+                Preview only: this form is not connected to the password-update
+                backend yet.
+            </p>
+
         </section>
 
-        <p class="profile-preview-notice" role="note">
-            <strong>Preview only:</strong> Profile changes and photos are not saved or uploaded because account services are not connected yet.
-        </p>
+    </div>
 
-        <div class="profile-layout">
-            <div class="profile-settings-column">
-                <section class="profile-panel" aria-labelledby="detailsTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Personal information</p>
-                            <h2 id="detailsTitle">Profile details</h2>
-                            <p>Keep your name and contact details current so the support team can identify your account.</p>
-                        </div>
+    <!-- Profile details modal -->
+    <div class="rg-modal-backdrop" id="profileDetailsModal" hidden>
+
+        <section class="rg-modal rg-profile-details-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="detailsTitle">
+
+            <button class="rg-modal-close"
+                type="button"
+                data-close-modal="profileDetailsModal"
+                aria-label="Close profile details"
+                data-pp-i18n-aria="closeDialog">
+                &times;
+            </button>
+
+            <section class="profile-panel" id="profile" aria-labelledby="detailsTitle">
+
+                <div class="profile-panel-heading">
+
+                    <div>
+                        <p class="page-eyebrow" data-pp-i18n="personalInfo">Personal information</p>
+                        <h2 id="detailsTitle" data-pp-i18n="profileDetails">Profile details</h2>
+                        <p data-pp-i18n="profileDetailsIntro">
+                            Keep your name and contact details current so the
+                            support team can identify your account.
+                        </p>
                     </div>
 
-                    <div class="photo-editor">
-                        <div class="profile-photo" id="profilePhoto" aria-label="Profile photo preview">
-                            <img id="photoPreview" alt="" hidden>
-                            <span id="photoInitials" aria-hidden="true">P</span>
-                        </div>
-                        <div class="photo-editor-content">
-                            <h3>Profile photo</h3>
-                            <p>Choose an image to preview it on this device. It will not be uploaded.</p>
-                            <div class="photo-controls">
-                                <div class="photo-upload-control">
-                                    <input class="profile-file-input" id="profilePhotoInput" type="file" accept="image/*" aria-describedby="photoHelp photoStatus">
-                                    <label class="rg-btn rg-btn-secondary" for="profilePhotoInput">Choose image</label>
-                                </div>
-                                <button class="photo-remove-button" id="removePhotoButton" type="button" hidden>Remove image</button>
-                            </div>
-                            <p class="photo-help" id="photoHelp">Image files only, up to 5 MB.</p>
-                            <p class="photo-status" id="photoStatus" role="status" aria-live="polite"></p>
-                        </div>
+                </div>
+
+                <div class="photo-editor">
+
+                    <div class="profile-photo" id="profilePhoto"
+                        aria-label="Profile photo preview">
+
+                        <img id="photoPreview" alt="" hidden>
+                        <span id="photoInitials" aria-hidden="true">JL</span>
+
                     </div>
 
-                    <form class="profile-form" id="profileDetailsForm" autocomplete="on">
-                        <div class="profile-field-grid">
-                            <div class="profile-field">
-                                <label for="fullName">Full name</label>
-                                <input class="rg-input" id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Enter your full name" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="emailAddress">Email address</label>
-                                <input class="rg-input" id="emailAddress" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-                            </div>
-                            <div class="profile-field profile-field-full">
-                                <label for="phoneNumber">Phone number <span>(optional)</span></label>
-                                <input class="rg-input" id="phoneNumber" name="phone" type="tel" autocomplete="tel" placeholder="Add a contact number">
-                                <p class="field-help">Only add a number you can access. Do not enter bank or card information here.</p>
-                            </div>
-                        </div>
-                        <div class="profile-form-actions">
-                            <p class="form-status" id="profileFormStatus" role="status" aria-live="polite"></p>
-                            <button class="rg-btn rg-btn-primary" type="submit">Save profile</button>
-                        </div>
-                    </form>
-                </section>
+                    <div class="photo-editor-content">
 
-                <section class="profile-panel security-panel" aria-labelledby="securityTitle">
-                    <div class="profile-panel-heading">
-                        <div>
-                            <p class="page-eyebrow">Account security</p>
-                            <h2 id="securityTitle">Change password</h2>
-                            <p>Use a unique password. Never share your password or one-time verification codes.</p>
+                        <h3 data-pp-i18n="profilePhoto">Profile photo</h3>
+
+                        <p data-pp-i18n="photoIntro">
+                            Choose an image to preview it on this device.
+                            It will not be uploaded.
+                        </p>
+
+                        <div class="photo-controls">
+
+                            <div class="photo-upload-control">
+
+                                <input
+                                    class="profile-file-input"
+                                    id="profilePhotoInput"
+                                    type="file"
+                                    accept="image/*"
+                                    aria-describedby="photoHelp photoStatus">
+
+                                <label class="rg-btn rg-btn-secondary"
+                                    for="profilePhotoInput" data-pp-i18n="chooseImage">Choose image</label>
+
+                            </div>
+
+                            <button class="photo-remove-button"
+                                id="removePhotoButton"
+                                type="button"
+                                hidden data-pp-i18n="removeImage">Remove image</button>
+
                         </div>
-                        <span class="security-mark" aria-hidden="true">Secure</span>
+
+                        <p class="photo-help" id="photoHelp" data-pp-i18n="photoHelp">
+                            Image files only, up to 5 MB.
+                        </p>
+
+                        <p class="photo-status" id="photoStatus"
+                            role="status" aria-live="polite">
+                        </p>
+
                     </div>
 
-                    <form class="profile-form" id="passwordForm" autocomplete="off">
-                        <div class="profile-field-grid">
-                            <div class="profile-field profile-field-full">
-                                <label for="currentPassword">Current password</label>
-                                <input class="rg-input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="newPassword">New password</label>
-                                <input class="rg-input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
-                                <p class="field-help">Use at least 8 characters.</p>
-                            </div>
-                            <div class="profile-field">
-                                <label for="confirmPassword">Confirm new password</label>
-                                <input class="rg-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
-                            </div>
+                </div>
+
+                <form class="profile-form" id="profileDetailsForm" autocomplete="on">
+
+                    <div class="profile-field-grid">
+
+                        <div class="profile-field">
+
+                            <label for="fullName" data-pp-i18n="fullName">Full name</label>
+
+                            <input
+                                class="rg-input"
+                                id="fullName"
+                                name="fullName"
+                                type="text"
+                                autocomplete="name"
+                                value="Jordan Lee"
+                                required>
+
                         </div>
-                        <div class="profile-form-actions">
-                            <p class="form-status" id="passwordFormStatus" role="status" aria-live="polite"></p>
-                            <button class="rg-btn rg-btn-secondary" type="submit">Update password</button>
+
+                        <div class="profile-field">
+
+                            <label for="emailAddress" data-pp-i18n="emailAddress">Email address</label>
+
+                            <input
+                                class="rg-input"
+                                id="emailAddress"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                value="jordan.lee@example.com"
+                                required>
+
                         </div>
-                    </form>
-                </section>
+
+                        <div class="profile-field profile-field-full">
+
+                            <label for="phoneNumber">
+                                <span data-pp-i18n="phoneNumber">Phone number</span> <span data-pp-i18n="optional">(optional)</span>
+                            </label>
+
+                            <input
+                                class="rg-input"
+                                id="phoneNumber"
+                                name="phone"
+                                type="tel"
+                                autocomplete="tel"
+                                value="+251 900 000 000"
+                                placeholder="Add a contact number"
+                                data-pp-i18n-placeholder="phonePlaceholder">
+
+                            <p class="field-help" data-pp-i18n="phoneHelp">
+                                Only add a number you can access. Do not enter
+                                bank or card information here.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+
+                        <p class="form-status" id="profileFormStatus"
+                            role="status" aria-live="polite">
+                        </p>
+
+                        <button class="rg-btn rg-btn-primary" type="submit" data-pp-i18n="saveProfile">Save profile</button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+    </div>
+
+    <!-- General settings modal -->
+    <div class="rg-modal-backdrop" id="generalSettingsModal" hidden>
+
+        <section class="rg-modal rg-general-settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="generalSettingsTitle">
+
+            <div class="rg-modal-heading">
+
+                <div>
+                    <p class="page-eyebrow" data-pp-i18n="preferences">Preferences</p>
+                    <h2 id="generalSettingsTitle" data-pp-i18n="settings">Settings</h2>
+                </div>
+
+                <button class="rg-modal-close"
+                    type="button"
+                    data-close-modal="generalSettingsModal"
+                    aria-label="Close settings"
+                    data-pp-i18n-aria="closeDialog">
+                    &times;
+                </button>
+
             </div>
 
-            <aside class="profile-sidebar" aria-label="Account information">
-                <section class="account-status-card">
-                    <span class="account-status-icon" aria-hidden="true">P</span>
-                    <p class="page-eyebrow">Account status</p>
-                    <h2>Not connected</h2>
-                    <p>Personal details and contributor points will appear here after account data is connected.</p>
-                    <a class="text-action" href="../promotions/promotion-center.html">View promoter dashboard <span aria-hidden="true">&rarr;</span></a>
-                </section>
+            <div class="rg-settings-group">
 
-                <section class="profile-info-card" aria-labelledby="privacyTitle">
-                    <span class="info-card-icon" aria-hidden="true">i</span>
-                    <h2 id="privacyTitle">Keep sensitive details safe</h2>
-                    <p>Do not add bank account numbers, payment screenshots, passwords, or one-time codes to your profile.</p>
-                    <a class="text-action" href="../static/promoter-support.html">Get promoter support <span aria-hidden="true">&rarr;</span></a>
-                </section>
-            </aside>
-        </div>
-    </main>
+                <h3 data-pp-i18n="appearance">Appearance</h3>
 
-   <footer class="page-wrap rg-footer site-footer">
-        <span>© 2026 RightGuide · Learn together, grow together.</span>
-        <nav class="footer-links" aria-label="Footer navigation">
-            <a href="pages/static/about.html">About</a>
-            <a href="pages/static/help.html">Help</a>
-            <a href="pages/static/contact.html">Contact</a>
-            <a href="pages/static/promoter-support.html">Promoter Support</a>
-            <a href="pages/static/privacy.html">Privacy</a>
-            <a href="pages/static/terms.html">Terms &amp; Conditions</a>
-        </nav>
-    </footer>
+                <p data-pp-i18n="appearanceText">Choose how RightGuide looks on this device.</p>
 
-    <script src="../../js/promoter-profile.js" defer></script>
+                <div class="rg-theme-choice-row">
+
+                    <span>
+                        <strong data-pp-i18n="darkMode">Dark mode</strong>
+                        <small data-pp-i18n="darkModeText">Switch between day and night appearance.</small>
+                    </span>
+
+                    <label class="rg-switch">
+                        <input type="checkbox" id="darkModeToggle"
+                            aria-label="Enable dark mode">
+                        <span class="rg-switch-track"></span>
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="rg-settings-group">
+
+                <h3 data-pp-i18n="display">Display</h3>
+
+                <div class="rg-theme-choice-row">
+
+                    <span>
+                        <strong data-pp-i18n="reduceMotion">Reduce motion</strong>
+                        <small data-pp-i18n="reduceMotionText">Reduce decorative transitions and animations.</small>
+                    </span>
+
+                    <label class="rg-switch">
+                        <input type="checkbox" id="reduceMotionToggle"
+                            aria-label="Reduce motion">
+                        <span class="rg-switch-track"></span>
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="rg-settings-footer">
+
+                <span id="settingsSaveStatus" role="status" aria-live="polite" data-pp-i18n="settingsSaved">
+                    Settings are saved on this device.
+                </span>
+
+                <button class="rg-btn rg-btn-secondary"
+                    type="button"
+                    data-close-modal="generalSettingsModal" data-pp-i18n="done">Done</button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="page-wrap rg-footer site-footer">
+
+    <span data-pp-i18n="footerCopy">© 2026 RightGuide · Learn together, grow together.</span>
+
+    <nav class="footer-links" aria-label="Footer navigation">
+        <a href="../static/about.html" data-pp-i18n="about">About</a>
+        <a href="../static/help.html" data-pp-i18n="help">Help</a>
+        <a href="../static/contact.html" data-pp-i18n="contact">Contact</a>
+        <a href="../static/promoter-support.html" data-pp-i18n="promoterSupport">Promoter Support</a>
+        <a href="../static/privacy.html" data-pp-i18n="privacy">Privacy</a>
+        <a href="../static/terms.html" data-pp-i18n="terms">Terms &amp; Conditions</a>
+    </nav>
+
+</footer>
+
+<script src="../../js/user-profile.js" defer></script>
+<script>
+(() => {
+    /* ---------- Full-page translation (English / Amharic) ---------- */
+    const dictionary = {
+        en: {
+            title: "Promoter Profile | RightGuide",
+            skip: "Skip to your profile", explore: "Explore", recommend: "Recommend", addLanguage: "Add Language",
+            promotionCenter: "Promotion Center", login: "Log in", signup: "Sign up",
+            openSettings: "Open settings", openProfileAria: "Open and edit your profile details", closeDialog: "Close",
+            promoterWorkspace: "Promoter workspace", myRequests: "My promotion requests", newPromotion: "New Promotion",
+            myProfile: "My profile", discover: "Discover", exploreResources: "Explore resources",
+            addRecommendation: "Add a recommendation", addProgLang: "Add a programming language",
+            promotedChannels: "Promoted channels", infoSupport: "Information & support", aboutUs: "About us",
+            helpCenter: "Help Center", contact: "Contact", promoterSupport: "Promoter Support", privacy: "Privacy",
+            terms: "Terms & Conditions",
+            drawerNote: "Your account details are private. Payment and bank information are requested only after a promotion is approved.",
+            yourProfile: "Your profile",
+            heroText: "Manage the contact details and security information associated with your promoter account.",
+            newPromo: "New promotion", startNew: "Start a new promotion", criteria: "Promotion criteria",
+            options: "Promotion options", entry: "New promotion entry",
+            yourActivity: "Your promotion activity", overviewTitle: "Promotion Overview",
+            overviewSub: "A quick summary of your promotion activity", totalRequests: "Total Requests",
+            approvedPlacements: "Approved Placements", pendingVerification: "Pending Verification",
+            contributorPoints: "Contributor Points",
+            promoterProfile: "Promoter profile", promoter: "Promoter", emailOnFile: "Email on file", editProfile: "Edit profile",
+            accountSecurity: "Account security", changePassword: "Change password",
+            passwordIntro: "Use a unique password. Never share your password or one-time verification codes.",
+            smartStatus: "Smart account status", historyTitle: "Promotion History",
+            historySub: "Search and track your submitted learning resources", searchLabel: "Search resource or request ID",
+            filterAria: "Filter promotion history", tableAria: "Promotion history matrix",
+            all: "All", pending: "Pending", approved: "Approved", unsuccessful: "Unsuccessful",
+            colRequestId: "Request ID", colResource: "Resource", colFormat: "Format", colAccess: "Access",
+            colPlan: "Plan & Funding", colStatus: "Status", colPlacement: "Placement",
+            website: "Website", paid: "Paid", free: "Free", homepageFeatured: "Homepage Featured",
+            languageSpotlight: "Language Spotlight", etb500: "500 ETB", etb250: "250 ETB", points20: "20 Points",
+            receiptReview: "Receipt review", paymentVerified: "Payment verified", verified: "Verified",
+            receiptUnclear: "Receipt unclear", afterApproval: "After approval", notScheduled: "Not scheduled",
+            historyEmpty: "No promotion requests match your search or filter.",
+            privacyTitle: "Keep sensitive details safe",
+            privacyText: "Do not add bank account numbers, payment screenshots, passwords, or one-time codes to your profile.",
+            getSupport: "Get promoter support",
+            passwordModalIntro: "Choose a strong password that you do not use on other websites.",
+            currentPassword: "Current password", newPassword: "New password", min8: "Use at least 8 characters.",
+            confirmPassword: "Confirm new password", updatePassword: "Update password",
+            passwordNote: "Preview only: this form is not connected to the password-update backend yet.",
+            personalInfo: "Personal information", profileDetails: "Profile details",
+            profileDetailsIntro: "Keep your name and contact details current so the support team can identify your account.",
+            profilePhoto: "Profile photo",
+            photoIntro: "Choose an image to preview it on this device. It will not be uploaded.",
+            chooseImage: "Choose image", removeImage: "Remove image", photoHelp: "Image files only, up to 5 MB.",
+            fullName: "Full name", emailAddress: "Email address", phoneNumber: "Phone number", optional: "(optional)",
+            phonePlaceholder: "Add a contact number",
+            phoneHelp: "Only add a number you can access. Do not enter bank or card information here.",
+            saveProfile: "Save profile",
+            preferences: "Preferences", settings: "Settings", appearance: "Appearance",
+            appearanceText: "Choose how RightGuide looks on this device.", darkMode: "Dark mode",
+            darkModeText: "Switch between day and night appearance.", display: "Display", reduceMotion: "Reduce motion",
+            reduceMotionText: "Reduce decorative transitions and animations.",
+            settingsSaved: "Settings are saved on this device.", done: "Done",
+            footerCopy: "© 2026 RightGuide · Learn together, grow together.", about: "About", help: "Help"
+        },
+        am: {
+            title: "የአስተዋዋቂ መገለጫ | RightGuide",
+            skip: "ወደ መገለጫዎ ዝለል", explore: "ያስሱ", recommend: "ይመክሩ", addLanguage: "ቋንቋ ያክሉ",
+            promotionCenter: "የማስታወቂያ ማዕከል", login: "ግባ", signup: "ተመዝገብ",
+            openSettings: "ቅንብሮችን ክፈት", openProfileAria: "የመገለጫ ዝርዝሮችዎን ይክፈቱና ያርሙ", closeDialog: "ዝጋ",
+            promoterWorkspace: "የአስተዋዋቂ የሥራ ቦታ", myRequests: "የእኔ የማስታወቂያ ጥያቄዎች", newPromotion: "አዲስ ማስታወቂያ",
+            myProfile: "የእኔ መገለጫ", discover: "ያግኙ", exploreResources: "ግብዓቶችን ያስሱ",
+            addRecommendation: "ምክረ ሐሳብ ያክሉ", addProgLang: "የፕሮግራም ቋንቋ ያክሉ",
+            promotedChannels: "የተስተዋወቁ ቻናሎች", infoSupport: "መረጃ እና ድጋፍ", aboutUs: "ስለ እኛ",
+            helpCenter: "የእገዛ ማዕከል", contact: "ያግኙን", promoterSupport: "የአስተዋዋቂ ድጋፍ", privacy: "ግላዊነት",
+            terms: "ውሎች እና ሁኔታዎች",
+            drawerNote: "የመለያዎ ዝርዝሮች ግላዊ ናቸው። የክፍያና የባንክ መረጃ የሚጠየቀው ማስታወቂያ ከተፈቀደ በኋላ ብቻ ነው።",
+            yourProfile: "የእርስዎ መገለጫ",
+            heroText: "ከአስተዋዋቂ መለያዎ ጋር የተያያዙ የመገናኛ ዝርዝሮችንና የደህንነት መረጃን ያስተዳድሩ።",
+            newPromo: "አዲስ ማስታወቂያ", startNew: "አዲስ ማስታወቂያ ይጀምሩ", criteria: "የማስታወቂያ መስፈርቶች",
+            options: "የማስታወቂያ አማራጮች", entry: "አዲስ ማስታወቂያ ማስገቢያ",
+            yourActivity: "የማስታወቂያ እንቅስቃሴዎ", overviewTitle: "የማስታወቂያ አጠቃላይ እይታ",
+            overviewSub: "የማስታወቂያ እንቅስቃሴዎ አጭር ማጠቃለያ", totalRequests: "ጠቅላላ ጥያቄዎች",
+            approvedPlacements: "የተፈቀዱ ቦታዎች", pendingVerification: "ማረጋገጫ በመጠባበቅ ላይ",
+            contributorPoints: "የአስተዋጽዖ ነጥቦች",
+            promoterProfile: "የአስተዋዋቂ መገለጫ", promoter: "አስተዋዋቂ", emailOnFile: "የተመዘገበ ኢሜይል", editProfile: "መገለጫ ያርሙ",
+            accountSecurity: "የመለያ ደህንነት", changePassword: "የይለፍ ቃል ይቀይሩ",
+            passwordIntro: "ልዩ የይለፍ ቃል ይጠቀሙ። የይለፍ ቃልዎን ወይም የአንድ ጊዜ ማረጋገጫ ኮዶችን በጭራሽ አያጋሩ።",
+            smartStatus: "ብልህ የመለያ ሁኔታ", historyTitle: "የማስታወቂያ ታሪክ",
+            historySub: "ያስገቡትን የመማሪያ ግብዓቶች ይፈልጉና ይከታተሉ", searchLabel: "ግብዓት ወይም የጥያቄ መለያ ይፈልጉ",
+            filterAria: "የማስታወቂያ ታሪክን አጣራ", tableAria: "የማስታወቂያ ታሪክ ሰንጠረዥ",
+            all: "ሁሉም", pending: "በመጠባበቅ ላይ", approved: "ተፈቅዷል", unsuccessful: "አልተሳካም",
+            colRequestId: "የጥያቄ መለያ", colResource: "ግብዓት", colFormat: "ቅርጸት", colAccess: "ተደራሽነት",
+            colPlan: "እቅድ እና ገንዘብ", colStatus: "ሁኔታ", colPlacement: "ቦታ",
+            website: "ድረ-ገጽ", paid: "የሚከፈልበት", free: "ነጻ", homepageFeatured: "በመነሻ ገጽ የተመረጠ",
+            languageSpotlight: "የቋንቋ ትኩረት", etb500: "500 ብር", etb250: "250 ብር", points20: "20 ነጥቦች",
+            receiptReview: "ደረሰኝ በግምገማ ላይ", paymentVerified: "ክፍያ ተረጋግጧል", verified: "ተረጋግጧል",
+            receiptUnclear: "ደረሰኙ ግልጽ አይደለም", afterApproval: "ከተፈቀደ በኋላ", notScheduled: "አልተያዘም",
+            historyEmpty: "ከፍለጋዎ ወይም ከማጣሪያዎ ጋር የሚዛመድ የማስታወቂያ ጥያቄ የለም።",
+            privacyTitle: "ሚስጥራዊ መረጃን ይጠብቁ",
+            privacyText: "የባንክ ሂሳብ ቁጥሮችን፣ የክፍያ ስክሪንሾቶችን፣ የይለፍ ቃሎችን ወይም የአንድ ጊዜ ኮዶችን በመገለጫዎ ላይ አያስገቡ።",
+            getSupport: "የአስተዋዋቂ ድጋፍ ያግኙ",
+            passwordModalIntro: "በሌሎች ድረ-ገጾች የማይጠቀሙበትን ጠንካራ የይለፍ ቃል ይምረጡ።",
+            currentPassword: "የአሁኑ የይለፍ ቃል", newPassword: "አዲስ የይለፍ ቃል", min8: "ቢያንስ 8 ቁምፊዎችን ይጠቀሙ።",
+            confirmPassword: "አዲሱን የይለፍ ቃል ያረጋግጡ", updatePassword: "የይለፍ ቃል ያዘምኑ",
+            passwordNote: "ቅድመ እይታ ብቻ፦ ይህ ቅጽ ገና ከይለፍ ቃል ማዘመኛ ሲስተም ጋር አልተገናኘም።",
+            personalInfo: "የግል መረጃ", profileDetails: "የመገለጫ ዝርዝሮች",
+            profileDetailsIntro: "የድጋፍ ቡድኑ መለያዎን እንዲለይ ስምዎንና የመገናኛ ዝርዝሮችዎን ወቅታዊ ያድርጉ።",
+            profilePhoto: "የመገለጫ ፎቶ",
+            photoIntro: "ምስል ይምረጡ፤ በዚህ መሣሪያ ላይ ብቻ ይታያል። አይጫንም።",
+            chooseImage: "ምስል ይምረጡ", removeImage: "ምስሉን ያስወግዱ", photoHelp: "የምስል ፋይሎች ብቻ፣ እስከ 5 ሜባ።",
+            fullName: "ሙሉ ስም", emailAddress: "የኢሜይል አድራሻ", phoneNumber: "ስልክ ቁጥር", optional: "(አማራጭ)",
+            phonePlaceholder: "የመገናኛ ቁጥር ያክሉ",
+            phoneHelp: "የሚደርሱበትን ቁጥር ብቻ ያስገቡ። የባንክ ወይም የካርድ መረጃ እዚህ አያስገቡ።",
+            saveProfile: "መገለጫ ያስቀምጡ",
+            preferences: "ምርጫዎች", settings: "ቅንብሮች", appearance: "ገጽታ",
+            appearanceText: "RightGuide በዚህ መሣሪያ ላይ እንዴት እንደሚታይ ይምረጡ።", darkMode: "ጨለማ ሁነታ",
+            darkModeText: "በቀንና በሌሊት ገጽታ መካከል ይቀያይሩ።", display: "ማሳያ", reduceMotion: "እንቅስቃሴን ቀንስ",
+            reduceMotionText: "ለጌጥ የሚሆኑ ሽግግሮችንና እንቅስቃሴዎችን ይቀንሱ።",
+            settingsSaved: "ቅንብሮች በዚህ መሣሪያ ላይ ይቀመጣሉ።", done: "ተከናውኗል",
+            footerCopy: "© 2026 RightGuide · በጋራ እንማር፣ በጋራ እንደግ።", about: "ስለ እኛ", help: "እገዛ"
+        }
+    };
+
+    const codes = { en: "EN", am: "አማ" };
+    let current = "en";
+    try { current = localStorage.getItem("rightguide-language") || "en"; } catch (error) {}
+    if (!dictionary[current]) current = "en";
+
+    function applyLanguage(lang) {
+        const language = dictionary[lang] ? lang : "en";
+        const dict = dictionary[language];
+        current = language;
+
+        document.documentElement.lang = language;
+        document.title = dict.title;
+
+        document.querySelectorAll("[data-pp-i18n]").forEach(node => {
+            const value = dict[node.dataset.ppI18n];
+            if (value !== undefined) node.textContent = value;
+        });
+
+        document.querySelectorAll("[data-pp-i18n-placeholder]").forEach(node => {
+            const value = dict[node.dataset.ppI18nPlaceholder];
+            if (value !== undefined) node.setAttribute("placeholder", value);
+        });
+
+        document.querySelectorAll("[data-pp-i18n-aria]").forEach(node => {
+            const value = dict[node.dataset.ppI18nAria];
+            if (value !== undefined) node.setAttribute("aria-label", value);
+        });
+
+        const code = document.getElementById("selectedLanguageCode");
+        if (code) code.textContent = codes[language];
+
+        try { localStorage.setItem("rightguide-language", language); } catch (error) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const menu = document.getElementById("languageSwitcherMenu");
+        const trigger = document.getElementById("languageSwitcherTrigger");
+
+        document.querySelectorAll(".rg-language-option").forEach(option => {
+            option.addEventListener("click", () => {
+                applyLanguage(option.dataset.language);
+                if (menu) menu.hidden = true;
+                if (trigger) trigger.setAttribute("aria-expanded", "false");
+            });
+        });
+
+        applyLanguage(current);
+    });
+
+    /* Re-apply once everything has loaded, in case another script reset the labels */
+    window.addEventListener("load", () => applyLanguage(current));
+
+    /* ---------- "New promotion" dropdown ---------- */
+    const menu = document.getElementById("newPromotionMenu");
+    const button = document.getElementById("newPromotionMenuButton");
+    const list = document.getElementById("newPromotionMenuList");
+
+    if (menu && button && list) {
+        function setOpen(open, returnFocus) {
+            list.hidden = !open;
+            button.setAttribute("aria-expanded", String(open));
+            if (!open && returnFocus) button.focus();
+        }
+
+        button.addEventListener("click", () => setOpen(list.hidden));
+
+        document.addEventListener("click", event => {
+            if (!list.hidden && !menu.contains(event.target)) setOpen(false);
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !list.hidden) setOpen(false, true);
+        });
+    }
+
+    /* ---------- Promotion history: search + status filter ---------- */
+    const body = document.getElementById("ppHistoryBody");
+    const search = document.getElementById("ppHistorySearch");
+    const empty = document.getElementById("ppHistoryEmpty");
+    const filterButtons = Array.from(document.querySelectorAll(".pp-filter"));
+
+    if (body && search && empty) {
+        const rows = Array.from(body.querySelectorAll("tr"));
+        let filter = "all";
+
+        function applyFilter() {
+            const query = search.value.trim().toLowerCase();
+            let shown = 0;
+            rows.forEach(row => {
+                const matchesFilter = filter === "all" || row.dataset.status === filter;
+                const matchesSearch = !query || row.textContent.toLowerCase().includes(query);
+                const visible = matchesFilter && matchesSearch;
+                row.hidden = !visible;
+                if (visible) shown++;
+            });
+            empty.hidden = shown > 0;
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                filter = btn.dataset.filter;
+                filterButtons.forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle("is-selected", on);
+                    b.setAttribute("aria-pressed", String(on));
+                });
+                applyFilter();
+            });
+        });
+
+        search.addEventListener("input", applyFilter);
+    }
+})();
+</script>
 </body>
 </html>
