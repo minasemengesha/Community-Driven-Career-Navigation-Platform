@@ -283,226 +283,90 @@
     };
 
     
-    const resources = [
-        {
-            id: "javascript-mdn-guide",
-            language: "javascript",
-            kind: "website",
-            title: "MDN JavaScript Guide",
-            url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
-            description: "A detailed guide to JavaScript values, control flow, functions, objects, classes, and modules.",
-            content: "Use it as a dependable reference while building browser or server-side projects.",
-            cost: "Free",
-            certificate: "No certificate",
-            votes: 1284
-        },
-        {
-            id: "javascript-freecodecamp",
-            language: "javascript",
-            kind: "website",
-            title: "freeCodeCamp: JavaScript Algorithms and Data Structures",
-            url: "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
-            description: "Interactive lessons and projects covering JavaScript fundamentals, data structures, and algorithms.",
-            content: "Self-paced practice culminates in certification projects.",
-            cost: "Free",
-            certificate: "Certificate available",
-            votes: 914
-        },
-        {
-            id: "javascript-net-ninja",
-            language: "javascript",
-            kind: "youtube",
-            title: "The Net Ninja — JavaScript",
-            url: "https://www.youtube.com/@NetNinja",
-            description: "A tutorial channel with focused JavaScript series for learners building their web development basics.",
-            content: "Video lessons cover core syntax, DOM interactions, and practical frontend projects.",
-            cost: "Free to watch",
-            certificate: "No certificate",
-            votes: 584
-        },
-        {
-            id: "python-docs-tutorial",
-            language: "python",
-            kind: "website",
-            title: "The Python Tutorial",
-            url: "https://docs.python.org/3/tutorial/",
-            description: "The official Python tutorial introduces the language through examples and concise explanations.",
-            content: "Covers core syntax, data structures, modules, errors, classes, and the standard library.",
-            cost: "Free",
-            certificate: "No certificate",
-            votes: 1106
-        },
-        {
-            id: "python-freecodecamp",
-            language: "python",
-            kind: "website",
-            title: "freeCodeCamp: Scientific Computing with Python",
-            url: "https://www.freecodecamp.org/learn/scientific-computing-with-python/",
-            description: "Hands-on Python lessons for programming fundamentals, scripting, and scientific computing.",
-            content: "Includes practice projects and a completion certification path.",
-            cost: "Free",
-            certificate: "Certificate available",
-            votes: 832
-        },
-        {
-            id: "python-corey-schafer",
-            language: "python",
-            kind: "youtube",
-            title: "Corey Schafer",
-            url: "https://www.youtube.com/@coreyms",
-            description: "Carefully paced Python tutorials that explain core language features and common tools.",
-            content: "Video series include Python fundamentals, object-oriented programming, and practical libraries.",
-            cost: "Free to watch",
-            certificate: "No certificate",
-            votes: 492
-        },
-        {
-            id: "java-dev-guide",
-            language: "java",
-            kind: "website",
-            title: "dev.java: Learn Java",
-            url: "https://dev.java/learn/",
-            description: "The official Java learning hub provides guided introductions to the language and its platform.",
-            content: "Explore language basics, object-oriented programming, and modern Java features.",
-            cost: "Free",
-            certificate: "No certificate",
-            votes: 842
-        },
-        {
-            id: "java-coursera",
-            language: "java",
-            kind: "website",
-            title: "Coursera: Java Programming and Software Engineering Fundamentals",
-            url: "https://www.coursera.org/specializations/java-programming",
-            description: "A structured Java specialization from Duke University, designed around programming exercises.",
-            content: "Audit availability and certificate options depend on the provider's current enrollment terms.",
-            cost: "Free audit; paid certificate",
-            certificate: "Available with paid enrollment",
-            votes: 625
-        },
-        {
-            id: "java-amigoscode",
-            language: "java",
-            kind: "youtube",
-            title: "Amigoscode",
-            url: "https://www.youtube.com/@amigoscode",
-            description: "Java and Spring tutorials aimed at learners who want to build practical backend applications.",
-            content: "Follow project walkthroughs covering Java, APIs, databases, and server-side development.",
-            cost: "Free to watch",
-            certificate: "No certificate",
-            votes: 381
-        },
-        {
-            id: "html-mdn-learn",
-            language: "html",
-            kind: "website",
-            title: "MDN: Learn web development",
-            url: "https://developer.mozilla.org/en-US/docs/Learn_web_development",
-            description: "A guided path for learning HTML structure, CSS styling, and essential browser skills.",
-            content: "Includes practical articles, examples, and exercises for building accessible web pages.",
-            cost: "Free",
-            certificate: "No certificate",
-            votes: 729
-        },
-        {
-            id: "html-freecodecamp",
-            language: "html",
-            kind: "website",
-            title: "freeCodeCamp: Responsive Web Design",
-            url: "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-            description: "Project-based lessons in semantic HTML, CSS, responsive layouts, and accessibility basics.",
-            content: "Complete the required projects to earn the free certification.",
-            cost: "Free",
-            certificate: "Certificate available",
-            votes: 648
-        },
-        {
-            id: "html-kevin-powell",
-            language: "html",
-            kind: "youtube",
-            title: "Kevin Powell",
-            url: "https://www.youtube.com/@KevinPowell",
-            description: "A CSS-focused channel that helps learners understand responsive layouts and modern styling techniques.",
-            content: "Short lessons and project builds cover practical CSS patterns and accessible interfaces.",
-            cost: "Free to watch",
-            certificate: "No certificate",
-            votes: 712
-        },
-        {
-            id: "php-manual",
-            language: "php",
-            kind: "website",
-            title: "PHP Manual",
-            url: "https://www.php.net/manual/en/",
-            description: "The official PHP manual documents the language, built-in functions, and runtime features.",
-            content: "Useful as a reference for syntax, types, security considerations, and standard libraries.",
-            cost: "Free",
-            certificate: "No certificate",
-            votes: 516
-        },
-        {
-            id: "php-w3schools",
-            language: "php",
-            kind: "website",
-            title: "W3Schools: PHP Tutorial",
-            url: "https://www.w3schools.com/php/",
-            description: "A beginner-oriented PHP tutorial with short explanations and browser-based examples.",
-            content: "Covers variables, forms, arrays, database basics, and practical server-side patterns.",
-            cost: "Free lessons; paid exam option",
-            certificate: "Available through paid exam",
-            votes: 407
-        },
-        {
-            id: "php-codecourse",
-            language: "php",
-            kind: "youtube",
-            title: "Codecourse",
-            url: "https://www.youtube.com/@codecourse",
-            description: "A developer channel with PHP lessons focused on building web applications and backend features.",
-            content: "Browse tutorials on PHP fundamentals, application patterns, and common web development tools.",
-            cost: "Free videos; some paid courses",
-            certificate: "No certificate",
-            votes: 294
-        },
-        {
-            id: "sql-sqlbolt",
-            language: "sql",
-            kind: "website",
-            title: "SQLBolt",
-            url: "https://sqlbolt.com/",
-            description: "Short interactive lessons introduce SQL through queries you can run as you learn.",
-            content: "Practice selecting, filtering, joining, and modifying relational data.",
-            cost: "Free",
-            certificate: "No certificate",
-            votes: 463
-        },
-        {
-            id: "sql-freecodecamp",
-            language: "sql",
-            kind: "website",
-            title: "freeCodeCamp: Relational Database",
-            url: "https://www.freecodecamp.org/learn/relational-database/",
-            description: "A practical curriculum focused on PostgreSQL, the command line, and relational data concepts.",
-            content: "Build database projects and complete the certification requirements at your own pace.",
-            cost: "Free",
-            certificate: "Certificate available",
-            votes: 352
-        },
-        {
-            id: "sql-alex-analyst",
-            language: "sql",
-            kind: "youtube",
-            title: "Alex The Analyst",
-            url: "https://www.youtube.com/@AlexTheAnalyst",
-            description: "A data analytics channel that introduces SQL as a practical tool for working with datasets.",
-            content: "Lessons include SQL queries, portfolio projects, and other data analyst skills.",
-            cost: "Free to watch",
-            certificate: "No certificate",
-            votes: 326
-        }
-    ];
-
+    let resources = [];
     window.RightGuideResources = resources;
+    function mapResource(item) {
+    const languageMap = {
+        "javascript": "javascript",
+        "python": "python",
+        "java": "java",
+        "html & css": "html",
+        "html": "html",
+        "php": "php",
+        "sql": "sql"
+    };
+
+    const topic = String(item.topicName || "")
+        .trim()
+        .toLowerCase();
+
+    return {
+        id: String(item.resourceId),
+        language: languageMap[topic] || "",
+        kind: item.resourceType === "youtube_channel"
+            ? "youtube"
+            : "website",
+        title: item.title || "",
+        url: item.resourceUrl || "",
+        description: item.description || "",
+        content: item.content || "",
+        cost: item.accessDescription ||
+            (item.accessType === "free" ? "Free" : "Paid"),
+        certificate: item.certificateStatus === "available"
+            ? "Certificate available"
+            : "No certificate",
+        votes: Number(item.votes) || 0
+    };
+}
+
+async function loadResources() {
+    if (!resourceGrid) return;
+
+    resourceGrid.textContent = "Loading resources...";
+
+    try {
+        const response = await fetch("/api/resources", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "API request failed. Status: " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.data)) {
+            throw new Error("Invalid API response.");
+        }
+
+        resources = result.data
+            .map(mapResource)
+            .filter(function (resource) {
+                return resource.language &&
+                    resource.title &&
+                    resource.url;
+            });
+
+        window.RightGuideResources = resources;
+
+        renderRecommendations();
+
+    } catch (error) {
+        console.error("Failed to load resources:", error);
+
+        resourceGrid.textContent =
+            "Resources could not be loaded. Please refresh the page.";
+
+        if (emptyState) {
+            emptyState.hidden = true;
+        }
+    }
+}
     const languageSuggestions = [
         { id: "language-rust", title: "Rust", votes: 34 },
         { id: "language-go", title: "Go", votes: 28 },
@@ -1207,10 +1071,10 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
     }
 
     if (resourceGrid) {
-        restoreResourceKind();
-        voteState = readVoteState();
-        renderRecommendations();
-    }
+    restoreResourceKind();
+    voteState = readVoteState();
+    loadResources();
+}
     if (languageSuggestionList) {
         languageSuggestionVoteState = readLanguageSuggestionVoteState();
         renderLanguageSuggestions();
