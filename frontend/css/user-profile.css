@@ -1,3 +1,286 @@
+        /* Header language selector */
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rg-language-switcher {
+            position: relative;
+            z-index: 500;
+        }
+
+        .rg-language-trigger {
+            height: 38px;
+            min-width: 62px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 1px solid #e3e6ec;
+            border-radius: 9px;
+            background: #fff;
+            color: #263247;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .rg-language-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 145px;
+            padding: 6px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 12px 30px #0f172a24;
+        }
+
+        .rg-language-menu[hidden] {
+            display: none !important;
+        }
+
+        .rg-language-option {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: #263247;
+            text-align: left;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .rg-language-option:hover,
+        .rg-language-option.is-selected {
+            background: #f1f4f9;
+        }
+
+        .rg-language-option.is-selected:after {
+            content: "✓";
+            float: right;
+        }
+
+        .rg-header-settings-button {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #e3e6ec;
+            border-radius: 9px;
+            background: #fff;
+            color: #273244;
+            cursor: pointer;
+        }
+
+        .rg-header-settings-button svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+        }
+
+        /* Shared modal styling */
+
+        .rg-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: #0c142359;
+            overflow: auto;
+        }
+
+        .rg-modal-backdrop[hidden] {
+            display: none !important;
+        }
+
+        .rg-modal {
+            position: relative;
+            width: min(100%, 760px);
+            max-height: calc(100vh - 40px);
+            overflow: auto;
+            padding: 28px;
+            border: 1px solid #e7eaf0;
+            border-radius: 18px;
+            background: #fff;
+            color: #202b3c;
+            box-shadow: 0 25px 80px #0003;
+        }
+
+        .rg-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 9px;
+            background: #f0f2f6;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .rg-modal-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .rg-settings-group {
+            padding: 18px 0;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .rg-settings-group h3 {
+            margin: 0 0 5px;
+            font-size: 15px;
+        }
+
+        .rg-settings-group p,
+        .rg-theme-choice-row small {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .rg-theme-choice-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .rg-theme-choice-row span {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rg-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 25px;
+        }
+
+        .rg-switch input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .rg-switch-track {
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background: #cbd2df;
+            cursor: pointer;
+        }
+
+        .rg-switch-track:before {
+            content: "";
+            position: absolute;
+            left: 3px;
+            top: 3px;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: white;
+            transition: transform .2s;
+        }
+
+        .rg-switch input:checked + .rg-switch-track {
+            background: #425fc4;
+        }
+
+        .rg-switch input:checked + .rg-switch-track:before {
+            transform: translateX(19px);
+        }
+
+        .rg-settings-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 18px;
+        }
+
+        body.rg-modal-open {
+            overflow: hidden;
+        }
+
+        /* Password modal uses the same design as Edit Profile */
+
+        .rg-password-modal {
+            width: min(100%, 760px);
+        }
+
+        .rg-password-modal .profile-panel-heading {
+            padding-right: 35px;
+        }
+
+        .rg-password-modal .profile-form {
+            margin-top: 24px;
+        }
+
+        .rg-password-modal .rg-password-note {
+            margin-top: 20px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* Dark mode */
+
+        body.rg-dark-mode {
+            background: #111827 !important;
+            color: #e5e7eb !important;
+        }
+
+        body.rg-dark-mode .user-profile-shell,
+        body.rg-dark-mode .profile-panel,
+        body.rg-dark-mode .member-card,
+        body.rg-dark-mode .account-status-card,
+        body.rg-dark-mode .profile-info-card {
+            background: #1f2937 !important;
+            color: #e5e7eb !important;
+            border-color: #374151 !important;
+        }
+
+        body.rg-dark-mode .profile-panel p,
+        body.rg-dark-mode .member-bio,
+        body.rg-dark-mode .member-meta,
+        body.rg-dark-mode .profile-panel-heading p {
+            color: #c2cad6 !important;
+        }
+
+        body.rg-dark-mode .rg-modal,
+        body.rg-dark-mode .rg-language-menu {
+            background: #1f2937 !important;
+            color: #e5e7eb !important;
+            border-color: #374151 !important;
+        }
+
+        body.rg-dark-mode .rg-language-trigger,
+        body.rg-dark-mode .rg-header-settings-button,
+        body.rg-dark-mode .rg-language-option {
+            background: #1f2937;
+            color: #e5e7eb;
+            border-color: #4b5563;
+        }
+
+        body.rg-dark-mode .rg-language-option:hover,
+        body.rg-dark-mode .rg-language-option.is-selected {
+            background: #374151;
+        }
+
 .skip-link {
     position: absolute;
     top: 8px;
