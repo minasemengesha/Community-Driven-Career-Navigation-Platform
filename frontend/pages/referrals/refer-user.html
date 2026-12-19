@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Refer learners to RightGuide and redeem 20 contributor points for a free featured channel promotion.">
-    <title>Referrals &amp; Free Channel Promotion | RightGuide</title>
+    <meta name="description" content="Submit a free channel promotion request on RightGuide using 20 contributor points.">
+    <title>Free Channel Promotion Request | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
@@ -63,7 +63,7 @@
         <span class="drawer-label">Promotions</span>
         <a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
         <a class="drawer-link" href="../promotions/new-promotion.html">New promotion</a>
-        <a class="drawer-link" href="refer-user.html" aria-current="page">Refer &amp; Earn Points</a>
+        <a class="drawer-link" href="refer-user.html" aria-current="page">Free Channel Promotion</a>
         <span class="drawer-label">Accounts</span>
         <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
         <a class="drawer-link" href="../profiles/promoter-profile.html">Promoter Profile</a>
@@ -80,45 +80,36 @@
     <main class="page-wrap rg-page-shell referral-page">
         <section class="section-heading">
             <div>
-                <p class="section-kicker">REFERRALS &amp; 20-POINT CREATOR REWARD</p>
-                <h1>Refer Learners &amp; Redeem Free Promotions</h1>
+                <p class="section-kicker">20-POINT CREATOR REWARD</p>
+                <h1>Free Channel Promotion Request</h1>
                 <p class="section-subtitle">
-                    Invite fellow learners with your referral link to earn contributor points, and redeem 20 points
-                    for a free featured promotion of your educational website or YouTube channel.
+                    Use 20 earned contributor points to request a free featured promotion
+                    for your educational website or YouTube channel.
                 </p>
             </div>
         </section>
 
-        <section class="referral-summary" aria-label="Points and eligibility status">
+        <div class="rg-alert rg-alert--info preview-notice" role="note">
+            <strong>Frontend Prototype:</strong> The points balance and request history shown below are
+            demonstration data stored only in your browser session. Real contributor balances, request
+            persistence, and 20-point deductions will be handled by the backend after API integration.
+        </div>
+
+        <section class="referral-summary" aria-label="Eligibility and points status">
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Available Points</span>
+                <span class="referral-stat-label">Demo Available Points</span>
                 <p class="referral-stat-value" id="availablePointsValue">24 pts</p>
             </article>
 
             <article class="referral-stat-card">
                 <span class="referral-stat-label">Points Required</span>
-                <p class="referral-stat-value">20 pts</p>
+                <p class="referral-stat-value" id="requiredPointsValue">20 pts</p>
             </article>
 
             <article class="referral-stat-card">
-                <span class="referral-stat-label">Eligibility Status</span>
+                <span class="referral-stat-label">Demo Eligibility</span>
                 <p class="referral-stat-value" id="eligibilityStatusValue">Eligible</p>
             </article>
-        </section>
-
-        <section class="referral-panel" aria-labelledby="invite-heading">
-            <h2 id="invite-heading">Share Your Referral Link</h2>
-            <p>
-                Share this link with friends or classmates. Points are awarded once the referred user registers
-                and their first approved activity is verified.
-            </p>
-            <div class="referral-invite-box">
-                <label class="sr-only" for="referralLinkInput">Your referral link</label>
-                <input class="rg-input" id="referralLinkInput" type="text" readonly
-                       value="https://rightguide.app/register?ref=RG-USER-2026">
-                <button class="rg-btn rg-btn-primary" id="copyReferralBtn" type="button">Copy Referral Link</button>
-            </div>
-            <p class="referral-status-msg" id="copyReferralStatus" role="status" aria-live="polite" hidden></p>
         </section>
 
         <section class="referral-panel" aria-labelledby="rules-heading">
@@ -130,7 +121,7 @@
                     <h3>1. Eligibility &amp; Point Deduction</h3>
                     <ul>
                         <li>Only authenticated <strong>Registered Users / Content Creators</strong> with at least <strong>20 available contributor points</strong> may request a free promotion.</li>
-                        <li>Points are earned from Administrator-approved resource recommendations and verified referrals from registered users. Guest referrals do not count.</li>
+                        <li>Points are earned from Administrator-approved resource recommendations and verified contributor activities.</li>
                         <li><strong>20 points are deducted only after the Administrator approves the request.</strong> Pending, cancelled, and rejected requests do not deduct points.</li>
                     </ul>
                 </article>
@@ -139,7 +130,7 @@
                     <h3>2. Channel Details &amp; Content Standards</h3>
                     <ul>
                         <li><strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.</li>
-                        <li><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and a clear summary.</li>
+                        <li><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, access type, and a clear summary.</li>
                         <li><strong>Content Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.</li>
                     </ul>
                 </article>
@@ -148,19 +139,19 @@
 
         <section class="referral-panel" aria-labelledby="submit-promo-heading">
             <h2 id="submit-promo-heading">Submit a 20-Point Channel Promotion Request</h2>
-            <p>Complete the required details below to queue your channel for Administrator review.</p>
+            <p>Complete all required details below to prepare your channel promotion request for review.</p>
 
-            <form class="referral-form-grid" id="referralPromoForm" action="#" method="post">
+            <form class="referral-form-grid" id="referralPromoForm" action="#" method="post" novalidate>
                 <div class="rg-field">
                     <label class="rg-label" for="channelTitle">Channel or Website Title</label>
                     <input class="rg-input" id="channelTitle" name="channel_title" type="text"
-                           maxlength="120" required placeholder="e.g. Ethiopian Dev Academy">
+                           minlength="2" maxlength="120" required placeholder="e.g. Ethiopian Dev Academy">
                 </div>
 
                 <div class="rg-field">
                     <label class="rg-label" for="channelUrl">Channel or Website URL</label>
                     <input class="rg-input" id="channelUrl" name="channel_url" type="url"
-                           pattern="https://.+" title="Enter a URL that starts with https://"
+                           pattern="https://.+" title="Enter a valid URL starting with https://"
                            maxlength="500" required placeholder="https://www.youtube.com/@yourchannel">
                     <small class="field-help">Use a secure URL beginning with https://.</small>
                 </div>
@@ -181,6 +172,7 @@
                 <div class="rg-field">
                     <label class="rg-label" for="resourceCost">Resource Access Type</label>
                     <select class="rg-select" id="resourceCost" name="cost_type" required>
+                        <option value="">Select access type</option>
                         <option value="free">Free</option>
                         <option value="paid">Paid</option>
                     </select>
@@ -189,8 +181,9 @@
                 <div class="rg-field referral-field-full">
                     <label class="rg-label" for="channelSummary">Channel Description &amp; Learning Value</label>
                     <textarea class="rg-textarea" id="channelSummary" name="description" rows="4"
-                              maxlength="1000" required
+                              minlength="10" maxlength="1000" required
                               placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
+                    <small class="field-help">Minimum 10 characters.</small>
                 </div>
 
                 <div class="rg-field referral-field-full">
@@ -215,33 +208,39 @@
         </section>
 
         <section class="referral-history" aria-labelledby="tracking-heading">
-            <h2 id="tracking-heading">Reward Redemption History</h2>
+            <h2 id="tracking-heading">Promotion Request History (Prototype)</h2>
             <p class="history-intro">
-                Track your 20-point channel promotion requests and point deductions.
+                Tracks submitted channel promotion requests and their 20-point deduction status during this browser session.
             </p>
 
             <div class="rg-alert rg-alert--info after-submit-note">
-                <strong>Review Process:</strong> After submission, the Administrator reviews channel details and
-                eligibility. Approved requests deduct 20 points and schedule your featured placement.
+                <strong>Review Process:</strong> After backend integration, the Administrator will review
+                your submitted channel details and eligibility. Approved requests deduct 20 points and
+                schedule your featured placement.
             </div>
 
             <div class="rg-table-wrap">
                 <table class="rg-table">
                     <thead>
                         <tr>
-                            <th>Request ID</th>
-                            <th>Channel / Resource</th>
-                            <th>Language</th>
-                            <th>Submitted Date</th>
-                            <th>Points</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th scope="col">Request ID</th>
+                            <th scope="col">Channel &amp; Details</th>
+                            <th scope="col">Language</th>
+                            <th scope="col">Submitted Date</th>
+                            <th scope="col">Points</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
                         </tr>
                     </thead>
                     <tbody id="referralHistoryBody">
                         <tr data-id="PRM-201" data-status="approved">
                             <td>PRM-201</td>
-                            <td>CodeWithAbel YouTube</td>
+                            <td>
+                                <span class="history-channel-title">CodeWithAbel YouTube</span>
+                                <a class="history-channel-url" href="https://www.youtube.com/@codewithabel" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@codewithabel</a>
+                                <span class="history-channel-meta">Access: Free</span>
+                                <p class="history-description">Beginner-friendly Python and Django tutorials with practical coding exercises.</p>
+                            </td>
                             <td>Python</td>
                             <td>2026-12-03</td>
                             <td>-20 pts (Deducted)</td>
@@ -250,7 +249,12 @@
                         </tr>
                         <tr data-id="PRM-205" data-status="pending">
                             <td>PRM-205</td>
-                            <td>WebDev Addis Tutorials</td>
+                            <td>
+                                <span class="history-channel-title">WebDev Addis Tutorials</span>
+                                <a class="history-channel-url" href="https://www.youtube.com/@webdevaddis" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@webdevaddis</a>
+                                <span class="history-channel-meta">Access: Free</span>
+                                <p class="history-description">Project-based JavaScript and DOM manipulation lessons for university students.</p>
+                            </td>
                             <td>JavaScript</td>
                             <td>2026-12-07</td>
                             <td>No deduction yet</td>

@@ -78,49 +78,51 @@
         <section class="rg-hero-banner" aria-labelledby="privacy-heading">
             <span class="rg-badge rg-badge--info">Privacy &amp; Data</span>
             <h1 id="privacy-heading">Privacy Policy</h1>
-            <p>How RightGuide collects, uses, and protects account details, guest browsing tokens, promotion payment evidence, and support records.</p>
+            <p>How RightGuide currently handles data in this build, and what will be handled by the backend once full integration is complete.</p>
             <p class="privacy-meta">Last updated: December 2026</p>
         </section>
 
+        <div class="rg-alert rg-alert--info privacy-status-note" role="note">
+            <strong>Development Status:</strong> RightGuide currently combines implemented PHP authentication
+            endpoints with frontend prototype pages. Each section below distinguishes between
+            <strong>Implemented</strong> features, <strong>Planned</strong> features, and features
+            <strong>Requiring Backend Implementation</strong>.
+        </div>
+
         <section class="privacy-grid" aria-label="Privacy policy sections">
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">1. Information We Collect</h2>
-                <p class="rg-card-body">
-                    When you create an account, we collect your name, email address, optional username,
-                    hashed password, and assigned role. When you participate, we store submitted learning
-                    resource recommendations, topic requests, support ticket messages, and bank-transfer
-                    payment evidence uploaded for promotion verification.
-                </p>
+                <h2 class="rg-section-title">1. Personal Information Collection</h2>
+                <ul class="privacy-list">
+                    <li><strong>Implemented:</strong> Staff and user login credentials (email/username and hashed passwords) and Owner-created staff accounts (name, email, role) are stored in MySQL.</li>
+                    <li><strong>Requires Backend Implementation:</strong> Public self-registration, user profile updates, submitted resource recommendations, promotion payment receipt uploads, and support ticket messages are currently frontend prototypes and are not persisted to the database yet.</li>
+                </ul>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">2. Guest Browsing, Sessions &amp; Local Preferences</h2>
-                <p class="rg-card-body">
-                    You can browse resources without signing in. Guest votes and recommendations use a
-                    hashed guest identifier to enforce one-vote limits. Signed-in sessions use secure
-                    <code>HttpOnly</code> cookies, and display preferences (language, dark mode, text size,
-                    and reduced motion) are stored locally in your browser.
-                </p>
+                <h2 class="rg-section-title">2. Sessions, Cookies &amp; Staff OTP</h2>
+                <ul class="privacy-list">
+                    <li><strong>Implemented:</strong> PHP authentication sessions use <code>HttpOnly</code> and <code>SameSite=Lax</code> cookies. The <code>Secure</code> cookie flag is enabled automatically when served over HTTPS (not on plain HTTP local development).</li>
+                    <li><strong>Implemented:</strong> Staff accounts (Owner, Admin, Customer Support Agent) require a 6-digit email one-time password (OTP) during login, sent via SMTP.</li>
+                    <li><strong>Planned / Backend Required:</strong> Full session-based authorization checks and logout endpoints for all dashboard APIs (currently, staff dashboards only read display names from browser <code>sessionStorage</code>).</li>
+                </ul>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">3. Moderation, Staff Security &amp; Payments</h2>
-                <p class="rg-card-body">
-                    Administrators review submitted recommendations and topic requests, while Customer
-                    Support Agents inspect uploaded payment receipts and respond to support tickets.
-                    Staff accounts use email-based one-time verification codes (OTP) during sign-in to
-                    protect moderation and payment workflows.
-                </p>
+                <h2 class="rg-section-title">3. User Preferences &amp; Guest Activity</h2>
+                <ul class="privacy-list">
+                    <li><strong>Implemented:</strong> Display preferences (language, dark mode, text size, and reduced animations) are stored locally in your browser via <code>localStorage</code>.</li>
+                    <li><strong>Implemented (Prototype Only):</strong> Homepage votes and resource/language suggestions are stored only in browser memory/<code>localStorage</code> for demonstration.</li>
+                    <li><strong>Planned / Backend Required:</strong> Server-side hashed guest identifiers (<code>guestIdentifiers</code>) to enforce one-vote limits across devices without storing raw personal data.</li>
+                </ul>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">4. External Links &amp; Your Privacy Rights</h2>
-                <p class="rg-card-body">
-                    RightGuide links to external YouTube channels and educational websites whose privacy
-                    practices are governed by their own policies. To ask about your data or request
-                    account assistance, visit the <a href="help.html">Help Center</a> or reach out on the
-                    <a href="contact.html">Contact</a> page.
-                </p>
+                <h2 class="rg-section-title">4. External Services &amp; Support</h2>
+                <ul class="privacy-list">
+                    <li><strong>External Links:</strong> Learning resource cards link to third-party platforms (such as YouTube channels and educational websites) governed by their own privacy policies.</li>
+                    <li><strong>Email Delivery:</strong> Staff OTP verification emails are sent through configured SMTP mail servers.</li>
+                    <li><strong>Questions:</strong> Visit the <a href="help.html">Help Center</a> or <a href="contact.html">Contact</a> page for assistance.</li>
+                </ul>
             </article>
         </section>
     </main>
