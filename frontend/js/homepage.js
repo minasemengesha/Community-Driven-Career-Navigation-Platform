@@ -282,6 +282,7 @@
         sql: "SQL"
     };
 
+    
     const resources = [
         {
             id: "javascript-mdn-guide",
@@ -776,33 +777,82 @@
         emptyState.hidden = visibleResources.length > 0;
     }
 
-    function setMenuOpen(isOpen) {
-        siteMenu.classList.toggle("is-open", isOpen);
-        menuBackdrop.classList.toggle("is-open", isOpen);
-        siteMenu.setAttribute("aria-hidden", String(!isOpen));
-        menuToggle.setAttribute("aria-expanded", String(isOpen));
-        menuToggle.setAttribute("aria-label", translate(isOpen ? "Close menu" : "Open menu"));
-        document.body.classList.toggle("menu-open", isOpen);
-        if (isOpen) menuClose.focus();
-        else menuToggle.focus();
-    }
+function setMenuOpen(isOpen) {
+    siteMenu.classList.toggle("is-open", isOpen);
+    menuBackdrop.classList.toggle("is-open", isOpen);
 
-    if (menuToggle && menuClose && menuBackdrop && siteMenu) {
-        menuToggle.addEventListener("click", function () {
-            setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+    siteMenu.setAttribute("aria-hidden", String(!isOpen));
+    siteMenu.inert = !isOpen;
+
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+        "aria-label",
+        translate(isOpen ? "Close menu" : "Open menu")
+    );
+
+    document.body.classList.toggle("menu-open", isOpen);
+
+    if (isOpen) {
+        menuClose.focus();
+    } else {
+        menuToggle.focus();
+    }
+}
+
+if (menuToggle && menuClose && menuBackdrop && siteMenu) {
+    menuToggle.addEventListener("click", function () {
+        setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    menuClose.addEventListener("click", function () {
+        setMenuOpen(false);
+    });
+
+    menuBackdrop.addEventListener("click", function () {
+        setMenuOpen(false);
+    });
+
+    siteMenu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            setMenuOpen(false);
         });
-        menuClose.addEventListener("click", function () { setMenuOpen(false); });
-        menuBackdrop.addEventListener("click", function () { setMenuOpen(false); });
-        siteMenu.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", function () { setMenuOpen(false); });
-        });
-        document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
-                setMenuOpen(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+
+        if (!isOpen) return;
+
+        if (event.key === "Escape") {
+            setMenuOpen(false);
+            return;
+        }
+
+        if (event.key === "Tab") {
+            const focusableElements = Array.from(
+                siteMenu.querySelectorAll(
+                    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )
+            ).filter(element => !element.hidden);
+
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+
+            if (!firstElement || !lastElement) {
+                event.preventDefault();
+                return;
             }
-        });
-    }
 
+            if (event.shiftKey && document.activeElement === firstElement) {
+                event.preventDefault();
+                lastElement.focus();
+            } else if (!event.shiftKey && document.activeElement === lastElement) {
+                event.preventDefault();
+                firstElement.focus();
+            }
+        }
+    });
+}
     resourceTypeInputs.forEach(function (input) {
         input.addEventListener("change", function () {
             saveResourceKind(input.value);
