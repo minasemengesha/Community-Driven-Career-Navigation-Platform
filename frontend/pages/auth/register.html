@@ -392,9 +392,9 @@
             messageBox.style.color = '';
 
                 try {
-                    const response = await fetch('/api/auth/register.php', {
-                    method: 'POST',
-                    body: new FormData(form)
+              const response = await fetch('http://127.0.0.1:8000/api/auth/register.php', {
+             method: 'POST',
+             body: new FormData(form)
         });
 
         const result = await response.json();

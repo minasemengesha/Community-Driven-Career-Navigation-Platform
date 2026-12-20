@@ -87,7 +87,18 @@ body.rg-reduce-motion *,body.rg-reduce-motion *:before,body.rg-reduce-motion *:a
  <section class="profile-hero" aria-labelledby="profileTitle"><div><p class="page-eyebrow">Community member</p><h1 id="profileTitle">Your profile</h1><p>Keep your learning profile up to date and see the difference you are making in the RightGuide community.</p></div><a class="rg-btn rg-btn-secondary profile-dashboard-link" href="../../index.html#recommendations">Explore resources</a></section>
  <p class="profile-preview-notice" role="note"><strong>Preview only:</strong> Profile and password changes are not saved or sent to a server. Connect account services to enable updates.</p>
  <section class="member-card rg-profile-preview-trigger" id="dashboard" aria-labelledby="memberName" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="profileDetailsModal" aria-label="Open and edit your profile details">
-  <div class="member-avatar" aria-hidden="true">AM</div><div class="member-details"><p class="page-eyebrow">Learner profile</p><h2 id="memberName">Alex Morgan</h2><p class="member-handle">@alexmorgan <span aria-hidden="true">·</span> Community member</p><p class="member-bio">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</p><div class="member-meta"><span><span aria-hidden="true">⌖</span> Addis Ababa, Ethiopia</span><span><span aria-hidden="true">◷</span> Learning since 2024</span></div></div>
+  <div class="member-avatar" aria-hidden="true">
+    <img id="mainProfilePhoto" alt="" hidden>
+    <span id="mainPhotoInitials">AM</span>
+</div>
+  <div class="member-details"><p class="page-eyebrow">Learner profile</p><h2 id="memberName">Alex Morgan</h2><p class="member-handle">@alexmorgan <span aria-hidden="true">·</span> Community member</p><p class="member-bio">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</p>
+  <div class="member-meta">
+    <span>
+        <span aria-hidden="true">⌖</span>
+        <span id="memberLocation">Location not added</span>
+    </span>
+    <span><span aria-hidden="true">◷</span> Learning since 2024</span>
+</div>
   <button class="member-edit-link rg-profile-edit-button" id="openProfileDetails" type="button">Edit profile <span aria-hidden="true">→</span></button>
  </section>
  <div class="profile-layout"><div class="profile-settings-column">
@@ -102,7 +113,22 @@ body.rg-reduce-motion *,body.rg-reduce-motion *:before,body.rg-reduce-motion *:a
  <div class="rg-password-backdrop" id="passwordModal" hidden><section class="rg-password-modal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle" aria-describedby="passwordModalDescription"><div class="rg-password-modal-heading"><div><p class="page-eyebrow">Account security</p><h2 id="passwordModalTitle">Change password</h2></div><button class="rg-password-close" id="closePasswordModal" type="button" aria-label="Close password dialog">&times;</button></div><p class="rg-password-description" id="passwordModalDescription">Choose a strong password that you do not use on other websites.</p><form class="profile-form" id="passwordForm" autocomplete="off"><div class="profile-field-grid"><div class="profile-field profile-field-full"><label for="currentPassword">Current password</label><input class="rg-input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></div><div class="profile-field"><label for="newPassword">New password</label><input class="rg-input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required><p class="field-help">Use at least 8 characters.</p></div><div class="profile-field"><label for="confirmPassword">Confirm new password</label><input class="rg-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div></div><div class="profile-form-actions rg-password-actions"><p class="form-status" id="passwordFormStatus" role="status" aria-live="polite"></p><button class="rg-btn rg-btn-secondary" type="submit">Update password</button></div></form><p class="rg-password-note">Preview only: this form is not connected to the password-update backend yet.</p></section></div>
 
  <div class="rg-modal-backdrop" id="profileDetailsModal" hidden><section class="rg-modal rg-profile-details-modal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><button class="rg-modal-close" type="button" data-close-modal="profileDetailsModal" aria-label="Close profile details">&times;</button><section class="profile-panel" id="profile" aria-labelledby="detailsTitle"><div class="profile-panel-heading"><div><p class="page-eyebrow">Personal information</p><h2 id="detailsTitle">Profile details</h2><p>Share a little about yourself and choose how the community can identify your profile.</p></div></div>
-  <div class="photo-editor"><div class="profile-photo" id="profilePhoto" aria-label="Profile photo preview"><img id="photoPreview" alt="" hidden><span id="photoInitials" aria-hidden="true">AM</span></div><div class="photo-editor-content"><h3>Profile photo</h3><p>Choose an image to preview it on this device. It will not be uploaded.</p><div class="photo-controls"><div class="photo-upload-control"><input class="profile-file-input" id="profilePhotoInput" type="file" accept="image/*" aria-describedby="photoHelp photoStatus"><label class="rg-btn rg-btn-secondary" for="profilePhotoInput">Choose image</label></div><button class="photo-remove-button" id="removePhotoButton" type="button" hidden>Remove image</button></div><p class="photo-help" id="photoHelp">Image files only, up to 5 MB.</p><p class="photo-status" id="photoStatus" role="status" aria-live="polite"></p></div></div>
+  <div class="photo-editor"><div class="profile-photo" id="profilePhoto" aria-label="Profile photo preview"><img id="photoPreview" alt="" hidden><span id="photoInitials" aria-hidden="true">AM</span></div><div class="photo-editor-content"><h3>Profile photo</h3><p><p>Choose an image and upload it to save it to your profile.</p></p>
+<div class="photo-controls">
+    <div class="photo-upload-control">
+        <input class="profile-file-input" id="profilePhotoInput" type="file" accept="image/*" aria-describedby="photoHelp photoStatus">
+        <label class="rg-btn rg-btn-secondary" for="profilePhotoInput">Choose image</label>
+    </div>
+
+    <button class="rg-btn rg-btn-primary" id="uploadPhotoButton" type="button" hidden>
+        Upload Photo
+    </button>
+
+    <button class="photo-remove-button" id="removePhotoButton" type="button" hidden>
+        Remove image
+    </button>
+</div>
+<p class="photo-help" id="photoHelp">Image files only, up to 5 MB.</p><p class="photo-status" id="photoStatus" role="status" aria-live="polite"></p></div></div>
   <form class="profile-form" id="profileDetailsForm" autocomplete="on"><div class="profile-field-grid"><div class="profile-field"><label for="fullName">Full name</label><input class="rg-input" id="fullName" name="fullName" type="text" autocomplete="name" value="Alex Morgan" required></div><div class="profile-field"><label for="username">Username</label><input class="rg-input" id="username" name="username" type="text" autocomplete="nickname" value="alexmorgan" required></div><div class="profile-field"><label for="emailAddress">Email address</label><input class="rg-input" id="emailAddress" name="email" type="email" autocomplete="email" value="alex.morgan@example.com" required></div><div class="profile-field"><label for="location">Location <span>(optional)</span></label><input class="rg-input" id="location" name="location" type="text" autocomplete="address-level2" value="Addis Ababa, Ethiopia"></div><div class="profile-field profile-field-full"><label for="bio">About you</label><textarea class="rg-textarea" id="bio" name="bio" rows="4" maxlength="300">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</textarea><p class="field-help">A short introduction helps other learners connect with your interests.</p></div></div><div class="profile-form-actions"><p class="form-status" id="profileFormStatus" role="status" aria-live="polite"></p><button class="rg-btn rg-btn-primary" type="submit">Save profile</button></div></form>
  </section></section></div>
 

@@ -261,7 +261,7 @@
                 loginForm.dataset.loginUrl,
                 {
                     method: "POST",
-                    credentials: "same-origin",
+                    credentials: "include",
                     headers: {
                         "Accept": "application/json",
                         "Content-Type":
@@ -386,7 +386,7 @@
                 otpForm.dataset.otpUrl,
                 {
                     method: "POST",
-                    credentials: "same-origin",
+                  credentials: "include",
                     headers: {
                         "Accept": "application/json",
                         "Content-Type":
