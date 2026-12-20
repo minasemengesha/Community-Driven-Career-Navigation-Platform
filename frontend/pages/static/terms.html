@@ -39,114 +39,522 @@
                 gap: 6px;
             }
         }
+
+        /* ===== Public header settings (matches index.html & login.html) ===== */
+        .settings-wrap { position: relative; display: inline-flex; align-items: center; flex: 0 0 34px; width: 34px; height: 34px; }
+        .settings-toggle { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid var(--border-color, #d9deea); background: transparent; color: inherit; border-radius: 8px; cursor: pointer; font: inherit; font-size: 18px; line-height: 1; }
+        .site-header .header-actions { min-width: 0; gap: 8px; }
+        .settings-panel { position: absolute; z-index: 1000; top: calc(100% + 10px); right: 0; width: min(280px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--border-color, #d9deea); border-radius: 12px; background: var(--surface, #fff); color: var(--text, #172033); box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+        .settings-panel[hidden] { display: none; }
+        .settings-panel h2 { margin: 0 0 12px; font-size: 1rem; }
+        .settings-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; font-size: .92rem; }
+        .settings-option select { max-width: 125px; padding: 6px; border-radius: 6px; }
+        .settings-option input { accent-color: var(--primary, #4f46e5); }
+
+        html[data-theme="dark"] { color-scheme: dark; --surface: #172033; --text: #edf2ff; --border-color: #3b465d; --page-bg: #101827; }
+        html[data-theme="dark"] body { background: var(--page-bg) !important; color: var(--text) !important; }
+        html[data-theme="dark"] .rg-navbar,
+        html[data-theme="dark"] .site-header,
+        html[data-theme="dark"] .settings-panel,
+        html[data-theme="dark"] .rg-card,
+        html[data-theme="dark"] .rg-footer,
+        html[data-theme="dark"] .menu-drawer,
+        html[data-theme="dark"] .menu-toggle { background: #172033 !important; color: #edf2ff !important; border-color: #3b465d !important; }
+        html[data-theme="dark"] .rg-section-title,
+        html[data-theme="dark"] .drawer-link,
+        html[data-theme="dark"] .desktop-nav a,
+        html[data-theme="dark"] .brand { color: #edf2ff !important; }
+        html[data-theme="dark"] .rg-card p,
+        html[data-theme="dark"] .rg-footer p { color: #c3ccdd !important; }
+        html[data-theme="dark"] select { background-color: #202c40 !important; color: #edf2ff !important; border-color: #536078 !important; }
+        html[data-theme="dark"] a { color: #a9c4ff; }
+        html[data-font-size="small"] body { font-size: 14px; }
+        html[data-font-size="large"] body { font-size: 18px; }
+        html[data-reduce-motion="true"] *,
+        html[data-reduce-motion="true"] *::before,
+        html[data-reduce-motion="true"] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+        /* ===== Auth prompt modal (for User Profile & Promoter Profile) ===== */
+        .rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+        .rg-auth-modal[hidden]{display:none}
+        .rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+        .rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);color:var(--text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+        .rg-auth-close:hover{border-color:#94a3b8}
+        .rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--text,#111827)}
+        .rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:#6b7280}
+        .rg-auth-actions{display:grid;gap:10px}
+        .rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+        .rg-auth-btn-primary{background:#1e3a8a;color:#fff !important;border:1px solid #1e3a8a}
+        .rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff !important}
+        .rg-auth-btn-secondary{background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb)}
+        .rg-auth-btn-secondary:hover{background:#f8fafc;border-color:#cbd5e1}
+        html[data-theme="dark"] .rg-auth-dialog{background:#172033;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog h2{color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog p{color:#c3ccdd}
+        html[data-theme="dark"] .rg-auth-close{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
     </style>
 </head>
 
 <body>
     <header class="rg-navbar site-header">
         <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home" data-i18n-aria="homeAria">
                 <span class="brand-mark" aria-hidden="true">R</span>
                 <span>RightGuide</span>
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../../pages/promotions/promotion-center.html">Promotions</a>
+            <a href="../../index.html#recommendations" data-i18n="navExplore">Explore</a>
+            <a href="../../index.html#recommendSection" data-i18n="navRecommend">Recommend</a>
+            <a href="../../index.html#newLanguageSection" data-i18n="navAddLang">Add Language</a>
+            <a href="../../pages/promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
         <div class="header-actions">
-            <label class="sr-only" for="languageSelector">Language</label>
-            <select class="language-select" id="languageSelector" aria-label="Select language"><option value="en">EN</option><option value="am">አማ</option></select>
-            <a class="login-link" href="../auth/login.html">Log in</a>
-            <a class="join-link" href="../auth/register.html">Sign up</a>
+            <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria"><option value="en">EN</option><option value="am">አማ</option></select>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2 data-i18n="pageSettings">Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span data-i18n="darkMode">Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span data-i18n="textSize">Text size</span><select id="fontSizeSetting"><option value="normal" data-i18n="sizeDefault">Default</option><option value="small" data-i18n="sizeSmall">Small</option><option value="large" data-i18n="sizeLarge">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span data-i18n="reduceAnim">Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
+            <a class="login-link" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="join-link" href="../auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
-        <div class="drawer-top"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
-        <span class="drawer-label">Discover</span><a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a><a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a><a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span><a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a><a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
-        <span class="drawer-label">Information &amp; support</span><a class="drawer-link" href="about.html">About us</a><a class="drawer-link" href="contact.html">Contact</a><a class="drawer-link" href="help.html">Help Center</a><a class="drawer-link" href="promoter-support.html">Promoter Support</a><a class="drawer-link" href="terms.html">Terms &amp; Conditions</a><a class="drawer-link" href="privacy.html">Privacy</a>
-        <span class="drawer-label">Profiles</span><a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
-        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeMenu">&times;</button>
+        </div>
+        <span class="drawer-label" data-i18n="lblDiscover">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
+        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
+        <span class="drawer-label" data-i18n="lblAccounts">Accounts</span>
+        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User Profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter Profile</a>
+        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About Us</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+        <div class="drawer-note" data-i18n="drawerNote">Learn together. Share the resources that helped you get there.</div>
     </aside>
+
+    <!-- Auth prompt modal (for User Profile & Promoter Profile) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="../auth/register.html" data-i18n="signup">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <div class="rg-page-shell">
         <section class="rg-hero-banner" aria-labelledby="terms-heading">
             <span class="rg-badge rg-badge--info">RightGuide</span>
-            <h1 id="terms-heading">Terms and Conditions</h1>
-            <p>Please read these terms before using RightGuide. They explain the rules for using our career resource discovery and recommendation platform.</p>
-            <p><strong>Last updated:</strong> November 2026</p>
+            <h1 id="terms-heading" data-i18n="heroTitle">Terms and Conditions</h1>
+            <p data-i18n="heroSubtitle">Please read these terms before using RightGuide. They explain the rules for using our career resource discovery and recommendation platform.</p>
+            <p data-i18n-html="lastUpdatedHtml"><strong>Last updated:</strong> November 2026</p>
         </section>
 
         <main>
-            <article class="rg-card" aria-label="RightGuide terms and conditions">
+            <article class="rg-card" aria-label="RightGuide terms and conditions" data-i18n-aria="termsCardAria">
                 <section aria-labelledby="agreement">
-                    <h2 id="agreement" class="rg-section-title">1. Agreement and eligibility</h2>
-                    <p>By accessing or using RightGuide, you agree to these Terms and Conditions and our <a href="privacy.html">Privacy Policy</a>. If you do not agree, do not use the platform. You must be legally able to enter into this agreement; if you are a minor, use RightGuide with permission and supervision from a parent or guardian.</p>
+                    <h2 id="agreement" class="rg-section-title" data-i18n="s1Title">1. Agreement and eligibility</h2>
+                    <p data-i18n-html="s1Text">By accessing or using RightGuide, you agree to these Terms and Conditions and our <a href="privacy.html">Privacy Policy</a>. If you do not agree, do not use the platform. You must be legally able to enter into this agreement; if you are a minor, use RightGuide with permission and supervision from a parent or guardian.</p>
                 </section>
 
                 <section aria-labelledby="service">
-                    <h2 id="service" class="rg-section-title">2. The RightGuide service</h2>
-                    <p>RightGuide helps people discover and recommend online career, learning, and other useful resources. We may review, organize, rank, remove, or decline submitted content. Listings and recommendations are provided for general information and do not guarantee quality, accuracy, availability, employment, or any particular outcome.</p>
+                    <h2 id="service" class="rg-section-title" data-i18n="s2Title">2. The RightGuide service</h2>
+                    <p data-i18n="s2Text">RightGuide helps people discover and recommend online career, learning, and other useful resources. We may review, organize, rank, remove, or decline submitted content. Listings and recommendations are provided for general information and do not guarantee quality, accuracy, availability, employment, or any particular outcome.</p>
                 </section>
 
                 <section aria-labelledby="accounts">
-                    <h2 id="accounts" class="rg-section-title">3. Accounts and security</h2>
-                    <p>Provide accurate information when creating an account, keep your sign-in details secure, and promptly notify us if you suspect unauthorized access. You are responsible for activity under your account. We may restrict or suspend access when reasonably necessary to protect users, the service, or comply with law.</p>
+                    <h2 id="accounts" class="rg-section-title" data-i18n="s3Title">3. Accounts and security</h2>
+                    <p data-i18n="s3Text">Provide accurate information when creating an account, keep your sign-in details secure, and promptly notify us if you suspect unauthorized access. You are responsible for activity under your account. We may restrict or suspend access when reasonably necessary to protect users, the service, or comply with law.</p>
                 </section>
 
                 <section aria-labelledby="conduct">
-                    <h2 id="conduct" class="rg-section-title">4. Recommendations and acceptable use</h2>
-                    <p>Submit relevant, truthful, and lawful recommendations. Do not impersonate others, submit misleading or harmful material, infringe rights, upload malicious code, manipulate votes or rewards, disrupt the service, or attempt unauthorized access. We may review and remove content that violates these terms.</p>
+                    <h2 id="conduct" class="rg-section-title" data-i18n="s4Title">4. Recommendations and acceptable use</h2>
+                    <p data-i18n="s4Text">Submit relevant, truthful, and lawful recommendations. Do not impersonate others, submit misleading or harmful material, infringe rights, upload malicious code, manipulate votes or rewards, disrupt the service, or attempt unauthorized access. We may review and remove content that violates these terms.</p>
                 </section>
 
                 <section aria-labelledby="content">
-                    <h2 id="content" class="rg-section-title">5. User-submitted content</h2>
-                    <p>You retain ownership of content you submit. You grant RightGuide a non-exclusive, worldwide, royalty-free license to host, use, reproduce, display, and adapt that content as needed to operate, improve, and promote the service. You confirm that you have the rights needed to submit it. You may contact support to ask about content removal.</p>
+                    <h2 id="content" class="rg-section-title" data-i18n="s5Title">5. User-submitted content</h2>
+                    <p data-i18n="s5Text">You retain ownership of content you submit. You grant RightGuide a non-exclusive, worldwide, royalty-free license to host, use, reproduce, display, and adapt that content as needed to operate, improve, and promote the service. You confirm that you have the rights needed to submit it. You may contact support to ask about content removal.</p>
                 </section>
 
                 <section aria-labelledby="points">
-                    <h2 id="points" class="rg-section-title">6. Contributor points</h2>
-                    <p>Contributor points, if offered, are participation rewards governed by the platform’s current rules. Points are not money, have no cash value, and are not transferable unless we expressly state otherwise. Eligibility and awards may depend on review and acceptance of a contribution. We may correct, withhold, or revoke points connected to errors, abuse, or ineligible activity.</p>
+                    <h2 id="points" class="rg-section-title" data-i18n="s6Title">6. Contributor points</h2>
+                    <p data-i18n="s6Text">Contributor points, if offered, are participation rewards governed by the platform’s current rules. Points are not money, have no cash value, and are not transferable unless we expressly state otherwise. Eligibility and awards may depend on review and acceptance of a contribution. We may correct, withhold, or revoke points connected to errors, abuse, or ineligible activity.</p>
                 </section>
 
                 <section aria-labelledby="payments">
-                    <h2 id="payments" class="rg-section-title">7. Promotions and payments</h2>
-                    <p>Paid promotional options, fees, placement, and duration will be described when offered. Promotion does not guarantee engagement or results, and it does not guarantee approval of a resource. A promotion begins only after the request and payment are verified. Refunds, where applicable, will be handled under the terms shown at purchase or required by law. Never send passwords, full card numbers, or security codes to support.</p>
+                    <h2 id="payments" class="rg-section-title" data-i18n="s7Title">7. Promotions and payments</h2>
+                    <p data-i18n="s7Text">Paid promotional options, fees, placement, and duration will be described when offered. Promotion does not guarantee engagement or results, and it does not guarantee approval of a resource. A promotion begins only after the request and payment are verified. Refunds, where applicable, will be handled under the terms shown at purchase or required by law. Never send passwords, full card numbers, or security codes to support.</p>
                 </section>
 
                 <section aria-labelledby="third-party">
-                    <h2 id="third-party" class="rg-section-title">8. Third-party resources</h2>
-                    <p>RightGuide may link to websites and services operated by others. We do not control or endorse their content, availability, policies, or practices and are not responsible for transactions or issues arising from their use. Review the applicable third-party terms and privacy notices before using those services.</p>
+                    <h2 id="third-party" class="rg-section-title" data-i18n="s8Title">8. Third-party resources</h2>
+                    <p data-i18n="s8Text">RightGuide may link to websites and services operated by others. We do not control or endorse their content, availability, policies, or practices and are not responsible for transactions or issues arising from their use. Review the applicable third-party terms and privacy notices before using those services.</p>
                 </section>
 
                 <section aria-labelledby="disclaimer">
-                    <h2 id="disclaimer" class="rg-section-title">9. Disclaimers and liability</h2>
-                    <p>To the extent permitted by law, RightGuide is provided “as is” and “as available,” without warranties that the service will be uninterrupted, error-free, or suitable for a particular purpose. To the extent permitted by law, RightGuide is not liable for indirect or consequential loss arising from use of the service. Nothing in these terms excludes liability that cannot legally be excluded.</p>
+                    <h2 id="disclaimer" class="rg-section-title" data-i18n="s9Title">9. Disclaimers and liability</h2>
+                    <p data-i18n="s9Text">To the extent permitted by law, RightGuide is provided “as is” and “as available,” without warranties that the service will be uninterrupted, error-free, or suitable for a particular purpose. To the extent permitted by law, RightGuide is not liable for indirect or consequential loss arising from use of the service. Nothing in these terms excludes liability that cannot legally be excluded.</p>
                 </section>
 
                 <section aria-labelledby="changes">
-                    <h2 id="changes" class="rg-section-title">10. Changes and contact</h2>
-                    <p>We may update these terms as the service changes or when required by law. The revised terms will appear on this page with an updated date. Your continued use after an update takes effect means you accept the revised terms. For questions or concerns, contact the <a href="promoter-support.html">RightGuide support team</a>.</p>
+                    <h2 id="changes" class="rg-section-title" data-i18n="s10Title">10. Changes and contact</h2>
+                    <p data-i18n-html="s10Text">We may update these terms as the service changes or when required by law. The revised terms will appear on this page with an updated date. Your continued use after an update takes effect means you accept the revised terms. For questions or concerns, contact the <a href="promoter-support.html">RightGuide support team</a>.</p>
                 </section>
             </article>
         </main>
     </div>
 
     <footer class="rg-footer">
-        <p>© 2026 Community-Driven Career Navigation Platform</p>
+        <p data-i18n="footerCopy">© 2026 Community-Driven Career Navigation Platform</p>
         <div class="rg-footer-links">
-            <a href="help.html">Help</a>
-            <a href="promoter-support.html">Promoter Support</a>
-            <a href="privacy.html">Privacy</a>
-            <a href="contact.html">Contact</a>
-            <a href="about.html">About</a>
+            <a href="help.html" data-i18n="fHelp">Help</a>
+            <a href="promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+            <a href="privacy.html" data-i18n="privacy">Privacy</a>
+            <a href="contact.html" data-i18n="contact">Contact</a>
+            <a href="about.html" data-i18n="fAbout">About</a>
         </div>
     </footer>
+
     <script src="../../js/homepage.js" defer></script>
+    <script defer>
+    (() => {
+        const root = document.documentElement;
+        const $ = (id) => document.getElementById(id);
+
+        // Page settings (matches index.html & login.html).
+        const settingsToggle = $('settingsToggle');
+        const settingsPanel = $('settingsPanel');
+        settingsToggle?.addEventListener('click', () => {
+            const isOpen = settingsPanel.hidden;
+            settingsPanel.hidden = !isOpen;
+            settingsToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        document.addEventListener('click', (event) => {
+            if (settingsPanel && !event.target.closest('.settings-wrap')) {
+                settingsPanel.hidden = true;
+                settingsToggle?.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        const savedTheme = localStorage.getItem('rightguide-theme') || 'light';
+        const savedFont = localStorage.getItem('rightguide-font-size') || 'normal';
+        const savedMotion = localStorage.getItem('rightguide-reduce-motion') === 'true';
+        root.dataset.theme = savedTheme;
+        root.dataset.fontSize = savedFont;
+        root.dataset.reduceMotion = String(savedMotion);
+        $('themeToggle').checked = savedTheme === 'dark';
+        $('fontSizeSetting').value = savedFont;
+        $('motionSetting').checked = savedMotion;
+
+        $('themeToggle')?.addEventListener('change', (event) => {
+            const theme = event.target.checked ? 'dark' : 'light';
+            root.dataset.theme = theme;
+            localStorage.setItem('rightguide-theme', theme);
+        });
+        $('fontSizeSetting')?.addEventListener('change', (event) => {
+            root.dataset.fontSize = event.target.value;
+            localStorage.setItem('rightguide-font-size', event.target.value);
+        });
+        $('motionSetting')?.addEventListener('change', (event) => {
+            root.dataset.reduceMotion = String(event.target.checked);
+            localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
+        });
+
+        // Full page translations (EN / AM).
+        const dictionary = {
+            en: {
+                pageTitle: "Terms and Conditions | RightGuide",
+                homeAria: "RightGuide home",
+                navExplore: "Explore",
+                navRecommend: "Recommend",
+                navAddLang: "Add Language",
+                navPromoCenter: "Promotion Center",
+                langLabel: "Language",
+                selectLangAria: "Select language",
+                pageSettings: "Page settings",
+                darkMode: "Dark mode",
+                textSize: "Text size",
+                sizeDefault: "Default",
+                sizeSmall: "Small",
+                sizeLarge: "Large",
+                reduceAnim: "Reduce animations",
+                login: "Log in",
+                signup: "Sign up",
+                openMenu: "Open menu",
+                closeMenu: "Close menu",
+                closeModal: "Close",
+                lblDiscover: "Discover",
+                dAddLang: "Add language",
+                dPromotedCh: "Promoted channels",
+                lblPromotions: "Promotions",
+                dNewPromoDetails: "New promotion details",
+                dSubmitProof: "Submit promotion proof",
+                lblAccounts: "Accounts",
+                userProfile: "User Profile",
+                promoterProfile: "Promoter Profile",
+                lblInfoSupport: "Information & support",
+                contact: "Contact",
+                privacy: "Privacy",
+                aboutUs: "About Us",
+                helpCenter: "Help Center",
+                promoterSupport: "Promoter Support",
+                terms: "Terms & Conditions",
+                drawerNote: "Learn together. Share the resources that helped you get there.",
+                authUserTitle: "Log in to open your user profile",
+                authPromoterTitle: "Log in to open your promoter profile",
+                authProfileDesc: "You need to log in or create an account before you can open this profile page.",
+                heroTitle: "Terms and Conditions",
+                heroSubtitle: "Please read these terms before using RightGuide. They explain the rules for using our career resource discovery and recommendation platform.",
+                lastUpdatedHtml: "<strong>Last updated:</strong> November 2026",
+                termsCardAria: "RightGuide terms and conditions",
+                s1Title: "1. Agreement and eligibility",
+                s1Text: 'By accessing or using RightGuide, you agree to these Terms and Conditions and our <a href="privacy.html">Privacy Policy</a>. If you do not agree, do not use the platform. You must be legally able to enter into this agreement; if you are a minor, use RightGuide with permission and supervision from a parent or guardian.',
+                s2Title: "2. The RightGuide service",
+                s2Text: "RightGuide helps people discover and recommend online career, learning, and other useful resources. We may review, organize, rank, remove, or decline submitted content. Listings and recommendations are provided for general information and do not guarantee quality, accuracy, availability, employment, or any particular outcome.",
+                s3Title: "3. Accounts and security",
+                s3Text: "Provide accurate information when creating an account, keep your sign-in details secure, and promptly notify us if you suspect unauthorized access. You are responsible for activity under your account. We may restrict or suspend access when reasonably necessary to protect users, the service, or comply with law.",
+                s4Title: "4. Recommendations and acceptable use",
+                s4Text: "Submit relevant, truthful, and lawful recommendations. Do not impersonate others, submit misleading or harmful material, infringe rights, upload malicious code, manipulate votes or rewards, disrupt the service, or attempt unauthorized access. We may review and remove content that violates these terms.",
+                s5Title: "5. User-submitted content",
+                s5Text: "You retain ownership of content you submit. You grant RightGuide a non-exclusive, worldwide, royalty-free license to host, use, reproduce, display, and adapt that content as needed to operate, improve, and promote the service. You confirm that you have the rights needed to submit it. You may contact support to ask about content removal.",
+                s6Title: "6. Contributor points",
+                s6Text: "Contributor points, if offered, are participation rewards governed by the platform’s current rules. Points are not money, have no cash value, and are not transferable unless we expressly state otherwise. Eligibility and awards may depend on review and acceptance of a contribution. We may correct, withhold, or revoke points connected to errors, abuse, or ineligible activity.",
+                s7Title: "7. Promotions and payments",
+                s7Text: "Paid promotional options, fees, placement, and duration will be described when offered. Promotion does not guarantee engagement or results, and it does not guarantee approval of a resource. A promotion begins only after the request and payment are verified. Refunds, where applicable, will be handled under the terms shown at purchase or required by law. Never send passwords, full card numbers, or security codes to support.",
+                s8Title: "8. Third-party resources",
+                s8Text: "RightGuide may link to websites and services operated by others. We do not control or endorse their content, availability, policies, or practices and are not responsible for transactions or issues arising from their use. Review the applicable third-party terms and privacy notices before using those services.",
+                s9Title: "9. Disclaimers and liability",
+                s9Text: "To the extent permitted by law, RightGuide is provided “as is” and “as available,” without warranties that the service will be uninterrupted, error-free, or suitable for a particular purpose. To the extent permitted by law, RightGuide is not liable for indirect or consequential loss arising from use of the service. Nothing in these terms excludes liability that cannot legally be excluded.",
+                s10Title: "10. Changes and contact",
+                s10Text: 'We may update these terms as the service changes or when required by law. The revised terms will appear on this page with an updated date. Your continued use after an update takes effect means you accept the revised terms. For questions or concerns, contact the <a href="promoter-support.html">RightGuide support team</a>.',
+                footerCopy: "© 2026 Community-Driven Career Navigation Platform",
+                fHelp: "Help",
+                fAbout: "About"
+            },
+            am: {
+                pageTitle: "ውሎችና ሁኔታዎች | RightGuide",
+                homeAria: "የRightGuide መነሻ ገጽ",
+                navExplore: "ይመልከቱ",
+                navRecommend: "ይመክሩ",
+                navAddLang: "ቋንቋ ያክሉ",
+                navPromoCenter: "የማስታወቂያ ማዕከል",
+                langLabel: "ቋንቋ",
+                selectLangAria: "ቋንቋ ይምረጡ",
+                pageSettings: "የገጽ ቅንብሮች",
+                darkMode: "ጨለማ ሁነታ",
+                textSize: "የጽሑፍ መጠን",
+                sizeDefault: "መደበኛ",
+                sizeSmall: "ትንሽ",
+                sizeLarge: "ትልቅ",
+                reduceAnim: "እንቅስቃሴዎችን ቀንስ",
+                login: "ግባ",
+                signup: "ተመዝገብ",
+                openMenu: "ምናሌ ክፈት",
+                closeMenu: "ምናሌ ዝጋ",
+                closeModal: "ዝጋ",
+                lblDiscover: "ያግኙ",
+                dAddLang: "ቋንቋ ያክሉ",
+                dPromotedCh: "የተደገፉ ቻናሎች",
+                lblPromotions: "ማስታወቂያዎች",
+                dNewPromoDetails: "የአዲስ ማስታወቂያ ዝርዝሮች",
+                dSubmitProof: "የማስታወቂያ ማረጋገጫ ያስገቡ",
+                lblAccounts: "መለያዎች",
+                userProfile: "የተጠቃሚ መገለጫ",
+                promoterProfile: "የአስተዋዋቂ መገለጫ",
+                lblInfoSupport: "መረጃና ድጋፍ",
+                contact: "ያግኙን",
+                privacy: "ግላዊነት",
+                aboutUs: "ስለ እኛ",
+                helpCenter: "የእገዛ ማዕከል",
+                promoterSupport: "የአስተዋዋቂ ድጋፍ",
+                terms: "ውሎችና ሁኔታዎች",
+                drawerNote: "አብረን እንማር። እዚህ እንዲደርሱ የረዱዎትን ግብዓቶች ያጋሩ።",
+                authUserTitle: "የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",
+                authPromoterTitle: "የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",
+                authProfileDesc: "ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+                heroTitle: "ውሎችና ሁኔታዎች",
+                heroSubtitle: "RightGuideን ከመጠቀምዎ በፊት እነዚህን ውሎች ያንብቡ። የሙያ ግብዓት ማግኛ እና የምክረ ሃሳብ መድረካችንን የአጠቃቀም ደንቦች ያብራራሉ።",
+                lastUpdatedHtml: "<strong>መጨረሻ የተሻሻለው:</strong> ኅዳር 2026",
+                termsCardAria: "የRightGuide ውሎችና ሁኔታዎች",
+                s1Title: "1. ስምምነት እና ብቁነት",
+                s1Text: 'RightGuideን በመጠቀም በእነዚህ ውሎችና ሁኔታዎች እና በ<a href="privacy.html">የግላዊነት ፖሊሲያችን</a> ይስማማሉ። ካልተስማሙ መድረኩን አይጠቀሙ። ይህን ስምምነት ለመግባት በህግ ብቁ መሆን አለብዎት፤ ዕድሜዎ ከ18 በታች ከሆነ RightGuideን በወላጅ ወይም በአሳዳጊ ፈቃድ እና ቁጥጥር ይጠቀሙ።',
+                s2Title: "2. የRightGuide አገልግሎት",
+                s2Text: "RightGuide ሰዎች የመስመር ላይ የሙያ፣ የመማሪያ እና ሌሎች ጠቃሚ ግብዓቶችን እንዲያገኙ እና እንዲመክሩ ይረዳል። የቀረቡ ይዘቶችን ልንገመግም፣ ልናደራጅ፣ ደረጃ ልንሰጥ፣ ልናስወግድ ወይም ውድቅ ልናደርግ እንችላለን። ዝርዝሮች እና ምክረ ሃሳቦች ለአጠቃላይ መረጃ የቀረቡ ሲሆኑ ጥራትን፣ ትክክለኛነትን፣ ተገኝነትን፣ ሥራን ወይም ማንኛውንም ውጤት አያረጋግጡም።",
+                s3Title: "3. መለያዎች እና ደህንነት",
+                s3Text: "መለያ ሲፈጥሩ ትክክለኛ መረጃ ይስጡ፣ የመግቢያ ዝርዝሮችዎን በደህና ይያዙ እና ያልተፈቀደ መዳረሻ ከጠረጠሩ ወዲያውኑ ያሳውቁን። በመለያዎ ስር ለሚደረግ እንቅስቃሴ ኃላፊነት አለብዎት። ተጠቃሚዎችን፣ አገልግሎቱን ለመጠበቅ ወይም ህግን ለማክበር አስፈላጊ ሲሆን መዳረሻን ልንገድብ ወይም ልናግድ እንችላለን።",
+                s4Title: "4. ምክረ ሃሳቦች እና ተቀባይነት ያለው አጠቃቀም",
+                s4Text: "ተገቢ፣ እውነተኛ እና ህጋዊ ምክረ ሃሳቦችን ያስገቡ። ሌሎችን አይምሰሉ፣ አሳሳች ወይም ጎጂ ቁሳቁስ አያስገቡ፣ መብቶችን አይጣሱ፣ ጎጂ ኮድ አይጫኑ፣ ድምፆችን ወይም ሽልማቶችን አያጭበርብሩ፣ አገልግሎቱን አያውኩ ወይም ያልተፈቀደ መዳረሻ አይሞክሩ። እነዚህን ውሎች የሚጥስ ይዘት ልንገመግም እና ልናስወግድ እንችላለን።",
+                s5Title: "5. በተጠቃሚ የቀረበ ይዘት",
+                s5Text: "ያስገቡት ይዘት ባለቤትነት እንደተጠበቀ ነው። አገልግሎቱን ለማስኬድ፣ ለማሻሻል እና ለማስተዋወቅ እንደ አስፈላጊነቱ ያንን ይዘት ለማስተናገድ፣ ለመጠቀም፣ ለማባዛት፣ ለማሳየት እና ለማስማማት ለRightGuide ልዩ ያልሆነ፣ ዓለም አቀፋዊ፣ ከክፍያ ነፃ ፈቃድ ይሰጣሉ። ለማስገባት የሚያስፈልጉ መብቶች እንዳሉዎት ያረጋግጣሉ። ስለ ይዘት መወገድ ለመጠየቅ ድጋፍን ማነጋገር ይችላሉ።",
+                s6Title: "6. የአስተዋፅዖ ነጥቦች",
+                s6Text: "የአስተዋፅዖ ነጥቦች ከተሰጡ፣ በመድረኩ የወቅቱ ደንቦች የሚተዳደሩ የተሳትፎ ሽልማቶች ናቸው። ነጥቦች ገንዘብ አይደሉም፣ የገንዘብ ዋጋ የላቸውም፣ እና በግልጽ ካልተገለጸ በስተቀር ወደ ሌላ አይተላለፉም። ብቁነት እና ሽልማቶች በአስተዋፅዖው ግምገማ እና ተቀባይነት ላይ ሊወሰኑ ይችላሉ። ከስህተት፣ ከአላግባብ መጠቀም ወይም ብቁ ካልሆነ እንቅስቃሴ ጋር የተያያዙ ነጥቦችን ልናስተካክል፣ ልንይዝ ወይም ልንሰርዝ እንችላለን።",
+                s7Title: "7. ማስታወቂያዎች እና ክፍያዎች",
+                s7Text: "የሚከፈልባቸው የማስታወቂያ አማራጮች፣ ክፍያዎች፣ ቦታ እና ቆይታ ሲቀርቡ ይገለጻሉ። ማስታወቂያ ተሳትፎን ወይም ውጤትን አያረጋግጥም፣ የግብዓትንም ማጽደቅ አያረጋግጥም። ማስታወቂያ የሚጀምረው ጥያቄው እና ክፍያው ከተረጋገጡ በኋላ ብቻ ነው። ተመላሽ ገንዘቦች ካሉ በግዢ ጊዜ በሚታዩት ውሎች ወይም በህግ መሰረት ይስተናገዳሉ። የይለፍ ቃሎችን፣ ሙሉ የካርድ ቁጥሮችን ወይም የደህንነት ኮዶችን ለድጋፍ በፍጹም አይላኩ።",
+                s8Title: "8. የሶስተኛ ወገን ግብዓቶች",
+                s8Text: "RightGuide በሌሎች ወደሚተዳደሩ ድረ-ገጾች እና አገልግሎቶች ሊያገናኝ ይችላል። ይዘታቸውን፣ ተገኝነታቸውን፣ ፖሊሲዎቻቸውን ወይም ልምዶቻቸውን አንቆጣጠርም ወይም አናጸድቅም፤ እንዲሁም ከአጠቃቀማቸው ለሚነሱ ግብይቶች ወይም ችግሮች ተጠያቂ አይደለንም። እነዚያን አገልግሎቶች ከመጠቀምዎ በፊት የሚመለከታቸውን የሶስተኛ ወገን ውሎች እና የግላዊነት ማሳሰቢያዎች ይገምግሙ።",
+                s9Title: "9. ማስተባበያዎች እና ተጠያቂነት",
+                s9Text: "ህጉ በሚፈቅደው መጠን፣ RightGuide ያለምንም መቆራረጥ፣ ከስህተት ነፃ ወይም ለአንድ የተወሰነ ዓላማ ተስማሚ ይሆናል የሚል ዋስትና ሳይኖረው “እንዳለ” እና “እንደተገኘ” ይቀርባል። ህጉ በሚፈቅደው መጠን፣ RightGuide አገልግሎቱን በመጠቀም ለሚደርስ ቀጥተኛ ያልሆነ ወይም ተከታይ ኪሳራ ተጠያቂ አይሆንም። በእነዚህ ውሎች ውስጥ በህግ ሊገለል የማይችል ተጠያቂነትን የሚያስቀር ምንም ነገር የለም።",
+                s10Title: "10. ለውጦች እና መገኛ",
+                s10Text: 'አገልግሎቱ ሲለወጥ ወይም በህግ ሲጠየቅ እነዚህን ውሎች ልናዘምን እንችላለን። የተሻሻሉት ውሎች ከተዘመነ ቀን ጋር በዚህ ገጽ ላይ ይታያሉ። ማሻሻያው ተግባራዊ ከሆነ በኋላ መጠቀምዎን መቀጠልዎ የተሻሻሉትን ውሎች መቀበልዎን ያመለክታል። ለጥያቄዎች ወይም ስጋቶች የ<a href="promoter-support.html">RightGuide ድጋፍ ቡድንን</a> ያግኙ።',
+                footerCopy: "© 2026 በማህበረሰብ የሚመራ የሙያ መመሪያ መድረክ",
+                fHelp: "እገዛ",
+                fAbout: "ስለ እኛ"
+            }
+        };
+
+        let currentLang = 'en';
+        let currentAuthMode = 'user';
+        const languageSelector = $('languageSelector');
+        const authModal = $('authPromptModal');
+        const authTitle = $('authPromptTitle');
+        const authDesc = $('authPromptDesc');
+        const authCloseBtn = $('authPromptClose');
+
+        const isLoggedIn = () => {
+            try {
+                return Boolean(
+                    localStorage.getItem('rightguide-user') ||
+                    localStorage.getItem('rightguide-token') ||
+                    localStorage.getItem('rg-user') ||
+                    localStorage.getItem('rg_user') ||
+                    localStorage.getItem('authToken')
+                );
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const updateAuthModalText = () => {
+            const dict = dictionary[currentLang] || dictionary.en;
+            if (authTitle) {
+                authTitle.textContent = currentAuthMode === 'promoter' ? dict.authPromoterTitle : dict.authUserTitle;
+            }
+            if (authDesc) authDesc.textContent = dict.authProfileDesc;
+        };
+
+        const closeDrawerIfOpen = () => {
+            const drawer = $('siteMenu');
+            const backdrop = $('menuBackdrop');
+            const toggle = $('menuToggle');
+            if (!drawer) return;
+            const isOpen = drawer.getAttribute('aria-hidden') === 'false' || drawer.classList.contains('is-open') || drawer.classList.contains('open');
+            if (isOpen) {
+                $('menuClose')?.click();
+                drawer.classList.remove('is-open', 'open');
+                drawer.setAttribute('aria-hidden', 'true');
+                backdrop?.classList.remove('is-open', 'open');
+                toggle?.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        const openAuthModal = (mode) => {
+            currentAuthMode = mode === 'promoter' ? 'promoter' : 'user';
+            updateAuthModalText();
+            closeDrawerIfOpen();
+            if (authModal) {
+                authModal.hidden = false;
+                authCloseBtn?.focus();
+            }
+        };
+
+        const closeAuthModal = () => {
+            if (authModal) authModal.hidden = true;
+        };
+
+        const applyLanguage = (next) => {
+            currentLang = dictionary[next] ? next : 'en';
+            const dict = dictionary[currentLang];
+            root.lang = currentLang;
+            document.title = dict.pageTitle;
+            if (languageSelector) languageSelector.value = currentLang;
+
+            document.querySelectorAll('[data-i18n]').forEach((node) => {
+                const key = node.dataset.i18n;
+                if (dict[key]) node.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach((node) => {
+                const key = node.dataset.i18nHtml;
+                if (dict[key]) node.innerHTML = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+                const key = node.dataset.i18nAria;
+                if (dict[key]) {
+                    node.setAttribute('aria-label', dict[key]);
+                    if (node.hasAttribute('title')) node.setAttribute('title', dict[key]);
+                }
+            });
+
+            updateAuthModalText();
+            try { localStorage.setItem('rightguide-language', currentLang); } catch (error) {}
+        };
+
+        const savedLang = (() => {
+            try { return localStorage.getItem('rightguide-language') || 'en'; } catch (error) { return 'en'; }
+        })();
+
+        applyLanguage(savedLang);
+        languageSelector?.addEventListener('change', (event) => applyLanguage(event.target.value));
+
+        // Auth prompt modal for User Profile & Promoter Profile inside hamburger menu.
+        document.querySelectorAll('[data-requires-auth]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (!isLoggedIn()) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    openAuthModal(link.dataset.requiresAuth);
+                }
+            }, true);
+        });
+
+        authCloseBtn?.addEventListener('click', closeAuthModal);
+        authModal?.addEventListener('click', (event) => {
+            if (event.target === authModal) closeAuthModal();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                if (authModal && !authModal.hidden) {
+                    closeAuthModal();
+                    return;
+                }
+                if (settingsPanel && !settingsPanel.hidden) {
+                    settingsPanel.hidden = true;
+                    settingsToggle?.setAttribute('aria-expanded', 'false');
+                    settingsToggle?.focus();
+                }
+            }
+        });
+    })();
+    </script>
 </body>
 </html>
