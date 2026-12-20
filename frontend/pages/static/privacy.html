@@ -9,133 +9,204 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/privacy.css">
+    <style>
+        /* ===== Public header settings (matches index.html & login.html) ===== */
+        .settings-wrap { position: relative; display: inline-flex; align-items: center; flex: 0 0 34px; width: 34px; height: 34px; }
+        .settings-toggle { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid var(--border-color, #d9deea); background: transparent; color: inherit; border-radius: 8px; cursor: pointer; font: inherit; font-size: 18px; line-height: 1; }
+        .site-header .header-actions { min-width: 0; gap: 8px; }
+        .settings-panel { position: absolute; z-index: 1000; top: calc(100% + 10px); right: 0; width: min(280px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--border-color, #d9deea); border-radius: 12px; background: var(--surface, #fff); color: var(--text, #172033); box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+        .settings-panel[hidden] { display: none; }
+        .settings-panel h2 { margin: 0 0 12px; font-size: 1rem; }
+        .settings-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; font-size: .92rem; }
+        .settings-option select { max-width: 125px; padding: 6px; border-radius: 6px; }
+        .settings-option input { accent-color: var(--primary, #4f46e5); }
+
+        html[data-theme="dark"] { color-scheme: dark; --surface: #172033; --text: #edf2ff; --border-color: #3b465d; --page-bg: #101827; }
+        html[data-theme="dark"] body { background: var(--page-bg) !important; color: var(--text) !important; }
+        html[data-theme="dark"] .rg-navbar,
+        html[data-theme="dark"] .site-header,
+        html[data-theme="dark"] .settings-panel,
+        html[data-theme="dark"] .rg-card,
+        html[data-theme="dark"] .rg-footer,
+        html[data-theme="dark"] .menu-drawer,
+        html[data-theme="dark"] .menu-toggle { background: #172033 !important; color: #edf2ff !important; border-color: #3b465d !important; }
+        html[data-theme="dark"] .rg-alert { background: #202c40 !important; color: #edf2ff !important; border-color: #3b465d !important; }
+        html[data-theme="dark"] .rg-section-title,
+        html[data-theme="dark"] .drawer-link,
+        html[data-theme="dark"] .desktop-nav a,
+        html[data-theme="dark"] .brand { color: #edf2ff !important; }
+        html[data-theme="dark"] .privacy-list,
+        html[data-theme="dark"] .rg-footer span { color: #c3ccdd !important; }
+        html[data-theme="dark"] select { background-color: #202c40 !important; color: #edf2ff !important; border-color: #536078 !important; }
+        html[data-theme="dark"] a { color: #a9c4ff; }
+        html[data-font-size="small"] body { font-size: 14px; }
+        html[data-font-size="large"] body { font-size: 18px; }
+        html[data-reduce-motion="true"] *,
+        html[data-reduce-motion="true"] *::before,
+        html[data-reduce-motion="true"] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+        /* ===== Auth prompt modal (for User Profile & Promoter Profile) ===== */
+        .rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+        .rg-auth-modal[hidden]{display:none}
+        .rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+        .rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);color:var(--text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+        .rg-auth-close:hover{border-color:#94a3b8}
+        .rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--text,#111827)}
+        .rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:#6b7280}
+        .rg-auth-actions{display:grid;gap:10px}
+        .rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+        .rg-auth-btn-primary{background:#1e3a8a;color:#fff !important;border:1px solid #1e3a8a}
+        .rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff !important}
+        .rg-auth-btn-secondary{background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb)}
+        .rg-auth-btn-secondary:hover{background:#f8fafc;border-color:#cbd5e1}
+        html[data-theme="dark"] .rg-auth-dialog{background:#172033;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog h2{color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog p{color:#c3ccdd}
+        html[data-theme="dark"] .rg-auth-close{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
+    </style>
 </head>
 <body>
     <header class="rg-navbar site-header">
         <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home" data-i18n-aria="homeAria">
                 <span class="brand-mark" aria-hidden="true">R</span>
                 <span>RightGuide</span>
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations-title">Explore</a>
-            <a href="../../index.html#recommendHeading">Recommend</a>
-            <a href="../../index.html#newLanguageHeading">Add Language</a>
-            <a href="../promotions/promotion-center.html">Promotion Center</a>
+            <a href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+            <a href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+            <a href="../../index.html#newLanguageHeading" data-i18n="navAddLang">Add Language</a>
+            <a href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
         <div class="header-actions">
-            <label class="sr-only" for="languageSelector">Language</label>
-            <select class="language-select" id="languageSelector" aria-label="Select language">
+            <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria">
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
             <div class="settings-wrap">
-                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
                 <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
-                    <h2>Page settings</h2>
-                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
-                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
-                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                    <h2 data-i18n="pageSettings">Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span data-i18n="darkMode">Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span data-i18n="textSize">Text size</span><select id="fontSizeSetting"><option value="normal" data-i18n="sizeDefault">Default</option><option value="small" data-i18n="sizeSmall">Small</option><option value="large" data-i18n="sizeLarge">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span data-i18n="reduceAnim">Reduce animations</span><input id="motionSetting" type="checkbox"></label>
                 </section>
             </div>
-            <a class="login-link" href="../auth/login.html">Log in</a>
-            <a class="join-link" href="../auth/register.html">Sign up</a>
+            <a class="login-link" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="join-link" href="../auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
 
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeMenu">&times;</button>
         </div>
-        <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendations-title">Explore</a>
-        <a class="drawer-link" href="../../index.html#recommendHeading">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageHeading">Add new language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Promotions</span>
-        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
-        <a class="drawer-link" href="../promotions/new-promotion.html">New promotion</a>
-        <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
-        <a class="drawer-link" href="../profiles/promoter-profile.html">Promoter Profile</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="about.html">About us</a>
-        <a class="drawer-link" href="contact.html">Contact</a>
-        <a class="drawer-link" href="help.html">Help Center</a>
-        <a class="drawer-link" href="promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="privacy.html" aria-current="page">Privacy</a>
-        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+        <span class="drawer-label" data-i18n="lblDiscover">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
+        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
+        <span class="drawer-label" data-i18n="lblAccounts">Accounts</span>
+        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User Profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter Profile</a>
+        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About Us</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+        <div class="drawer-note" data-i18n="drawerNote">Learn together. Share the resources that helped you get there.</div>
     </aside>
+
+    <!-- Auth prompt modal (for User Profile & Promoter Profile) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="../auth/register.html" data-i18n="signup">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <main class="rg-page-shell">
         <section class="rg-hero-banner" aria-labelledby="privacy-heading">
-            <span class="rg-badge rg-badge--info">Privacy &amp; Data</span>
-            <h1 id="privacy-heading">Privacy Policy</h1>
-            <p>How RightGuide currently handles data in this build, and what will be handled by the backend once full integration is complete.</p>
-            <p class="privacy-meta">Last updated: December 2026</p>
+            <span class="rg-badge rg-badge--info" data-i18n="heroBadge">Privacy &amp; Data</span>
+            <h1 id="privacy-heading" data-i18n="heroTitle">Privacy Policy</h1>
+            <p data-i18n="heroSubtitle">How RightGuide currently handles data in this build, and what will be handled by the backend once full integration is complete.</p>
+            <p class="privacy-meta" data-i18n="lastUpdated">Last updated: December 2026</p>
         </section>
 
-        <div class="rg-alert rg-alert--info privacy-status-note" role="note">
+        <div class="rg-alert rg-alert--info privacy-status-note" role="note" data-i18n-html="statusNoteHtml">
             <strong>Development Status:</strong> RightGuide currently combines implemented PHP authentication
             endpoints with frontend prototype pages. Each section below distinguishes between
             <strong>Implemented</strong> features, <strong>Planned</strong> features, and features
             <strong>Requiring Backend Implementation</strong>.
         </div>
 
-        <section class="privacy-grid" aria-label="Privacy policy sections">
+        <section class="privacy-grid" aria-label="Privacy policy sections" data-i18n-aria="gridAria">
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">1. Personal Information Collection</h2>
+                <h2 class="rg-section-title" data-i18n="sec1Title">1. Personal Information Collection</h2>
                 <ul class="privacy-list">
-                    <li><strong>Implemented:</strong> Staff and user login credentials (email/username and hashed passwords) and Owner-created staff accounts (name, email, role) are stored in MySQL.</li>
-                    <li><strong>Requires Backend Implementation:</strong> Public self-registration, user profile updates, submitted resource recommendations, promotion payment receipt uploads, and support ticket messages are currently frontend prototypes and are not persisted to the database yet.</li>
+                    <li data-i18n-html="sec1Li1"><strong>Implemented:</strong> Staff and user login credentials (email/username and hashed passwords) and Owner-created staff accounts (name, email, role) are stored in MySQL.</li>
+                    <li data-i18n-html="sec1Li2"><strong>Requires Backend Implementation:</strong> Public self-registration, user profile updates, submitted resource recommendations, promotion payment receipt uploads, and support ticket messages are currently frontend prototypes and are not persisted to the database yet.</li>
                 </ul>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">2. Sessions, Cookies &amp; Staff OTP</h2>
+                <h2 class="rg-section-title" data-i18n="sec2Title">2. Sessions, Cookies &amp; Staff OTP</h2>
                 <ul class="privacy-list">
-                    <li><strong>Implemented:</strong> PHP authentication sessions use <code>HttpOnly</code> and <code>SameSite=Lax</code> cookies. The <code>Secure</code> cookie flag is enabled automatically when served over HTTPS (not on plain HTTP local development).</li>
-                    <li><strong>Implemented:</strong> Staff accounts (Owner, Admin, Customer Support Agent) require a 6-digit email one-time password (OTP) during login, sent via SMTP.</li>
-                    <li><strong>Planned / Backend Required:</strong> Full session-based authorization checks and logout endpoints for all dashboard APIs (currently, staff dashboards only read display names from browser <code>sessionStorage</code>).</li>
+                    <li data-i18n-html="sec2Li1"><strong>Implemented:</strong> PHP authentication sessions use <code>HttpOnly</code> and <code>SameSite=Lax</code> cookies. The <code>Secure</code> cookie flag is enabled automatically when served over HTTPS (not on plain HTTP local development).</li>
+                    <li data-i18n-html="sec2Li2"><strong>Implemented:</strong> Staff accounts (Owner, Admin, Customer Support Agent) require a 6-digit email one-time password (OTP) during login, sent via SMTP.</li>
+                    <li data-i18n-html="sec2Li3"><strong>Planned / Backend Required:</strong> Full session-based authorization checks and logout endpoints for all dashboard APIs (currently, staff dashboards only read display names from browser <code>sessionStorage</code>).</li>
                 </ul>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">3. User Preferences &amp; Guest Activity</h2>
+                <h2 class="rg-section-title" data-i18n="sec3Title">3. User Preferences &amp; Guest Activity</h2>
                 <ul class="privacy-list">
-                    <li><strong>Implemented:</strong> Display preferences (language, dark mode, text size, and reduced animations) are stored locally in your browser via <code>localStorage</code>.</li>
-                    <li><strong>Implemented (Prototype Only):</strong> Homepage votes and resource/language suggestions are stored only in browser memory/<code>localStorage</code> for demonstration.</li>
-                    <li><strong>Planned / Backend Required:</strong> Server-side hashed guest identifiers (<code>guestIdentifiers</code>) to enforce one-vote limits across devices without storing raw personal data.</li>
+                    <li data-i18n-html="sec3Li1"><strong>Implemented:</strong> Display preferences (language, dark mode, text size, and reduced animations) are stored locally in your browser via <code>localStorage</code>.</li>
+                    <li data-i18n-html="sec3Li2"><strong>Implemented (Prototype Only):</strong> Homepage votes and resource/language suggestions are stored only in browser memory/<code>localStorage</code> for demonstration.</li>
+                    <li data-i18n-html="sec3Li3"><strong>Planned / Backend Required:</strong> Server-side hashed guest identifiers (<code>guestIdentifiers</code>) to enforce one-vote limits across devices without storing raw personal data.</li>
                 </ul>
             </article>
 
             <article class="rg-card privacy-card">
-                <h2 class="rg-section-title">4. External Services &amp; Support</h2>
+                <h2 class="rg-section-title" data-i18n="sec4Title">4. External Services &amp; Support</h2>
                 <ul class="privacy-list">
-                    <li><strong>External Links:</strong> Learning resource cards link to third-party platforms (such as YouTube channels and educational websites) governed by their own privacy policies.</li>
-                    <li><strong>Email Delivery:</strong> Staff OTP verification emails are sent through configured SMTP mail servers.</li>
-                    <li><strong>Questions:</strong> Visit the <a href="help.html">Help Center</a> or <a href="contact.html">Contact</a> page for assistance.</li>
+                    <li data-i18n-html="sec4Li1"><strong>External Links:</strong> Learning resource cards link to third-party platforms (such as YouTube channels and educational websites) governed by their own privacy policies.</li>
+                    <li data-i18n-html="sec4Li2"><strong>Email Delivery:</strong> Staff OTP verification emails are sent through configured SMTP mail servers.</li>
+                    <li data-i18n-html="sec4Li3"><strong>Questions:</strong> Visit the <a href="help.html">Help Center</a> or <a href="contact.html">Contact</a> page for assistance.</li>
                 </ul>
             </article>
         </section>
     </main>
 
     <footer class="page-wrap rg-footer site-footer">
-        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <span data-i18n="footerCopy">© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="rg-footer-links" aria-label="Footer navigation">
-            <a href="about.html">About</a>
-            <a href="help.html">Help</a>
-            <a href="contact.html">Contact</a>
-            <a href="promoter-support.html">Promoter Support</a>
-            <a href="privacy.html" aria-current="page">Privacy</a>
-            <a href="terms.html">Terms &amp; Conditions</a>
+            <a href="about.html" data-i18n="fAbout">About</a>
+            <a href="help.html" data-i18n="fHelp">Help</a>
+            <a href="contact.html" data-i18n="contact">Contact</a>
+            <a href="promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+            <a href="privacy.html" aria-current="page" data-i18n="privacy">Privacy</a>
+            <a href="terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
 
@@ -184,6 +255,265 @@
         $('motionSetting')?.addEventListener('change', (event) => {
             root.dataset.reduceMotion = String(event.target.checked);
             localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
+        });
+
+        // Full page translations (EN / AM).
+        const dictionary = {
+            en: {
+                pageTitle: "Privacy Policy | RightGuide",
+                homeAria: "RightGuide home",
+                navExplore: "Explore",
+                navRecommend: "Recommend",
+                navAddLang: "Add Language",
+                navPromoCenter: "Promotion Center",
+                langLabel: "Language",
+                selectLangAria: "Select language",
+                pageSettings: "Page settings",
+                darkMode: "Dark mode",
+                textSize: "Text size",
+                sizeDefault: "Default",
+                sizeSmall: "Small",
+                sizeLarge: "Large",
+                reduceAnim: "Reduce animations",
+                login: "Log in",
+                signup: "Sign up",
+                openMenu: "Open menu",
+                closeMenu: "Close menu",
+                closeModal: "Close",
+                lblDiscover: "Discover",
+                dAddLang: "Add language",
+                dPromotedCh: "Promoted channels",
+                lblPromotions: "Promotions",
+                dNewPromoDetails: "New promotion details",
+                dSubmitProof: "Submit promotion proof",
+                lblAccounts: "Accounts",
+                userProfile: "User Profile",
+                promoterProfile: "Promoter Profile",
+                lblInfoSupport: "Information & support",
+                contact: "Contact",
+                privacy: "Privacy",
+                aboutUs: "About Us",
+                helpCenter: "Help Center",
+                promoterSupport: "Promoter Support",
+                terms: "Terms & Conditions",
+                drawerNote: "Learn together. Share the resources that helped you get there.",
+                authUserTitle: "Log in to open your user profile",
+                authPromoterTitle: "Log in to open your promoter profile",
+                authProfileDesc: "You need to log in or create an account before you can open this profile page.",
+                heroBadge: "Privacy & Data",
+                heroTitle: "Privacy Policy",
+                heroSubtitle: "How RightGuide currently handles data in this build, and what will be handled by the backend once full integration is complete.",
+                lastUpdated: "Last updated: December 2026",
+                statusNoteHtml: "<strong>Development Status:</strong> RightGuide currently combines implemented PHP authentication endpoints with frontend prototype pages. Each section below distinguishes between <strong>Implemented</strong> features, <strong>Planned</strong> features, and features <strong>Requiring Backend Implementation</strong>.",
+                gridAria: "Privacy policy sections",
+                sec1Title: "1. Personal Information Collection",
+                sec1Li1: "<strong>Implemented:</strong> Staff and user login credentials (email/username and hashed passwords) and Owner-created staff accounts (name, email, role) are stored in MySQL.",
+                sec1Li2: "<strong>Requires Backend Implementation:</strong> Public self-registration, user profile updates, submitted resource recommendations, promotion payment receipt uploads, and support ticket messages are currently frontend prototypes and are not persisted to the database yet.",
+                sec2Title: "2. Sessions, Cookies & Staff OTP",
+                sec2Li1: "<strong>Implemented:</strong> PHP authentication sessions use <code>HttpOnly</code> and <code>SameSite=Lax</code> cookies. The <code>Secure</code> cookie flag is enabled automatically when served over HTTPS (not on plain HTTP local development).",
+                sec2Li2: "<strong>Implemented:</strong> Staff accounts (Owner, Admin, Customer Support Agent) require a 6-digit email one-time password (OTP) during login, sent via SMTP.",
+                sec2Li3: "<strong>Planned / Backend Required:</strong> Full session-based authorization checks and logout endpoints for all dashboard APIs (currently, staff dashboards only read display names from browser <code>sessionStorage</code>).",
+                sec3Title: "3. User Preferences & Guest Activity",
+                sec3Li1: "<strong>Implemented:</strong> Display preferences (language, dark mode, text size, and reduced animations) are stored locally in your browser via <code>localStorage</code>.",
+                sec3Li2: "<strong>Implemented (Prototype Only):</strong> Homepage votes and resource/language suggestions are stored only in browser memory/<code>localStorage</code> for demonstration.",
+                sec3Li3: "<strong>Planned / Backend Required:</strong> Server-side hashed guest identifiers (<code>guestIdentifiers</code>) to enforce one-vote limits across devices without storing raw personal data.",
+                sec4Title: "4. External Services & Support",
+                sec4Li1: "<strong>External Links:</strong> Learning resource cards link to third-party platforms (such as YouTube channels and educational websites) governed by their own privacy policies.",
+                sec4Li2: "<strong>Email Delivery:</strong> Staff OTP verification emails are sent through configured SMTP mail servers.",
+                sec4Li3: '<strong>Questions:</strong> Visit the <a href="help.html">Help Center</a> or <a href="contact.html">Contact</a> page for assistance.',
+                footerCopy: "© 2026 RightGuide · Learn together, grow together.",
+                fAbout: "About",
+                fHelp: "Help"
+            },
+            am: {
+                pageTitle: "የግላዊነት ፖሊሲ | RightGuide",
+                homeAria: "የRightGuide መነሻ ገጽ",
+                navExplore: "ይመልከቱ",
+                navRecommend: "ይመክሩ",
+                navAddLang: "ቋንቋ ያክሉ",
+                navPromoCenter: "የማስታወቂያ ማዕከል",
+                langLabel: "ቋንቋ",
+                selectLangAria: "ቋንቋ ይምረጡ",
+                pageSettings: "የገጽ ቅንብሮች",
+                darkMode: "ጨለማ ሁነታ",
+                textSize: "የጽሑፍ መጠን",
+                sizeDefault: "መደበኛ",
+                sizeSmall: "ትንሽ",
+                sizeLarge: "ትልቅ",
+                reduceAnim: "እንቅስቃሴዎችን ቀንስ",
+                login: "ግባ",
+                signup: "ተመዝገብ",
+                openMenu: "ምናሌ ክፈት",
+                closeMenu: "ምናሌ ዝጋ",
+                closeModal: "ዝጋ",
+                lblDiscover: "ያግኙ",
+                dAddLang: "ቋንቋ ያክሉ",
+                dPromotedCh: "የተደገፉ ቻናሎች",
+                lblPromotions: "ማስታወቂያዎች",
+                dNewPromoDetails: "የአዲስ ማስታወቂያ ዝርዝሮች",
+                dSubmitProof: "የማስታወቂያ ማረጋገጫ ያስገቡ",
+                lblAccounts: "መለያዎች",
+                userProfile: "የተጠቃሚ መገለጫ",
+                promoterProfile: "የአስተዋዋቂ መገለጫ",
+                lblInfoSupport: "መረጃና ድጋፍ",
+                contact: "ያግኙን",
+                privacy: "ግላዊነት",
+                aboutUs: "ስለ እኛ",
+                helpCenter: "የእገዛ ማዕከል",
+                promoterSupport: "የአስተዋዋቂ ድጋፍ",
+                terms: "ውሎችና ሁኔታዎች",
+                drawerNote: "አብረን እንማር። እዚህ እንዲደርሱ የረዱዎትን ግብዓቶች ያጋሩ።",
+                authUserTitle: "የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",
+                authPromoterTitle: "የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",
+                authProfileDesc: "ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+                heroBadge: "ግላዊነት እና መረጃ",
+                heroTitle: "የግላዊነት ፖሊሲ",
+                heroSubtitle: "RightGuide በአሁኑ ግንባታ ውስጥ መረጃን እንዴት እንደሚያስተናግድ እና ሙሉ ውህደቱ ሲጠናቀቅ በባክኤንድ (Backend) የሚከናወነውን ያብራራል።",
+                lastUpdated: "መጨረሻ የተሻሻለው፡ ታኅሣሥ 2026",
+                statusNoteHtml: "<strong>የልማት ሁኔታ:</strong> RightGuide በአሁኑ ጊዜ የተተገበሩ የPHP የማረጋገጫ መዳረሻዎችን ከፊት-ገጽ (Frontend) ቅድመ-ዕይታ ገጾች ጋር ያጣምራል። ከታች ያለው እያንዳንዱ ክፍል በ<strong>ተተገበሩ</strong> ባህሪያት፣ <strong>በታቀዱ</strong> ባህሪያት እና <strong>የባክኤንድ ትግበራ በሚያስፈልጋቸው</strong> ባህሪያት መካከል ያለውን ልዩነት ያሳያል።",
+                gridAria: "የግላዊነት ፖሊሲ ክፍሎች",
+                sec1Title: "1. የግል መረጃ አሰባሰብ",
+                sec1Li1: "<strong>ተተግብሯል:</strong> የሰራተኛ እና የተጠቃሚ የመግቢያ መረጃዎች (ኢሜይል/የተጠቃሚ ስም እና የተመሰጠሩ የይለፍ ቃሎች) እንዲሁም በባለቤት የተፈጠሩ የሰራተኛ መለያዎች (ስም፣ ኢሜይል፣ ሚና) በMySQL ውስጥ ይቀመጣሉ።",
+                sec1Li2: "<strong>የባክኤንድ ትግበራ ይፈልጋል:</strong> የህዝብ የራስ-ምዝገባ፣ የተጠቃሚ መገለጫ ማሻሻያዎች፣ የቀረቡ የግብዓት ምክረ ሃሳቦች፣ የማስታወቂያ ክፍያ ደረሰኝ ጭነቶች እና የድጋፍ መልዕክቶች በአሁኑ ጊዜ የፊት-ገጽ ቅድመ-ዕይታዎች ሲሆኑ ገና ወደ ዳታቤዝ አይቀመጡም።",
+                sec2Title: "2. ሴሽኖች፣ ኩኪዎች እና የሰራተኛ OTP",
+                sec2Li1: "<strong>ተተግብሯል:</strong> የPHP የማረጋገጫ ሴሽኖች <code>HttpOnly</code> እና <code>SameSite=Lax</code> ኩኪዎችን ይጠቀማሉ። በHTTPS ሲቀርብ የ<code>Secure</code> ኩኪ ምልክት በራስ-ሰር ይነቃል (በቀላል HTTP የአካባቢ ልማት ላይ አይደለም)።",
+                sec2Li2: "<strong>ተተግብሯል:</strong> የሰራተኛ መለያዎች (ባለቤት፣ አስተዳዳሪ፣ የደንበኛ ድጋፍ ወኪል) በመግቢያ ጊዜ በSMTP የሚላክ ባለ 6 አሃዝ የኢሜይል የአንድ ጊዜ የይለፍ ቃል (OTP) ያስፈልጋቸዋል።",
+                sec2Li3: "<strong>የታቀደ / ባክኤንድ ይፈልጋል:</strong> ለሁሉም የዳሽቦርድ APIዎች ሙሉ በሴሽን ላይ የተመሰረተ የፈቃድ ፍተሻ እና የመውጫ (Logout) መዳረሻዎች (በአሁኑ ጊዜ የሰራተኛ ዳሽቦርዶች የማሳያ ስሞችን የሚያነቡት ከብራውዘር <code>sessionStorage</code> ብቻ ነው)።",
+                sec3Title: "3. የተጠቃሚ ምርጫዎች እና የእንግዳ እንቅስቃሴ",
+                sec3Li1: "<strong>ተተግብሯል:</strong> የማሳያ ምርጫዎች (ቋንቋ፣ ጨለማ ሁነታ፣ የጽሑፍ መጠን እና የተቀነሱ እንቅስቃሴዎች) በብራውዘርዎ ውስጥ በ<code>localStorage</code> ይቀመጣሉ።",
+                sec3Li2: "<strong>ተተግብሯል (ቅድመ-ዕይታ ብቻ):</strong> የመነሻ ገጽ ድምፆች እና የግብዓት/የቋንቋ ጥቆማዎች ለማሳያ ዓላማ በብራውዘር ማህደረ ትውስታ/<code>localStorage</code> ውስጥ ብቻ ይቀመጣሉ።",
+                sec3Li3: "<strong>የታቀደ / ባክኤንድ ይፈልጋል:</strong> ጥሬ የግል መረጃ ሳያከማቹ በመሣሪያዎች ላይ የአንድ-ድምፅ ገደቦችን ለማስፈጸም በሰርቨር በኩል የተመሰጠሩ የእንግዳ መለያዎች (<code>guestIdentifiers</code>)።",
+                sec4Title: "4. የውጭ አገልግሎቶች እና ድጋፍ",
+                sec4Li1: "<strong>የውጭ ሊንኮች:</strong> የመማሪያ ግብዓት ካርዶች በራሳቸው የግላዊነት ፖሊሲዎች ወደሚተዳደሩ የሶስተኛ ወገን መድረኮች (እንደ YouTube ቻናሎች እና የትምህርት ድረ-ገጾች) ይመራሉ።",
+                sec4Li2: "<strong>የኢሜይል አቅርቦት:</strong> የሰራተኛ OTP የማረጋገጫ ኢሜይሎች በተዋቀሩ የSMTP ኢሜይል ሰርቨሮች በኩል ይላካሉ።",
+                sec4Li3: '<strong>ጥያቄዎች:</strong> እገዛ ለማግኘት የ<a href="help.html">እገዛ ማዕከል</a> ወይም <a href="contact.html">ያግኙን</a> ገጽን ይጎብኙ።',
+                footerCopy: "© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",
+                fAbout: "ስለ እኛ",
+                fHelp: "እገዛ"
+            }
+        };
+
+        let currentLang = 'en';
+        let currentAuthMode = 'user';
+        const languageSelector = $('languageSelector');
+        const authModal = $('authPromptModal');
+        const authTitle = $('authPromptTitle');
+        const authDesc = $('authPromptDesc');
+        const authCloseBtn = $('authPromptClose');
+
+        const isLoggedIn = () => {
+            try {
+                return Boolean(
+                    localStorage.getItem('rightguide-user') ||
+                    localStorage.getItem('rightguide-token') ||
+                    localStorage.getItem('rg-user') ||
+                    localStorage.getItem('rg_user') ||
+                    localStorage.getItem('authToken')
+                );
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const updateAuthModalText = () => {
+            const dict = dictionary[currentLang] || dictionary.en;
+            if (authTitle) {
+                authTitle.textContent = currentAuthMode === 'promoter' ? dict.authPromoterTitle : dict.authUserTitle;
+            }
+            if (authDesc) authDesc.textContent = dict.authProfileDesc;
+        };
+
+        const closeDrawerIfOpen = () => {
+            const drawer = $('siteMenu');
+            const backdrop = $('menuBackdrop');
+            const toggle = $('menuToggle');
+            if (!drawer) return;
+            const isOpen = drawer.getAttribute('aria-hidden') === 'false' || drawer.classList.contains('is-open') || drawer.classList.contains('open');
+            if (isOpen) {
+                $('menuClose')?.click();
+                drawer.classList.remove('is-open', 'open');
+                drawer.setAttribute('aria-hidden', 'true');
+                backdrop?.classList.remove('is-open', 'open');
+                toggle?.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        const openAuthModal = (mode) => {
+            currentAuthMode = mode === 'promoter' ? 'promoter' : 'user';
+            updateAuthModalText();
+            closeDrawerIfOpen();
+            if (authModal) {
+                authModal.hidden = false;
+                authCloseBtn?.focus();
+            }
+        };
+
+        const closeAuthModal = () => {
+            if (authModal) authModal.hidden = true;
+        };
+
+        const applyLanguage = (next) => {
+            currentLang = dictionary[next] ? next : 'en';
+            const dict = dictionary[currentLang];
+            root.lang = currentLang;
+            document.title = dict.pageTitle;
+            if (languageSelector) languageSelector.value = currentLang;
+
+            document.querySelectorAll('[data-i18n]').forEach((node) => {
+                const key = node.dataset.i18n;
+                if (dict[key]) node.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach((node) => {
+                const key = node.dataset.i18nHtml;
+                if (dict[key]) node.innerHTML = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+                const key = node.dataset.i18nAria;
+                if (dict[key]) {
+                    node.setAttribute('aria-label', dict[key]);
+                    if (node.hasAttribute('title')) node.setAttribute('title', dict[key]);
+                }
+            });
+
+            updateAuthModalText();
+            try { localStorage.setItem('rightguide-language', currentLang); } catch (error) {}
+        };
+
+        const savedLang = (() => {
+            try { return localStorage.getItem('rightguide-language') || 'en'; } catch (error) { return 'en'; }
+        })();
+
+        applyLanguage(savedLang);
+        languageSelector?.addEventListener('change', (event) => applyLanguage(event.target.value));
+
+        // Auth prompt modal for User Profile & Promoter Profile inside hamburger menu.
+        document.querySelectorAll('[data-requires-auth]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (!isLoggedIn()) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    openAuthModal(link.dataset.requiresAuth);
+                }
+            }, true);
+        });
+
+        authCloseBtn?.addEventListener('click', closeAuthModal);
+        authModal?.addEventListener('click', (event) => {
+            if (event.target === authModal) closeAuthModal();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                if (authModal && !authModal.hidden) {
+                    closeAuthModal();
+                    return;
+                }
+                if (settingsPanel && !settingsPanel.hidden) {
+                    settingsPanel.hidden = true;
+                    settingsToggle?.setAttribute('aria-expanded', 'false');
+                    settingsToggle?.focus();
+                }
+            }
         });
     })();
     </script>

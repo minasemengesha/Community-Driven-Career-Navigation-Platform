@@ -68,6 +68,27 @@
                 gap: 6px;
             }
         }
+
+        /* ===== Auth prompt modal (for User Profile & Promoter Profile) ===== */
+        .rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+        .rg-auth-modal[hidden]{display:none}
+        .rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+        .rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);color:var(--text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+        .rg-auth-close:hover{border-color:#94a3b8}
+        .rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--text,#111827)}
+        .rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:#6b7280}
+        .rg-auth-actions{display:grid;gap:10px}
+        .rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+        .rg-auth-btn-primary{background:#1e3a8a;color:#fff !important;border:1px solid #1e3a8a}
+        .rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff !important}
+        .rg-auth-btn-secondary{background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb)}
+        .rg-auth-btn-secondary:hover{background:#f8fafc;border-color:#cbd5e1}
+        html[data-theme="dark"] .rg-auth-dialog{background:#172033;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog h2{color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog p{color:#c3ccdd}
+        html[data-theme="dark"] .rg-auth-close{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
     </style>
 </head>
 <body>
@@ -118,11 +139,11 @@
         <a class="drawer-link" href="#featured">Promoted channels</a>
         <span class="drawer-label">Promotions</span>
         <a class="drawer-link" href="pages/promotions/promotion-center.html">Promotion Center</a>
-        <a class="drawer-link" href="pages/promotions/new-promotion.html">New promotion Info</a>
-        <a class="drawer-link" href="pages/promotions/submit-promotions.html">Submit agred promotion</a>
+        <a class="drawer-link" href="pages/promotions/new-promotion.html">New promotion details</a>
+        <a class="drawer-link" href="pages/promotions/submit-promotions.html">Submit promotion proof</a>
         <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" href="pages/profiles/user-profile.html">User Profile</a>
-        <a class="drawer-link" href="pages/profiles/promoter-profile.html">Promoter Profile</a>
+        <a class="drawer-link" href="pages/profiles/user-profile.html" data-requires-auth="user">User Profile</a>
+        <a class="drawer-link" href="pages/profiles/promoter-profile.html" data-requires-auth="promoter">Promoter Profile</a>
         <span class="drawer-label">Information &amp; support</span>
         <a class="drawer-link" href="pages/static/contact.html">Contact</a>
         <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>        
@@ -133,6 +154,19 @@
         
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
+
+    <!-- Auth prompt modal (for User Profile & Promoter Profile) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="pages/auth/login.html">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="pages/auth/register.html">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <main class="page-wrap rg-page-shell">
         <section class="rg-hero-banner hero" aria-labelledby="hero-title">
@@ -421,6 +455,7 @@
         const translateNode = (node, language) => {
             if (node.nodeType === Node.TEXT_NODE) node.nodeValue = translateText(node.nodeValue, language);
             else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','NOSCRIPT'].includes(node.tagName)) {
+                if (node.id === 'authPromptModal') return;
                 for (const child of node.childNodes) translateNode(child, language);
                 for (const attr of ['placeholder','aria-label','title']) {
                     if (node.hasAttribute(attr)) node.setAttribute(attr, translateText(node.getAttribute(attr), language));
@@ -441,6 +476,109 @@
         });
         translationObserver.observe(document.body, { childList: true, subtree: true });
         if (languageSelector?.value === 'am') applySupplementalTranslations();
+
+        // Auth prompt modal for User Profile & Promoter Profile inside hamburger menu.
+        const authStrings = {
+            en: {
+                userTitle: 'Log in to open your user profile',
+                promoterTitle: 'Log in to open your promoter profile',
+                desc: 'You need to log in or create an account before you can open this profile page.',
+                login: 'Log in',
+                signup: 'Sign up',
+                close: 'Close'
+            },
+            am: {
+                userTitle: 'የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ',
+                promoterTitle: 'የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ',
+                desc: 'ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።',
+                login: 'ግባ',
+                signup: 'ይመዝገቡ',
+                close: 'ዝጋ'
+            }
+        };
+
+        let currentAuthMode = 'user';
+        const authModal = $('authPromptModal');
+        const authTitle = $('authPromptTitle');
+        const authDesc = $('authPromptDesc');
+        const authCloseBtn = $('authPromptClose');
+        const authLoginBtn = $('authPromptLogin');
+        const authSignupBtn = $('authPromptSignup');
+
+        const isLoggedIn = () => {
+            try {
+                return Boolean(
+                    localStorage.getItem('rightguide-user') ||
+                    localStorage.getItem('rightguide-token') ||
+                    localStorage.getItem('rg-user') ||
+                    localStorage.getItem('rg_user') ||
+                    localStorage.getItem('authToken')
+                );
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const updateAuthModalText = () => {
+            const lang = languageSelector?.value === 'am' ? 'am' : 'en';
+            const copy = authStrings[lang];
+            if (authTitle) authTitle.textContent = currentAuthMode === 'promoter' ? copy.promoterTitle : copy.userTitle;
+            if (authDesc) authDesc.textContent = copy.desc;
+            if (authLoginBtn) authLoginBtn.textContent = copy.login;
+            if (authSignupBtn) authSignupBtn.textContent = copy.signup;
+            if (authCloseBtn) authCloseBtn.setAttribute('aria-label', copy.close);
+        };
+
+        const closeDrawerIfOpen = () => {
+            const drawer = $('siteMenu');
+            const backdrop = $('menuBackdrop');
+            const toggle = $('menuToggle');
+            if (!drawer) return;
+            const isOpen = drawer.getAttribute('aria-hidden') === 'false' || drawer.classList.contains('is-open') || drawer.classList.contains('open');
+            if (isOpen) {
+                $('menuClose')?.click();
+                drawer.classList.remove('is-open', 'open');
+                drawer.setAttribute('aria-hidden', 'true');
+                backdrop?.classList.remove('is-open', 'open');
+                toggle?.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        const openAuthModal = (mode) => {
+            currentAuthMode = mode === 'promoter' ? 'promoter' : 'user';
+            updateAuthModalText();
+            closeDrawerIfOpen();
+            if (authModal) {
+                authModal.hidden = false;
+                authCloseBtn?.focus();
+            }
+        };
+
+        const closeAuthModal = () => {
+            if (authModal) authModal.hidden = true;
+        };
+
+        document.querySelectorAll('[data-requires-auth]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (!isLoggedIn()) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    openAuthModal(link.dataset.requiresAuth);
+                }
+            }, true);
+        });
+
+        authCloseBtn?.addEventListener('click', closeAuthModal);
+        authModal?.addEventListener('click', (event) => {
+            if (event.target === authModal) closeAuthModal();
+        });
+        languageSelector?.addEventListener('change', updateAuthModalText);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && authModal && !authModal.hidden) {
+                closeAuthModal();
+            }
+        });
+        updateAuthModalText();
     })();
     </script>
 </body>
