@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Earn contributor points on RightGuide (1 recommendation = 1 point, 5 votes = 1 point) and redeem 20 points to request a free featured promotion.">
-    <title>Free Promotion Request | RightGuide</title>
+    <meta name="description" content="Submit a free channel promotion request on RightGuide using 20 contributor points.">
+    <title>Free Channel Promotion Request | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
@@ -78,26 +78,26 @@
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeModal">&times;</button>
         </div>
-        <span class="drawer-label" data-i18n="lblDiscover">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
-        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="dAddRec">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add new language</a>
-        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
-        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
-        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
-        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromo">New promotion</a>
-        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dPromoProof">Promotion proof</a>
-        <span class="drawer-label" data-i18n="lblAccounts">Accounts</span>
-        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User Profile</a>
-        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter Profile</a>
-        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
-        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
-        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
-        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About us</a>
-        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
-        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
-        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
-        <div class="drawer-note" data-i18n="drawerNote">Learn together. Share the resources that helped you get there.</div>
+        <span class="drawer-label">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading">Add new language</a>
+        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
+        <span class="drawer-label">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html">New promotion</a>
+        <a class="drawer-link" href="refer-user.html" aria-current="page">Free Channel Promotion</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html">Promoter Profile</a>
+        <span class="drawer-label">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html">About us</a>
+        <a class="drawer-link" href="../static/contact.html">Contact</a>
+        <a class="drawer-link" href="../static/help.html">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
     <!-- Auth prompt modal (for User Profile, Promoter Profile & Form Submit) -->
@@ -116,13 +116,36 @@
     <main class="page-wrap rg-page-shell referral-page">
         <section class="section-heading">
             <div>
-                <p class="section-kicker" data-i18n="heroKicker">FREE PROMOTION REWARD</p>
-                <h1 data-i18n="heroTitle">Request a Free Channel Promotion</h1>
-                <p class="section-subtitle" data-i18n="heroSubtitle">
-                    Registered users earn points by recommending learning resources (1 point per approved recommendation)
-                    and voting (5 votes = 1 point). Once you reach 20 points, use this page to request a free featured promotion.
+                <p class="section-kicker">20-POINT CREATOR REWARD</p>
+                <h1>Free Channel Promotion Request</h1>
+                <p class="section-subtitle">
+                    Use 20 earned contributor points to request a free featured promotion
+                    for your educational website or YouTube channel.
                 </p>
             </div>
+        </section>
+
+        <div class="rg-alert rg-alert--info preview-notice" role="note">
+            <strong>Frontend Prototype:</strong> The points balance and request history shown below are
+            demonstration data stored only in your browser session. Real contributor balances, request
+            persistence, and 20-point deductions will be handled by the backend after API integration.
+        </div>
+
+        <section class="referral-summary" aria-label="Eligibility and points status">
+            <article class="referral-stat-card">
+                <span class="referral-stat-label">Demo Available Points</span>
+                <p class="referral-stat-value" id="availablePointsValue">24 pts</p>
+            </article>
+
+            <article class="referral-stat-card">
+                <span class="referral-stat-label">Points Required</span>
+                <p class="referral-stat-value" id="requiredPointsValue">20 pts</p>
+            </article>
+
+            <article class="referral-stat-card">
+                <span class="referral-stat-label">Demo Eligibility</span>
+                <p class="referral-stat-value" id="eligibilityStatusValue">Eligible</p>
+            </article>
         </section>
 
         <section class="referral-panel" aria-labelledby="rules-heading">
@@ -133,40 +156,40 @@
                 <article class="rule-box">
                     <h3 data-i18n="rule1Title">1. How Points &amp; Free Promotion Work</h3>
                     <ul>
-                        <li data-i18n-html="rule1Li1">Only authenticated <strong>Registered Users</strong> with at least <strong>20 available points</strong> may request a free promotion.</li>
-                        <li data-i18n-html="rule1Li2"><strong>Earning Points:</strong> You earn <strong>1 point</strong> for each approved resource recommendation and <strong>1 point</strong> for every <strong>5 votes</strong> you make.</li>
-                        <li data-i18n-html="rule1Li3"><strong>20 points are deducted only after the Administrator approves your request.</strong> Pending, cancelled, and rejected requests do not deduct points.</li>
+                        <li>Only authenticated <strong>Registered Users / Content Creators</strong> with at least <strong>20 available contributor points</strong> may request a free promotion.</li>
+                        <li>Points are earned from Administrator-approved resource recommendations and verified contributor activities.</li>
+                        <li><strong>20 points are deducted only after the Administrator approves the request.</strong> Pending, cancelled, and rejected requests do not deduct points.</li>
                     </ul>
                 </article>
 
                 <article class="rule-box">
                     <h3 data-i18n="rule2Title">2. Channel Details &amp; Content Standards</h3>
                     <ul>
-                        <li data-i18n-html="rule2Li1"><strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.</li>
-                        <li data-i18n-html="rule2Li2"><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and a clear summary.</li>
-                        <li data-i18n-html="rule2Li3"><strong>Content Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.</li>
+                        <li><strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.</li>
+                        <li><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, access type, and a clear summary.</li>
+                        <li><strong>Content Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.</li>
                     </ul>
                 </article>
             </div>
         </section>
 
         <section class="referral-panel" aria-labelledby="submit-promo-heading">
-            <h2 id="submit-promo-heading" data-i18n="formHeading">Submit a 20-Point Free Promotion Request</h2>
-            <p data-i18n="formSub">Complete the required details below to request a free featured promotion for your channel or website.</p>
+            <h2 id="submit-promo-heading">Submit a 20-Point Channel Promotion Request</h2>
+            <p>Complete all required details below to prepare your channel promotion request for review.</p>
 
-            <form class="referral-form-grid" id="referralPromoForm" action="#" method="post">
+            <form class="referral-form-grid" id="referralPromoForm" action="#" method="post" novalidate>
                 <div class="rg-field">
                     <label class="rg-label" for="channelTitle" data-i18n="lblChannelTitle">Channel or Website Title</label>
                     <input class="rg-input" id="channelTitle" name="channel_title" type="text"
-                           maxlength="120" required placeholder="e.g. Ethiopian Dev Academy" data-i18n-placeholder="phChannelTitle">
+                           minlength="2" maxlength="120" required placeholder="e.g. Ethiopian Dev Academy">
                 </div>
 
                 <div class="rg-field">
                     <label class="rg-label" for="channelUrl" data-i18n="lblChannelUrl">Channel or Website URL</label>
                     <input class="rg-input" id="channelUrl" name="channel_url" type="url"
-                           pattern="https://.+" title="Enter a URL that starts with https://" data-i18n-title="urlPatternTitle"
-                           maxlength="500" required placeholder="https://www.youtube.com/@yourchannel" data-i18n-placeholder="phChannelUrl">
-                    <small class="field-help" data-i18n="urlHelp">Use a secure URL beginning with https://.</small>
+                           pattern="https://.+" title="Enter a valid URL starting with https://"
+                           maxlength="500" required placeholder="https://www.youtube.com/@yourchannel">
+                    <small class="field-help">Use a secure URL beginning with https://.</small>
                 </div>
 
                 <div class="rg-field">
@@ -185,17 +208,18 @@
                 <div class="rg-field">
                     <label class="rg-label" for="resourceCost" data-i18n="lblAccessType">Your Resource Access Type</label>
                     <select class="rg-select" id="resourceCost" name="cost_type" required>
-                        <option value="free" data-i18n="optFree">Free</option>
-                        <option value="paid" data-i18n="optPaid">Paid</option>
+                        <option value="">Select access type</option>
+                        <option value="free">Free</option>
+                        <option value="paid">Paid</option>
                     </select>
                 </div>
 
                 <div class="rg-field referral-field-full">
                     <label class="rg-label" for="channelSummary" data-i18n="lblSummary">Channel Description &amp; Learning Value</label>
                     <textarea class="rg-textarea" id="channelSummary" name="description" rows="4"
-                              maxlength="1000" required
-                              placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."
-                              data-i18n-placeholder="phSummary"></textarea>
+                              minlength="10" maxlength="1000" required
+                              placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
+                    <small class="field-help">Minimum 10 characters.</small>
                 </div>
 
                 <div class="rg-field referral-field-full">
@@ -217,6 +241,72 @@
 
                 <p class="referral-status-msg referral-field-full" id="referralFormStatus" role="status" aria-live="polite" hidden></p>
             </form>
+        </section>
+
+        <section class="referral-history" aria-labelledby="tracking-heading">
+            <h2 id="tracking-heading">Promotion Request History (Prototype)</h2>
+            <p class="history-intro">
+                Tracks submitted channel promotion requests and their 20-point deduction status during this browser session.
+            </p>
+
+            <div class="rg-alert rg-alert--info after-submit-note">
+                <strong>Review Process:</strong> After backend integration, the Administrator will review
+                your submitted channel details and eligibility. Approved requests deduct 20 points and
+                schedule your featured placement.
+            </div>
+
+            <div class="rg-table-wrap">
+                <table class="rg-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Request ID</th>
+                            <th scope="col">Channel &amp; Details</th>
+                            <th scope="col">Language</th>
+                            <th scope="col">Submitted Date</th>
+                            <th scope="col">Points</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="referralHistoryBody">
+                        <tr data-id="PRM-201" data-status="approved">
+                            <td>PRM-201</td>
+                            <td>
+                                <span class="history-channel-title">CodeWithAbel YouTube</span>
+                                <a class="history-channel-url" href="https://www.youtube.com/@codewithabel" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@codewithabel</a>
+                                <span class="history-channel-meta">Access: Free</span>
+                                <p class="history-description">Beginner-friendly Python and Django tutorials with practical coding exercises.</p>
+                            </td>
+                            <td>Python</td>
+                            <td>2026-12-03</td>
+                            <td>-20 pts (Deducted)</td>
+                            <td><span class="rg-badge rg-badge--success">Approved</span></td>
+                            <td>—</td>
+                        </tr>
+                        <tr data-id="PRM-205" data-status="pending">
+                            <td>PRM-205</td>
+                            <td>
+                                <span class="history-channel-title">WebDev Addis Tutorials</span>
+                                <a class="history-channel-url" href="https://www.youtube.com/@webdevaddis" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@webdevaddis</a>
+                                <span class="history-channel-meta">Access: Free</span>
+                                <p class="history-description">Project-based JavaScript and DOM manipulation lessons for university students.</p>
+                            </td>
+                            <td>JavaScript</td>
+                            <td>2026-12-07</td>
+                            <td>No deduction yet</td>
+                            <td><span class="rg-badge rg-badge--warning">Pending Admin Review</span></td>
+                            <td>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="cancel-request">Cancel</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="deduction-note">
+                <strong>Point deduction rule:</strong> An approved request deducts 20 points.
+                A pending, cancelled, or rejected request does not deduct points.
+            </p>
         </section>
     </main>
 

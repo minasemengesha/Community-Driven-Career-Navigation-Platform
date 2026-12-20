@@ -300,6 +300,11 @@
   gap: var(--space-6);
 }
 
+.support-prototype-banner {
+  margin: 0;
+  line-height: var(--leading-relaxed);
+}
+
 .support-toast {
   margin: 0;
 }
@@ -502,6 +507,17 @@
   display: grid;
   gap: var(--space-3);
   margin-top: var(--space-4);
+}
+
+.support-dialog-error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
+.support-dialog-error[hidden] {
+  display: none;
 }
 
 .support-dialog-meta {

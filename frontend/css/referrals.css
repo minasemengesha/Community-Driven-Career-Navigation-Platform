@@ -176,17 +176,9 @@
   font-size: var(--text-sm);
 }
 
-.referral-invite-box {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.referral-invite-box .rg-input {
-  flex: 1 1 280px;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+.preview-notice {
+  margin: 0;
+  line-height: var(--leading-relaxed);
 }
 
 .referral-status-msg {
@@ -196,8 +188,40 @@
   font-weight: var(--font-medium);
 }
 
+.referral-status-msg--error {
+  color: var(--color-danger-text);
+}
+
 .referral-status-msg[hidden] {
   display: none;
+}
+
+.history-channel-title {
+  display: block;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.history-channel-url {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  word-break: break-all;
+}
+
+.history-channel-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.history-description {
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  max-width: 34ch;
 }
 
 .rules-grid {

@@ -2,9 +2,9 @@
     const root = document.documentElement;
     const $ = (id) => document.getElementById(id);
 
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
     // 1. Page Settings (synced with index.html)
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
     const settingsToggle = $("settingsToggle");
     const settingsPanel = $("settingsPanel");
     const themeToggle = $("themeToggle");
@@ -55,9 +55,13 @@
         });
     }
 
-    // ------------------------------------------
-    // 2. Agent Account Menu & Logout
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
+    // 2. Agent Account Display Menu & Logout
+    // Security Note: sessionStorage is used ONLY for frontend display (name/initials).
+    // Real authentication and role authorization (verifying customer_support_agent
+    // permissions and blocking Owner-only or Admin-only endpoints) MUST happen
+    // on the Laravel/PHP backend for every API request.
+    // -------------------------------------------------------------------------
     let currentAgentName = "Support Agent";
 
     function getInitials(name) {
@@ -77,17 +81,17 @@
             if (raw) {
                 const staff = JSON.parse(raw);
                 if (staff?.name) {
-                    currentAgentName = staff.name;
-                    if ($("agentAccountName")) $("agentAccountName").textContent = staff.name;
-                    if ($("agentAvatarInitials")) $("agentAvatarInitials").textContent = getInitials(staff.name);
+                    currentAgentName = String(staff.name).trim() || "Support Agent";
+                    if ($("agentAccountName")) $("agentAccountName").textContent = currentAgentName;
+                    if ($("agentAvatarInitials")) $("agentAvatarInitials").textContent = getInitials(currentAgentName);
                 }
                 if (staff?.role && $("agentAccountRole")) {
                     $("agentAccountRole").textContent =
-                        staff.role === "customer_support_agent" ? "Customer Support" : staff.role;
+                        staff.role === "customer_support_agent" ? "Customer Support" : String(staff.role);
                 }
             }
         } catch (error) {
-            // Ignore malformed storage values.
+            // Ignore malformed display data in sessionStorage.
         }
 
         toggle?.addEventListener("click", () => {
@@ -105,14 +109,15 @@
         });
 
         logoutBtn?.addEventListener("click", () => {
+            // In production, also call POST /api/auth/logout before redirecting.
             sessionStorage.removeItem("rg_staff_user_data");
             window.location.href = "../auth/login.html";
         });
     }
 
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
     // 3. Workspace Tabs
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
     const tabButtons = Array.from(document.querySelectorAll(".support-nav-btn[data-tab]"));
     const tabPanels = Array.from(document.querySelectorAll(".support-tab-panel[data-panel]"));
 
@@ -134,9 +139,9 @@
         });
     });
 
-    // ------------------------------------------
-    // 4. Overview Stats, Counts & Activity Log
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
+    // 4. Overview Stats, Queue Counts & Activity Log
+    // -------------------------------------------------------------------------
     const promotionsBody = $("promotions-table-body");
     const paymentsBody = $("payments-table-body");
     const ticketsBody = $("tickets-table-body");
@@ -181,9 +186,9 @@
         }
     }
 
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
     // 5. Table Filtering
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
     function setupTableFilter({ formSelector, tbody, searchInputId, statusSelectId, dateInputId, colCount, emptyText }) {
         const form = document.querySelector(formSelector);
         const searchInput = $(searchInputId);
@@ -274,21 +279,77 @@
         emptyText: "No support tickets match the selected filters."
     });
 
-    // ------------------------------------------
-    // 6. Dialog & Row Actions
-    // ------------------------------------------
+    // -------------------------------------------------------------------------
+    // 6. Safe DOM Helpers & Dialog Management (XSS-safe: no innerHTML)
+    // -------------------------------------------------------------------------
     const dialog = $("supportActionDialog");
     const dialogClose = $("supportDialogClose");
     const dialogKicker = $("supportDialogKicker");
     const dialogTitle = $("supportDialogTitle");
     const dialogBody = $("supportDialogBody");
 
-    const promotionNotes = new Map();
-    const ticketThreads = new Map([
-        ["TKT-2094", ["Dawit Tadesse: I tried uploading my CBE receipt twice and got a timeout error."]],
-        ["TKT-2091", ["Sara Mohammed: Can you confirm when my 20-point placement starts?", `${currentAgentName}: Your placement is scheduled to go live tomorrow at 08:00 UTC.`]],
-        ["TKT-2085", ["Abebe Bikila: I need help updating my account email.", `${currentAgentName}: Your account email has been updated and verified.`]]
-    ]);
+    function createMetaRow(label, value) {
+        const row = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = `${label}: `;
+        row.append(strong, document.createTextNode(String(value ?? "")));
+        return row;
+    }
+
+    function createMetaBox(entries) {
+        const box = document.createElement("div");
+        box.className = "support-dialog-meta";
+        entries.forEach(([label, value]) => {
+            box.appendChild(createMetaRow(label, value));
+        });
+        return box;
+    }
+
+    function createDialogTextareaForm({ labelText, placeholder, submitLabel, initialValue = "", rows = 3, onSubmit }) {
+        const form = document.createElement("form");
+        form.className = "support-dialog-form";
+        form.noValidate = true;
+
+        const fieldId = "supportDialogTextarea";
+        const label = document.createElement("label");
+        label.className = "rg-label";
+        label.htmlFor = fieldId;
+        label.textContent = labelText;
+
+        const textarea = document.createElement("textarea");
+        textarea.id = fieldId;
+        textarea.className = "rg-textarea";
+        textarea.rows = rows;
+        textarea.required = true;
+        textarea.placeholder = placeholder;
+        textarea.value = initialValue;
+
+        const errorMsg = document.createElement("p");
+        errorMsg.className = "support-dialog-error";
+        errorMsg.hidden = true;
+
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "rg-btn rg-btn-primary";
+        submit.textContent = submitLabel;
+
+        form.append(label, textarea, errorMsg, submit);
+
+        form.addEventListener("submit", (submitEvent) => {
+            submitEvent.preventDefault();
+            const trimmed = textarea.value.trim();
+            if (!trimmed) {
+                errorMsg.textContent = "Please enter a non-empty message before submitting.";
+                errorMsg.hidden = false;
+                textarea.focus();
+                return;
+            }
+            errorMsg.hidden = true;
+            onSubmit(trimmed);
+        });
+
+        return form;
+    }
 
     function openDialog({ kicker, title, render }) {
         if (!dialog || !dialogBody) return;
@@ -338,16 +399,31 @@
         });
     }
 
-    // Promotions actions
+    // -------------------------------------------------------------------------
+    // 7. Initialize Account Info & Prototype Data Maps
+    // -------------------------------------------------------------------------
+    initSettings();
+    initAccountMenu();
+
+    const promotionNotes = new Map();
+    const ticketThreads = new Map([
+        ["TKT-2094", ["Dawit Tadesse: I tried uploading my CBE receipt twice and got a timeout error."]],
+        ["TKT-2091", ["Sara Mohammed: Can you confirm when my 20-point placement starts?", `${currentAgentName}: Your placement is scheduled to go live tomorrow at 08:00 UTC.`]],
+        ["TKT-2085", ["Abebe Bikila: I need help updating my account email.", `${currentAgentName}: Your account email has been updated and verified.`]]
+    ]);
+
+    // -------------------------------------------------------------------------
+    // 8. Promotions Actions
+    // -------------------------------------------------------------------------
     promotionsBody?.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-action]");
         if (!btn) return;
         const row = btn.closest("tr[data-id]");
         if (!row) return;
 
-        const id = row.dataset.id;
-        const promoter = row.dataset.promoter;
-        const subject = row.dataset.subject;
+        const id = row.dataset.id || "";
+        const promoter = row.dataset.promoter || "";
+        const subject = row.dataset.subject || "";
         const action = btn.dataset.action;
 
         if (action === "approve-promotion") {
@@ -365,34 +441,21 @@
                 kicker: "Promotion Request",
                 title: `Reject ${id}`,
                 render: (container) => {
-                    const form = document.createElement("form");
-                    form.className = "support-dialog-form";
-
-                    const textarea = document.createElement("textarea");
-                    textarea.className = "rg-textarea";
-                    textarea.rows = 3;
-                    textarea.required = true;
-                    textarea.placeholder = "Enter rejection reason for the promoter...";
-
-                    const submit = document.createElement("button");
-                    submit.type = "submit";
-                    submit.className = "rg-btn rg-btn-primary";
-                    submit.textContent = "Confirm Rejection";
-
-                    form.append(textarea, submit);
-                    form.addEventListener("submit", (submitEvent) => {
-                        submitEvent.preventDefault();
-                        promotionNotes.set(id, `Rejected: ${textarea.value.trim()}`);
-                        row.dataset.status = "rejected";
-                        setRowBadge(row, "Rejected", "danger");
-                        setRowActions(row, [{ label: "View", action: "view-promotion", primary: false }]);
-                        updateOverviewStats();
-                        addActivity(`Promotion ${id} was rejected: ${textarea.value.trim()}`);
-                        filterPromotions();
-                        closeDialog();
-                    });
-
-                    container.appendChild(form);
+                    container.appendChild(createDialogTextareaForm({
+                        labelText: "Rejection reason",
+                        placeholder: "Enter rejection reason for the promoter...",
+                        submitLabel: "Confirm Rejection",
+                        onSubmit: (reason) => {
+                            promotionNotes.set(id, `Rejected: ${reason}`);
+                            row.dataset.status = "rejected";
+                            setRowBadge(row, "Rejected", "danger");
+                            setRowActions(row, [{ label: "View", action: "view-promotion", primary: false }]);
+                            updateOverviewStats();
+                            addActivity(`Promotion ${id} was rejected: ${reason}`);
+                            filterPromotions();
+                            closeDialog();
+                        }
+                    }));
                 }
             });
             return;
@@ -403,31 +466,22 @@
                 kicker: "Promotion Inquiry",
                 title: `Respond to ${id}`,
                 render: (container) => {
-                    const meta = document.createElement("div");
-                    meta.className = "support-dialog-meta";
-                    meta.innerHTML = `<div><strong>Promoter:</strong> ${promoter}</div><div><strong>Package:</strong> ${subject}</div>`;
+                    const meta = createMetaBox([
+                        ["Promoter", promoter],
+                        ["Package", subject]
+                    ]);
 
-                    const form = document.createElement("form");
-                    form.className = "support-dialog-form";
-
-                    const textarea = document.createElement("textarea");
-                    textarea.className = "rg-textarea";
-                    textarea.rows = 4;
-                    textarea.required = true;
-                    textarea.placeholder = "Write your response to the promoter...";
-                    textarea.value = promotionNotes.get(id) || "";
-
-                    const submit = document.createElement("button");
-                    submit.type = "submit";
-                    submit.className = "rg-btn rg-btn-primary";
-                    submit.textContent = "Send Response";
-
-                    form.append(textarea, submit);
-                    form.addEventListener("submit", (submitEvent) => {
-                        submitEvent.preventDefault();
-                        promotionNotes.set(id, textarea.value.trim());
-                        addActivity(`Sent response to ${promoter} regarding ${id}.`);
-                        closeDialog();
+                    const form = createDialogTextareaForm({
+                        labelText: "Response message",
+                        placeholder: "Write your response to the promoter...",
+                        submitLabel: "Send Response",
+                        initialValue: promotionNotes.get(id) || "",
+                        rows: 4,
+                        onSubmit: (message) => {
+                            promotionNotes.set(id, message);
+                            addActivity(`Sent response to ${promoter} regarding ${id}.`);
+                            closeDialog();
+                        }
                     });
 
                     container.append(meta, form);
@@ -441,25 +495,25 @@
                 kicker: "Promotion Details",
                 title: id,
                 render: (container) => {
-                    const meta = document.createElement("div");
-                    meta.className = "support-dialog-meta";
+                    const entries = [
+                        ["Promoter", promoter],
+                        ["Package", subject],
+                        ["Status", row.dataset.status || ""]
+                    ];
                     const note = promotionNotes.get(id);
-                    meta.innerHTML = `
-                        <div><strong>Promoter:</strong> ${promoter}</div>
-                        <div><strong>Package:</strong> ${subject}</div>
-                        <div><strong>Status:</strong> ${row.dataset.status}</div>
-                        ${note ? `<div><strong>Agent Note:</strong> ${note}</div>` : ""}
-                    `;
-                    container.appendChild(meta);
+                    if (note) entries.push(["Agent Note", note]);
+                    container.appendChild(createMetaBox(entries));
                 }
             });
         }
     });
 
-    // Payment verification actions
+    // -------------------------------------------------------------------------
+    // 9. Payment Verification Actions
+    // -------------------------------------------------------------------------
     function verifyPaymentRow(row) {
-        const id = row.dataset.id;
-        const amount = row.dataset.amount;
+        const id = row.dataset.id || "";
+        const amount = row.dataset.amount || "";
         row.dataset.status = "verified";
         setRowBadge(row, "Verified", "success");
         setRowActions(row, [{ label: "View Receipt", action: "view-proof", primary: false }]);
@@ -469,40 +523,50 @@
     }
 
     function openRejectPaymentDialog(row) {
-        const id = row.dataset.id;
+        const id = row.dataset.id || "";
         openDialog({
             kicker: "Payment Verification",
             title: `Reject ${id}`,
             render: (container) => {
-                const form = document.createElement("form");
-                form.className = "support-dialog-form";
-
-                const textarea = document.createElement("textarea");
-                textarea.className = "rg-textarea";
-                textarea.rows = 3;
-                textarea.required = true;
-                textarea.placeholder = "Enter rejection reason (e.g., unreadable receipt or mismatched amount)...";
-
-                const submit = document.createElement("button");
-                submit.type = "submit";
-                submit.className = "rg-btn rg-btn-primary";
-                submit.textContent = "Confirm Rejection";
-
-                form.append(textarea, submit);
-                form.addEventListener("submit", (submitEvent) => {
-                    submitEvent.preventDefault();
-                    row.dataset.status = "rejected";
-                    setRowBadge(row, "Rejected", "danger");
-                    setRowActions(row, [{ label: "View Receipt", action: "view-proof", primary: false }]);
-                    updateOverviewStats();
-                    addActivity(`Payment ${id} was rejected: ${textarea.value.trim()}`);
-                    filterPayments();
-                    closeDialog();
-                });
-
-                container.appendChild(form);
+                container.appendChild(createDialogTextareaForm({
+                    labelText: "Rejection reason",
+                    placeholder: "Enter rejection reason (e.g., unreadable receipt or mismatched amount)...",
+                    submitLabel: "Confirm Rejection",
+                    onSubmit: (reason) => {
+                        row.dataset.status = "rejected";
+                        setRowBadge(row, "Rejected", "danger");
+                        setRowActions(row, [{ label: "View Receipt", action: "view-proof", primary: false }]);
+                        updateOverviewStats();
+                        addActivity(`Payment ${id} was rejected: ${reason}`);
+                        filterPayments();
+                        closeDialog();
+                    }
+                }));
             }
         });
+    }
+
+    function createReceiptPreview({ bank, amount, ref, promoter, date, status }) {
+        const receipt = document.createElement("div");
+        receipt.className = "receipt-preview";
+
+        const header = document.createElement("div");
+        header.className = "receipt-preview-header";
+        const bankSpan = document.createElement("span");
+        bankSpan.textContent = bank;
+        const amountSpan = document.createElement("span");
+        amountSpan.textContent = amount;
+        header.append(bankSpan, amountSpan);
+
+        receipt.append(
+            header,
+            createMetaRow("Transaction Ref", ref),
+            createMetaRow("Sender", promoter),
+            createMetaRow("Recipient", "RightGuide Platform"),
+            createMetaRow("Date", date),
+            createMetaRow("Verification Status", status)
+        );
+        return receipt;
     }
 
     paymentsBody?.addEventListener("click", (event) => {
@@ -511,9 +575,9 @@
         const row = btn.closest("tr[data-id]");
         if (!row) return;
 
-        const id = row.dataset.id;
-        const promoter = row.dataset.promoter;
-        const amount = row.dataset.amount;
+        const id = row.dataset.id || "";
+        const promoter = row.dataset.promoter || "";
+        const amount = row.dataset.amount || "";
         const bank = row.dataset.bank || "Bank Transfer";
         const ref = row.dataset.ref || "N/A";
         const action = btn.dataset.action;
@@ -523,20 +587,14 @@
                 kicker: "Payment Evidence",
                 title: `Receipt for ${id}`,
                 render: (container) => {
-                    const receipt = document.createElement("div");
-                    receipt.className = "receipt-preview";
-                    receipt.innerHTML = `
-                        <div class="receipt-preview-header">
-                            <span>${bank}</span>
-                            <span>${amount}</span>
-                        </div>
-                        <div><strong>Transaction Ref:</strong> ${ref}</div>
-                        <div><strong>Sender:</strong> ${promoter}</div>
-                        <div><strong>Recipient:</strong> RightGuide Platform</div>
-                        <div><strong>Date:</strong> ${row.dataset.date}</div>
-                        <div><strong>Verification Status:</strong> ${row.dataset.status}</div>
-                    `;
-                    container.appendChild(receipt);
+                    container.appendChild(createReceiptPreview({
+                        bank,
+                        amount,
+                        ref,
+                        promoter,
+                        date: row.dataset.date || "",
+                        status: row.dataset.status || ""
+                    }));
 
                     if (row.dataset.status === "pending") {
                         const actionRow = document.createElement("div");
@@ -577,16 +635,18 @@
         }
     });
 
-    // Support ticket actions
+    // -------------------------------------------------------------------------
+    // 10. Support Ticket Actions
+    // -------------------------------------------------------------------------
     ticketsBody?.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-action]");
         if (!btn) return;
         const row = btn.closest("tr[data-id]");
         if (!row) return;
 
-        const id = row.dataset.id;
-        const subject = row.dataset.subject;
-        const user = row.dataset.user;
+        const id = row.dataset.id || "";
+        const subject = row.dataset.subject || "";
+        const user = row.dataset.user || "";
         const action = btn.dataset.action;
 
         if (action === "assign-ticket") {
@@ -634,13 +694,11 @@
                 kicker: "Support Ticket",
                 title: `${id} — ${subject}`,
                 render: (container) => {
-                    const meta = document.createElement("div");
-                    meta.className = "support-dialog-meta";
-                    meta.innerHTML = `
-                        <div><strong>Submitted By:</strong> ${user}</div>
-                        <div><strong>Assigned To:</strong> ${row.dataset.assignee || "Unassigned"}</div>
-                        <div><strong>Status:</strong> ${row.dataset.status}</div>
-                    `;
+                    const meta = createMetaBox([
+                        ["Submitted By", user],
+                        ["Assigned To", row.dataset.assignee || "Unassigned"],
+                        ["Status", row.dataset.status || ""]
+                    ]);
 
                     const threadWrap = document.createElement("div");
                     threadWrap.className = "support-dialog-thread";
@@ -655,47 +713,35 @@
                     container.append(meta, threadWrap);
 
                     if (isReply) {
-                        const form = document.createElement("form");
-                        form.className = "support-dialog-form";
-
-                        const textarea = document.createElement("textarea");
-                        textarea.className = "rg-textarea";
-                        textarea.rows = 3;
-                        textarea.required = true;
-                        textarea.placeholder = "Write a reply to the user...";
-
-                        const submit = document.createElement("button");
-                        submit.type = "submit";
-                        submit.className = "rg-btn rg-btn-primary";
-                        submit.textContent = "Send Reply";
-
-                        form.append(textarea, submit);
-                        form.addEventListener("submit", (submitEvent) => {
-                            submitEvent.preventDefault();
-                            const replyText = textarea.value.trim();
-                            if (!ticketThreads.has(id)) ticketThreads.set(id, []);
-                            ticketThreads.get(id).push(`${currentAgentName}: ${replyText}`);
-                            if (row.dataset.status === "open") {
-                                row.dataset.status = "in_progress";
-                                row.dataset.assignee = currentAgentName;
-                                const assigneeCell = row.querySelector('[data-cell="assignee"]');
-                                if (assigneeCell) assigneeCell.textContent = currentAgentName;
-                                setRowBadge(row, "In Progress", "info");
+                        container.appendChild(createDialogTextareaForm({
+                            labelText: "Reply message",
+                            placeholder: "Write a reply to the user...",
+                            submitLabel: "Send Reply",
+                            onSubmit: (replyText) => {
+                                if (!ticketThreads.has(id)) ticketThreads.set(id, []);
+                                ticketThreads.get(id).push(`${currentAgentName}: ${replyText}`);
+                                if (row.dataset.status === "open") {
+                                    row.dataset.status = "in_progress";
+                                    row.dataset.assignee = currentAgentName;
+                                    const assigneeCell = row.querySelector('[data-cell="assignee"]');
+                                    if (assigneeCell) assigneeCell.textContent = currentAgentName;
+                                    setRowBadge(row, "In Progress", "info");
+                                    setRowActions(row, [
+                                        { label: "Reply", action: "reply-ticket", primary: true },
+                                        { label: "Resolve", action: "resolve-ticket", primary: false }
+                                    ]);
+                                }
+                                updateOverviewStats();
+                                addActivity(`Replied to support ticket ${id}.`);
+                                filterTickets();
+                                closeDialog();
                             }
-                            updateOverviewStats();
-                            addActivity(`Replied to support ticket ${id}.`);
-                            filterTickets();
-                            closeDialog();
-                        });
-
-                        container.appendChild(form);
+                        }));
                     }
                 }
             });
         }
     });
 
-    initSettings();
-    initAccountMenu();
     updateOverviewStats();
 }());

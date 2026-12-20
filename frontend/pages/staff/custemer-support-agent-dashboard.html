@@ -59,24 +59,24 @@
             <nav aria-label="Support dashboard menu">
                 <ul class="support-nav-list" role="tablist">
                     <li>
-                        <button class="support-nav-btn is-active" type="button" role="tab" aria-selected="true" data-tab="overview">
+                        <button class="support-nav-btn is-active" id="tab-btn-overview" type="button" role="tab" aria-selected="true" aria-controls="tab-overview" data-tab="overview">
                             <span>Overview</span>
                         </button>
                     </li>
                     <li>
-                        <button class="support-nav-btn" type="button" role="tab" aria-selected="false" data-tab="promotions">
+                        <button class="support-nav-btn" id="tab-btn-promotions" type="button" role="tab" aria-selected="false" aria-controls="tab-promotions" data-tab="promotions">
                             <span>Promotions</span>
                             <span class="nav-count" id="navCountPromotions">1</span>
                         </button>
                     </li>
                     <li>
-                        <button class="support-nav-btn" type="button" role="tab" aria-selected="false" data-tab="payments">
+                        <button class="support-nav-btn" id="tab-btn-payments" type="button" role="tab" aria-selected="false" aria-controls="tab-payments" data-tab="payments">
                             <span>Payment Verification</span>
                             <span class="nav-count" id="navCountPayments">1</span>
                         </button>
                     </li>
                     <li>
-                        <button class="support-nav-btn" type="button" role="tab" aria-selected="false" data-tab="tickets">
+                        <button class="support-nav-btn" id="tab-btn-tickets" type="button" role="tab" aria-selected="false" aria-controls="tab-tickets" data-tab="tickets">
                             <span>Support Tickets</span>
                             <span class="nav-count" id="navCountTickets">2</span>
                         </button>
@@ -96,10 +96,15 @@
                 </div>
             </section>
 
+            <div class="rg-alert rg-alert--info support-prototype-banner" role="note">
+                <strong>Frontend Prototype:</strong> Records and actions below run in browser memory only.
+                Real staff authentication, role authorization, and database persistence require backend APIs.
+            </div>
+
             <p class="rg-alert rg-alert--info support-toast" id="supportNotice" role="status" aria-live="polite" hidden></p>
 
             <!-- Overview Tab -->
-            <section id="tab-overview" class="support-tab-panel" data-panel="overview" aria-labelledby="overview-heading">
+            <section id="tab-overview" class="support-tab-panel" role="tabpanel" data-panel="overview" aria-labelledby="tab-btn-overview">
                 <div class="support-section">
                     <h2 id="overview-heading">Overview</h2>
                     <div class="rg-stats-grid">
@@ -133,7 +138,7 @@
             </section>
 
             <!-- Promotions Tab -->
-            <section id="tab-promotions" class="support-section support-tab-panel" data-panel="promotions" aria-labelledby="promotions-heading" hidden>
+            <section id="tab-promotions" class="support-section support-tab-panel" role="tabpanel" data-panel="promotions" aria-labelledby="tab-btn-promotions" hidden>
                 <h2 id="promotions-heading">Promotions &amp; Inquiries</h2>
                 <p class="section-copy">
                     Review promotion requests, approve or reject placements, and respond to promoter inquiries.
@@ -210,7 +215,7 @@
             </section>
 
             <!-- Payment Verification Tab -->
-            <section id="tab-payments" class="support-section support-tab-panel" data-panel="payments" aria-labelledby="payments-heading" hidden>
+            <section id="tab-payments" class="support-section support-tab-panel" role="tabpanel" data-panel="payments" aria-labelledby="tab-btn-payments" hidden>
                 <h2 id="payments-heading">Payment Verification</h2>
                 <p class="section-copy">
                     Inspect uploaded bank-transfer receipts and verify or reject promotion payments.
@@ -285,7 +290,7 @@
             </section>
 
             <!-- Support Tickets Tab -->
-            <section id="tab-tickets" class="support-section support-tab-panel" data-panel="tickets" aria-labelledby="tickets-heading" hidden>
+            <section id="tab-tickets" class="support-section support-tab-panel" role="tabpanel" data-panel="tickets" aria-labelledby="tab-btn-tickets" hidden>
                 <h2 id="tickets-heading">Support Tickets</h2>
                 <p class="section-copy">
                     Claim, reply to, and resolve support tickets submitted by learners and promoters.
