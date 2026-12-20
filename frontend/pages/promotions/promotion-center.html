@@ -108,12 +108,12 @@ body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#dashboardMain">Skip to dashboard content</a>
+<a class="skip-link" href="#dashboardMain" data-i18n="skip">Skip to dashboard content</a>
 <header class="rg-navbar site-header promoter-header">
     <div class="header-start"><a class="brand" href="../../index.html" aria-label="RightGuide home"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a></div>
     <nav class="desktop-nav" aria-label="Main navigation">
         <a href="../../index.html" data-i18n="explore">Explore</a>
-        <a href="../../index.html#recommendHeading">Recommend</a>
+        <a href="../../index.html#recommendHeading" data-i18n="recommend">Recommend</a>
         <a href="../promotions/new-promotion.html" data-i18n="newPromotion">New Promotion</a>
         <a href="../promotions/submit-promotions.html" data-i18n="submitProof">Submit Proof</a>
     </nav>
@@ -123,14 +123,14 @@ body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
         <button class="rg-control rg-gear" id="settingsToggle" type="button" aria-label="Display settings" aria-expanded="false" aria-controls="settingsPanel" title="Display settings">⚙</button>
         <a class="rg-control rg-login" href="../auth/login.html" data-i18n="login">Log in</a>
         <a class="rg-control rg-register" href="../auth/register.html" data-i18n="register">Sign up</a>
-        <div class="account-menu">
+        <!--<div class="account-menu">
             <button class="profile-menu-toggle" id="profileMenuToggle" type="button" aria-label="Open profile options" aria-controls="profileOptions" aria-expanded="false"><img src="../../assets/images/profile-user.svg" alt=""></button>
             <div class="profile-options" id="profileOptions" aria-label="Profile options" hidden>
-                <div class="profile-options-heading"><img src="../../assets/images/profile-user.svg" alt=""><div><strong>Promoter account</strong><span>Profile options</span></div></div>
-                <a href="../profiles/promoter-profile.html#detailsTitle">Profile details</a>
-                <a href="../profiles/promoter-profile.html#securityTitle">Password &amp; security</a>
+                <div class="profile-options-heading"><img src="../../assets/images/profile-user.svg" alt=""><div><strong data-i18n="promoterAccount">Promoter account</strong><span data-i18n="profileOptions">Profile options</span></div></div>
+                <a href="../profiles/promoter-profile.html#detailsTitle" data-i18n="profileDetails">Profile details</a>
+                <a href="../profiles/promoter-profile.html#securityTitle" data-i18n="passwordSecurity">Password &amp; security</a>
             </div>
-        </div>
+        </div>-->
     </div>
     <div class="rg-settings" id="settingsPanel" hidden>
         <h2 data-i18n="settings">Display settings</h2>
@@ -143,18 +143,30 @@ body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
 <div class="menu-backdrop" id="menuBackdrop"></div>
 <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
     <div class="drawer-top"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
-    <span class="drawer-label">Promoter workspace</span>
-    <a class="drawer-link" href="promotion-center.html" aria-current="page">Promotion Center</a>
+    <span class="drawer-label" data-i18n="workspace">Promoter workspace</span>
+    <a class="drawer-link" href="promotion-center.html" aria-current="page" data-i18n="pcCenter">Promotion Center</a>
     <button class="drawer-link" id="myPromotionsTrigger" type="button" aria-haspopup="dialog" aria-controls="myPromotionsModal" data-i18n="myPromotions">My Promotions</button>
-    <a class="drawer-link" href="../promotions/new-promotion.html">New Promotion</a>
-    <a class="drawer-link" href="../promotions/new-promotion.html#requirements">Promotion Criteria</a>
-    <a class="drawer-link" href="../promotions/new-promotion.html#newPromotionForm">Promotion options</a>
-    <a class="drawer-link" href="../promotions/new-promotion.html#ChannelOrWebsiteDetails">New promotion entry</a>
-    <a class="drawer-link" href="../promotions/submit-promotions.html">Submit payment proof</a>
-    <span class="drawer-label">Profiles</span><a class="drawer-link" href="../profiles/user-profile.html">User profile</a><a class="drawer-link" href="../profiles/promoter-profile.html">Promoter profile</a>
-    <span class="drawer-label">RightGuide</span><a class="drawer-link" href="../../index.html">Explore resources</a><a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a><a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a><a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-    <span class="drawer-label">Information &amp; support</span><a class="drawer-link" href="../static/about.html">About us</a><a class="drawer-link" href="../static/contact.html">Contact</a><a class="drawer-link" href="../static/help.html">Help Center</a><a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a><a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a><a class="drawer-link" href="../static/privacy.html">Privacy</a>
-    <div class="drawer-note">Your approved payment task stays here, even if you dismiss a notification.</div>
+    <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="newPromotion">New Promotion</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html#requirements" data-i18n="criteria">Promotion Criteria</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html#newPromotionForm" data-i18n="optionsMenu">Promotion options</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html#ChannelOrWebsiteDetails" data-i18n="entryMenu">New promotion entry</a>
+    <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="submitPay">Submit payment proof</a>
+    <span class="drawer-label" data-i18n="profiles">Profiles</span>
+    <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User profile</a>
+    <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter profile</a>
+    <span class="drawer-label">RightGuide</span>
+    <a class="drawer-link" href="../../index.html" data-i18n="exploreRes">Explore resources</a>
+    <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="addRec">Add a recommendation</a>
+    <a class="drawer-link" href="../../index.html#newLanguageSection" data-i18n="addLang">Add New Language</a>
+    <a class="drawer-link" href="../../index.html#featured" data-i18n="promotedCh">Promoted channels</a>
+    <span class="drawer-label" data-i18n="infoSupport">Information &amp; support</span>
+    <a class="drawer-link" href="../static/about.html" data-i18n="about">About us</a>
+    <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+    <a class="drawer-link" href="../static/help.html" data-i18n="help">Help Center</a>
+    <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+    <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+    <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+    <div class="drawer-note" data-i18n="drawerNote">Your approved payment task stays here, even if you dismiss a notification.</div>
 </aside>
 
 <!-- My Promotions prompt: log in or new user -->
@@ -165,7 +177,20 @@ body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
         <p id="myPromotionsText" data-i18n="myPromoText">Log in to see your promotions, or get started if you are new to RightGuide.</p>
         <div class="rg-modal-actions">
             <a class="rg-btn rg-btn-primary" id="myPromotionsLogin" href="../auth/login.html" data-i18n="login">Log in</a>
-            <a class="rg-btn rg-modal-secondary" id="myPromotionsNewUser" href="../promotions/new-promotion.html" data-i18n="newUser">I am a new promoter</a>
+            <a class="rg-btn rg-modal-secondary" id="myPromotionsNewUser" href="../promotions/new-promotion.html" data-i18n="newUser">I am a new user</a>
+        </div>
+    </div>
+</div>
+
+<!-- Profile gate: log in or sign up before opening a user / promoter profile -->
+<div class="rg-modal-backdrop" id="profileGateModal" hidden>
+    <div class="rg-modal" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle" aria-describedby="profileGateText">
+        <button class="rg-modal-close" id="profileGateClose" type="button" aria-label="Close">&times;</button>
+        <h2 id="profileGateTitle" data-i18n="gateTitleUser">Log in to open your profile</h2>
+        <p id="profileGateText" data-i18n="gateText">You need to log in or create an account before you can open this profile page.</p>
+        <div class="rg-modal-actions">
+            <a class="rg-btn rg-btn-primary" id="profileGateLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="rg-btn rg-modal-secondary" id="profileGateRegister" href="../auth/register.html" data-i18n="register">Sign up</a>
         </div>
     </div>
 </div>
@@ -208,25 +233,25 @@ body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
     </section>
 
     <section class="pc-section pc-activity" id="promotions" aria-labelledby="promotionsTitle">
-        <div class="section-heading-row promotions-heading"><div><p class="card-eyebrow">Your channels</p><h2 id="promotionsTitle">Promotion Activity Sample</h2></div></div>
-        <div class="promotion-toolbar"><div class="filter-group" role="group" aria-label="Filter promotion activity"><button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true">All</button><button class="filter-button" type="button" data-filter="action" aria-pressed="false">Needs action</button><button class="filter-button" type="button" data-filter="review" aria-pressed="false">In review</button><button class="filter-button" type="button" data-filter="active" aria-pressed="false">Active</button></div></div>
+        <div class="section-heading-row promotions-heading"><div><p class="card-eyebrow" data-i18n="yourChannels">Your channels</p><h2 id="promotionsTitle" data-i18n="activityTitle">Promotion Activity Sample</h2></div></div>
+        <div class="promotion-toolbar"><div class="filter-group" role="group" aria-label="Filter promotion activity"><button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true" data-i18n="fAll">All</button><button class="filter-button" type="button" data-filter="action" aria-pressed="false" data-i18n="fAction">Needs action</button><button class="filter-button" type="button" data-filter="review" aria-pressed="false" data-i18n="fReview">In review</button><button class="filter-button" type="button" data-filter="active" aria-pressed="false" data-i18n="fActive">Active</button></div></div>
         <div class="promotion-list" id="promotionList">
-            <article class="promotion-card rg-card" data-status="active"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Modern JavaScript Learning Channel</h3><span class="status-pill status-active">Active</span></div><p class="promotion-meta">Browse page <span aria-hidden="true">&middot;</span> Top placement</p><p class="promotion-description">Your placement is live. Review its schedule and details here.</p></div></article>
-            <article class="promotion-card rg-card" data-status="action"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Practical Web Learning Hub</h3><span class="status-pill status-needs-action">Payment required</span></div><p class="promotion-meta">Request approved <span aria-hidden="true">&middot;</span> Payment pending</p><p class="promotion-description">Make the transfer using your approval notice, then submit the receipt for a second review.</p></div></article>
-            <article class="promotion-card rg-card" data-status="review"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Data Skills Tutorial Series</h3><span class="status-pill status-review">In review</span></div><p class="promotion-meta">Resource review <span aria-hidden="true">&middot;</span> Promotion decision pending</p><p class="promotion-description">We’ll show the latest status here when the review is complete.</p></div></article>
-        </div><p class="empty-filter-state" id="emptyFilterState" hidden>No promotion requests match this filter.</p>
+            <article class="promotion-card rg-card" data-status="active"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Modern JavaScript Learning Channel</h3><span class="status-pill status-active" data-i18n="fActive">Active</span></div><p class="promotion-meta"><span data-i18n="metaBrowse">Browse page</span> <span aria-hidden="true">&middot;</span> <span data-i18n="metaTop">Top placement</span></p><p class="promotion-description" data-i18n="descActive">Your placement is live. Review its schedule and details here.</p></div></article>
+            <article class="promotion-card rg-card" data-status="action"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Practical Web Learning Hub</h3><span class="status-pill status-needs-action" data-i18n="payRequired">Payment required</span></div><p class="promotion-meta"><span data-i18n="metaApproved">Request approved</span> <span aria-hidden="true">&middot;</span> <span data-i18n="metaPayPending">Payment pending</span></p><p class="promotion-description" data-i18n="descAction">Make the transfer using your approval notice, then submit the receipt for a second review.</p></div></article>
+            <article class="promotion-card rg-card" data-status="review"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Data Skills Tutorial Series</h3><span class="status-pill status-review" data-i18n="fReview">In review</span></div><p class="promotion-meta"><span data-i18n="metaResReview">Resource review</span> <span aria-hidden="true">&middot;</span> <span data-i18n="reviewNote">Promotion decision pending</span></p><p class="promotion-description" data-i18n="descReview">We’ll show the latest status here when the review is complete.</p></div></article>
+        </div><p class="empty-filter-state" id="emptyFilterState" hidden data-i18n="emptyFilter">No promotion requests match this filter.</p>
     </section>
 
 </main>
 
-<footer class="page-wrap rg-footer site-footer pc-footer"><span>&copy; 2026 RightGuide · Learn together, grow together.</span><nav class="footer-links" aria-label="Footer navigation"><a href="../static/about.html">About</a><a href="../static/help.html">Help</a><a href="../static/contact.html">Contact</a><a href="../static/promoter-support.html">Promoter Support</a><a href="../static/privacy.html">Privacy</a><a href="../static/terms.html">Terms &amp; Conditions</a></nav></footer>
+<footer class="page-wrap rg-footer site-footer pc-footer"><span data-i18n="copyright">&copy; 2026 RightGuide · Learn together, grow together.</span><nav class="footer-links" aria-label="Footer navigation"><a href="../static/about.html" data-i18n="fAbout">About</a><a href="../static/help.html" data-i18n="fHelp">Help</a><a href="../static/contact.html" data-i18n="contact">Contact</a><a href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a><a href="../static/privacy.html" data-i18n="privacy">Privacy</a><a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a></nav></footer>
 
 <script src="../../js/promoter-dashboard.js" defer></script>
 <script>
 (() => {
   const dictionary = {
-    en:{explore:"Explore",newPromotion:"New Promotion",submitProof:"Submit Proof",myPromotions:"My Promotions",login:"Log in",register:"Sign up",settings:"Display settings",appearance:"Appearance",day:"Day mode",night:"Night mode",reduceMotion:"Reduce motion",myPromoTitle:"View your promotions",myPromoText:"Log in to see your promotions, or get started if you are new to RightGuide.",newUser:"I am a new user",workspace:"Promoter workspace",heroTitle:"Your Promotion Hub",heroText:"Everything you need to understand, plan, submit, and track a RightGuide promotion — organized in one place.",heroLink:"Create a new promotion →",previewLabel:"Preview information:",previewText:"Some activity examples are illustrative. Your actual requests will appear after account integration.",planCampaign:"Plan your campaign",hubTitle:"Promotion Hub",hubLink:"Open new promotion page →",requirementsTitle:"1. Promotional Requirements",requirementsText:"Check that your channel or website meets the eligibility and quality standards before submitting a request.",req1:"Use a working, safe destination link.",req2:"Provide accurate access and pricing details.",req3:"Choose an eligible website or YouTube channel.",reqLink:"Review all requirements →",optionsTitle:"2. Promotional Options",optionsText:"Compare available placements and choose the option that fits your audience, campaign goals, and budget.",opt1:"Review placement types and visibility.",opt2:"Check duration, price, and eligibility.",opt3:"Choose the option that fits your campaign.",optLink:"Explore promotion options →",entryTitle:"3. New Promotion Entry",entryText:"Provide your channel or company details, choose a placement, and send your promotion request for review.",entry1:"Enter your channel or website information.",entry2:"Add the requested campaign details.",entry3:"Review your information before submission.",entryLink:"Start a new promotion →",readyTitle:"Ready to promote your channel or website?",readyText:"The new promotion page guides you through requirements, available options, and the request form.",readyLink:"Go to New Promotion",afterApproval:"After approval",submissionTitle:"Submission / Proposal",submissionLink:"Open submission page →",submitHeading:"Submit your payment proposal and proof",submitIntro:"After your promotion request is approved, follow the payment instructions in your approval notice. Open the submission page to enter the transfer details and upload clear proof of payment.",step1:"Read the approval notice and confirm the amount, payment method, and deadline.",step2:"Enter the company account number, account name, transaction reference, amount, and payment date.",step3:"Upload a clear screenshot or receipt as payment evidence, then submit it for review.",step4:"Track the verification status while your payment proof is reviewed.",submitButton:"Go to Submission / Proposal →",prepareTitle:"Details to prepare",prepareText:"Have these details ready before opening the submission form:",detail1:"Company account number",detail2:"Account holder / company name",detail3:"Transferred amount and payment date",detail4:"Transaction or reference number",detail5:"Screenshot or receipt of payment",accountOverview:"Your account overview",summaryTitle:"Promotion Summary Sample",active:"Active placements",activeNote:"Currently promoting",review:"Requests under review",reviewNote:"Promotion decision pending",due:"Payment due",dueNote:"Approved request awaiting proof"},
-    am:{explore:"ያስሱ",newPromotion:"አዲስ ማስታወቂያ",submitProof:"የክፍያ ማረጋገጫ",myPromotions:"የእኔ ማስታወቂያዎች",login:"ግባ",register:"ተመዝገብ",settings:"የማሳያ ቅንብሮች",appearance:"ገጽታ",day:"የቀን ሁነታ",night:"የሌሊት ሁነታ",reduceMotion:"እንቅስቃሴን ቀንስ",myPromoTitle:"ማስታወቂያዎችዎን ይመልከቱ",myPromoText:"ማስታወቂያዎችዎን ለማየት ይግቡ፤ በRightGuide አዲስ ከሆኑ ይጀምሩ።",newUser:"አዲስ ተጠቃሚ ነኝ",workspace:"የአስተዋዋቂ የሥራ ቦታ",heroTitle:"የእርስዎ የማስታወቂያ ማዕከል",heroText:"የRightGuide ማስታወቂያን ለመረዳት፣ ለማቀድ፣ ለማስገባትና ለመከታተል የሚያስፈልግዎት ሁሉ በአንድ ቦታ።",heroLink:"አዲስ ማስታወቂያ ይፍጠሩ →",previewLabel:"የቅድመ እይታ መረጃ፦",previewText:"አንዳንድ የእንቅስቃሴ ምሳሌዎች ለማብራሪያ ብቻ ናቸው።",planCampaign:"ዘመቻዎን ያቅዱ",hubTitle:"የማስታወቂያ ማዕከል",hubLink:"ወደ አዲስ ማስታወቂያ ገጽ →",requirementsTitle:"1. የማስታወቂያ መስፈርቶች",requirementsText:"ጥያቄዎን ከማስገባትዎ በፊት ቻናልዎ ወይም ድረ-ገጽዎ የብቁነትና የጥራት መስፈርቶችን እንደሚያሟላ ያረጋግጡ።",req1:"የሚሰራና ደህንነቱ የተጠበቀ ሊንክ ይጠቀሙ።",req2:"የመዳረሻና የዋጋ መረጃን በትክክል ያቅርቡ።",req3:"ብቁ የሆነ ድረ-ገጽ ወይም YouTube ቻናል ይምረጡ።",reqLink:"ሁሉንም መስፈርቶች ይመልከቱ →",optionsTitle:"2. የማስታወቂያ አማራጮች",optionsText:"ያሉትን የማስታወቂያ ቦታዎች ያነጻጽሩና ለታዳሚዎችዎ፣ ለዘመቻዎና ለበጀትዎ የሚስማማውን ይምረጡ።",opt1:"የማስታወቂያ አይነቶችንና ታይነትን ይመልከቱ።",opt2:"ቆይታን፣ ዋጋንና ብቁነትን ያረጋግጡ።",opt3:"ለዘመቻዎ የሚስማማውን አማራጭ ይምረጡ።",optLink:"የማስታወቂያ አማራጮችን ይመልከቱ →",entryTitle:"3. አዲስ ማስታወቂያ ማስገቢያ",entryText:"የቻናልዎን ወይም የድርጅትዎን መረጃ ያስገቡ፣ የማስታወቂያ ቦታ ይምረጡና ለግምገማ ያቅርቡ።",entry1:"የቻናልዎን ወይም የድረ-ገጽዎን መረጃ ያስገቡ።",entry2:"የሚፈለጉትን የዘመቻ ዝርዝሮች ያክሉ።",entry3:"ከማስገባትዎ በፊት መረጃዎን ይመርምሩ።",entryLink:"አዲስ ማስታወቂያ ይጀምሩ →",readyTitle:"ቻናልዎን ወይም ድረ-ገጽዎን ለማስተዋወቅ ዝግጁ ነዎት?",readyText:"አዲሱ የማስታወቂያ ገጽ በመስፈርቶች፣ በአማራጮችና በጥያቄ ቅጹ ይመራዎታል።",readyLink:"ወደ አዲስ ማስታወቂያ ይሂዱ",afterApproval:"ከተፈቀደ በኋላ",submissionTitle:"የክፍያ ማስረከቢያ / ፕሮፖዛል",submissionLink:"ወደ ማስረከቢያ ገጽ →",submitHeading:"የክፍያ መረጃና ማረጋገጫ ያስገቡ",submitIntro:"የማስታወቂያ ጥያቄዎ ከተፈቀደ በኋላ በፈቃድ ማሳወቂያው ያሉትን የክፍያ መመሪያዎች ይከተሉ። ከዚያ የዝውውር መረጃውን ለማስገባትና የክፍያ ማረጋገጫ ለመጫን ወደ ማስረከቢያ ገጹ ይሂዱ።",step1:"የፈቃድ ማሳወቂያውን ያንብቡ፤ መጠኑን፣ የክፍያ ዘዴውንና ቀነ-ገደቡን ያረጋግጡ።",step2:"የድርጅቱን የሂሳብ ቁጥር፣ የሂሳብ ስም፣ የግብይት ማጣቀሻ፣ መጠንና ቀን ያስገቡ።",step3:"ግልጽ የሆነ ስክሪንሾት ወይም ደረሰኝ እንደ የክፍያ ማስረጃ ይጫኑ።",step4:"የክፍያ ማረጋገጫው እየተገመገመ ሳለ ሁኔታውን ይከታተሉ።",submitButton:"ወደ ክፍያ ማስረከቢያ ይሂዱ →",prepareTitle:"ማዘጋጀት ያለብዎት መረጃ",prepareText:"የማስረከቢያ ቅጹን ከመክፈትዎ በፊት እነዚህን ያዘጋጁ፦",detail1:"የድርጅቱ የሂሳብ ቁጥር",detail2:"የሂሳብ ባለቤት / የድርጅት ስም",detail3:"የተላከው የገንዘብ መጠንና የክፍያ ቀን",detail4:"የግብይት ወይም የማጣቀሻ ቁጥር",detail5:"የክፍያ ስክሪንሾት ወይም ደረሰኝ",accountOverview:"የመለያዎ አጠቃላይ እይታ",summaryTitle:"የማስታወቂያ ማጠቃለያ",active:"ንቁ ማስታወቂያዎች",activeNote:"በአሁኑ ጊዜ በማስተዋወቅ ላይ",review:"በግምገማ ላይ ያሉ ጥያቄዎች",reviewNote:"የማስታወቂያ ውሳኔ በመጠባበቅ ላይ",due:"የሚከፈል ክፍያ",dueNote:"የተፈቀደ ጥያቄ ማስረጃ በመጠባበቅ ላይ"}
+    en:{skip:"Skip to dashboard content",recommend:"Recommend",promoterAccount:"Promoter account",profileOptions:"Profile options",profileDetails:"Profile details",passwordSecurity:"Password & security",pcCenter:"Promotion Center",criteria:"Promotion Criteria",optionsMenu:"Promotion options",entryMenu:"New promotion entry",submitPay:"Submit payment proof",profiles:"Profiles",userProfile:"User profile",promoterProfile:"Promoter profile",exploreRes:"Explore resources",addRec:"Add a recommendation",addLang:"Add New Language",promotedCh:"Promoted channels",infoSupport:"Information & support",about:"About us",contact:"Contact",help:"Help Center",promoterSupport:"Promoter Support",terms:"Terms & Conditions",privacy:"Privacy",drawerNote:"Your approved payment task stays here, even if you dismiss a notification.",gateTitleUser:"Log in to open your user profile",gateTitlePromoter:"Log in to open your promoter profile",gateText:"You need to log in or create an account before you can open this profile page.",yourChannels:"Your channels",activityTitle:"Promotion Activity Sample",fAll:"All",fAction:"Needs action",fReview:"In review",fActive:"Active",payRequired:"Payment required",metaBrowse:"Browse page",metaTop:"Top placement",metaApproved:"Request approved",metaPayPending:"Payment pending",metaResReview:"Resource review",descActive:"Your placement is live. Review its schedule and details here.",descAction:"Make the transfer using your approval notice, then submit the receipt for a second review.",descReview:"We’ll show the latest status here when the review is complete.",emptyFilter:"No promotion requests match this filter.",copyright:"© 2026 RightGuide · Learn together, grow together.",fAbout:"About",fHelp:"Help",explore:"Explore",newPromotion:"New Promotion",submitProof:"Submit Proof",myPromotions:"My Promotions",login:"Log in",register:"Sign up",settings:"Display settings",appearance:"Appearance",day:"Day mode",night:"Night mode",reduceMotion:"Reduce motion",myPromoTitle:"View your promotions",myPromoText:"Log in to see your promotions, or get started if you are new to RightGuide.",newUser:"I am a new user",workspace:"Promoter workspace",heroTitle:"Your Promotion Hub",heroText:"Everything you need to understand, plan, submit, and track a RightGuide promotion — organized in one place.",heroLink:"Create a new promotion →",previewLabel:"Preview information:",previewText:"Some activity examples are illustrative. Your actual requests will appear after account integration.",planCampaign:"Plan your campaign",hubTitle:"Promotion Hub",hubLink:"Open new promotion page →",requirementsTitle:"1. Promotional Requirements",requirementsText:"Check that your channel or website meets the eligibility and quality standards before submitting a request.",req1:"Use a working, safe destination link.",req2:"Provide accurate access and pricing details.",req3:"Choose an eligible website or YouTube channel.",reqLink:"Review all requirements →",optionsTitle:"2. Promotional Options",optionsText:"Compare available placements and choose the option that fits your audience, campaign goals, and budget.",opt1:"Review placement types and visibility.",opt2:"Check duration, price, and eligibility.",opt3:"Choose the option that fits your campaign.",optLink:"Explore promotion options →",entryTitle:"3. New Promotion Entry",entryText:"Provide your channel or company details, choose a placement, and send your promotion request for review.",entry1:"Enter your channel or website information.",entry2:"Add the requested campaign details.",entry3:"Review your information before submission.",entryLink:"Start a new promotion →",readyTitle:"Ready to promote your channel or website?",readyText:"The new promotion page guides you through requirements, available options, and the request form.",readyLink:"Go to New Promotion",afterApproval:"After approval",submissionTitle:"Submission / Proposal",submissionLink:"Open submission page →",submitHeading:"Submit your payment proposal and proof",submitIntro:"After your promotion request is approved, follow the payment instructions in your approval notice. Open the submission page to enter the transfer details and upload clear proof of payment.",step1:"Read the approval notice and confirm the amount, payment method, and deadline.",step2:"Enter the company account number, account name, transaction reference, amount, and payment date.",step3:"Upload a clear screenshot or receipt as payment evidence, then submit it for review.",step4:"Track the verification status while your payment proof is reviewed.",submitButton:"Go to Submission / Proposal →",prepareTitle:"Details to prepare",prepareText:"Have these details ready before opening the submission form:",detail1:"Company account number",detail2:"Account holder / company name",detail3:"Transferred amount and payment date",detail4:"Transaction or reference number",detail5:"Screenshot or receipt of payment",accountOverview:"Your account overview",summaryTitle:"Promotion Summary Sample",active:"Active placements",activeNote:"Currently promoting",review:"Requests under review",reviewNote:"Promotion decision pending",due:"Payment due",dueNote:"Approved request awaiting proof"},
+    am:{skip:"ወደ ዳሽቦርድ ይዘት ይዝለሉ",recommend:"ምክር ይስጡ",promoterAccount:"የአስተዋዋቂ መለያ",profileOptions:"የመገለጫ አማራጮች",profileDetails:"የመገለጫ ዝርዝሮች",passwordSecurity:"የይለፍ ቃልና ደህንነት",pcCenter:"የማስታወቂያ ማዕከል",criteria:"የማስታወቂያ መስፈርቶች",optionsMenu:"የማስታወቂያ አማራጮች",entryMenu:"አዲስ ማስታወቂያ ማስገቢያ",submitPay:"የክፍያ ማረጋገጫ ያስገቡ",profiles:"መገለጫዎች",userProfile:"የተጠቃሚ መገለጫ",promoterProfile:"የአስተዋዋቂ መገለጫ",exploreRes:"ግብዓቶችን ያስሱ",addRec:"ምክር ያክሉ",addLang:"አዲስ ቋንቋ ያክሉ",promotedCh:"የተስተዋወቁ ቻናሎች",infoSupport:"መረጃና ድጋፍ",about:"ስለ እኛ",contact:"አግኙን",help:"የእገዛ ማዕከል",promoterSupport:"የአስተዋዋቂ ድጋፍ",terms:"ውሎችና ሁኔታዎች",privacy:"ግላዊነት",drawerNote:"የተፈቀደው የክፍያ ተግባርዎ ማሳወቂያውን ቢዘጉትም እዚህ ይቆያል።",gateTitleUser:"የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",gateTitlePromoter:"የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",gateText:"ይህን የመገለጫ ገጽ ለመክፈት መጀመሪያ መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",yourChannels:"የእርስዎ ቻናሎች",activityTitle:"የማስታወቂያ እንቅስቃሴ ናሙና",fAll:"ሁሉም",fAction:"እርምጃ ይፈልጋል",fReview:"በግምገማ ላይ",fActive:"ንቁ",payRequired:"ክፍያ ያስፈልጋል",metaBrowse:"የማሰሻ ገጽ",metaTop:"ከፍተኛ ቦታ",metaApproved:"ጥያቄ ተፈቅዷል",metaPayPending:"ክፍያ በመጠባበቅ ላይ",metaResReview:"የግብዓት ግምገማ",descActive:"ማስታወቂያዎ በቀጥታ እየታየ ነው። መርሃ ግብሩንና ዝርዝሮቹን እዚህ ይመልከቱ።",descAction:"በፈቃድ ማሳወቂያው መሠረት ክፍያውን ያስተላልፉ፤ ከዚያም ለሁለተኛ ግምገማ ደረሰኙን ያስገቡ።",descReview:"ግምገማው ሲጠናቀቅ የቅርብ ጊዜውን ሁኔታ እዚህ እናሳያለን።",emptyFilter:"ከዚህ ማጣሪያ ጋር የሚመሳሰል የማስታወቂያ ጥያቄ የለም።",copyright:"© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",fAbout:"ስለ እኛ",fHelp:"እገዛ",explore:"ያስሱ",newPromotion:"አዲስ ማስታወቂያ",submitProof:"የክፍያ ማረጋገጫ",myPromotions:"የእኔ ማስታወቂያዎች",login:"ግባ",register:"ተመዝገብ",settings:"የማሳያ ቅንብሮች",appearance:"ገጽታ",day:"የቀን ሁነታ",night:"የሌሊት ሁነታ",reduceMotion:"እንቅስቃሴን ቀንስ",myPromoTitle:"ማስታወቂያዎችዎን ይመልከቱ",myPromoText:"ማስታወቂያዎችዎን ለማየት ይግቡ፤ በRightGuide አዲስ ከሆኑ ይጀምሩ።",newUser:"አዲስ ተጠቃሚ ነኝ",workspace:"የአስተዋዋቂ የሥራ ቦታ",heroTitle:"የእርስዎ የማስታወቂያ ማዕከል",heroText:"የRightGuide ማስታወቂያን ለመረዳት፣ ለማቀድ፣ ለማስገባትና ለመከታተል የሚያስፈልግዎት ሁሉ በአንድ ቦታ።",heroLink:"አዲስ ማስታወቂያ ይፍጠሩ →",previewLabel:"የቅድመ እይታ መረጃ፦",previewText:"አንዳንድ የእንቅስቃሴ ምሳሌዎች ለማብራሪያ ብቻ ናቸው።",planCampaign:"ዘመቻዎን ያቅዱ",hubTitle:"የማስታወቂያ ማዕከል",hubLink:"ወደ አዲስ ማስታወቂያ ገጽ →",requirementsTitle:"1. የማስታወቂያ መስፈርቶች",requirementsText:"ጥያቄዎን ከማስገባትዎ በፊት ቻናልዎ ወይም ድረ-ገጽዎ የብቁነትና የጥራት መስፈርቶችን እንደሚያሟላ ያረጋግጡ።",req1:"የሚሰራና ደህንነቱ የተጠበቀ ሊንክ ይጠቀሙ።",req2:"የመዳረሻና የዋጋ መረጃን በትክክል ያቅርቡ።",req3:"ብቁ የሆነ ድረ-ገጽ ወይም YouTube ቻናል ይምረጡ።",reqLink:"ሁሉንም መስፈርቶች ይመልከቱ →",optionsTitle:"2. የማስታወቂያ አማራጮች",optionsText:"ያሉትን የማስታወቂያ ቦታዎች ያነጻጽሩና ለታዳሚዎችዎ፣ ለዘመቻዎና ለበጀትዎ የሚስማማውን ይምረጡ።",opt1:"የማስታወቂያ አይነቶችንና ታይነትን ይመልከቱ።",opt2:"ቆይታን፣ ዋጋንና ብቁነትን ያረጋግጡ።",opt3:"ለዘመቻዎ የሚስማማውን አማራጭ ይምረጡ።",optLink:"የማስታወቂያ አማራጮችን ይመልከቱ →",entryTitle:"3. አዲስ ማስታወቂያ ማስገቢያ",entryText:"የቻናልዎን ወይም የድርጅትዎን መረጃ ያስገቡ፣ የማስታወቂያ ቦታ ይምረጡና ለግምገማ ያቅርቡ።",entry1:"የቻናልዎን ወይም የድረ-ገጽዎን መረጃ ያስገቡ።",entry2:"የሚፈለጉትን የዘመቻ ዝርዝሮች ያክሉ።",entry3:"ከማስገባትዎ በፊት መረጃዎን ይመርምሩ።",entryLink:"አዲስ ማስታወቂያ ይጀምሩ →",readyTitle:"ቻናልዎን ወይም ድረ-ገጽዎን ለማስተዋወቅ ዝግጁ ነዎት?",readyText:"አዲሱ የማስታወቂያ ገጽ በመስፈርቶች፣ በአማራጮችና በጥያቄ ቅጹ ይመራዎታል።",readyLink:"ወደ አዲስ ማስታወቂያ ይሂዱ",afterApproval:"ከተፈቀደ በኋላ",submissionTitle:"የክፍያ ማስረከቢያ / ፕሮፖዛል",submissionLink:"ወደ ማስረከቢያ ገጽ →",submitHeading:"የክፍያ መረጃና ማረጋገጫ ያስገቡ",submitIntro:"የማስታወቂያ ጥያቄዎ ከተፈቀደ በኋላ በፈቃድ ማሳወቂያው ያሉትን የክፍያ መመሪያዎች ይከተሉ። ከዚያ የዝውውር መረጃውን ለማስገባትና የክፍያ ማረጋገጫ ለመጫን ወደ ማስረከቢያ ገጹ ይሂዱ።",step1:"የፈቃድ ማሳወቂያውን ያንብቡ፤ መጠኑን፣ የክፍያ ዘዴውንና ቀነ-ገደቡን ያረጋግጡ።",step2:"የድርጅቱን የሂሳብ ቁጥር፣ የሂሳብ ስም፣ የግብይት ማጣቀሻ፣ መጠንና ቀን ያስገቡ።",step3:"ግልጽ የሆነ ስክሪንሾት ወይም ደረሰኝ እንደ የክፍያ ማስረጃ ይጫኑ።",step4:"የክፍያ ማረጋገጫው እየተገመገመ ሳለ ሁኔታውን ይከታተሉ።",submitButton:"ወደ ክፍያ ማስረከቢያ ይሂዱ →",prepareTitle:"ማዘጋጀት ያለብዎት መረጃ",prepareText:"የማስረከቢያ ቅጹን ከመክፈትዎ በፊት እነዚህን ያዘጋጁ፦",detail1:"የድርጅቱ የሂሳብ ቁጥር",detail2:"የሂሳብ ባለቤት / የድርጅት ስም",detail3:"የተላከው የገንዘብ መጠንና የክፍያ ቀን",detail4:"የግብይት ወይም የማጣቀሻ ቁጥር",detail5:"የክፍያ ስክሪንሾት ወይም ደረሰኝ",accountOverview:"የመለያዎ አጠቃላይ እይታ",summaryTitle:"የማስታወቂያ ማጠቃለያ",active:"ንቁ ማስታወቂያዎች",activeNote:"በአሁኑ ጊዜ በማስተዋወቅ ላይ",review:"በግምገማ ላይ ያሉ ጥያቄዎች",reviewNote:"የማስታወቂያ ውሳኔ በመጠባበቅ ላይ",due:"የሚከፈል ክፍያ",dueNote:"የተፈቀደ ጥያቄ ማስረጃ በመጠባበቅ ላይ"}
   };
   const languageSelect=document.getElementById("languageSwitcher");
   function setLanguage(lang){
@@ -363,6 +388,53 @@ body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
       if (event.key === "Escape" && promoModal && !promoModal.hidden) {
         setPromoModal(false);
       }
+    });
+
+    /* Profile gate: user and promoter profiles need a signed-in account.
+       The login page should set localStorage "rightguide-auth" = "true" after a
+       successful sign-in; until then visitors get the log in / sign up prompt. */
+    const gateModal = document.getElementById("profileGateModal");
+    const gateTitle = document.getElementById("profileGateTitle");
+    const gateLogin = document.getElementById("profileGateLogin");
+    const gateRegister = document.getElementById("profileGateRegister");
+    const gateClose = document.getElementById("profileGateClose");
+
+    function isSignedIn() {
+      try { return localStorage.getItem("rightguide-auth") === "true"; } catch (error) { return false; }
+    }
+
+    function setGate(open, restoreFocus = true) {
+      if (!gateModal) return;
+      gateModal.hidden = !open;
+      document.body.style.overflow = open ? "hidden" : "";
+      if (open) {
+        gateLogin?.focus();
+      } else if (restoreFocus) {
+        menuToggle.focus();
+      }
+    }
+
+    siteMenu.querySelectorAll("[data-requires-auth]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (isSignedIn()) return;
+        event.preventDefault();
+        const target = encodeURIComponent(link.getAttribute("href"));
+        if (gateLogin) gateLogin.href = "../auth/login.html?next=" + target;
+        if (gateRegister) gateRegister.href = "../auth/register.html?next=" + target;
+        if (gateTitle) {
+          gateTitle.dataset.i18n = link.dataset.requiresAuth === "promoter" ? "gateTitlePromoter" : "gateTitleUser";
+          setLanguage(document.documentElement.lang);
+        }
+        setGate(true);
+      });
+    });
+
+    gateClose?.addEventListener("click", () => setGate(false));
+    gateModal?.addEventListener("click", event => {
+      if (event.target === gateModal) setGate(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && gateModal && !gateModal.hidden) setGate(false);
     });
   });
 })();

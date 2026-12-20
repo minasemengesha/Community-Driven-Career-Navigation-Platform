@@ -9,51 +9,74 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/referrals.css">
+    <style>
+/* ===== Auth prompt modal (for User Profile, Promoter Profile & Form Submit) ===== */
+.rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.rg-auth-modal[hidden]{display:none}
+.rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+.rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--color-border,#e5e7eb);border-radius:10px;background:var(--color-surface,#fff);color:var(--color-text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.rg-auth-close:hover{border-color:#94a3b8}
+.rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--color-text,#111827)}
+.rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:var(--color-muted,#6b7280)}
+.rg-auth-actions{display:grid;gap:10px}
+.rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.rg-auth-btn-primary{background:#1e3a8a;color:#fff;border:1px solid #1e3a8a}
+.rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff}
+.rg-auth-btn-secondary{background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb)}
+.rg-auth-btn-secondary:hover{background:var(--color-page,#f8fafc);border-color:#cbd5e1}
+
+:is(body.rg-dark,body.dark-mode,html.dark-mode,[data-theme="dark"]) .rg-auth-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
+:is(body.rg-dark,body.dark-mode,html.dark-mode,[data-theme="dark"]) .rg-auth-dialog h2{color:#edf1f8}
+:is(body.rg-dark,body.dark-mode,html.dark-mode,[data-theme="dark"]) .rg-auth-dialog p{color:#c3ccdd}
+:is(body.rg-dark,body.dark-mode,html.dark-mode,[data-theme="dark"]) .rg-auth-close{background:#151f30;border-color:#344156;color:#edf1f8}
+:is(body.rg-dark,body.dark-mode,html.dark-mode,[data-theme="dark"]) .rg-auth-btn-secondary{background:#151f30;border-color:#344156;color:#edf1f8}
+:is(body.rg-dark,body.dark-mode,html.dark-mode,[data-theme="dark"]) .rg-auth-btn-secondary:hover{background:#233047}
+    </style>
 </head>
 <body>
     <header class="rg-navbar site-header referral-header">
         <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home" data-i18n-aria="homeAria">
                 <span class="brand-mark" aria-hidden="true">R</span>
                 <span>RightGuide</span>
             </a>
         </div>
 
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations-title">Explore</a>
-            <a href="../../index.html#recommendHeading">Recommend</a>
-            <a href="../../index.html#newLanguageHeading">Add Language</a>
-            <a href="../promotions/promotion-center.html">Promotion Center</a>
+            <a href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+            <a href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+            <a href="../../index.html#newLanguageHeading" data-i18n="navAddLang">Add Language</a>
+            <a href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
 
         <div class="header-actions">
-            <label class="sr-only" for="languageSelector">Language</label>
-            <select class="language-select" id="languageSelector" aria-label="Select language">
+            <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria">
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
             <div class="settings-wrap">
-                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
                 <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
-                    <h2>Page settings</h2>
-                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
-                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
-                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                    <h2 data-i18n="pageSettings">Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span data-i18n="darkMode">Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span data-i18n="textSize">Text size</span><select id="fontSizeSetting"><option value="normal" data-i18n="sizeDefault">Default</option><option value="small" data-i18n="sizeSmall">Small</option><option value="large" data-i18n="sizeLarge">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span data-i18n="reduceAnim">Reduce animations</span><input id="motionSetting" type="checkbox"></label>
                 </section>
             </div>
-            <a class="login-link" href="../auth/login.html">Log in</a>
-            <a class="join-link" href="../auth/register.html">Sign up</a>
+            <a class="login-link" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="join-link" href="../auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
 
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
     <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeModal">&times;</button>
         </div>
         <span class="drawer-label">Discover</span>
         <a class="drawer-link" href="../../index.html#recommendations-title">Explore</a>
@@ -76,6 +99,19 @@
         <a class="drawer-link" href="../static/privacy.html">Privacy</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
+
+    <!-- Auth prompt modal (for User Profile, Promoter Profile & Form Submit) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="../auth/register.html" data-i18n="signup">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <main class="page-wrap rg-page-shell referral-page">
         <section class="section-heading">
@@ -113,12 +149,12 @@
         </section>
 
         <section class="referral-panel" aria-labelledby="rules-heading">
-            <h2 id="rules-heading">Eligibility Rules, Content Standards &amp; Promotion Terms</h2>
-            <p>Please review the requirements before submitting your channel promotion request.</p>
+            <h2 id="rules-heading" data-i18n="rulesHeading">Eligibility Rules, Content Standards &amp; Promotion Terms</h2>
+            <p data-i18n="rulesSub">Please review the requirements before submitting your 20-point free promotion request.</p>
 
             <div class="rules-grid">
                 <article class="rule-box">
-                    <h3>1. Eligibility &amp; Point Deduction</h3>
+                    <h3 data-i18n="rule1Title">1. How Points &amp; Free Promotion Work</h3>
                     <ul>
                         <li>Only authenticated <strong>Registered Users / Content Creators</strong> with at least <strong>20 available contributor points</strong> may request a free promotion.</li>
                         <li>Points are earned from Administrator-approved resource recommendations and verified contributor activities.</li>
@@ -127,7 +163,7 @@
                 </article>
 
                 <article class="rule-box">
-                    <h3>2. Channel Details &amp; Content Standards</h3>
+                    <h3 data-i18n="rule2Title">2. Channel Details &amp; Content Standards</h3>
                     <ul>
                         <li><strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.</li>
                         <li><strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, access type, and a clear summary.</li>
@@ -143,13 +179,13 @@
 
             <form class="referral-form-grid" id="referralPromoForm" action="#" method="post" novalidate>
                 <div class="rg-field">
-                    <label class="rg-label" for="channelTitle">Channel or Website Title</label>
+                    <label class="rg-label" for="channelTitle" data-i18n="lblChannelTitle">Channel or Website Title</label>
                     <input class="rg-input" id="channelTitle" name="channel_title" type="text"
                            minlength="2" maxlength="120" required placeholder="e.g. Ethiopian Dev Academy">
                 </div>
 
                 <div class="rg-field">
-                    <label class="rg-label" for="channelUrl">Channel or Website URL</label>
+                    <label class="rg-label" for="channelUrl" data-i18n="lblChannelUrl">Channel or Website URL</label>
                     <input class="rg-input" id="channelUrl" name="channel_url" type="url"
                            pattern="https://.+" title="Enter a valid URL starting with https://"
                            maxlength="500" required placeholder="https://www.youtube.com/@yourchannel">
@@ -157,9 +193,9 @@
                 </div>
 
                 <div class="rg-field">
-                    <label class="rg-label" for="targetLanguage">Target Programming Language</label>
+                    <label class="rg-label" for="targetLanguage" data-i18n="lblTargetLang">Target Programming Language</label>
                     <select class="rg-select" id="targetLanguage" name="programming_language" required>
-                        <option value="">Select a programming language</option>
+                        <option value="" data-i18n="optSelectLang">Select a programming language</option>
                         <option value="JavaScript">JavaScript</option>
                         <option value="Python">Python</option>
                         <option value="Java">Java</option>
@@ -170,7 +206,7 @@
                 </div>
 
                 <div class="rg-field">
-                    <label class="rg-label" for="resourceCost">Resource Access Type</label>
+                    <label class="rg-label" for="resourceCost" data-i18n="lblAccessType">Your Resource Access Type</label>
                     <select class="rg-select" id="resourceCost" name="cost_type" required>
                         <option value="">Select access type</option>
                         <option value="free">Free</option>
@@ -179,7 +215,7 @@
                 </div>
 
                 <div class="rg-field referral-field-full">
-                    <label class="rg-label" for="channelSummary">Channel Description &amp; Learning Value</label>
+                    <label class="rg-label" for="channelSummary" data-i18n="lblSummary">Channel Description &amp; Learning Value</label>
                     <textarea class="rg-textarea" id="channelSummary" name="description" rows="4"
                               minlength="10" maxlength="1000" required
                               placeholder="Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards..."></textarea>
@@ -189,7 +225,7 @@
                 <div class="rg-field referral-field-full">
                     <label class="terms-check" for="agreeTerms">
                         <input id="agreeTerms" name="agree_terms" type="checkbox" required>
-                        <span>
+                        <span data-i18n="agreeTermsText">
                             I confirm that this resource meets RightGuide content standards and understand
                             that 20 points will be deducted only if the Administrator approves my request.
                         </span>
@@ -197,10 +233,10 @@
                 </div>
 
                 <div class="referral-form-actions referral-field-full">
-                    <button class="rg-btn rg-btn-primary" id="submitPromoRequestBtn" type="submit">
-                        Submit Promotion Request
+                    <button class="rg-btn rg-btn-primary" id="submitPromoRequestBtn" type="submit" data-i18n="submitBtn">
+                        Submit Free Promotion Request
                     </button>
-                    <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html">Back to My Profile</a>
+                    <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="backToProfile">Back to My Profile</a>
                 </div>
 
                 <p class="referral-status-msg referral-field-full" id="referralFormStatus" role="status" aria-live="polite" hidden></p>
@@ -275,18 +311,323 @@
     </main>
 
     <footer class="page-wrap rg-footer site-footer">
-        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <span data-i18n="copyright">© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="rg-footer-links" aria-label="Footer navigation">
-            <a href="../static/about.html">About</a>
-            <a href="../static/help.html">Help</a>
-            <a href="../static/contact.html">Contact</a>
-            <a href="../static/promoter-support.html">Promoter Support</a>
-            <a href="../static/privacy.html">Privacy</a>
-            <a href="../static/terms.html">Terms &amp; Conditions</a>
+            <a href="../static/about.html" data-i18n="fAbout">About</a>
+            <a href="../static/help.html" data-i18n="fHelp">Help</a>
+            <a href="../static/contact.html" data-i18n="contact">Contact</a>
+            <a href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+            <a href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+            <a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
 
     <script src="../../js/homepage.js" defer></script>
     <script src="../../js/referrals.js" defer></script>
+    <script>
+(() => {
+  const dictionary = {
+    en: {
+      pageTitle: "Free Promotion Request | RightGuide",
+      homeAria: "RightGuide home",
+      navExplore: "Explore",
+      navRecommend: "Recommend",
+      navAddLang: "Add Language",
+      navPromoCenter: "Promotion Center",
+      langLabel: "Language",
+      selectLangAria: "Select language",
+      pageSettings: "Page settings",
+      darkMode: "Dark mode",
+      textSize: "Text size",
+      sizeDefault: "Default",
+      sizeSmall: "Small",
+      sizeLarge: "Large",
+      reduceAnim: "Reduce animations",
+      login: "Log in",
+      signup: "Sign up",
+      openMenu: "Open menu",
+      closeModal: "Close",
+      lblDiscover: "Discover",
+      dAddRec: "Add a recommendation",
+      dAddLang: "Add new language",
+      dPromotedCh: "Promoted channels",
+      lblPromotions: "Promotions",
+      dNewPromo: "New promotion",
+      dPromoProof: "Promotion proof",
+      lblAccounts: "Accounts",
+      userProfile: "User Profile",
+      promoterProfile: "Promoter Profile",
+      lblInfoSupport: "Information & support",
+      privacy: "Privacy",
+      contact: "Contact",
+      aboutUs: "About us",
+      helpCenter: "Help Center",
+      promoterSupport: "Promoter Support",
+      terms: "Terms & Conditions",
+      drawerNote: "Learn together. Share the resources that helped you get there.",
+      authUserTitle: "Log in to open your user profile",
+      authPromoterTitle: "Log in to open your promoter profile",
+      authSubmitTitle: "Log in to submit your free promotion request",
+      authProfileDesc: "You need to log in or create an account before you can open this profile page.",
+      authSubmitDesc: "You need to log in or create an account before you can submit a 20-point free promotion request.",
+      heroKicker: "FREE PROMOTION REWARD",
+      heroTitle: "Request a Free Channel Promotion",
+      heroSubtitle: "Registered users earn points by recommending learning resources (1 point per approved recommendation) and voting (5 votes = 1 point). Once you reach 20 points, use this page to request a free featured promotion.",
+      rulesHeading: "Eligibility Rules, Content Standards & Promotion Terms",
+      rulesSub: "Please review the requirements before submitting your 20-point free promotion request.",
+      rule1Title: "1. How Points & Free Promotion Work",
+      rule1Li1: "Only authenticated <strong>Registered Users</strong> with at least <strong>20 available points</strong> may request a free promotion.",
+      rule1Li2: "<strong>Earning Points:</strong> You earn <strong>1 point</strong> for each approved resource recommendation and <strong>1 point</strong> for every <strong>5 votes</strong> you make.",
+      rule1Li3: "<strong>20 points are deducted only after the Administrator approves your request.</strong> Pending, cancelled, and rejected requests do not deduct points.",
+      rule2Title: "2. Channel Details & Content Standards",
+      rule2Li1: "<strong>Valid Educational Source:</strong> The source must be an active YouTube channel or learning website focused on a supported programming language.",
+      rule2Li2: "<strong>Accurate Details:</strong> Provide the exact channel title, working HTTPS URL, target programming language, and a clear summary.",
+      rule2Li3: "<strong>Content Integrity:</strong> Resources must be beginner-friendly, free of spam or broken links, and accurately labeled as free or paid.",
+      formHeading: "Submit a 20-Point Free Promotion Request",
+      formSub: "Complete the required details below to request a free featured promotion for your channel or website.",
+      lblChannelTitle: "Channel or Website Title",
+      phChannelTitle: "e.g. Ethiopian Dev Academy",
+      lblChannelUrl: "Channel or Website URL",
+      phChannelUrl: "https://www.youtube.com/@yourchannel",
+      urlPatternTitle: "Enter a URL that starts with https://",
+      urlHelp: "Use a secure URL beginning with https://.",
+      lblTargetLang: "Target Programming Language",
+      optSelectLang: "Select a programming language",
+      lblAccessType: "Your Resource Access Type",
+      optFree: "Free",
+      optPaid: "Paid",
+      lblSummary: "Channel Description & Learning Value",
+      phSummary: "Describe what topics this channel teaches, who it helps, and why it meets RightGuide quality standards...",
+      agreeTermsText: "I confirm that this resource meets RightGuide content standards and understand that 20 points will be deducted only if the Administrator approves my request.",
+      submitBtn: "Submit Free Promotion Request",
+      backToProfile: "Back to My Profile",
+      copyright: "© 2026 RightGuide · Learn together, grow together.",
+      fAbout: "About",
+      fHelp: "Help"
+    },
+    am: {
+      pageTitle: "የነፃ ማስታወቂያ ጥያቄ | RightGuide",
+      homeAria: "የRightGuide መነሻ ገጽ",
+      navExplore: "ያስሱ",
+      navRecommend: "ምክር ይስጡ",
+      navAddLang: "ቋንቋ ያክሉ",
+      navPromoCenter: "የማስታወቂያ ማዕከል",
+      langLabel: "ቋንቋ",
+      selectLangAria: "ቋንቋ ይምረጡ",
+      pageSettings: "የገጽ ቅንብሮች",
+      darkMode: "የሌሊት ሁነታ",
+      textSize: "የጽሑፍ መጠን",
+      sizeDefault: "መደበኛ",
+      sizeSmall: "ትንሽ",
+      sizeLarge: "ትልቅ",
+      reduceAnim: "እንቅስቃሴዎችን ቀንስ",
+      login: "ግባ",
+      signup: "ተመዝገብ",
+      openMenu: "ምናሌ ክፈት",
+      closeModal: "ዝጋ",
+      lblDiscover: "ያግኙ",
+      dAddRec: "ምክር ያክሉ",
+      dAddLang: "አዲስ ቋንቋ ያክሉ",
+      dPromotedCh: "የተዋወቁ ቻናሎች",
+      lblPromotions: "ማስታወቂያዎች",
+      dNewPromo: "አዲስ ማስታወቂያ",
+      dPromoProof: "የማስታወቂያ ማረጋገጫ",
+      lblAccounts: "መለያዎች",
+      userProfile: "የተጠቃሚ መገለጫ",
+      promoterProfile: "የአስተዋዋቂ መገለጫ",
+      lblInfoSupport: "መረጃና ድጋፍ",
+      privacy: "ግላዊነት",
+      contact: "አግኙን",
+      aboutUs: "ስለ እኛ",
+      helpCenter: "የእገዛ ማዕከል",
+      promoterSupport: "የአስተዋዋቂ ድጋፍ",
+      terms: "ውሎችና ሁኔታዎች",
+      drawerNote: "አብረን እንማር። እዚህ እንዲደርሱ የረዱዎትን ግብዓቶች ያጋሩ።",
+      authUserTitle: "የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",
+      authPromoterTitle: "የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",
+      authSubmitTitle: "ነፃ የማስታወቂያ ጥያቄዎን ለማስገባት ይግቡ",
+      authProfileDesc: "ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+      authSubmitDesc: "ባለ 20 ነጥብ ነፃ የማስታወቂያ ጥያቄ ከማስገባትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+      heroKicker: "የነፃ ማስታወቂያ ሽልማት",
+      heroTitle: "ነፃ የቻናል ማስታወቂያ ይጠይቁ",
+      heroSubtitle: "የተመዘገቡ ተጠቃሚዎች የትምህርት ግብዓቶችን በመምከር (ለእያንዳንዱ የጸደቀ ምክር 1 ነጥብ) እና ድምፅ በመስጠት (5 ድምፅ = 1 ነጥብ) ነጥብ ያገኛሉ። 20 ነጥብ ሲሞሉ ነፃ ተመራጭ ማስታወቂያ ለመጠየቅ ይህን ገጽ ይጠቀሙ።",
+      rulesHeading: "የብቁነት ደንቦች፣ የይዘት መስፈርቶች እና የማስታወቂያ ውሎች",
+      rulesSub: "ባለ 20 ነጥብ የነፃ ማስታወቂያ ጥያቄዎን ከማስገባትዎ በፊት መስፈርቶቹን ይመልከቱ።",
+      rule1Title: "1. ነጥቦች እና ነፃ ማስታወቂያ እንዴት እንደሚሰሩ",
+      rule1Li1: "ነፃ ማስታወቂያ መጠየቅ የሚችሉት ቢያንስ <strong>20 ነጥብ</strong> ያላቸው የተረጋገጡ <strong>የተመዘገቡ ተጠቃሚዎች</strong> ብቻ ናቸው።",
+      rule1Li2: "<strong>ነጥብ ማግኛ:</strong> ለእያንዳንዱ የጸደቀ የግብዓት ምክር <strong>1 ነጥብ</strong> እንዲሁም ለሚሰጧቸው እያንዳንዱ <strong>5 ድምፆች 1 ነጥብ</strong> ያገኛሉ።",
+      rule1Li3: "<strong>20 ነጥቦች የሚቀነሱት አስተዳዳሪው ጥያቄዎን ካጸደቀ በኋላ ብቻ ነው።</strong> በመጠባበቅ ላይ ያሉ፣ የተሰረዙ ወይም ውድቅ የተደረጉ ጥያቄዎች ነጥብ አይቀንሱም።",
+      rule2Title: "2. የቻናል ዝርዝሮች እና የይዘት መስፈርቶች",
+      rule2Li1: "<strong>ትክክለኛ የትምህርት ምንጭ:</strong> ምንጩ በሚደገፍ የፕሮግራሚንግ ቋንቋ ላይ ያተኮረ ንቁ የYouTube ቻናል ወይም የመማሪያ ድረ-ገጽ መሆን አለበት።",
+      rule2Li2: "<strong>ትክክለኛ መረጃ:</strong> ትክክለኛውን የቻናል ርዕስ፣ የሚሰራ HTTPS ሊንክ፣ የታለመውን የፕሮግራሚንግ ቋንቋ እና ግልጽ ማጠቃለያ ያቅርቡ።",
+      rule2Li3: "<strong>የይዘት ጥራት:</strong> ግብዓቶች ለጀማሪዎች ተስማሚ፣ ከስፓም ወይም ከተበላሹ ሊንኮች የጸዱ እና ነፃ ወይም የሚከፈልባቸው መሆናቸው በትክክል የተገለጸ መሆን አለበት።",
+      formHeading: "ባለ 20 ነጥብ የነፃ ማስታወቂያ ጥያቄ ያስገቡ",
+      formSub: "ለቻናልዎ ወይም ለድረ-ገጽዎ ነፃ ተመራጭ ማስታወቂያ ለመጠየቅ ከታች ያሉትን ዝርዝሮች ይሙሉ።",
+      lblChannelTitle: "የቻናል ወይም የድረ-ገጽ ርዕስ",
+      phChannelTitle: "ለምሳሌ፡ Ethiopian Dev Academy",
+      lblChannelUrl: "የቻናል ወይም የድረ-ገጽ ሊንክ (URL)",
+      phChannelUrl: "https://www.youtube.com/@yourchannel",
+      urlPatternTitle: "በ https:// የሚጀምር ሊንክ ያስገቡ",
+      urlHelp: "በ https:// የሚጀምር ደህንነቱ የተጠበቀ ሊንክ ይጠቀሙ።",
+      lblTargetLang: "የታለመው የፕሮግራሚንግ ቋንቋ",
+      optSelectLang: "የፕሮግራሚንግ ቋንቋ ይምረጡ",
+      lblAccessType: "የግብዓትዎ ተደራሽነት ዓይነት",
+      optFree: "ነፃ",
+      optPaid: "የሚከፈልበት",
+      lblSummary: "የቻናሉ መግለጫ እና የትምህርት ጠቀሜታ",
+      phSummary: "ይህ ቻናል ምን ርዕሶችን እንደሚያስተምር፣ ማንን እንደሚረዳ እና የRightGuide የጥራት መስፈርቶችን ለምን እንደሚያሟላ ይግለጹ...",
+      agreeTermsText: "ይህ ግብዓት የRightGuide የይዘት መስፈርቶችን እንደሚያሟላ እና 20 ነጥብ የሚቀነሰው አስተዳዳሪው ጥያቄዬን ካጸደቀው ብቻ እንደሆነ አረጋግጣለሁ።",
+      submitBtn: "የነፃ ማስታወቂያ ጥያቄ ያስገቡ",
+      backToProfile: "ወደ መገለጫዬ ተመለስ",
+      copyright: "© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",
+      fAbout: "ስለ እኛ",
+      fHelp: "እገዛ"
+    }
+  };
+
+  let lang = "en";
+  let currentAuthMode = "user";
+  const authModal = document.getElementById("authPromptModal");
+  const authTitle = document.getElementById("authPromptTitle");
+  const authDesc = document.getElementById("authPromptDesc");
+  const authCloseBtn = document.getElementById("authPromptClose");
+  const languageSelect = document.getElementById("languageSelector");
+
+  const t = key => (dictionary[lang] && dictionary[lang][key]) || dictionary.en[key] || key;
+
+  function isLoggedIn() {
+    try {
+      return Boolean(
+        localStorage.getItem("rightguide-user") ||
+        localStorage.getItem("rightguide-token") ||
+        localStorage.getItem("rg-user") ||
+        localStorage.getItem("rg_user") ||
+        localStorage.getItem("authToken")
+      );
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function updateAuthModalText() {
+    if (!authTitle || !authDesc) return;
+    if (currentAuthMode === "submit") {
+      authTitle.textContent = t("authSubmitTitle");
+      authDesc.textContent = t("authSubmitDesc");
+    } else if (currentAuthMode === "promoter") {
+      authTitle.textContent = t("authPromoterTitle");
+      authDesc.textContent = t("authProfileDesc");
+    } else {
+      authTitle.textContent = t("authUserTitle");
+      authDesc.textContent = t("authProfileDesc");
+    }
+  }
+
+  function setLanguage(next) {
+    lang = dictionary[next] ? next : "en";
+    document.documentElement.lang = lang;
+    document.title = t("pageTitle");
+
+    document.querySelectorAll("[data-i18n]").forEach(node => {
+      node.textContent = t(node.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(node => {
+      node.innerHTML = t(node.dataset.i18nHtml);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
+      node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(node => {
+      node.setAttribute("title", t(node.dataset.i18nTitle));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(node => {
+      const label = t(node.dataset.i18nAria);
+      node.setAttribute("aria-label", label);
+      if (node.hasAttribute("title")) node.setAttribute("title", label);
+    });
+
+    if (languageSelect) languageSelect.value = lang;
+    try { localStorage.setItem("rightguide-language", lang); } catch (error) {}
+    updateAuthModalText();
+  }
+
+  function closeDrawerIfOpen() {
+    const drawer = document.getElementById("siteMenu");
+    const backdrop = document.getElementById("menuBackdrop");
+    const toggle = document.getElementById("menuToggle");
+    if (!drawer) return;
+    const isOpen = drawer.getAttribute("aria-hidden") === "false" || drawer.classList.contains("is-open") || drawer.classList.contains("open");
+    if (isOpen) {
+      document.getElementById("menuClose")?.click();
+      drawer.classList.remove("is-open", "open");
+      drawer.setAttribute("aria-hidden", "true");
+      backdrop?.classList.remove("is-open", "open");
+      toggle?.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function openAuthModal(mode) {
+    currentAuthMode = mode === "promoter" || mode === "submit" ? mode : "user";
+    updateAuthModalText();
+    closeDrawerIfOpen();
+    if (authModal) {
+      authModal.hidden = false;
+      authCloseBtn?.focus();
+    }
+  }
+
+  function closeAuthModal() {
+    if (authModal) authModal.hidden = true;
+  }
+
+  function storedLang() {
+    try { return localStorage.getItem("rightguide-language") || "en"; } catch (error) { return "en"; }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    /* Language selector: translate entire page on load & on switch */
+    setLanguage(storedLang());
+    languageSelect?.addEventListener("change", event => setLanguage(event.target.value));
+
+    /* Protected profile links (User Profile & Promoter Profile) */
+    document.querySelectorAll("[data-requires-auth]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (!isLoggedIn()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          openAuthModal(link.dataset.requiresAuth);
+        }
+      }, true);
+    });
+
+    /* Form submit: validate fields first, then require login/register before submitting */
+    const promoForm = document.getElementById("referralPromoForm");
+    promoForm?.addEventListener("submit", event => {
+      if (!promoForm.checkValidity()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        promoForm.reportValidity();
+        return;
+      }
+      if (!isLoggedIn()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openAuthModal("submit");
+      }
+    }, true);
+
+    authCloseBtn?.addEventListener("click", closeAuthModal);
+    authModal?.addEventListener("click", event => {
+      if (event.target === authModal) closeAuthModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && authModal && !authModal.hidden) {
+        closeAuthModal();
+      }
+    });
+  });
+})();
+    </script>
 </body>
 </html>

@@ -10,9 +10,127 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/submit-promotions.css">
+    <style>
+/* ===== Public header: language, settings, log in, sign up (matches new-promotion) ===== */
+.promoter-setup-header{position:sticky;top:0;z-index:100}
+.promoter-setup-header .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:nowrap}
+.rg-control{min-height:38px;padding:0 11px;border:1px solid var(--color-border,#e5e7eb);border-radius:11px;background:var(--color-surface,#fff);color:var(--color-text,#202638);display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.rg-control:hover{border-color:#5964bd}
+.rg-language{min-width:58px}.rg-gear{width:38px;padding:0;font-size:17px}
+.rg-login{font-weight:650;border-color:transparent;background:transparent}
+.rg-register{background:#111827;color:#fff;border-color:#111827;border-radius:13px;font-weight:700;padding:0 17px}
+.rg-register:hover{background:#29334a;color:#fff;border-color:#29334a}
+.rg-settings{position:absolute;right:18px;top:calc(100% + 8px);z-index:120;width:min(300px,calc(100vw - 28px));padding:16px;border:1px solid var(--color-border,#ddd);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#202638);box-shadow:0 16px 45px #141c3226}
+.rg-settings[hidden]{display:none}.rg-settings h2{font-size:16px;margin:0 0 10px}
+.rg-setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.rg-setting-row+.rg-setting-row{border-top:1px solid var(--color-border,#ddd)}
+.rg-setting-row label{font-size:14px;font-weight:600}
+.rg-setting-row select{max-width:125px;padding:7px;border:1px solid var(--color-border,#ddd);border-radius:8px;background:transparent;color:inherit}
+.rg-setting-row input[type="checkbox"]{width:18px;height:18px}
+html.rg-reduce-motion *,html.rg-reduce-motion *:before,html.rg-reduce-motion *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html.rg-large-text body{zoom:1.1}
+
+/* Put menu toggle, backdrop, and drawer above .promoter-setup-header (z-index: 100) */
+.menu-toggle{z-index:110}
+.menu-backdrop{z-index:140}
+.menu-drawer{z-index:150}
+
+@media(max-width:680px){
+  .promoter-setup-header .desktop-nav{display:none}
+  .promoter-setup-header .header-start{padding-left:48px}
+  .promoter-setup-header .header-actions{gap:5px}
+  .rg-control{min-height:35px;padding:0 8px;font-size:12px}
+  .rg-gear{width:35px}
+  .rg-register{padding:0 10px}
+}
+
+/* ===== Step 2 & Step 3 triggers and banners ===== */
+.receiving-bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:6px}
+.bank-option-btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;border:1px solid var(--color-border,#e5e7eb);border-radius:14px;background:var(--color-page,#f6f7fb);color:var(--color-text,#202638);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.bank-option-btn:hover{border-color:#5964bd}
+.bank-option-btn.is-selected{border-color:#1e3a8a;background:#eef2ff;box-shadow:0 0 0 2px rgba(30,58,138,.14)}
+.bank-option-badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e0e7ff;color:#1e3a8a;font-size:11px;font-weight:800;letter-spacing:.04em}
+.bank-option-btn strong{font-size:14px;line-height:1.35}
+.bank-option-btn span.bank-option-hint{font-size:12px;color:var(--color-muted,#667085)}
+.selected-bank-banner{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb);font-size:13px;color:var(--color-text,#202638);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.selected-bank-banner[hidden]{display:none}
+.selected-bank-reopen{border:0;background:none;padding:0;color:#1e3a8a;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline}
+
+.sender-popup-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:16px 18px;border:1px dashed var(--color-border,#cbd5e1);border-radius:14px;background:var(--color-page,#f6f7fb);color:var(--color-text,#202638);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.sender-popup-trigger:hover{border-color:#5964bd}
+.sender-popup-trigger strong{display:block;font-size:15px;margin-bottom:2px}
+.sender-popup-trigger span.sender-trigger-sub{font-size:13px;color:var(--color-muted,#667085)}
+.sender-trigger-pill{flex-shrink:0;padding:7px 14px;border-radius:10px;background:#1e3a8a;color:#fff;font-size:13px;font-weight:700}
+
+/* ===== Pop-up modals (Receiving bank + Sending bank details) ===== */
+.rg-bank-modal{position:fixed;inset:0;z-index:215;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow-y:auto}
+.rg-bank-modal[hidden]{display:none}
+.rg-bank-dialog{position:relative;width:min(460px,100%);padding:26px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.rg-bank-dialog.rg-sender-dialog{width:min(560px,100%)}
+.rg-bank-dialog h2{margin:4px 40px 8px 0;font-size:20px;font-weight:800;line-height:1.3;color:var(--color-text,#111827)}
+.rg-bank-dialog p.bank-modal-sub{margin:0 0 18px;font-size:13px;line-height:1.55;color:var(--color-muted,#6b7280)}
+.rg-bank-info-card{display:grid;gap:12px;padding:16px;border-radius:14px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb);margin-bottom:18px}
+.rg-bank-info-row{display:grid;gap:3px}
+.rg-bank-info-row span{font-size:12px;color:var(--color-muted,#667085)}
+.rg-bank-info-row strong{font-size:15px;color:var(--color-text,#111827);word-break:break-word}
+.rg-bank-num-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rg-copy-btn{padding:6px 12px;border:1px solid var(--color-border,#cbd5e1);border-radius:9px;background:var(--color-surface,#fff);color:var(--color-text,#1e3a8a);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.rg-copy-btn:hover{border-color:#1e3a8a}
+.rg-sender-modal-fields{display:grid;gap:14px;margin-bottom:18px}
+.rg-sender-modal-fields .setup-field{margin:0}
+.rg-sender-modal-fields .setup-field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--color-text,#111827)}
+.rg-sender-modal-fields .rg-input{width:100%;box-sizing:border-box}
+.rg-sender-modal-fields .field-help{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--color-muted,#6b7280)}
+.rg-sender-modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.rg-sender-modal-actions .rg-auth-btn{min-width:120px}
+
+/* ===== Night mode ===== */
+body.rg-dark{--color-page:#111827;--color-surface:#1c2638;--color-text:#edf1f8;--color-muted:#aab5c7;--color-border:#344156;--color-primary:#aab3ff;background:#111827;color:#edf1f8}
+body.rg-dark .rg-navbar,body.rg-dark .site-header{background:#151f30;border-color:#344156}
+body.rg-dark .desktop-nav a,body.rg-dark .brand{color:#edf1f8}
+body.rg-dark .rg-control{background:#1c2638;color:#edf1f8;border-color:#344156}
+body.rg-dark .rg-login{background:transparent;border-color:transparent}
+body.rg-dark .rg-register{background:#edf1f8;color:#172033;border-color:#edf1f8}
+body.rg-dark .menu-drawer,body.rg-dark .menu-toggle{background:#182131;color:#edf1f8;border-color:#354155}
+body.rg-dark .drawer-link{color:#edf1f8}
+body.rg-dark .setup-panel,body.rg-dark .setup-side-card,body.rg-dark .proof-guidance,body.rg-dark .proof-upload-label,body.rg-dark .proof-preview,body.rg-dark .setup-confirmation{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .setup-panel :is(h2,h3,strong,label),body.rg-dark .setup-side-card :is(h2,strong),body.rg-dark .proof-guidance strong,body.rg-dark .proof-file-details strong{color:#edf1f8}
+body.rg-dark .setup-panel :is(p,.field-help),body.rg-dark .setup-side-card :is(p,li),body.rg-dark .proof-guidance p,body.rg-dark .proof-upload-label small,body.rg-dark .setup-confirmation span,body.rg-dark .proof-file-details span{color:#c3ccdd}
+body.rg-dark .rg-input,body.rg-dark .setup-field :is(input,select){background:#151f30;color:#edf1f8;border-color:#344156}
+body.rg-dark .remove-proof-button{background:#151f30;color:#edf1f8;border-color:#344156}
+body.rg-dark .bank-option-btn,body.rg-dark .selected-bank-banner,body.rg-dark .rg-bank-info-card,body.rg-dark .sender-popup-trigger{background:#172235;border-color:#344156;color:#edf1f8}
+body.rg-dark .bank-option-btn.is-selected{background:#233156;border-color:#7c90e6}
+body.rg-dark .bank-option-badge{background:#2c3a66;color:#cdd5ff}
+body.rg-dark .bank-option-btn span.bank-option-hint,body.rg-dark .rg-bank-dialog p.bank-modal-sub,body.rg-dark .rg-bank-info-row span,body.rg-dark .sender-popup-trigger span.sender-trigger-sub,body.rg-dark .rg-sender-modal-fields .field-help{color:#c3ccdd}
+body.rg-dark .selected-bank-reopen{color:#93c5fd}
+body.rg-dark .rg-bank-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-bank-dialog h2,body.rg-dark .rg-bank-info-row strong,body.rg-dark .rg-sender-modal-fields .setup-field label{color:#edf1f8}
+body.rg-dark .rg-copy-btn{background:#151f30;border-color:#344156;color:#edf1f8}
+
+/* ===== Auth prompt modal ===== */
+.rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.rg-auth-modal[hidden]{display:none}
+.rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+.rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--color-border,#e5e7eb);border-radius:10px;background:var(--color-surface,#fff);color:var(--color-text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.rg-auth-close:hover{border-color:#94a3b8}
+.rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--color-text,#111827)}
+.rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:var(--color-muted,#6b7280)}
+.rg-auth-actions{display:grid;gap:10px}
+.rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.rg-auth-btn-primary{background:#1e3a8a;color:#fff;border:1px solid #1e3a8a}
+.rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff}
+.rg-auth-btn-secondary{background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb)}
+.rg-auth-btn-secondary:hover{background:var(--color-page,#f8fafc);border-color:#cbd5e1}
+body.rg-dark .rg-auth-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-auth-dialog h2{color:#edf1f8}
+body.rg-dark .rg-auth-dialog p{color:#c3ccdd}
+body.rg-dark .rg-auth-close{background:#151f30;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-auth-btn-secondary{background:#151f30;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
+    </style>
 </head>
 <body>
-    <a class="skip-link" href="#setupMain">Skip to promotion setup</a>
+    <a class="skip-link" href="#setupMain" data-i18n="skip">Skip to promotion setup</a>
     <header class="rg-navbar site-header promoter-setup-header">
         <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home">
@@ -21,13 +139,23 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html">Explore</a>
-            <a href="new-promotion.html">New Promotion</a>
-            <a href="promotion-center.html#promotions">My Requests</a>
-            <a class="is-active" href="submit-promotions.html" aria-current="page">Payment Proof</a>
+            <a href="../../index.html#recommendations" data-i18n="explore">Explore</a>
+            <a href="../../index.html#recommendSection" data-i18n="recommend">Recommend</a>
+            <a href="promotion-center.html" data-i18n="promoCenter">Promotion Center</a>
+            <a href="new-promotion.html" data-i18n="newPromo">New Promotion</a>
         </nav>
         <div class="header-actions">
-            <a class="profile-nav-link" href="../profiles/promoter-profile.html">Promoter profile</a>
+            <label class="sr-only" for="languageSwitcher" data-i18n="selectLanguage">Select language</label>
+            <select class="rg-control rg-language" id="languageSwitcher"><option value="en">EN</option><option value="am">አማ</option></select>
+            <button class="rg-control rg-gear" id="settingsToggle" type="button" aria-label="Display settings" data-i18n-aria="settings" aria-expanded="false" aria-controls="settingsPanel" title="Display settings">⚙</button>
+            <a class="rg-control rg-login" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="rg-control rg-register" href="../auth/register.html" data-i18n="register">Sign up</a>
+        </div>
+        <div class="rg-settings" id="settingsPanel" hidden>
+            <h2 data-i18n="settings">Display settings</h2>
+            <div class="rg-setting-row"><label for="themeSwitcher" data-i18n="appearance">Appearance</label><select id="themeSwitcher"><option value="light" data-i18n="day">Day mode</option><option value="dark" data-i18n="night">Night mode</option></select></div>
+            <div class="rg-setting-row"><label for="motionToggle" data-i18n="reduceMotion">Reduce motion</label><input type="checkbox" id="motionToggle"></div>
+            <div class="rg-setting-row"><label for="textToggle" data-i18n="largeText">Larger text</label><input type="checkbox" id="textToggle"></div>
         </div>
     </header>
 
@@ -35,117 +163,243 @@
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+    <aside class="menu-drawer" id="siteMenu" aria-label="Promotion menu" aria-hidden="true">
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
-        <span class="drawer-label">Promoter workspace</span>
-        <a class="drawer-link" href="promotion-center.html">Promtion center</a>
-        <a class="drawer-link" href="new-promotion.html">Start a new promotion</a>
-        <a class="drawer-link" href="promotion-center.html#promotions">My promotion requests</a>
-        <a class="drawer-link" href="submit-promotions.html" aria-current="page">Submit payment proof</a>
-        <a class="drawer-link" href="../profiles/promoter-profile.html">Promotere profile</a>
+        <span class="drawer-label" data-i18n="lblWorkspace">Promoter &amp; workspace</span>
+        <a class="drawer-link" href="promotion-center.html" data-i18n="dPromoCenter">Promotion center</a>
+        <a class="drawer-link" href="new-promotion.html" data-i18n="dNewPromo">New promotion</a>
+        <span class="drawer-label" data-i18n="lblProfiles">Profiles</span>
+        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter profile</a>
         <span class="drawer-label">RightGuide</span>
-        <a class="drawer-link" href="../../index.html">Explore resources</a>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <a <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="pages/static/about.html">About us</a>
-        <a class="drawer-link" href="pages/static/contact.html">Contact</a>
-        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
-        <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>
-        <div class="drawer-note">Submit a transfer receipt only after your promotion request is approved. Never provide a PIN, password, or one-time code.</div>
+        <a class="drawer-link" href="../../index.html#recommendations" data-i18n="exploreRes">Explore resources</a>
+        <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="addRec">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection" data-i18n="addLang">Add new language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="promotedCh">Promoted channels</a>
+        <span class="drawer-label" data-i18n="infoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html" data-i18n="about">About us</a>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="help">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <div class="drawer-note" data-i18n="drawerNote">Submit a transfer receipt only after your promotion request is approved. Never provide a PIN, password, or one-time code.</div>
     </aside>
+
+    <!-- Receiving bank account pop-up modal (Step 2) -->
+    <div class="rg-bank-modal" id="bankAccountModal" role="dialog" aria-modal="true" aria-labelledby="bankModalTitle" hidden>
+        <div class="rg-bank-dialog">
+            <button class="rg-auth-close" id="bankModalClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <p class="page-eyebrow" data-i18n="bankModalEyebrow">RightGuide receiving account</p>
+            <h2 id="bankModalTitle">Commercial Bank of Ethiopia (CBE)</h2>
+            <p class="bank-modal-sub" data-i18n="bankModalSub">Transfer your approved promotion fee to the account below, then attach your transfer screenshot in Step 4.</p>
+            <div class="rg-bank-info-card">
+                <div class="rg-bank-info-row">
+                    <span data-i18n="bankModalAccNameLbl">Account name</span>
+                    <strong id="bankModalAccName">RightGuide Educational Services</strong>
+                </div>
+                <div class="rg-bank-info-row">
+                    <span data-i18n="bankModalAccNumLbl">Account number</span>
+                    <div class="rg-bank-num-wrap">
+                        <strong id="bankModalAccNumber">1000482910457</strong>
+                        <button class="rg-copy-btn" id="bankCopyBtn" type="button" data-i18n="copyBtn">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <button class="rg-auth-btn rg-auth-btn-primary" id="bankModalDoneBtn" type="button" data-i18n="bankModalDone">Done</button>
+        </div>
+    </div>
+
+    <!-- Sending bank account pop-up modal (Step 3) -->
+    <div class="rg-bank-modal" id="senderBankModal" role="dialog" aria-modal="true" aria-labelledby="senderModalTitle" hidden>
+        <div class="rg-bank-dialog rg-sender-dialog">
+            <button class="rg-auth-close" id="senderModalClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <p class="page-eyebrow" data-i18n="step2Eyebrow">Transfer details</p>
+            <h2 id="senderModalTitle" data-i18n="step2Title">Bank account used for the transfer</h2>
+            <p class="bank-modal-sub" data-i18n="step2Text">Enter the sender account details requested in your approval notice and use the same account shown on your receipt.</p>
+
+            <div class="rg-sender-modal-fields">
+                <div class="setup-field">
+                    <label for="bankName" data-i18n="bankNameLabel">Sending bank</label>
+                    <select class="rg-input" id="bankName" name="bankName">
+                        <option value="" selected disabled data-i18n="bankNamePh">Choose your sending bank</option>
+                        <option value="Commercial Bank of Ethiopia (CBE)">Commercial Bank of Ethiopia (CBE)</option>
+                        <option value="Awash Bank">Awash Bank</option>
+                        <option value="Dashen Bank">Dashen Bank</option>
+                        <option value="Bank of Abyssinia">Bank of Abyssinia</option>
+                        <option value="Cooperative Bank of Oromia (Coopbank)">Cooperative Bank of Oromia (Coopbank)</option>
+                        <option value="Hibret Bank">Hibret Bank</option>
+                        <option value="Wegagen Bank">Wegagen Bank</option>
+                        <option value="Nib International Bank">Nib International Bank</option>
+                        <option value="Zemen Bank">Zemen Bank</option>
+                        <option value="Oromia Bank">Oromia Bank</option>
+                        <option value="Berhan Bank">Berhan Bank</option>
+                        <option value="Bunna Bank">Bunna Bank</option>
+                        <option value="Abay Bank">Abay Bank</option>
+                        <option value="Enat Bank">Enat Bank</option>
+                        <option value="Lion International Bank">Lion International Bank</option>
+                        <option value="Other Ethiopian Bank" data-i18n="otherBankOpt">Other Ethiopian bank</option>
+                    </select>
+                </div>
+                <div class="setup-field">
+                    <label for="accountHolderName" data-i18n="Full name on sending account">Full name on sending account</label>
+                    <input class="rg-input" id="accountHolderName" name="Full name on sending account" type="text" autocomplete="name" maxlength="120" placeholder="Full name" data-i18n-placeholder="Full name on sending account">
+                    <p class="field-help" data-i18n="holderHelp">Enter your full name.</p>
+                </div>
+                <div class="setup-field">
+                    <label for="accountNumber" data-i18n="accNumLabel">Sending account number</label>
+                    <input class="rg-input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" aria-describedby="accountNumberHelp" placeholder="Enter the account number" data-i18n-placeholder="accNumPh">
+                    <p class="field-help" id="accountNumberHelp" data-i18n="accNumHelp">Select your sending bank first. Never enter a card number, PIN, password, or one-time code.</p>
+                </div>
+                <div class="setup-field">
+                    <label for="confirmAccountNumber" data-i18n="confirmAccLabel">Confirm account number</label>
+                    <input class="rg-input" id="confirmAccountNumber" name="confirmAccountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Enter the account number again" data-i18n-placeholder="confirmAccPh">
+                </div>
+            </div>
+
+            <div class="rg-sender-modal-actions">
+                <button class="rg-auth-btn rg-auth-btn-secondary" id="senderModalCancelBtn" type="button" data-i18n="cancelBtn">Cancel</button>
+                <button class="rg-auth-btn rg-auth-btn-primary" id="senderModalSaveBtn" type="button" data-i18n="saveSenderBtn">Save bank details</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth prompt modal (for protected profile links & proof submit) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="../auth/register.html" data-i18n="register">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <main class="rg-page-shell promoter-setup-shell" id="setupMain">
         <section class="setup-hero" aria-labelledby="setupTitle">
             <div>
-                <p class="page-eyebrow">After the first approval</p>
-                <h1 id="setupTitle">Submit bank transfer proof</h1>
-                <p>After your channel and placement are approved, make the transfer described in your approval notice and submit its receipt for payment verification.</p>
+                <p class="page-eyebrow" data-i18n="heroEyebrow">After the first approval</p>
+                <h1 id="setupTitle" data-i18n="heroTitle">Submit bank transfer proof</h1>
+                <p data-i18n="heroText">After your channel and placement are approved, make the transfer described in your approval notice and submit its receipt for payment verification.</p>
             </div>
-            <a class="rg-btn rg-btn-secondary setup-dashboard-link" href="promotion-center.html#setup-due">Back to dashboard</a>
+            <a class="rg-btn rg-btn-secondary setup-dashboard-link" href="promotion-center.html#setup-due" data-i18n="promoCenter">Promotion Center</a>
         </section>
-
-        <p class="setup-preview-notice" role="note">
-            <strong>Preview only:</strong> This page does not send or save payment or bank details or files. Connect a secure, authenticated backend before collecting real information.
-        </p>
 
         <div class="setup-layout">
             <form class="setup-form" id="promotionSetupForm" autocomplete="off">
+                <!-- Step 1: 12-digit first approval verification number -->
                 <section class="setup-panel" aria-labelledby="requestTitle">
                     <div class="setup-section-heading">
                         <span class="step-number" aria-hidden="true">1</span>
                         <div>
-                            <p class="page-eyebrow">Match this to your approval</p>
-                            <h2 id="requestTitle">Approved promotion request</h2>
-                            <p>Use the reference from the first approval notice so payment verification can be attached to the right request.</p>
+                            <p class="page-eyebrow" data-i18n="step1Eyebrow">From your approval notification</p>
+                            <h2 id="requestTitle" data-i18n="step1Title">First approval verification number</h2>
+                            <p data-i18n="step1Text">Enter the 12-digit verification number sent to you in your first approval notification so payment verification is attached to the right promotion request.</p>
                         </div>
                     </div>
                     <div class="setup-field">
-                        <label for="approvalReference">Approved request reference</label>
-                        <input class="rg-input" id="approvalReference" name="approvalReference" type="text" maxlength="64" placeholder="Enter the reference in your approval notice" required>
-                        <p class="field-help">Approved requests are not connected in this preview. The reference is not a password or verification code.</p>
+                        <label for="approvalReference" data-i18n="refLabel">First approval verification number (12 digits)</label>
+                        <input class="rg-input" id="approvalReference" name="approvalReference" type="text" inputmode="numeric" minlength="12" maxlength="12" pattern="\d{12}" placeholder="Enter the 12-digit verification number" data-i18n-placeholder="refPh" required>
+                        <p class="field-help" data-i18n="refHelp">Check your first approval notification for this 12-digit verification number.</p>
                     </div>
                 </section>
 
-                <section class="setup-panel" aria-labelledby="bankDetailsTitle">
+                <!-- Step 2: Choose one of 5 Ethiopian banks to view RightGuide account name & number as popup -->
+                <section class="setup-panel" aria-labelledby="receivingBankTitle">
                     <div class="setup-section-heading">
                         <span class="step-number" aria-hidden="true">2</span>
                         <div>
-                            <p class="page-eyebrow">Transfer details</p>
-                            <h2 id="bankDetailsTitle">Bank account used for the transfer</h2>
-                            <p>Enter the sender account details requested in your approval notice and use the same account shown on your receipt.</p>
+                            <p class="page-eyebrow" data-i18n="step2NewEyebrow">Where to send payment</p>
+                            <h2 id="receivingBankTitle" data-i18n="step2NewTitle">Choose an Ethiopian bank to view our account</h2>
+                            <p data-i18n="step2NewText">Select one of the five Ethiopian banks below to open a pop-up with our account name and account number for your transfer.</p>
                         </div>
                     </div>
-
-                    <div class="setup-field-grid">
-                        <div class="setup-field">
-                            <label for="bankName">Sending bank</label>
-                            <input class="rg-input" id="bankName" name="bankName" type="text" maxlength="100" placeholder="Enter the bank name" required>
-                        </div>
-                        <div class="setup-field">
-                            <label for="accountHolderName">Name on sending account</label>
-                            <input class="rg-input" id="accountHolderName" name="accountHolderName" type="text" autocomplete="name" maxlength="120" placeholder="Name registered with the bank" required>
-                        </div>
-                        <div class="setup-field">
-                            <label for="accountNumber">Sending account number</label>
-                            <input class="rg-input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" aria-describedby="accountNumberHelp" placeholder="Enter the account number" required>
-                            <p class="field-help" id="accountNumberHelp">Use the account number only. Never enter a card number, PIN, password, or one-time code.</p>
-                        </div>
-                        <div class="setup-field">
-                            <label for="confirmAccountNumber">Confirm account number</label>
-                            <input class="rg-input" id="confirmAccountNumber" name="confirmAccountNumber" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" required>
-                        </div>
+                    <div class="receiving-bank-grid" role="group" aria-labelledby="receivingBankTitle">
+                        <button class="bank-option-btn" type="button" data-bank-key="cbe">
+                            <span class="bank-option-badge">CBE</span>
+                            <strong data-i18n="bankCbe">Commercial Bank of Ethiopia</strong>
+                            <span class="bank-option-hint" data-i18n="viewAccPopup">View account details &rarr;</span>
+                        </button>
+                        <button class="bank-option-btn" type="button" data-bank-key="awash">
+                            <span class="bank-option-badge">AWASH</span>
+                            <strong data-i18n="bankAwash">Awash Bank</strong>
+                            <span class="bank-option-hint" data-i18n="viewAccPopup">View account details &rarr;</span>
+                        </button>
+                        <button class="bank-option-btn" type="button" data-bank-key="dashen">
+                            <span class="bank-option-badge">DASHEN</span>
+                            <strong data-i18n="bankDashen">Dashen Bank</strong>
+                            <span class="bank-option-hint" data-i18n="viewAccPopup">View account details &rarr;</span>
+                        </button>
+                        <button class="bank-option-btn" type="button" data-bank-key="boa">
+                            <span class="bank-option-badge">BOA</span>
+                            <strong data-i18n="bankBoa">Bank of Abyssinia</strong>
+                            <span class="bank-option-hint" data-i18n="viewAccPopup">View account details &rarr;</span>
+                        </button>
+                        <button class="bank-option-btn" type="button" data-bank-key="coop">
+                            <span class="bank-option-badge">COOP</span>
+                            <strong data-i18n="bankCoop">Cooperative Bank of Oromia</strong>
+                            <span class="bank-option-hint" data-i18n="viewAccPopup">View account details &rarr;</span>
+                        </button>
+                    </div>
+                    <div class="selected-bank-banner" id="selectedBankBanner" hidden>
+                        <span id="selectedBankBannerText"></span>
+                        <button class="selected-bank-reopen" id="reopenBankModalBtn" type="button" data-i18n="showDetailsAgain">Show account details</button>
                     </div>
                 </section>
 
-                <section class="setup-panel" aria-labelledby="proofTitle">
+                <!-- Step 3: Trigger for sender bank details pop-up modal -->
+                <section class="setup-panel" aria-labelledby="bankDetailsTitle">
                     <div class="setup-section-heading">
                         <span class="step-number" aria-hidden="true">3</span>
                         <div>
-                            <p class="page-eyebrow">Second approval step</p>
-                            <h2 id="proofTitle">Transfer receipt screenshot</h2>
-                            <p>Choose a clear screenshot of the successful transfer. The support agent will compare it with the approved promotion and payment amount.</p>
+                            <p class="page-eyebrow" data-i18n="step2Eyebrow">Transfer details</p>
+                            <h2 id="bankDetailsTitle" data-i18n="Bank account used for the transfer">Bank account used for the transfer</h2>
+                            <p data-i18n="Open the pop-up below to enter your sending bank, account holder name, and account number.">Open the pop-up below to enter your sending bank, account holder name, and account number.</p>
+                        </div>
+                    </div>
+
+                    <button class="sender-popup-trigger" id="openSenderBankBtn" type="button">
+                        <span>
+                            <strong data-i18n="Enter your sending bank account details">Enter your sending bank account details</strong>
+                            <span class="sender-trigger-sub" data-i18n="Bank full name">Bank full name</span>
+                        </span>
+                        <span class="sender-trigger-pill" id="openSenderPill" data-i18n="Enter details">Enter details</span>
+                    </button>
+
+                    <div class="selected-bank-banner" id="senderBankBanner" hidden>
+                        <span id="senderBankBannerText"></span>
+                        <button class="selected-bank-reopen" id="reopenSenderBankBtn" type="button" data-i18n="editSenderDetails">Edit details</button>
+                    </div>
+                </section>
+
+                <!-- Step 4: Transfer receipt screenshot -->
+                <section class="setup-panel" aria-labelledby="proofTitle">
+                    <div class="setup-section-heading">
+                        <span class="step-number" aria-hidden="true">4</span>
+                        <div>
+                            <p class="page-eyebrow" data-i18n="step3Eyebrow">Second approval step</p>
+                            <h2 id="proofTitle" data-i18n="step3Title">Transfer receipt screenshot</h2>
+                            <p data-i18n="step3Text">Choose a clear screenshot of the successful transfer. The support agent will compare it with the approved promotion and payment amount.</p>
                         </div>
                     </div>
 
                     <div class="proof-guidance" role="note">
-                        <strong>Protect your financial privacy</strong>
-                        <p>Keep the transfer amount, date, recipient, and transaction reference visible if shown. Do not include login details, PINs, passwords, one-time codes, card numbers, or unrelated balance and transactions.</p>
+                        <strong data-i18n="privacyTitle">Protect your financial privacy</strong>
+                        <p data-i18n="privacyText">Keep the transfer amount, date, recipient, and transaction reference visible if shown. Do not include login details, PINs, passwords, one-time codes, card numbers, or unrelated balance and transactions.</p>
                     </div>
 
                     <div class="proof-upload">
                         <input class="proof-file-input" id="proofFileInput" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="proofHelp proofStatus">
                         <label class="proof-upload-label" for="proofFileInput">
                             <span class="upload-mark" aria-hidden="true">+</span>
-                            <span><strong>Choose a transfer receipt</strong><small>PNG, JPG, or WebP · up to 5 MB</small></span>
+                            <span><strong data-i18n="chooseReceipt">Choose a transfer receipt</strong><small data-i18n="receiptTypes">PNG, JPG, or WebP · up to 5 MB</small></span>
                         </label>
-                        <p class="field-help" id="proofHelp">The image is previewed on this device only. It will not be uploaded.</p>
+                        <p class="field-help" id="proofHelp" data-i18n="proofHelp">The image is previewed on this device only. It will not be uploaded.</p>
                         <p class="proof-status" id="proofStatus" role="status" aria-live="polite"></p>
                     </div>
 
@@ -155,64 +409,638 @@
                             <strong id="proofFileName"></strong>
                             <span id="proofFileSize"></span>
                         </div>
-                        <button class="remove-proof-button" id="removeProofButton" type="button">Remove screenshot</button>
+                        <button class="remove-proof-button" id="removeProofButton" type="button" data-i18n="removeProof">Remove screenshot</button>
                     </div>
 
                     <label class="setup-confirmation">
                         <input id="verificationConsent" name="verificationConsent" type="checkbox" required>
-                        <span>I confirm this receipt is for the approved promotion and does not expose a PIN, password, or one-time code.</span>
+                        <span data-i18n="consentText">I confirm this receipt is for the approved promotion and does not expose a PIN, password, or one-time code.</span>
                     </label>
                 </section>
 
                 <section class="setup-panel submit-panel" aria-labelledby="submitTitle">
                     <div class="submit-summary">
-                        <p class="page-eyebrow">Awaiting the second approval</p>
-                        <h2 id="submitTitle">Payment verification is required before activation</h2>
-                        <p>This preview does not load approval dates or request status. The promotion becomes active only after an agent verifies the transfer proof.</p>
+                        <p class="page-eyebrow" data-i18n="submitEyebrow">Awaiting the second approval</p>
+                        <h2 id="submitTitle" data-i18n="submitTitle">Payment verification is required before activation</h2>
+                        <p data-i18n="submitText">This preview does not load approval dates or request status. The promotion becomes active only after an agent verifies the transfer proof.</p>
                     </div>
                     <div class="setup-form-actions">
                         <p class="setup-form-status" id="setupFormStatus" role="status" aria-live="polite"></p>
-                        <button class="rg-btn rg-btn-primary" type="submit">Submit payment proof</button>
+                        <button class="rg-btn rg-btn-primary" type="submit" data-i18n="submitBtn">Submit payment proof</button>
                     </div>
                 </section>
             </form>
 
             <aside class="setup-sidebar" aria-label="Promotion setup guidance">
-                <section class="setup-side-card deadline-card" aria-labelledby="deadlineTitle">
-                    <span class="side-card-icon" aria-hidden="true">!</span>
-                    <p class="page-eyebrow">Time-sensitive</p>
-                    <h2 id="deadlineTitle">Use your payment deadline</h2>
-                    <p>Submit your receipt within the time window shown in your first approval notice. No deadline is available in this preview.</p>
-                    <a class="text-action" href="promotion-center.html#setup-due">Review promotion center action <span aria-hidden="true">&rarr;</span></a>
-                </section>
-
                 <section class="setup-side-card safety-card" aria-labelledby="safetyTitle">
                     <span class="side-card-icon" aria-hidden="true">i</span>
-                    <h2 id="safetyTitle">What this form will need</h2>
+                    <h2 id="safetyTitle" data-i18n="sideTitle">What this form will need</h2>
                     <ul>
-                        <li>Approved request reference</li>
-                        <li>Sending bank and account details</li>
-                        <li>Account number confirmation</li>
-                        <li>One clear transfer receipt</li>
+                        <li data-i18n="sideItem1">12-digit first approval verification number</li>
+                        <li data-i18n="sideItem2">Sending bank and 3-word account name</li>
+                        <li data-i18n="sideItem3">Bank-sized account number confirmation</li>
+                        <li data-i18n="sideItem4">One clear transfer receipt</li>
                     </ul>
-                    <p>After submission, an agent must verify the payment before the promotion can go live. Never share bank login credentials or one-time codes.</p>
+                    <p data-i18n="sideNote">After submission, an agent must verify the payment before the promotion can go live. Never share bank login credentials or one-time codes.</p>
                 </section>
             </aside>
         </div>
     </main>
 
     <footer class="page-wrap rg-footer site-footer">
-        <span>&copy; 2026 RightGuide · Learn together, grow together.</span>
+        <span data-i18n="copyright">&copy; 2026 RightGuide · Learn together, grow together.</span>
         <nav class="footer-links" aria-label="Footer navigation">
-            <a href="../static/about.html">About</a>
-            <a href="../static/help.html">Help</a>
-            <a href="../static/contact.html">Contact</a>
-            <a href="../static/promoter-support.html">Promoter Support</a>
-            <a href="../static/privacy.html">Privacy</a>
-            <a href="../static/terms.html">Terms &amp; Conditions</a>
+            <a href="../static/about.html" data-i18n="fAbout">About</a>
+            <a href="../static/help.html" data-i18n="fHelp">Help</a>
+            <a href="../static/contact.html" data-i18n="contact">Contact</a>
+            <a href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+            <a href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+            <a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
 
     <script src="../../js/submit-promotions.js" defer></script>
+    <script>
+(() => {
+  const receivingBanks = {
+    cbe: {
+      nameEn: "Commercial Bank of Ethiopia (CBE)",
+      nameAm: "የኢትዮጵያ ንግድ ባንክ (CBE)",
+      accountName: "RightGuide Educational Services",
+      accountNumber: "1000482910457"
+    },
+    awash: {
+      nameEn: "Awash Bank",
+      nameAm: "አዋሽ ባንክ",
+      accountName: "RightGuide Educational Services",
+      accountNumber: "0132084519200"
+    },
+    dashen: {
+      nameEn: "Dashen Bank",
+      nameAm: "ዳሽን ባንክ",
+      accountName: "RightGuide Educational Services",
+      accountNumber: "5048192034112"
+    },
+    boa: {
+      nameEn: "Bank of Abyssinia",
+      nameAm: "አቢሲኒያ ባንክ",
+      accountName: "RightGuide Educational Services",
+      accountNumber: "8912045671829"
+    },
+    coop: {
+      nameEn: "Cooperative Bank of Oromia (Coopbank)",
+      nameAm: "የኦሮሚያ ኅብረት ሥራ ባንክ (Coopbank)",
+      accountName: "RightGuide Educational Services",
+      accountNumber: "1000918273645"
+    }
+  };
+
+  /* Account number digit rules per Ethiopian bank */
+  const bankAccountRules = {
+    "Commercial Bank of Ethiopia (CBE)": { min: 13, max: 13 },
+    "Awash Bank": { min: 13, max: 14 },
+    "Dashen Bank": { min: 13, max: 13 },
+    "Bank of Abyssinia": { min: 8, max: 13 },
+    "Cooperative Bank of Oromia (Coopbank)": { min: 13, max: 13 },
+    "Hibret Bank": { min: 13, max: 16 },
+    "Wegagen Bank": { min: 13, max: 13 },
+    "Nib International Bank": { min: 13, max: 13 },
+    "Zemen Bank": { min: 13, max: 16 },
+    "Oromia Bank": { min: 13, max: 13 },
+    "Berhan Bank": { min: 13, max: 13 },
+    "Bunna Bank": { min: 13, max: 13 },
+    "Abay Bank": { min: 13, max: 13 },
+    "Enat Bank": { min: 13, max: 13 },
+    "Lion International Bank": { min: 13, max: 13 },
+    "Other Ethiopian Bank": { min: 10, max: 16 }
+  };
+
+  const dictionary = {
+    en: {
+      title:"Payment Verification | RightGuide",skip:"Skip to promotion setup",explore:"Explore",recommend:"Recommend",promoCenter:"Promotion Center",newPromo:"New Promotion",selectLanguage:"Select language",
+      login:"Log in",register:"Sign up",settings:"Display settings",appearance:"Appearance",day:"Day mode",night:"Night mode",reduceMotion:"Reduce motion",largeText:"Larger text",
+      closeModal:"Close",authTitleUser:"Log in to open your user profile",authTitlePromoter:"Log in to open your promoter profile",authTitleProof:"Log in to submit payment proof",
+      authPromptDesc:"You need to log in or create an account before you can open this profile page.",authProofDesc:"You need to log in or create an account before you can submit your payment proof.",
+      lblWorkspace:"Promoter & workspace",dPromoCenter:"Promotion center",dNewPromo:"New promotion",lblProfiles:"Profiles",userProfile:"User profile",promoterProfile:"Promoter profile",
+      exploreRes:"Explore resources",addRec:"Add a recommendation",addLang:"Add new language",promotedCh:"Promoted channels",infoSupport:"Information & support",about:"About us",contact:"Contact",help:"Help Center",promoterSupport:"Promoter Support",terms:"Terms & Conditions",privacy:"Privacy",
+      drawerNote:"Submit a transfer receipt only after your promotion request is approved. Never provide a PIN, password, or one-time code.",
+      heroEyebrow:"After the first approval",heroTitle:"Submit bank transfer proof",heroText:"After your channel and placement are approved, make the transfer described in your approval notice and submit its receipt for payment verification.",
+      step1Eyebrow:"From your approval notification",step1Title:"First approval verification number",step1Text:"Enter the 12-digit verification number sent to you in your first approval notification so payment verification is attached to the right promotion request.",
+      refLabel:"First approval verification number (12 digits)",refPh:"Enter the 12-digit verification number",refHelp:"Check your first approval notification for this 12-digit verification number.",
+      refInvalid:"Please enter a 12-digit verification number.",
+      step2NewEyebrow:"Where to send payment",step2NewTitle:"Choose an Ethiopian bank to view our account",step2NewText:"Select one of the five Ethiopian banks below to open a pop-up with our account name and account number for your transfer.",
+      bankCbe:"Commercial Bank of Ethiopia",bankAwash:"Awash Bank",bankDashen:"Dashen Bank",bankBoa:"Bank of Abyssinia",bankCoop:"Cooperative Bank of Oromia",viewAccPopup:"View account details →",showDetailsAgain:"Show account details",
+      bankModalEyebrow:"RightGuide receiving account",bankModalSub:"Transfer your approved promotion fee to the account below, then attach your transfer screenshot in Step 4.",
+      bankModalAccNameLbl:"Account name",bankModalAccNumLbl:"Account number",copyBtn:"Copy",copiedBtn:"Copied!",bankModalDone:"Done",
+      step2Eyebrow:"Transfer details",step2Title:"Bank account used for the transfer",step2Text:"Enter the sender account details requested in your approval notice and use the same account shown on your receipt.",
+      step2PopupDesc:"Open the pop-up below to enter your sending bank, 3-word account holder name, and account number.",
+      openSenderTitle:"Enter your sending bank account details",openSenderSub:"Bank, full name up to grandfather, and matching account number",openSenderBtn:"Open pop-up",editSenderDetails:"Edit details",cancelBtn:"Cancel",saveSenderBtn:"Save bank details",
+      bankNameLabel:"Sending bank",bankNamePh:"Choose your sending bank",otherBankOpt:"Other Ethiopian bank",bankRequired:"Please choose your sending bank.",
+      holderLabel:"Name on sending account (up to grandfather)",holderPh:"First, father's, and grandfather's name (3 words)",holderHelp:"Enter your full name.",
+      holderInvalid:"Please enter a 3-word full name up to your grandfather's name.",
+      accNumLabel:"Sending account number",accNumPh:"Enter the account number",accNumHelp:"Select your sending bank first. Never enter a card number, PIN, password, or one-time code.",
+      confirmAccLabel:"Confirm account number",confirmAccPh:"Enter the account number again",
+      accMismatch:"Account numbers do not match.",proofMissing:"Please attach a transfer receipt screenshot before submitting.",
+      step3Eyebrow:"Second approval step",step3Title:"Transfer receipt screenshot",step3Text:"Choose a clear screenshot of the successful transfer. The support agent will compare it with the approved promotion and payment amount.",
+      privacyTitle:"Protect your financial privacy",privacyText:"Keep the transfer amount, date, recipient, and transaction reference visible if shown. Do not include login details, PINs, passwords, one-time codes, card numbers, or unrelated balance and transactions.",
+      chooseReceipt:"Choose a transfer receipt",receiptTypes:"PNG, JPG, or WebP · up to 5 MB",proofHelp:"The image is previewed on this device only. It will not be uploaded.",removeProof:"Remove screenshot",
+      consentText:"I confirm this receipt is for the approved promotion and does not expose a PIN, password, or one-time code.",
+      submitEyebrow:"Awaiting the second approval",submitTitle:"Payment verification is required before activation",submitText:"This preview does not load approval dates or request status. The promotion becomes active only after an agent verifies the transfer proof.",submitBtn:"Submit payment proof",
+      sideTitle:"What this form will need",sideItem1:"12-digit first approval verification number",sideItem2:"Sending bank and 3-word account name",sideItem3:"Bank-sized account number confirmation",sideItem4:"One clear transfer receipt",
+      sideNote:"After submission, an agent must verify the payment before the promotion can go live. Never share bank login credentials or one-time codes.",
+      copyright:"© 2026 RightGuide · Learn together, grow together.",fAbout:"About",fHelp:"Help"
+    },
+    am: {
+      title:"የክፍያ ማረጋገጫ | RightGuide",skip:"ወደ ማስታወቂያ ማዋቀሪያ ይዝለሉ",explore:"ያስሱ",recommend:"ምክር ይስጡ",promoCenter:"የማስታወቂያ ማዕከል",newPromo:"አዲስ ማስታወቂያ",selectLanguage:"ቋንቋ ይምረጡ",
+      login:"ግባ",register:"ተመዝገብ",settings:"የማሳያ ቅንብሮች",appearance:"ገጽታ",day:"የቀን ሁነታ",night:"የሌሊት ሁነታ",reduceMotion:"እንቅስቃሴን ቀንስ",largeText:"ትልቅ ጽሑፍ",
+      closeModal:"ዝጋ",authTitleUser:"የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",authTitlePromoter:"የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",authTitleProof:"የክፍያ ማረጋገጫ ለማስገባት ይግቡ",
+      authPromptDesc:"ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",authProofDesc:"የክፍያ ማረጋገጫዎን ከማስገባትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+      lblWorkspace:"አስተዋዋቂና የሥራ ቦታ",dPromoCenter:"የማስታወቂያ ማዕከል",dNewPromo:"አዲስ ማስታወቂያ",lblProfiles:"መገለጫዎች",userProfile:"የተጠቃሚ መገለጫ",promoterProfile:"የአስተዋዋቂ መገለጫ",
+      exploreRes:"ግብዓቶችን ያስሱ",addRec:"ምክር ያክሉ",addLang:"አዲስ ቋንቋ ያክሉ",promotedCh:"የተዋወቁ ቻናሎች",infoSupport:"መረጃና ድጋፍ",about:"ስለ እኛ",contact:"አግኙን",help:"የእገዛ ማዕከል",promoterSupport:"የአስተዋዋቂ ድጋፍ",terms:"ውሎችና ሁኔታዎች",privacy:"ግላዊነት",
+      drawerNote:"የዝውውር ደረሰኝ የሚያስገቡት የማስታወቂያ ጥያቄዎ ከተፈቀደ በኋላ ብቻ ነው። ፒን፣ የይለፍ ቃል ወይም የአንድ ጊዜ ኮድ አያስገቡ።",
+      heroEyebrow:"ከመጀመሪያው ፈቃድ በኋላ",heroTitle:"የባንክ ዝውውር ማረጋገጫ ያስገቡ",heroText:"ቻናልዎና የማስታወቂያ ቦታዎ ከተፈቀዱ በኋላ በፈቃድ ማሳወቂያው ላይ የተገለጸውን ዝውውር ያድርጉና ደረሰኙን ለክፍያ ማረጋገጫ ያስገቡ።",
+      step1Eyebrow:"ከፈቃድ ማሳወቂያዎ የተላከ",step1Title:"የመጀመሪያ ፈቃድ ማረጋገጫ ቁጥር",step1Text:"የክፍያ ማረጋገጫው ከትክክለኛው የማስታወቂያ ጥያቄ ጋር እንዲያያዝ በመጀመሪያው የፈቃድ ማሳወቂያ የተላከልዎትን ባለ 12 አሃዝ የማረጋገጫ ቁጥር ያስገቡ።",
+      refLabel:"የመጀመሪያ ፈቃድ ማረጋገጫ ቁጥር (12 አሃዞች)",refPh:"ባለ 12 አሃዝ የማረጋገጫ ቁጥሩን ያስገቡ",refHelp:"ለዚህ ባለ 12 አሃዝ የማረጋገጫ ቁጥር የመጀመሪያውን የፈቃድ ማሳወቂያዎን ይመልከቱ።",
+      refInvalid:"እባክዎ ባለ 12 አሃዝ የማረጋገጫ ቁጥር ያስገቡ።",
+      step2NewEyebrow:"ክፍያ የሚላክበት ቦታ",step2NewTitle:"መለያችንን ለማየት አንድ የኢትዮጵያ ባንክ ይምረጡ",step2NewText:"ለዝውውርዎ የመለያ ስማችንንና የመለያ ቁጥራችንን በብቅ-ባይ ለማየት ከታች ካሉት አምስት የኢትዮጵያ ባንኮች አንዱን ይምረጡ።",
+      bankCbe:"የኢትዮጵያ ንግድ ባንክ",bankAwash:"አዋሽ ባንክ",bankDashen:"ዳሽን ባንክ",bankBoa:"አቢሲኒያ ባንክ",bankCoop:"የኦሮሚያ ኅብረት ሥራ ባንክ",viewAccPopup:"የመለያ ዝርዝር ይመልከቱ →",showDetailsAgain:"የመለያ ዝርዝር አሳይ",
+      bankModalEyebrow:"የRightGuide መቀበያ መለያ",bankModalSub:"የተፈቀደውን የማስታወቂያ ክፍያ ከታች ወዳለው መለያ ያስተላልፉ፣ ከዚያም በደረጃ 4 የዝውውር ስክሪንሾትዎን ያያይዙ።",
+      bankModalAccNameLbl:"የመለያ ስም",bankModalAccNumLbl:"የመለያ ቁጥር",copyBtn:"ቅዳ",copiedBtn:"ተቀድቷል!",bankModalDone:"ተጠናቋል",
+      step2Eyebrow:"የዝውውር ዝርዝሮች",step2Title:"ለዝውውሩ ጥቅም ላይ የዋለ የባንክ መለያ",step2Text:"በፈቃድ ማሳወቂያዎ የተጠየቁትን የላኪ መለያ ዝርዝሮች ያስገቡ፤ በደረሰኝዎ ላይ የሚታየውን ተመሳሳይ መለያ ይጠቀሙ።",
+      step2PopupDesc:"የላኪ ባንክዎን፣ እስከ አያት ስም ድረስ ባለ 3 ቃላት ስም እና የመለያ ቁጥር ለማስገባት ከታች ያለውን ብቅ-ባይ ይክፈቱ።",
+      openSenderTitle:"የላኪ የባንክ መለያ ዝርዝር ያስገቡ",openSenderSub:"ባንክ፣ እስከ አያት ስም ድረስ ሙሉ ስም (3 ቃላት) እና የተረጋገጠ የመለያ ቁጥር",openSenderBtn:"ብቅ-ባይ ክፈት",editSenderDetails:"ዝርዝር አስተካክል",cancelBtn:"ተወው",saveSenderBtn:"የባንክ ዝርዝር አስቀምጥ",
+      bankNameLabel:"የላኪ ባንክ",bankNamePh:"የላኪ ባንክዎን ይምረጡ",otherBankOpt:"ሌላ የኢትዮጵያ ባንክ",bankRequired:"እባክዎ የላኪ ባንክዎን ይምረጡ።",
+      holderLabel:"በላኪ መለያ ላይ ያለ ስም (እስከ አያት)",holderPh:"ስም፣ የአባት ስም እና የአያት ስም (3 ቃላት)",holderHelp:"እስከ አያት ስም ድረስ ባለ 3 ቃላት ሙሉ ስምዎን ያስገቡ።",
+      holderInvalid:"እባክዎ እስከ አያት ስም ድረስ ባለ 3 ቃላት ሙሉ ስም ያስገቡ።",
+      accNumLabel:"የላኪ መለያ ቁጥር",accNumPh:"የመለያ ቁጥሩን ያስገቡ",accNumHelp:"መጀመሪያ የላኪ ባንክዎን ይምረጡ። የካርድ ቁጥር፣ ፒን፣ የይለፍ ቃል ወይም የአንድ ጊዜ ኮድ አያስገቡ።",
+      confirmAccLabel:"የመለያ ቁጥር ያረጋግጡ",confirmAccPh:"የመለያ ቁጥሩን በድጋሚ ያስገቡ",
+      accMismatch:"የመለያ ቁጥሮቹ አይመሳሰሉም።",proofMissing:"ከማስገባትዎ በፊት እባክዎ የዝውውር ደረሰኝ ስክሪንሾት ያያይዙ።",
+      step3Eyebrow:"ሁለተኛው የማጽደቅ ደረጃ",step3Title:"የዝውውር ደረሰኝ ስክሪንሾት",step3Text:"የተሳካውን ዝውውር ግልጽ ስክሪንሾት ይምረጡ። የድጋፍ ባለሙያው ከተፈቀደው ማስታወቂያና የክፍያ መጠን ጋር ያነጻጽረዋል።",
+      privacyTitle:"የፋይናንስ ግላዊነትዎን ይጠብቁ",privacyText:"የዝውውሩ መጠን፣ ቀን፣ ተቀባይ እና የግብይት ማጣቀሻ ከታዩ በግልጽ እንዲታዩ ያድርጉ። የመግቢያ ዝርዝሮችን፣ ፒን፣ የይለፍ ቃል፣ የአንድ ጊዜ ኮድ፣ የካርድ ቁጥር ወይም ያልተገናኘ ቀሪ ሒሳብ አያካትቱ።",
+      chooseReceipt:"የዝውውር ደረሰኝ ይምረጡ",receiptTypes:"PNG, JPG, ወይም WebP · እስከ 5 MB",proofHelp:"ምስሉ በዚህ መሣሪያ ላይ ብቻ ይታያል። ወደ ሰርቨር አይጫንም።",removeProof:"ስክሪንሾቱን አስወግድ",
+      consentText:"ይህ ደረሰኝ ለተፈቀደው ማስታወቂያ መሆኑን እና ፒን፣ የይለፍ ቃል ወይም የአንድ ጊዜ ኮድ እንደማያጋልጥ አረጋግጣለሁ።",
+      submitEyebrow:"ሁለተኛውን ፈቃድ በመጠባበቅ ላይ",submitTitle:"ከመንቃቱ በፊት የክፍያ ማረጋገጫ ያስፈልጋል",submitText:"ይህ ቅድመ እይታ የፈቃድ ቀናትን ወይም የጥያቄ ሁኔታን አይጭንም። ማስታወቂያው የሚነቃው ባለሙያ የዝውውር ማረጋገጫውን ካረጋገጠ በኋላ ብቻ ነው።",submitBtn:"የክፍያ ማረጋገጫ ያስገቡ",
+      sideTitle:"ይህ ቅጽ የሚፈልገው",sideItem1:"ባለ 12 አሃዝ የመጀመሪያ ፈቃድ ማረጋገጫ ቁጥር",sideItem2:"የላኪ ባንክ እና ባለ 3 ቃላት የመለያ ስም",sideItem3:"በባንኩ ልክ የመለያ ቁጥር ማረጋገጫ",sideItem4:"አንድ ግልጽ የዝውውር ደረሰኝ",
+      sideNote:"ካስገቡ በኋላ ማስታወቂያው ከመታየቱ በፊት ባለሙያ ክፍያውን ማረጋገጥ አለበት። የባንክ መግቢያ መረጃ ወይም የአንድ ጊዜ ኮድ አያጋሩ።",
+      copyright:"© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",fAbout:"ስለ እኛ",fHelp:"እገዛ"
+    }
+  };
+
+  let lang = "en";
+  let currentAuthMode = "user";
+  let selectedReceivingBank = null;
+  let senderDetailsSaved = false;
+  const t = key => (dictionary[lang] && dictionary[lang][key]) || dictionary.en[key] || key;
+
+  function getSelectedBankRule() {
+    const bankSelect = document.getElementById("bankName");
+    const bank = bankSelect ? bankSelect.value : "";
+    return bank && bankAccountRules[bank] ? { bank, ...bankAccountRules[bank] } : null;
+  }
+
+  function updateAccountSizeHelp() {
+    const accInput = document.getElementById("accountNumber");
+    const confirmAccInput = document.getElementById("confirmAccountNumber");
+    const help = document.getElementById("accountNumberHelp");
+    const rule = getSelectedBankRule();
+
+    if (!rule) {
+      if (accInput) accInput.maxLength = 16;
+      if (confirmAccInput) confirmAccInput.maxLength = 16;
+      if (help) help.textContent = t("accNumHelp");
+      return;
+    }
+
+    if (accInput) accInput.maxLength = rule.max;
+    if (confirmAccInput) confirmAccInput.maxLength = rule.max;
+    if (accInput && accInput.value.length > rule.max) accInput.value = accInput.value.slice(0, rule.max);
+    if (confirmAccInput && confirmAccInput.value.length > rule.max) confirmAccInput.value = confirmAccInput.value.slice(0, rule.max);
+
+    const sizeLabel = rule.min === rule.max ? `${rule.min}` : `${rule.min}–${rule.max}`;
+    if (help) {
+      help.textContent = lang === "am"
+        ? `${rule.bank} ${sizeLabel} አሃዝ ያለው የመለያ ቁጥር ይፈልጋል። ፒን ወይም የይለፍ ቃል አያስገቡ።`
+        : `${rule.bank} requires a ${sizeLabel}-digit account number. Never enter a card number, PIN, password, or one-time code.`;
+    }
+  }
+
+  /* ---------- Step 2: receiving bank pop-up modal ---------- */
+  const bankModal = document.getElementById("bankAccountModal");
+  const bankModalTitle = document.getElementById("bankModalTitle");
+  const bankModalAccName = document.getElementById("bankModalAccName");
+  const bankModalAccNumber = document.getElementById("bankModalAccNumber");
+  const bankModalClose = document.getElementById("bankModalClose");
+  const bankModalDoneBtn = document.getElementById("bankModalDoneBtn");
+  const bankCopyBtn = document.getElementById("bankCopyBtn");
+  const selectedBankBanner = document.getElementById("selectedBankBanner");
+  const selectedBankBannerText = document.getElementById("selectedBankBannerText");
+
+  function updateBankBanner() {
+    if (!selectedReceivingBank || !selectedBankBanner || !selectedBankBannerText) return;
+    const bank = receivingBanks[selectedReceivingBank];
+    if (!bank) return;
+    const label = lang === "am" ? bank.nameAm : bank.nameEn;
+    selectedBankBannerText.textContent = `${label} — ${bank.accountName} (${bank.accountNumber})`;
+    selectedBankBanner.hidden = false;
+  }
+
+  function openBankModal(bankKey) {
+    const bank = receivingBanks[bankKey];
+    if (!bank) return;
+    selectedReceivingBank = bankKey;
+    document.querySelectorAll(".bank-option-btn").forEach(btn => {
+      btn.classList.toggle("is-selected", btn.dataset.bankKey === bankKey);
+    });
+    if (bankModalTitle) bankModalTitle.textContent = lang === "am" ? bank.nameAm : bank.nameEn;
+    if (bankModalAccName) bankModalAccName.textContent = bank.accountName;
+    if (bankModalAccNumber) bankModalAccNumber.textContent = bank.accountNumber;
+    if (bankCopyBtn) bankCopyBtn.textContent = t("copyBtn");
+    updateBankBanner();
+    if (bankModal) {
+      bankModal.hidden = false;
+      bankModalClose?.focus();
+    }
+  }
+
+  function closeBankModal() {
+    if (bankModal) bankModal.hidden = true;
+  }
+
+  /* ---------- Step 3: sending bank pop-up modal ---------- */
+  const senderModal = document.getElementById("senderBankModal");
+  const senderModalClose = document.getElementById("senderModalClose");
+  const senderModalCancelBtn = document.getElementById("senderModalCancelBtn");
+  const senderModalSaveBtn = document.getElementById("senderModalSaveBtn");
+  const senderBankBanner = document.getElementById("senderBankBanner");
+  const senderBankBannerText = document.getElementById("senderBankBannerText");
+
+  function openSenderModal() {
+    if (!senderModal) return;
+    updateAccountSizeHelp();
+    senderModal.hidden = false;
+    document.getElementById("bankName")?.focus();
+  }
+
+  function closeSenderModal() {
+    if (senderModal) senderModal.hidden = true;
+  }
+
+  function updateSenderBanner() {
+    if (!senderDetailsSaved || !senderBankBanner || !senderBankBannerText) return;
+    const bank = document.getElementById("bankName")?.value || "";
+    const holder = document.getElementById("accountHolderName")?.value.trim() || "";
+    const acc = document.getElementById("accountNumber")?.value.trim() || "";
+    senderBankBannerText.textContent = `${bank} — ${holder} (${acc})`;
+    senderBankBanner.hidden = false;
+  }
+
+  function validateHolderThreeWords(value) {
+    const words = value.trim().split(/\s+/).filter(Boolean);
+    if (words.length !== 3) return false;
+    return words.every(word => /^[\p{L}\p{M}'-]{2,}$/u.test(word));
+  }
+
+  function validateSenderFields(reportIfInvalid) {
+    const bankSelect = document.getElementById("bankName");
+    const holderInput = document.getElementById("accountHolderName");
+    const accInput = document.getElementById("accountNumber");
+    const confirmAccInput = document.getElementById("confirmAccountNumber");
+
+    if (!bankSelect || !holderInput || !accInput || !confirmAccInput) return false;
+
+    bankSelect.setCustomValidity("");
+    holderInput.setCustomValidity("");
+    accInput.setCustomValidity("");
+    confirmAccInput.setCustomValidity("");
+
+    const rule = getSelectedBankRule();
+    if (!rule) {
+      bankSelect.setCustomValidity(t("bankRequired"));
+      if (reportIfInvalid) bankSelect.reportValidity();
+      return false;
+    }
+
+    if (!validateHolderThreeWords(holderInput.value)) {
+      holderInput.setCustomValidity(t("holderInvalid"));
+      if (reportIfInvalid) holderInput.reportValidity();
+      return false;
+    }
+
+    const accVal = accInput.value.trim();
+    if (!/^\d+$/.test(accVal) || accVal.length < rule.min || accVal.length > rule.max) {
+      const sizeLabel = rule.min === rule.max ? `${rule.min}` : `${rule.min}–${rule.max}`;
+      const msg = lang === "am"
+        ? `ለ${rule.bank} ${sizeLabel} አሃዝ ያለው የመለያ ቁጥር ያስገቡ።`
+        : `Enter a valid ${sizeLabel}-digit account number for ${rule.bank}.`;
+      accInput.setCustomValidity(msg);
+      if (reportIfInvalid) accInput.reportValidity();
+      return false;
+    }
+
+    if (confirmAccInput.value.trim() !== accVal) {
+      confirmAccInput.setCustomValidity(t("accMismatch"));
+      if (reportIfInvalid) confirmAccInput.reportValidity();
+      return false;
+    }
+
+    return true;
+  }
+
+  /* ---------- auth prompt modal ---------- */
+  const authModal = document.getElementById("authPromptModal");
+  const authTitle = document.getElementById("authPromptTitle");
+  const authDesc = document.getElementById("authPromptDesc");
+  const authCloseBtn = document.getElementById("authPromptClose");
+
+  function isLoggedIn() {
+    try {
+      return Boolean(
+        localStorage.getItem("rightguide-user") ||
+        localStorage.getItem("rightguide-token") ||
+        localStorage.getItem("rg-user") ||
+        localStorage.getItem("rg_user") ||
+        localStorage.getItem("authToken")
+      );
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function updateAuthModalText() {
+    if (!authTitle || !authDesc) return;
+    if (currentAuthMode === "proof") {
+      authTitle.textContent = t("authTitleProof");
+      authDesc.textContent = t("authProofDesc");
+    } else if (currentAuthMode === "promoter") {
+      authTitle.textContent = t("authTitlePromoter");
+      authDesc.textContent = t("authPromptDesc");
+    } else {
+      authTitle.textContent = t("authTitleUser");
+      authDesc.textContent = t("authPromptDesc");
+    }
+  }
+
+  function closeDrawerIfOpen() {
+    const drawer = document.getElementById("siteMenu");
+    const backdrop = document.getElementById("menuBackdrop");
+    const toggle = document.getElementById("menuToggle");
+    if (!drawer) return;
+    const isOpen = drawer.getAttribute("aria-hidden") === "false" || drawer.classList.contains("is-open") || drawer.classList.contains("open");
+    if (isOpen) {
+      document.getElementById("menuClose")?.click();
+      drawer.classList.remove("is-open", "open");
+      drawer.setAttribute("aria-hidden", "true");
+      backdrop?.classList.remove("is-open", "open");
+      toggle?.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function openAuthModal(mode) {
+    currentAuthMode = mode === "promoter" || mode === "proof" ? mode : "user";
+    updateAuthModalText();
+    closeDrawerIfOpen();
+    if (authModal) {
+      authModal.hidden = false;
+      authCloseBtn?.focus();
+    }
+  }
+
+  function closeAuthModal() {
+    if (authModal) authModal.hidden = true;
+  }
+
+  /* ---------- language ---------- */
+  const languageSelect = document.getElementById("languageSwitcher");
+  function setLanguage(next) {
+    lang = dictionary[next] ? next : "en";
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(node => { node.textContent = t(node.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(node => { node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder)); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(node => {
+      const v = t(node.dataset.i18nAria); node.setAttribute("aria-label", v); node.setAttribute("title", v);
+    });
+    if (languageSelect) languageSelect.value = lang;
+    try { localStorage.setItem("rightguide-language", lang); } catch (error) {}
+    updateAuthModalText();
+    updateBankBanner();
+    updateAccountSizeHelp();
+    updateSenderBanner();
+    if (selectedReceivingBank && bankModal && !bankModal.hidden && bankModalTitle) {
+      const bank = receivingBanks[selectedReceivingBank];
+      if (bank) bankModalTitle.textContent = lang === "am" ? bank.nameAm : bank.nameEn;
+    }
+  }
+
+  /* ---------- settings: theme, motion, larger text ---------- */
+  const settingsButton = document.getElementById("settingsToggle");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const themeSelect = document.getElementById("themeSwitcher");
+  const motionToggle = document.getElementById("motionToggle");
+  const textToggle = document.getElementById("textToggle");
+
+  function setTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("rg-dark", dark);
+    if (themeSelect) themeSelect.value = dark ? "dark" : "light";
+    try { localStorage.setItem("rightguide-theme", dark ? "dark" : "light"); } catch (error) {}
+  }
+  function setMotion(enabled) {
+    document.documentElement.classList.toggle("rg-reduce-motion", enabled);
+    if (motionToggle) motionToggle.checked = enabled;
+    try { localStorage.setItem("rightguide-reduce-motion", String(enabled)); } catch (error) {}
+  }
+  function setLargeText(enabled) {
+    document.documentElement.classList.toggle("rg-large-text", enabled);
+    if (textToggle) textToggle.checked = enabled;
+    try { localStorage.setItem("rightguide-large-text", String(enabled)); } catch (error) {}
+  }
+  function stored(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (error) { return fallback; } }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    /* Step 1: enforce 12-digit verification number only */
+    const refInput = document.getElementById("approvalReference");
+    refInput?.addEventListener("input", () => {
+      refInput.value = refInput.value.replace(/\D+/g, "").slice(0, 12);
+      refInput.setCustomValidity("");
+    });
+
+    /* Step 2: 5 Ethiopian receiving banks -> pop-up modal */
+    document.querySelectorAll(".bank-option-btn").forEach(btn => {
+      btn.addEventListener("click", () => openBankModal(btn.dataset.bankKey));
+    });
+    document.getElementById("reopenBankModalBtn")?.addEventListener("click", () => {
+      if (selectedReceivingBank) openBankModal(selectedReceivingBank);
+    });
+    bankModalClose?.addEventListener("click", closeBankModal);
+    bankModalDoneBtn?.addEventListener("click", closeBankModal);
+    bankModal?.addEventListener("click", event => {
+      if (event.target === bankModal) closeBankModal();
+    });
+    bankCopyBtn?.addEventListener("click", async () => {
+      const num = bankModalAccNumber?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(num);
+        bankCopyBtn.textContent = t("copiedBtn");
+        setTimeout(() => { bankCopyBtn.textContent = t("copyBtn"); }, 1800);
+      } catch (error) {}
+    });
+
+    /* Step 3: Sending bank details pop-up modal */
+    const bankSelect = document.getElementById("bankName");
+    const holderInput = document.getElementById("accountHolderName");
+    const accInput = document.getElementById("accountNumber");
+    const confirmAccInput = document.getElementById("confirmAccountNumber");
+
+    document.getElementById("openSenderBankBtn")?.addEventListener("click", openSenderModal);
+    document.getElementById("reopenSenderBankBtn")?.addEventListener("click", openSenderModal);
+    senderModalClose?.addEventListener("click", closeSenderModal);
+    senderModalCancelBtn?.addEventListener("click", closeSenderModal);
+    senderModal?.addEventListener("click", event => {
+      if (event.target === senderModal) closeSenderModal();
+    });
+
+    bankSelect?.addEventListener("change", () => {
+      bankSelect.setCustomValidity("");
+      accInput?.setCustomValidity("");
+      confirmAccInput?.setCustomValidity("");
+      updateAccountSizeHelp();
+    });
+    holderInput?.addEventListener("input", () => {
+      holderInput.setCustomValidity("");
+    });
+    accInput?.addEventListener("input", () => {
+      const rule = getSelectedBankRule();
+      const maxLen = rule ? rule.max : 16;
+      accInput.value = accInput.value.replace(/\D+/g, "").slice(0, maxLen);
+      accInput.setCustomValidity("");
+      confirmAccInput?.setCustomValidity("");
+    });
+    confirmAccInput?.addEventListener("input", () => {
+      const rule = getSelectedBankRule();
+      const maxLen = rule ? rule.max : 16;
+      confirmAccInput.value = confirmAccInput.value.replace(/\D+/g, "").slice(0, maxLen);
+      confirmAccInput.setCustomValidity("");
+    });
+
+    senderModalSaveBtn?.addEventListener("click", () => {
+      if (!validateSenderFields(true)) return;
+      senderDetailsSaved = true;
+      updateSenderBanner();
+      closeSenderModal();
+    });
+
+    /* protected profile links inside hamburger toggle */
+    document.querySelectorAll("[data-requires-auth]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (!isLoggedIn()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          openAuthModal(link.dataset.requiresAuth);
+        }
+      }, true);
+    });
+    authCloseBtn?.addEventListener("click", closeAuthModal);
+    authModal?.addEventListener("click", event => {
+      if (event.target === authModal) closeAuthModal();
+    });
+
+    /* form submit: validate 12-digit ref + Step 3 popup fields + screenshot -> prompt login/register */
+    const form = document.getElementById("promotionSetupForm");
+    const proofInput = document.getElementById("proofFileInput");
+    const proofStatus = document.getElementById("proofStatus");
+
+    proofInput?.addEventListener("change", () => {
+      if (proofInput.files && proofInput.files.length > 0 && proofStatus) {
+        proofStatus.textContent = "";
+      }
+    });
+
+    form?.addEventListener("submit", event => {
+      if (refInput) {
+        const refVal = refInput.value.trim();
+        if (!/^\d{12}$/.test(refVal)) {
+          refInput.setCustomValidity(t("refInvalid"));
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          refInput.reportValidity();
+          return;
+        }
+        refInput.setCustomValidity("");
+      }
+
+      if (!validateSenderFields(false) || !senderDetailsSaved) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openSenderModal();
+        validateSenderFields(true);
+        return;
+      }
+
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        form.reportValidity();
+        return;
+      }
+
+      if (!proofInput?.files || proofInput.files.length === 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (proofStatus) proofStatus.textContent = t("proofMissing");
+        proofInput?.focus();
+        return;
+      }
+
+      if (!isLoggedIn()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openAuthModal("proof");
+      }
+    }, true);
+
+    /* header controls */
+    languageSelect?.addEventListener("change", event => setLanguage(event.target.value));
+    themeSelect?.addEventListener("change", event => setTheme(event.target.value));
+    motionToggle?.addEventListener("change", event => setMotion(event.target.checked));
+    textToggle?.addEventListener("change", event => setLargeText(event.target.checked));
+    settingsButton?.addEventListener("click", () => {
+      const open = settingsPanel.hidden;
+      settingsPanel.hidden = !open;
+      settingsButton.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", event => {
+      if (settingsPanel && !settingsPanel.hidden && !settingsPanel.contains(event.target) && !settingsButton.contains(event.target)) {
+        settingsPanel.hidden = true; settingsButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (authModal && !authModal.hidden) {
+          closeAuthModal();
+          return;
+        }
+        if (senderModal && !senderModal.hidden) {
+          closeSenderModal();
+          return;
+        }
+        if (bankModal && !bankModal.hidden) {
+          closeBankModal();
+          return;
+        }
+        if (settingsPanel && !settingsPanel.hidden) {
+          settingsPanel.hidden = true; settingsButton?.setAttribute("aria-expanded", "false"); settingsButton?.focus();
+        }
+      }
+    });
+
+    /* restore saved preferences */
+    setTheme(stored("rightguide-theme", "light"));
+    setMotion(stored("rightguide-reduce-motion", "false") === "true");
+    setLargeText(stored("rightguide-large-text", "false") === "true");
+    setLanguage(stored("rightguide-language", "en"));
+  });
+})();
+    </script>
 </body>
 </html>
