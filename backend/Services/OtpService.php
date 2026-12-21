@@ -58,7 +58,7 @@ class OtpService
             $mail->SMTPAuth = true;
             $mail->Username = $config['username'];
             $mail->Password = $config['password'];
-            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             $mail->Port = (int) $config['port'];
 
             $mail->CharSet = 'UTF-8';
@@ -123,7 +123,7 @@ class OtpService
             $mail->SMTPAuth = true;
             $mail->Username = $config['username'];
             $mail->Password = $config['password'];
-            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             $mail->Port = (int) $config['port'];
 
             $mail->CharSet = 'UTF-8';

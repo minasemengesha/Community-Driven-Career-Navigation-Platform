@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Controllers\AuthController;
+use Controllers\ProfileController;
 use Controllers\StaffController;
 use Controllers\ResourceController;
 use Core\Database;
@@ -44,6 +45,7 @@ $resourceModel = new ResourceModel($pdo);
 $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
+$profileController = new ProfileController($userModel);
 
 $promoterProfileModel = new \Models\PromoterProfileModel($pdo);
 $promoterProfileController = new \Controllers\PromoterProfileController(
@@ -140,7 +142,6 @@ if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
 // =====================================================
 // AUTHENTICATION AND STAFF ROUTES
 // =====================================================
-
 switch ($path) {
 
     // Authentication routes.
