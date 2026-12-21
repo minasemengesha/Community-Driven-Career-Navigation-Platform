@@ -327,7 +327,7 @@
     // ==========================================
     // RETURN TO LOGIN FROM OTP PANEL
     // ==========================================
-    backToLogin?.addEventListener("click", () => {
+  document.getElementById("backToLogin")?.addEventListener("click", () => {
         if (typeof clearNonStaffState === "function") clearNonStaffState();
         if (typeof showPanel === "function") showPanel(loginForm);
 

@@ -1,3 +1,4 @@
+
 <?php
 
 declare(strict_types=1);
@@ -6,11 +7,15 @@ use Controllers\AuthController;
 use Controllers\ProfileController;
 use Controllers\StaffController;
 use Controllers\ResourceController;
+use Controllers\PromotionController;
+use Controllers\PromoterProfileController;
 use Core\Database;
 use Core\Response;
 use Middleware\SessionMiddleware;
 use Models\UserModel;
 use Models\ResourceModel;
+use Models\PromotionModel;
+use Models\PromoterProfileModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -40,6 +45,8 @@ $pdo = Database::connect($dbConfig);
 // Initialize models.
 $userModel = new UserModel($pdo);
 $resourceModel = new ResourceModel($pdo);
+$promoterProfileModel = new PromoterProfileModel($pdo);
+$promotionModel = new PromotionModel($pdo);
 
 // Initialize controllers.
 $authController = new AuthController($userModel);
@@ -47,10 +54,15 @@ $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
 
-$promoterProfileModel = new \Models\PromoterProfileModel($pdo);
-$promoterProfileController = new \Controllers\PromoterProfileController(
+$promoterProfileController = new PromoterProfileController(
     $promoterProfileModel
 );
+
+$promotionController = new PromotionController(
+    $promotionModel,
+    $promoterProfileModel
+);
+
 // Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
@@ -62,6 +74,7 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+
 // =====================================================
 // PROMOTER PROFILE ROUTES
 // =====================================================
@@ -125,6 +138,23 @@ if ($path === '/api/promoter/history') {
         'message' => 'Method not allowed.',
     ]);
 }
+
+// =====================================================
+// PROMOTION ROUTES
+// =====================================================
+
+// POST /api/promoter/promotions
+if ($path === '/api/promoter/promotions') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $promotionController->create();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
 // =====================================================
 // RESOURCE ROUTES
 // =====================================================
@@ -189,7 +219,7 @@ switch ($path) {
         }
 
         Response::json(405, [
-            'message' => 'Method not allowed.'
+            'message' => 'Method not allowed.',
         ]);
         break;
      case '/api/profile':
@@ -209,7 +239,7 @@ switch ($path) {
     break;
     default:
         Response::json(404, [
-            'message' => 'Endpoint not found.'
+            'message' => 'Endpoint not found.',
         ]);
 
 

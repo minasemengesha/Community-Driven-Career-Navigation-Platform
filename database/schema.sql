@@ -259,18 +259,7 @@ CREATE TABLE topicRequests (
         FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
-
-CREATE TABLE promotionPackages (
-    packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    packageName VARCHAR(100) NOT NULL,
-    advertisementFormat VARCHAR(100) NOT NULL,
-    durationDays SMALLINT UNSIGNED NOT NULL,
-    feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
-    isActive BOOLEAN NOT NULL DEFAULT TRUE,
-    PRIMARY KEY (packageId),
-    UNIQUE KEY uq_promotionPackages_packageName (packageName),
-    CONSTRAINT chk_promotionPackages_duration CHECK (durationDays > 0)
-) ENGINE=InnoDB;
+E=InnoDB;
 
 CREATE TABLE promotionRequests (
     promotionRequestId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -322,7 +311,18 @@ CREATE TABLE paymentVerifications (
     verifiedAt DATETIME NULL,
     PRIMARY KEY (verificationId),
     KEY idx_paymentVerifications_evidenceId (evidenceId),
-    KEY idx_paymentVerifications_agentId (agentId),
+    KEY idx_payment
+CREATE TABLE promotionPackages (
+    packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    packageName VARCHAR(100) NOT NULL,
+    advertisementFormat VARCHAR(100) NOT NULL,
+    durationDays SMALLINT UNSIGNED NOT NULL,
+    feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (packageId),
+    UNIQUE KEY uq_promotionPackages_packageName (packageName),
+    CONSTRAINT chk_promotionPackages_duration CHECK (durationDays > 0)
+) ENGINVerifications_agentId (agentId),
     CONSTRAINT chk_paymentVerifications_decision
         CHECK ((verificationStatus = 'pending' AND agentId IS NULL AND verifiedAt IS NULL)
             OR (verificationStatus IN ('verified', 'rejected')
