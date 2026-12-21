@@ -138,7 +138,14 @@ if ($path === '/api/resources') {
 if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
     $resourceController->show((int) $matches[1]);
 }
-
+// POST /api/resources/{id}/vote
+if (preg_match('#^/api/resources/([0-9]+)/vote$#', $path, $matches)) {
+    $resourceController->voteAsGuest((int) $matches[1]);
+}
+// POST /api/resources/{id}/vote/user
+if (preg_match('#^/api/resources/([0-9]+)/vote/user$#', $path, $matches)) {
+    $resourceController->voteAsUser((int) $matches[1]);
+}
 // =====================================================
 // AUTHENTICATION AND STAFF ROUTES
 // =====================================================
@@ -176,6 +183,29 @@ switch ($path) {
         $authController->resetPassword();
         break;
 
+        // Check current authentication session.
+    case '/api/auth/session':
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        Response::json(200, [
+            'success' => true,
+            'authenticated' => is_array($authUser),
+            'user' => is_array($authUser) ? [
+                'id' => $authUser['id'] ?? null,
+                'name' => $authUser['name'] ?? '',
+                'role' => $authUser['role'] ?? ''
+            ] : null
+        ]);
+
+        break;    
     // Owner staff-management routes.
     case '/api/owner/staff.php':
     case '/api/owner/staff':

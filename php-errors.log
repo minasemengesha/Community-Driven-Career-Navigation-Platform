@@ -131,3 +131,7 @@ Stack trace:
 #10 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
 #11 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
 #12 {main}
+[21-Dec-2026 22:26:50 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'
+[21-Dec-2026 22:27:11 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'
+[21-Dec-2026 22:27:28 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'
+[21-Dec-2026 22:27:38 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'

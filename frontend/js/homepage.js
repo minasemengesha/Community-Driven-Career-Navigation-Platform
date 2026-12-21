@@ -25,6 +25,9 @@
     const pendingVoteResource = document.getElementById("pendingVoteResource");
     const voteStatus = document.getElementById("voteStatus");
     const continueAsGuest = document.getElementById("continueAsGuest");
+    const voteAsRegistered = document.getElementById("voteAsRegistered");
+    const voteLoginLink = document.getElementById("voteLoginLink");
+    const voteRegisterLink = document.getElementById("voteRegisterLink");
     const languageSelector = document.getElementById("languageSelector");
     const translations = {
         "RightGuide | Find your next learning path": "RightGuide | ቀጣይ የመማሪያ መንገድዎን ያግኙ",
@@ -521,9 +524,8 @@ async function loadResources() {
     }
 
     function getVoteCount(resource) {
-        const extraVotes = Number(voteState.counts[resource.id]);
-        return resource.votes + (Number.isFinite(extraVotes) && extraVotes > 0 ? extraVotes : 0);
-    }
+    return resource.votes;
+}
 
     function createTextElement(tagName, className, text) {
         const element = document.createElement(tagName);
@@ -879,70 +881,216 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
         });
     }
 
-    if (resourceGrid) resourceGrid.addEventListener("click", function (event) {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const button = target.closest("[data-vote-resource]");
-        if (!button || button.disabled) return;
+    
+if (resourceGrid) resourceGrid.addEventListener("click", async function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
 
-        const resource = resources.find(function (item) {
-            return item.id === button.dataset.voteResource;
-        });
-        if (!resource) return;
-        const voterKey = currentVoterKey();
-        if (hasVoted(resource.id, voterKey)) {
-            renderRecommendations();
-            return;
-        }
+    const button = target.closest("[data-vote-resource]");
+    if (!button || button.disabled) return;
 
-        pendingResourceId = resource.id;
-        pendingVoteResource.textContent = resource.title + " · " + translate(languageNames[resource.language]);
-        voteStatus.textContent = "";
-        voteStatus.className = "form-status";
-        voteDialog.showModal();
+    const resource = resources.find(function (item) {
+        return item.id === button.dataset.voteResource;
     });
 
-    if (continueAsGuest) continueAsGuest.addEventListener("click", function () {
-        if (!pendingResourceId) return;
-        if (!storageAvailable) {
-            voteStatus.textContent = translate("Browser storage is unavailable, so we can’t safely record this demo vote.");
+    if (!resource) return;
+
+    pendingResourceId = resource.id;
+
+    pendingVoteResource.textContent =
+        resource.title + " · " + translate(languageNames[resource.language]);
+
+    voteStatus.textContent = "";
+    voteStatus.className = "form-status";
+
+    // Check the real PHP authentication session.
+    try {
+        const response = await fetch("/api/auth/session", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to check login session.");
+        }
+
+        const session = await response.json();
+
+        if (session.authenticated) {
+            // Registered user: show registered voting only.
+            voteAsRegistered.hidden = false;
+            voteLoginLink.hidden = true;
+            voteRegisterLink.hidden = true;
+            continueAsGuest.hidden = true;
+
+        } else {
+            // Guest: preserve existing guest-voting behavior.
+            voteAsRegistered.hidden = true;
+            voteLoginLink.hidden = false;
+            voteRegisterLink.hidden = false;
+            continueAsGuest.hidden = false;
+
+            const voterKey = currentVoterKey();
+
+            if (hasVoted(resource.id, voterKey)) {
+                renderRecommendations();
+                return;
+            }
+        }
+
+    } catch (error) {
+        console.error("Session check failed:", error);
+
+        // If session checking fails, don't assume the user is logged in.
+        voteAsRegistered.hidden = true;
+        voteLoginLink.hidden = false;
+        voteRegisterLink.hidden = false;
+        continueAsGuest.hidden = false;
+    }
+
+    voteDialog.showModal();
+});
+
+
+    if (continueAsGuest) continueAsGuest.addEventListener("click", async function () {
+    if (!pendingResourceId) return;
+
+    const token = createGuestToken();
+
+    if (!token || !storageAvailable) return;
+
+    continueAsGuest.disabled = true;
+    voteStatus.textContent = "Recording your vote...";
+    voteStatus.className = "form-status";
+
+    try {
+        const response = await fetch(
+            "/api/resources/" + encodeURIComponent(pendingResourceId) + "/vote",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    guestToken: token
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 409) {
+                voteStatus.textContent =
+                    "You have already voted for this resource.";
+            } else {
+                voteStatus.textContent =
+                    result.message || "Your vote could not be recorded.";
+            }
+
             voteStatus.className = "form-status is-error";
             return;
         }
 
-        const token = createGuestToken();
-        if (!token || !storageAvailable) return;
         const voterKey = "guest:" + token;
         const priorVotes = Array.isArray(voteState.voters[voterKey])
             ? voteState.voters[voterKey]
             : [];
-        if (priorVotes.indexOf(pendingResourceId) !== -1) {
-            voteStatus.textContent = translate("This browser has already voted for this resource.");
-            voteStatus.className = "form-status is-error";
-            renderRecommendations();
-            return;
-        }
 
         const nextState = {
             counts: Object.assign({}, voteState.counts),
             voters: Object.assign({}, voteState.voters)
         };
-        nextState.counts[pendingResourceId] = (Number(nextState.counts[pendingResourceId]) || 0) + 1;
+
         nextState.voters[voterKey] = priorVotes.concat(pendingResourceId);
-        try {
-            localStorage.setItem("rightguide-resource-vote-state", JSON.stringify(nextState));
-        } catch (error) {
-            showStorageError("This browser could not save the vote. No vote was recorded.");
-            renderRecommendations();
-            return;
-        }
+
+        localStorage.setItem(
+            "rightguide-resource-vote-state",
+            JSON.stringify(nextState)
+        );
 
         voteState = nextState;
+
         pendingResourceId = null;
         voteDialog.close();
-        renderRecommendations();
-        demoNote.textContent = translate("Your demo vote was saved in this browser. Production voting must be verified by the server.");
+
+        await loadResources();
+
+        demoNote.textContent = "Your vote was saved successfully.";
+
+    } catch (error) {
+        console.error("Voting error:", error);
+
+        voteStatus.textContent =
+            "Unable to connect to the server. Please try again.";
+
+        voteStatus.className = "form-status is-error";
+
+    } finally {
+        continueAsGuest.disabled = false;
+    }
+});
+
+if (voteAsRegistered) {
+    voteAsRegistered.addEventListener("click", async function () {
+        if (!pendingResourceId) return;
+
+        voteAsRegistered.disabled = true;
+        voteStatus.textContent = "Recording your vote...";
+        voteStatus.className = "form-status";
+
+        try {
+            const response = await fetch(
+                "/api/resources/" +
+                encodeURIComponent(pendingResourceId) +
+                "/vote/user",
+                {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin"
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.status === 201 && result.success) {
+                voteStatus.textContent = "Your vote was recorded successfully.";
+                voteStatus.className = "form-status success";
+
+                await loadResources();
+
+                voteDialog.close();
+                return;
+            }
+
+            if (response.status === 401) {
+                voteStatus.textContent = "Your session has expired. Please log in again.";
+            } else {
+                voteStatus.textContent =
+                    result.message || "Unable to record your vote.";
+            }
+
+            voteStatus.className = "form-status error";
+
+        } catch (error) {
+            console.error("Registered voting failed:", error);
+
+            voteStatus.textContent =
+                "A connection error occurred. Please try again.";
+
+            voteStatus.className = "form-status error";
+
+        } finally {
+            voteAsRegistered.disabled = false;
+        }
     });
+}
 
     if (voteDialogClose && voteDialog) voteDialogClose.addEventListener("click", function () {
         pendingResourceId = null;
