@@ -11,6 +11,11 @@ use Middleware\SessionMiddleware;
 use Models\UserModel;
 use Models\ResourceModel;
 
+// Handle browser preflight requests.
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 $baseDir = dirname(__DIR__);
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -186,9 +191,25 @@ switch ($path) {
             'message' => 'Method not allowed.'
         ]);
         break;
+     case '/api/profile':
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $profileController->show();
+    }
 
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $profileController->update();
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $profileController->uploadPhoto();
+   }
+    Response::json(405, [
+        'message' => 'Method not allowed.'
+    ]);
+    break;
     default:
         Response::json(404, [
             'message' => 'Endpoint not found.'
         ]);
+
+
 }

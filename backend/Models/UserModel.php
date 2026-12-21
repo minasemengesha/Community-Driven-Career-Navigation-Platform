@@ -331,4 +331,83 @@ public function updatePasswordById(
 
     return $stmt->rowCount() === 1;
 }
+
+/**
+ * Retrieve the profile of one user.
+ */
+public function getProfileById(int $userId): ?array
+{
+    $stmt = $this->db->prepare(
+        'SELECT
+            userId,
+            name,
+            email,
+            username,
+            location,
+            bio,
+            profilePhoto,
+            createdAt
+         FROM users
+         WHERE userId = :userId
+           AND isActive = 1
+         LIMIT 1'
+    );
+
+    $stmt->execute(['userId' => $userId]);
+
+    $profile = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $profile ?: null;
+}
+
+/**
+ * Update a user's editable profile information.
+ */
+public function updateProfile(
+    int $userId,
+    string $name,
+    ?string $username,
+    ?string $location,
+    ?string $bio
+): bool {
+    $stmt = $this->db->prepare(
+        'UPDATE users
+         SET name = :name,
+             username = :username,
+             location = :location,
+             bio = :bio
+         WHERE userId = :userId
+           AND isActive = 1'
+    );
+
+    $stmt->execute([
+        'name' => $name,
+        'username' => $username,
+        'location' => $location,
+        'bio' => $bio,
+        'userId' => $userId,
+    ]);
+
+    return true;
+}
+/**
+ * Save a user's profile photo path.
+ */
+public function updateProfilePhoto(int $userId, string $photoPath): bool
+{
+    $stmt = $this->db->prepare(
+        'UPDATE users
+         SET profilePhoto = :photoPath
+         WHERE userId = :userId
+           AND isActive = 1'
+    );
+
+    $stmt->execute([
+        'photoPath' => $photoPath,
+        'userId' => $userId
+    ]);
+
+    return true;
+}
+
 }

@@ -13,6 +13,7 @@
     const newPassword = document.getElementById("newPassword");
     const confirmPassword = document.getElementById("confirmPassword");
     const photoInput = document.getElementById("profilePhotoInput");
+    const uploadPhotoButton = document.getElementById("uploadPhotoButton");
     const photoPreview = document.getElementById("photoPreview");
     const photoInitials = document.getElementById("photoInitials");
     const photoStatus = document.getElementById("photoStatus");
@@ -51,10 +52,55 @@
         }
     });
 
-    profileForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-        profileFormStatus.textContent = "Preview only: your profile was not saved. Connect account services to save profile changes.";
-    });
+   profileForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    profileFormStatus.textContent = "Saving your profile...";
+
+    const profileData = {
+        name: document.getElementById("fullName").value.trim(),
+        username: document.getElementById("username").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        bio: document.getElementById("bio").value.trim()
+    };
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "PUT",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-CSRF-Token": window.profileCsrfToken
+            },
+            body: JSON.stringify(profileData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update profile.");
+        }
+
+       document.getElementById("memberName").textContent =
+    result.data.name || "";
+
+document.querySelector(".member-handle").firstChild.textContent =
+    result.data.username ? "@" + result.data.username + " " : "";
+
+document.getElementById("memberLocation").textContent =
+    result.data.location || "Location not added";
+
+document.querySelector(".member-bio").textContent =
+    result.data.bio || "No introduction added yet.";
+
+        profileFormStatus.textContent = "Profile updated successfully!";
+
+    } catch (error) {
+        profileFormStatus.textContent = error.message;
+        console.error("Profile update error:", error);
+    }
+});
 
     function validatePasswordConfirmation() {
         if (confirmPassword.value && confirmPassword.value !== newPassword.value) {
@@ -89,6 +135,7 @@
         photoPreview.hidden = true;
         photoInitials.hidden = false;
         removePhotoButton.hidden = true;
+        uploadPhotoButton.hidden = true;
     }
 
     photoPreview.addEventListener("error", function () {
@@ -127,7 +174,52 @@
         photoInitials.hidden = true;
         removePhotoButton.hidden = false;
         photoStatus.textContent = "Image preview loaded on this device only; it has not been uploaded.";
+        uploadPhotoButton.hidden = false;
     });
+
+    uploadPhotoButton.addEventListener("click", async function () {
+    const file = photoInput.files[0];
+
+    if (!file) {
+        photoStatus.textContent = "Please choose a photo first.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("profilePhoto", file);
+
+    uploadPhotoButton.disabled = true;
+    uploadPhotoButton.textContent = "Uploading...";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Accept": "application/json",
+                "X-CSRF-Token": window.profileCsrfToken
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Photo upload failed.");
+        }
+
+        photoStatus.textContent = "Profile photo uploaded successfully!";
+        await loadProfile();
+
+    } catch (error) {
+        photoStatus.textContent = error.message;
+        console.error("Photo upload error:", error);
+
+    } finally {
+        uploadPhotoButton.disabled = false;
+        uploadPhotoButton.textContent = "Upload Photo";
+    }
+});
 
     removePhotoButton.addEventListener("click", function () {
         clearPhotoPreview();
