@@ -1,4 +1,6 @@
 (function () {
+        const isPromoterPage =
+        document.querySelector("[data-pp-i18n]") !== null;
     const menuToggle = document.getElementById("menuToggle");
     const menuClose = document.getElementById("menuClose");
     const menuBackdrop = document.getElementById("menuBackdrop");
@@ -16,7 +18,7 @@
     const photoStatus = document.getElementById("photoStatus");
     const removePhotoButton = document.getElementById("removePhotoButton");
     let photoObjectUrl = null;
-
+    if (!isPromoterPage) {
     function setMenuOpen(isOpen) {
         siteMenu.classList.toggle("is-open", isOpen);
         menuBackdrop.classList.toggle("is-open", isOpen);
@@ -137,15 +139,18 @@
     window.addEventListener("pagehide", function () {
         if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
     });
+        }
     (() => {
     "use strict";
 
     const $ = id => document.getElementById(id);
+        const isPromoterPage =
+        document.querySelector("[data-pp-i18n]") !== null;
 
     const trigger = $("languageSwitcherTrigger");
     const menu = $("languageSwitcherMenu");
     const code = $("selectedLanguageCode");
-
+    if (!isPromoterPage) {
     /* One translation dictionary controls the entire page. */
 
     const dictionary = {
@@ -380,7 +385,7 @@
     } catch (e) {}
 
     applyLanguage(initialLanguage);
-
+    }
     /* Shared modal management */
 
     let lastFocus = null;
@@ -507,39 +512,43 @@
 
     });
 
-    /* Password validation */
+       /* Password validation */
 
-    $("passwordForm")?.addEventListener("submit", e => {
+    if (!isPromoterPage) {
 
-        e.preventDefault();
+        $("passwordForm")?.addEventListener("submit", e => {
 
-        const current = $("currentPassword").value;
-        const next = $("newPassword").value;
-        const confirm = $("confirmPassword").value;
+            e.preventDefault();
 
-        const status = $("passwordFormStatus");
+            const current = $("currentPassword").value;
+            const next = $("newPassword").value;
+            const confirm = $("confirmPassword").value;
 
-        if (!current || !next || !confirm) {
+            const status = $("passwordFormStatus");
 
-            status.textContent = "Please complete all password fields.";
+            if (!current || !next || !confirm) {
 
-        } else if (next.length < 8) {
+                status.textContent = "Please complete all password fields.";
 
-            status.textContent =
-                "Your new password must contain at least 8 characters.";
+            } else if (next.length < 8) {
 
-        } else if (next !== confirm) {
+                status.textContent =
+                    "Your new password must contain at least 8 characters.";
 
-            status.textContent = "The new passwords do not match.";
+            } else if (next !== confirm) {
 
-        } else {
+                status.textContent = "The new passwords do not match.";
 
-            status.textContent =
-                "The form is ready, but password updates are not connected to the server yet.";
+            } else {
 
-        }
+                status.textContent =
+                    "The form is ready, but password updates are not connected to the server yet.";
 
-    });
+            }
+
+        });
+
+    }
 
     /* Persistent appearance preferences */
 

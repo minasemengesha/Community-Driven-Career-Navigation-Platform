@@ -40,6 +40,10 @@ $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 
+$promoterProfileModel = new \Models\PromoterProfileModel($pdo);
+$promoterProfileController = new \Controllers\PromoterProfileController(
+    $promoterProfileModel
+);
 // Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
@@ -51,7 +55,69 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+// =====================================================
+// PROMOTER PROFILE ROUTES
+// =====================================================
 
+// GET, PUT, POST, DELETE /api/promoter/profile
+if ($path === '/api/promoter/profile') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promoterProfileController->showProfile();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $promoterProfileController->updateProfile();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $promoterProfileController->uploadPhoto();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+        $promoterProfileController->removePhoto();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// PUT /api/promoter/change-password
+if ($path === '/api/promoter/change-password') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $promoterProfileController->changePassword();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// GET /api/promoter/overview
+if ($path === '/api/promoter/overview') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promoterProfileController->overview();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// GET /api/promoter/history
+if ($path === '/api/promoter/history') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promoterProfileController->history();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
 // =====================================================
 // RESOURCE ROUTES
 // =====================================================
