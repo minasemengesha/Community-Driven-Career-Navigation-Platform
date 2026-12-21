@@ -477,6 +477,13 @@ CREATE TABLE supportMessages (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE system_costs (
+    cost_id INT AUTO_INCREMENT PRIMARY KEY,
+    cost_month CHAR(7) NOT NULL, -- e.g. '2026-12'
+    category VARCHAR(80) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL
+)ENGINE=InnoDB;
+
 CREATE TABLE staticPages (
     pageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     pageSlug VARCHAR(100) NOT NULL,
