@@ -65,6 +65,90 @@ CREATE TABLE guestIdentifiers (
     UNIQUE KEY uq_guestIdentifiers_identifierHash (identifierHash)
 ) ENGINE=InnoDB;
 
+CREATE TABLE languageSuggestions (
+    suggestionId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    languageName VARCHAR(100) NOT NULL,
+    description TEXT NULL,
+
+    suggestedByUserId BIGINT UNSIGNED NULL,
+    suggestedByGuestId BIGINT UNSIGNED NULL,
+
+    suggestionStatus ENUM('pending', 'approved', 'rejected')
+        NOT NULL DEFAULT 'pending',
+
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (suggestionId),
+
+    UNIQUE KEY uq_languageSuggestions_languageName (languageName),
+
+    KEY idx_languageSuggestions_status_createdAt
+        (suggestionStatus, createdAt),
+
+    KEY idx_languageSuggestions_userId (suggestedByUserId),
+    KEY idx_languageSuggestions_guestId (suggestedByGuestId),
+
+    CONSTRAINT chk_languageSuggestions_submitter
+        CHECK (
+            (suggestedByUserId IS NOT NULL AND suggestedByGuestId IS NULL)
+            OR
+            (suggestedByUserId IS NULL AND suggestedByGuestId IS NOT NULL)
+        ),
+
+    CONSTRAINT fk_languageSuggestions_user
+        FOREIGN KEY (suggestedByUserId)
+        REFERENCES users(userId)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_languageSuggestions_guest
+        FOREIGN KEY (suggestedByGuestId)
+        REFERENCES guestIdentifiers(guestId)
+        ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE languageSuggestionVotes (
+    suggestionVoteId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    suggestionId BIGINT UNSIGNED NOT NULL,
+
+    userId BIGINT UNSIGNED NULL,
+    guestId BIGINT UNSIGNED NULL,
+
+    votedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (suggestionVoteId),
+
+    UNIQUE KEY uq_languageSuggestionVotes_user
+        (suggestionId, userId),
+
+    UNIQUE KEY uq_languageSuggestionVotes_guest
+        (suggestionId, guestId),
+
+    KEY idx_languageSuggestionVotes_userId (userId),
+    KEY idx_languageSuggestionVotes_guestId (guestId),
+
+    CONSTRAINT chk_languageSuggestionVotes_voter
+        CHECK (
+            (userId IS NOT NULL AND guestId IS NULL)
+            OR
+            (userId IS NULL AND guestId IS NOT NULL)
+        ),
+
+    CONSTRAINT fk_languageSuggestionVotes_suggestion
+        FOREIGN KEY (suggestionId)
+        REFERENCES languageSuggestions(suggestionId)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_languageSuggestionVotes_user
+        FOREIGN KEY (userId)
+        REFERENCES users(userId)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_languageSuggestionVotes_guest
+        FOREIGN KEY (guestId)
+        REFERENCES guestIdentifiers(guestId)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE learningTopics (
     topicId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     topicName VARCHAR(120) NOT NULL,
@@ -446,3 +530,10 @@ FROM users u
 LEFT JOIN userRoles ur ON u.userId = ur.userId
 LEFT JOIN roles r ON ur.roleId = r.roleId
 ORDER BY u.userId;
+
+USE rightGuideDB;
+SHOW TABLES;
+SHOW TABLES LIKE 'resourceVotes';
+DESCRIBE votes;
+
+SHOW CREATE TABLE votes;

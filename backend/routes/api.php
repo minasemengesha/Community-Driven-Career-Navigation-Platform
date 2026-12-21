@@ -1,23 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 use Controllers\AuthController;
 use Controllers\StaffController;
+use Controllers\ResourceController;
 use Core\Database;
 use Core\Response;
 use Middleware\SessionMiddleware;
 use Models\UserModel;
-use Controllers\ProfileController;
-// Allow the local Live Server frontend to access this API.
-$allowedOrigin = 'http://127.0.0.1:5507';
-
-if (($_SERVER['HTTP_ORIGIN'] ?? '') === $allowedOrigin) {
-    header("Access-Control-Allow-Origin: $allowedOrigin");
-    header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');
-    header('Vary: Origin');
-}
+use Models\ResourceModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -37,21 +29,27 @@ spl_autoload_register(static function (string $class) use ($baseDir): void {
     }
 });
 
-// Start the session before accessing authentication data.
+// Start the session.
 SessionMiddleware::start();
 
 // Connect to the database.
 $dbConfig = require $baseDir . '/config/database.php';
 $pdo = Database::connect($dbConfig);
 
-// Initialize models and controllers.
+// Initialize models.
 $userModel = new UserModel($pdo);
+$resourceModel = new ResourceModel($pdo);
 
+// Initialize controllers.
 $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
-$profileController = new ProfileController($userModel);
+$resourceController = new ResourceController($resourceModel);
 
-// Resolve the requested API path.
+$promoterProfileModel = new \Models\PromoterProfileModel($pdo);
+$promoterProfileController = new \Controllers\PromoterProfileController(
+    $promoterProfileModel
+);
+// Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
     PHP_URL_PATH
@@ -62,14 +60,95 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+// =====================================================
+// PROMOTER PROFILE ROUTES
+// =====================================================
 
-// Authentication routes.
+// GET, PUT, POST, DELETE /api/promoter/profile
+if ($path === '/api/promoter/profile') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promoterProfileController->showProfile();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $promoterProfileController->updateProfile();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $promoterProfileController->uploadPhoto();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+        $promoterProfileController->removePhoto();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// PUT /api/promoter/change-password
+if ($path === '/api/promoter/change-password') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $promoterProfileController->changePassword();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// GET /api/promoter/overview
+if ($path === '/api/promoter/overview') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promoterProfileController->overview();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// GET /api/promoter/history
+if ($path === '/api/promoter/history') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promoterProfileController->history();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+// =====================================================
+// RESOURCE ROUTES
+// =====================================================
+
+// GET /api/resources
+if ($path === '/api/resources') {
+    $resourceController->index();
+}
+
+// GET /api/resources/{id}
+if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
+    $resourceController->show((int) $matches[1]);
+}
+
+// =====================================================
+// AUTHENTICATION AND STAFF ROUTES
+// =====================================================
+
 switch ($path) {
+
+    // Authentication routes.
     case '/api/auth/login.php':
     case '/api/auth/login':
         $authController->login();
         break;
-        
+
     case '/api/auth/register.php':
     case '/api/auth/register':
         $authController->register();
@@ -79,7 +158,7 @@ switch ($path) {
     case '/api/auth/verify-otp':
         $authController->verifyOtp();
         break;
-    
+
     // Password recovery routes.
     case '/api/auth/forgot-password.php':
     case '/api/auth/forgot-password':
@@ -95,6 +174,7 @@ switch ($path) {
     case '/api/auth/reset-password':
         $authController->resetPassword();
         break;
+
     // Owner staff-management routes.
     case '/api/owner/staff.php':
     case '/api/owner/staff':

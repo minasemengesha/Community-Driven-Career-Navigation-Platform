@@ -10,9 +10,167 @@
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/new-promotion.css">
+    <style>
+/* ===== Public header: language, settings, log in, sign up (matches main page) ===== */
+.promotion-header{position:sticky;top:0;z-index:100}
+.promotion-header .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:nowrap}
+.rg-control{min-height:38px;padding:0 11px;border:1px solid var(--color-border,#e5e7eb);border-radius:11px;background:var(--color-surface,#fff);color:var(--color-text,#202638);display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.rg-control:hover{border-color:#5964bd}
+.rg-language{min-width:58px}.rg-gear{width:38px;padding:0;font-size:17px}
+.rg-login{font-weight:650;border-color:transparent;background:transparent}
+.rg-register{background:#111827;color:#fff;border-color:#111827;border-radius:13px;font-weight:700;padding:0 17px}
+.rg-register:hover{background:#29334a;color:#fff;border-color:#29334a}
+.rg-settings{position:absolute;right:18px;top:calc(100% + 8px);z-index:120;width:min(300px,calc(100vw - 28px));padding:16px;border:1px solid var(--color-border,#ddd);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#202638);box-shadow:0 16px 45px #141c3226}
+.rg-settings[hidden]{display:none}.rg-settings h2{font-size:16px;margin:0 0 10px}
+.rg-setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.rg-setting-row+.rg-setting-row{border-top:1px solid var(--color-border,#ddd)}
+.rg-setting-row label{font-size:14px;font-weight:600}
+.rg-setting-row select{max-width:125px;padding:7px;border:1px solid var(--color-border,#ddd);border-radius:8px;background:transparent;color:inherit}
+.rg-setting-row input[type="checkbox"]{width:18px;height:18px}
+html.rg-reduce-motion *,html.rg-reduce-motion *:before,html.rg-reduce-motion *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html.rg-large-text body{zoom:1.1}
+
+/* ===== Requirements: smart checker + rule groups ===== */
+.req-intro{margin:0 0 18px;font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
+.req-checker{display:grid;gap:16px;margin-bottom:18px;padding:18px;border:1px solid var(--color-border,#e5e7eb);border-radius:16px;background:var(--color-page,#f6f7fb)}
+.req-controls{display:flex;flex-wrap:wrap;gap:16px 28px}
+.req-control{display:grid;gap:7px}
+.req-control-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted,#667085)}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--color-border,#d5d9e5);border-radius:12px;background:var(--color-surface,#fff)}
+.seg-btn{min-height:36px;padding:0 15px;border:0;border-radius:9px;background:transparent;color:var(--color-text,#202638);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.seg-btn:hover{color:var(--color-primary,#4c56a6)}
+.seg-btn.is-selected{background:#e5ebff;color:#3446a3}
+.req-panel{padding:16px 18px;border-radius:14px;background:var(--color-surface,#fff);border:1px solid var(--color-border,#e5e7eb)}
+.req-category-tag{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#e5ebff;color:#3446a3;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.req-panel h3{margin:0 0 6px;font-size:18px;color:var(--color-text,#202638)}
+.req-panel p{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
+.req-panel h4{margin:0 0 8px;font-size:13px;color:var(--color-text,#202638)}
+.req-checklist,.req-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.req-checklist li,.req-list li{position:relative;padding-left:27px;font-size:14px;line-height:1.55;color:var(--color-text,#30394b)}
+.req-checklist li:before,.req-list li:before{content:"\2713";position:absolute;left:0;top:1px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#e3f6ea;color:#17653a;font-size:11px;font-weight:800}
+.req-groups{display:grid;gap:10px}
+.req-group{border:1px solid var(--color-border,#e5e7eb);border-radius:14px;background:var(--color-surface,#fff)}
+.req-group summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px;font-weight:750;color:var(--color-text,#202638)}
+.req-group summary::-webkit-details-marker{display:none}
+.req-group summary:after{content:"+";flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--color-page,#f2f4f8);font-weight:700}
+.req-group[open] summary:after{content:"\2212"}
+.req-group-body{padding:0 16px 16px}
+.req-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.req-outcome{padding:12px 14px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb)}
+.req-outcome strong{display:block;margin-bottom:5px}
+.req-outcome span.out-text{display:block;font-size:13px;line-height:1.5;color:var(--color-muted,#667085)}
+.out-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:750}
+.out-ok{background:#e3f6ea;color:#17653a}.out-bad{background:#fde4e4;color:#9b1c1c}.out-warn{background:#fff2d6;color:#8a5a00}
+.req-note{margin:0;font-size:13px;line-height:1.6;color:var(--color-muted,#667085)}
+
+/* ===== Consistent full width across all page sections ===== */
+.promotion-hero,
+.requirements-card,
+.promotion-form,
+.promotion-form > .form-section{width:100%;max-width:100%;box-sizing:border-box}
+.proposal-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.proposal-overview-card{padding:14px 16px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb)}
+.proposal-overview-card strong{display:block;margin-bottom:4px;font-size:14px;color:var(--color-text,#202638)}
+.proposal-overview-card span{display:block;font-size:13px;line-height:1.5;color:var(--color-muted,#667085)}
+.proposal-confirm-block{display:grid;gap:14px;margin-top:16px}
+.proposal-submit-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+
+/* ===== Promotion options: 3 columns ===== */
+.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.promotion-column{border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb);border-radius:16px;padding:16px;min-width:0}
+.promotion-column h3{margin:2px 0 5px;font-size:18px;color:var(--color-text,#202638)}
+.promotion-column .column-description{color:var(--color-muted,#667085);font-size:12px;min-height:36px;line-height:1.5;margin:0 0 12px}
+.promotion-column .plan-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.promotion-column .plan-card{position:relative;display:block;cursor:pointer;padding:13px;border:1px solid var(--color-border,#e5e7eb);border-radius:12px;background:var(--color-surface,#fff);color:var(--color-text,#202638);transition:border-color .15s,box-shadow .15s}
+.promotion-column .plan-card:has(.plan-radio:checked){border-color:#635bce;box-shadow:0 0 0 2px rgba(99,91,206,.13)}
+.promotion-column .plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.promotion-column .plan-location{font-weight:700;font-size:13px}
+.promotion-column .plan-choice{font-size:11px;color:var(--color-muted,#667085)}
+.promotion-column .plan-description{display:block;color:var(--color-muted,#667085);font-size:12px;line-height:1.45;margin:7px 0}
+.promotion-column .plan-price{display:flex;align-items:baseline;gap:5px;margin-top:8px}
+.promotion-column .plan-price strong{font-size:20px}
+.promotion-column .plan-price span{font-size:11px;color:var(--color-muted,#667085)}
+.promotion-column .plan-radio{margin:0 5px 0 0;accent-color:#6259ce}
+.custom-level-row{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.custom-level-row input[type="number"]{width:85px;padding:7px;border:1px solid var(--color-border,#d5d9e5);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-text,#202638);font:inherit}
+.custom-level-price{font-weight:750;font-size:14px}
+
+@media(max-width:900px){.plan-grid,.req-outcomes,.proposal-overview-grid{grid-template-columns:1fr}.promotion-column .column-description{min-height:0}}
+@media(max-width:680px){.promotion-header .desktop-nav{display:none}.promotion-header .header-actions{gap:5px}.rg-control{min-height:35px;padding:0 8px;font-size:12px}.rg-gear{width:35px}.rg-register{padding:0 10px}.req-checker{padding:14px}.seg-btn{padding:0 11px}}
+
+/* ===== Night mode ===== */
+body.rg-dark{--color-page:#111827;--color-surface:#1c2638;--color-text:#edf1f8;--color-muted:#aab5c7;--color-border:#344156;--color-primary:#aab3ff;background:#111827;color:#edf1f8}
+body.rg-dark .rg-navbar,body.rg-dark .site-header{background:#151f30;border-color:#344156}
+body.rg-dark .desktop-nav a,body.rg-dark .brand{color:#edf1f8}
+body.rg-dark .rg-control{background:#1c2638;color:#edf1f8;border-color:#344156}
+body.rg-dark .rg-login{background:transparent;border-color:transparent}
+body.rg-dark .rg-register{background:#edf1f8;color:#172033;border-color:#edf1f8}
+body.rg-dark .menu-drawer,body.rg-dark .menu-toggle{background:#182131;color:#edf1f8;border-color:#354155}
+body.rg-dark .drawer-link{color:#edf1f8}
+body.rg-dark .requirements-card,body.rg-dark .form-section,body.rg-dark .price-summary,body.rg-dark .after-approval-note,body.rg-dark .confirmation-check,body.rg-dark .plan-card{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .requirements-card :is(h2,h3,h4),body.rg-dark .form-section :is(h2,h3),body.rg-dark .form-field>span:first-child,body.rg-dark .price-summary strong,body.rg-dark .plan-card .plan-price strong,body.rg-dark .plan-card .plan-details strong,body.rg-dark .after-approval-note strong,.proposal-overview-card strong{color:#edf1f8}
+body.rg-dark .requirements-card :is(p,li),body.rg-dark .form-section p,body.rg-dark .plan-card :is(.plan-location,.plan-choice,.plan-description,.plan-details,.plan-sample),body.rg-dark .summary-label,body.rg-dark .field-help,body.rg-dark .confirmation-check span,body.rg-dark .proposal-overview-card span{color:#c3ccdd}
+body.rg-dark .form-field :is(input,select,textarea){background:#151f30;color:#edf1f8;border-color:#344156}
+body.rg-dark .req-checker,body.rg-dark .promotion-column,body.rg-dark .req-outcome,body.rg-dark .proposal-overview-card{background:#172235;border-color:#344156}
+body.rg-dark .custom-level-row input[type="number"]{background:#151f30;color:#edf1f8;border-color:#344156}
+body.rg-dark .req-panel,body.rg-dark .req-group,body.rg-dark .seg{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .seg-btn{color:#edf1f8}
+body.rg-dark .seg-btn.is-selected,body.rg-dark .req-category-tag{background:#2c3a66;color:#cdd5ff}
+body.rg-dark .req-checklist li,body.rg-dark .req-list li{color:#dbe2f0}
+body.rg-dark .req-checklist li:before,body.rg-dark .req-list li:before{background:#1e4430;color:#8fe0b0}
+body.rg-dark .req-group summary:after{background:#263349;color:#edf1f8}
+body:not(.rg-dark) .proposal-overview-card strong{color:var(--color-text,#202638)}
+
+/* Put menu toggle, backdrop, and drawer above .promotion-header (z-index: 100) */
+.menu-toggle{z-index:110}
+.menu-backdrop{z-index:140}
+.menu-drawer{z-index:150}
+
+@media(max-width:680px){
+  .promotion-header .header-start{padding-left:48px}
+}
+
+/* ===== Proposal pop-up modal (full form content of the last section) ===== */
+.rg-proposal-modal{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.rg-proposal-modal[hidden]{display:none}
+.rg-proposal-dialog{position:relative;width:min(760px,100%);max-height:90vh;overflow-y:auto;padding:28px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.26)}
+.rg-proposal-head{padding-right:42px;margin-bottom:16px}
+.rg-proposal-head h2{margin:4px 0 6px;font-size:21px;font-weight:800;color:var(--color-text,#111827)}
+.rg-proposal-head p{margin:0;font-size:13px;line-height:1.55;color:var(--color-muted,#6b7280)}
+.rg-proposal-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;padding:12px 16px;margin-bottom:18px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb);font-size:13px}
+.rg-proposal-summary strong{color:var(--color-text,#111827)}
+.rg-proposal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.rg-proposal-dialog .confirmation-check{margin-top:16px}
+@media(max-width:600px){.rg-proposal-dialog{padding:20px}.rg-proposal-actions .rg-auth-btn{width:100%}}
+body.rg-dark .rg-proposal-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-proposal-head h2,body.rg-dark .rg-proposal-summary strong{color:#edf1f8}
+body.rg-dark .rg-proposal-head p,body.rg-dark .rg-proposal-summary{color:#c3ccdd}
+body.rg-dark .rg-proposal-summary{background:#172235;border-color:#344156}
+
+/* ===== Auth prompt modal (for protected links & proposal submission) ===== */
+.rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.rg-auth-modal[hidden]{display:none}
+.rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+.rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--color-border,#e5e7eb);border-radius:10px;background:var(--color-surface,#fff);color:var(--color-text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.rg-auth-close:hover{border-color:#94a3b8}
+.rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--color-text,#111827)}
+.rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:var(--color-muted,#6b7280)}
+.rg-auth-actions{display:grid;gap:10px}
+.rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.rg-auth-btn-primary{background:#1e3a8a;color:#fff;border:1px solid #1e3a8a}
+.rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff}
+.rg-auth-btn-secondary{background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb)}
+.rg-auth-btn-secondary:hover{background:var(--color-page,#f8fafc);border-color:#cbd5e1}
+body.rg-dark .rg-auth-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-auth-dialog h2{color:#edf1f8}
+body.rg-dark .rg-auth-dialog p{color:#c3ccdd}
+body.rg-dark .rg-auth-close{background:#151f30;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-auth-btn-secondary{background:#151f30;border-color:#344156;color:#edf1f8}
+body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
+    </style>
 </head>
 <body>
-    <a class="skip-link" href="#newPromotionMain">Skip to promotion form</a>
+    <a class="skip-link" href="#newPromotionMain" data-i18n="skip">Skip to promotion form</a>
     <header class="rg-navbar site-header promotion-header">
         <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home">
@@ -21,13 +179,23 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html">Explore</a>
-            <a href="new-promotion.html" aria-current="page">New Promotion</a>
-            <a href="promotion-center.html#promotions">My Requests</a>
-            <a href="promotion-center.html">Promotion Center</a>
+            <a href="../../index.html#recommendations" data-i18n="explore">Explore</a>
+            <a href="../../index.html#recommendSection" data-i18n="recommend">Recommend</a>
+            <a href="promotion-center.html" data-i18n="promoCenter">Promotion Center</a>
+            <a href="submit-promotions.html" data-i18n="promoProof">Promotion Proof</a>
         </nav>
         <div class="header-actions">
-            <a class="profile-nav-link" href="../profiles/promoter-profile.html">Promoter profile</a>
+            <label class="sr-only" for="languageSwitcher" data-i18n="selectLanguage">Select language</label>
+            <select class="rg-control rg-language" id="languageSwitcher"><option value="en">EN</option><option value="am">አማ</option></select>
+            <button class="rg-control rg-gear" id="settingsToggle" type="button" aria-label="Display settings" data-i18n-aria="settings" aria-expanded="false" aria-controls="settingsPanel" title="Display settings">⚙</button>
+            <a class="rg-control rg-login" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="rg-control rg-register" href="../auth/register.html" data-i18n="register">Sign up</a>
+        </div>
+        <div class="rg-settings" id="settingsPanel" hidden>
+            <h2 data-i18n="settings">Display settings</h2>
+            <div class="rg-setting-row"><label for="themeSwitcher" data-i18n="appearance">Appearance</label><select id="themeSwitcher"><option value="light" data-i18n="day">Day mode</option><option value="dark" data-i18n="night">Night mode</option></select></div>
+            <div class="rg-setting-row"><label for="motionToggle" data-i18n="reduceMotion">Reduce motion</label><input type="checkbox" id="motionToggle"></div>
+            <div class="rg-setting-row"><label for="textToggle" data-i18n="largeText">Larger text</label><input type="checkbox" id="textToggle"></div>
         </div>
     </header>
 
@@ -40,211 +208,711 @@
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
-        <span class="drawer-label">Promoter &amp; workspace</span>
-        <a class="drawer-link" href="promotion-center.html">Promotion center</a>
-        <a class="drawer-link" href="new-promotion.html" aria-current="page">Start a new promotion</a>
-        <a class="drawer-link" href="promotion-center.html#promotions">My promotion requests</a>
-        <a class="drawer-link" href="submit-promotions.html">Submit payment proof</a>
-        <a class="drawer-link" href="../profiles/promoter-profile.html">Promoter profile</a>
+        <span class="drawer-label" data-i18n="lblWorkspace">Promoter &amp; workspace</span>
+        <a class="drawer-link" href="promotion-center.html" data-i18n="dPromoCenter">Promotion center</a>
+        <a class="drawer-link" href="submit-promotions.html" data-i18n="dSubmitProof">Submit payment proof</a>
+        <span class="drawer-label" data-i18n="lblProfiles">Profiles</span>
+        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter profile</a>
         <span class="drawer-label">RightGuide</span>
-        <a class="drawer-link" href="../../index.html#recommendations">Explore resources</a>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add new language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="pages/static/about.html">About us</a>
-        <a class="drawer-link" href="pages/static/contact.html">Contact</a>
-        <a class="drawer-link" href="pages/static/help.html">Help Center</a>
-        <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a> 
-        <div class="drawer-note">Payment instructions and receipt submission are available only after a promotion request is approved.</div>
+        <a class="drawer-link" href="../../index.html#recommendations" data-i18n="exploreRes">Explore resources</a>
+        <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="addRec">Add a recommendation</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection" data-i18n="addLang">Add new language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="promotedCh">Promoted channels</a>
+        <span class="drawer-label" data-i18n="infoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/about.html" data-i18n="about">About us</a>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="help">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <div class="drawer-note" data-i18n="drawerNote">Payment instructions and receipt submission are available only after a promotion request is approved.</div>
     </aside>
+
+    <!-- Auth prompt modal (for protected profile links & proposal submit) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="../auth/register.html" data-i18n="register">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <main class="rg-page-shell new-promotion-shell" id="newPromotionMain">
         <section class="promotion-hero" aria-labelledby="newPromotionTitle">
             <div>
-                <p class="page-eyebrow">Create a promotion request</p>
-                <h1 id="newPromotionTitle">Put a learning resource in the spotlight</h1>
-                <p>Review the quality requirements, choose a placement, and send your channel or website for review.</p>
+                <p class="page-eyebrow" data-i18n="heroEyebrow">Create a promotion request</p>
+                <h1 id="newPromotionTitle" data-i18n="heroTitle">Put a learning resource in the spotlight</h1>
+                <p data-i18n="heroText">Review the quality requirements, choose a placement, and send your channel or website for review.</p>
             </div>
-            <a class="hero-secondary-link" href="promotion-center.html#promotions">View your requests <span aria-hidden="true">&rarr;</span></a>
         </section>
 
-        <p class="sample-pricing-notice" role="note">
-            <strong>Sample pricing:</strong> The ETB rates and durations below are examples for this preview and must be confirmed before launch.
-        </p>
-
-        <section class="requirements-card" aria-labelledby="requirementsTitle">
+        <section class="requirements-card" aria-labelledby="requirementsTitle" id="requirements">
             <div class="requirements-heading">
                 <div>
-                    <p class="page-eyebrow">Before you continue</p>
-                    <h2 id="requirementsTitle">Promotion requirements</h2>
+                    <p class="page-eyebrow" data-i18n="reqEyebrow">Before you continue</p>
+                    <h2 id="requirementsTitle" data-i18n="reqTitle">Promotion requirements</h2>
                 </div>
-                <span class="requirements-label">Required</span>
+                <span class="requirements-label" data-i18n="reqLabel">Required</span>
             </div>
-            <ul class="requirements-list">
-                <li>Sign in with an eligible promoter or creator account.</li>
-                <li>Submit a working, safe website or YouTube channel focused on programming education.</li>
-                <li>Choose the correct language and clearly state whether learners need to pay to access it.</li>
-                <li>Do not include passwords, full card or bank details, or one-time codes in your description.</li>
-            </ul>
-            <p class="requirements-footnote">Each request is reviewed before a placement is approved. If approved, you’ll receive a separate setup link for the required bank details and verification proof.</p>
+
+            <p class="req-intro" data-i18n="reqIntro">Every website or YouTube channel follows the same verification standard, whether it is submitted organically or put up for promotion. Pick your resource type below to see what applies to you.</p>
+
+            <div class="req-checker">
+                <div class="req-controls">
+                    <div class="req-control" role="group" aria-labelledby="reqTypeLabel">
+                        <span class="req-control-label" id="reqTypeLabel" data-i18n="reqType">Resource type</span>
+                        <div class="seg">
+                            <button class="seg-btn is-selected" type="button" data-req-type="website" aria-pressed="true" data-i18n="segWebsite">Website</button>
+                            <button class="seg-btn" type="button" data-req-type="youtube" aria-pressed="false" data-i18n="segYoutube">YouTube channel</button>
+                        </div>
+                    </div>
+                    <div class="req-control" role="group" aria-labelledby="reqAccessLabel">
+                        <span class="req-control-label" id="reqAccessLabel" data-i18n="reqAccess">Learner access</span>
+                        <div class="seg">
+                            <button class="seg-btn is-selected" type="button" data-req-access="free" aria-pressed="true" data-i18n="optFree">Free</button>
+                            <button class="seg-btn" type="button" data-req-access="paid" aria-pressed="false" data-i18n="segPaid">Paid</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="req-panel" aria-live="polite">
+                    <span class="req-category-tag" data-i18n="reqCategory">Your category</span>
+                    <h3 id="reqCategoryTitle"></h3>
+                    <p id="reqCategoryDesc"></p>
+                    <h4 data-i18n="reqExtra">Extra checks for this type</h4>
+                    <ul class="req-checklist" id="reqChecklist"></ul>
+                </div>
+            </div>
+
+            <div class="req-groups">
+                <details class="req-group" open>
+                    <summary data-i18n="srcCheck">Source check</summary>
+                    <div class="req-group-body"><ul class="req-list">
+                        <li data-i18n="s1">The website or channel loads properly and the link works.</li>
+                        <li data-i18n="s2">It is safe to visit: no malware, spam, clickbait, harmful or illegal content, or deceptive redirects.</li>
+                        <li data-i18n="s3">The content has real programming learning value and fits the chosen language or topic.</li>
+                        <li data-i18n="s4">Technical claims are accurate and not misleading.</li>
+                    </ul></div>
+                </details>
+                <details class="req-group">
+                    <summary data-i18n="payPointsNote">Payment or points (Note: For point promotion use the below link.)</summary>
+                    <div class="req-group-body"><ul class="req-list">
+                        <li data-i18n="p1">Bank transfer: upload a clear, genuine screenshot that matches the required fee. A Customer Support Agent checks it manually.</li>
+                        <li data-i18n="p2">Points: or have at least 20 points for point-based redemption.</li>
+                        <li data-i18n="p3">Your proof is in an acceptable file format and size.</li>
+                        <li data-i18n="p4">No sensitive credentials are exposed: no passwords, full card or bank details, or one-time codes in your description.</li>
+                    </ul></div>
+                </details>
+                <details class="req-group">
+                    <summary data-i18n="listCheck">Listing standards</summary>
+                    <div class="req-group-body"><ul class="req-list">
+                        <li data-i18n="l1">You are signed in with a registered promoter or creator account.</li>
+                        <li data-i18n="l2">The URL is not already listed and is not a duplicate waiting in moderation.</li>
+                        <li data-i18n="l3">Free and paid resources are clearly labelled, so learners know what to expect before opening the link.</li>
+                        <li data-i18n="l4">The source is tagged correctly as a website or YouTube channel and matched to the right programming language.</li>
+                    </ul></div>
+                </details>
+                <details class="req-group">
+                    <summary data-i18n="outcomeTitle">Review outcome</summary>
+                    <div class="req-group-body">
+                        <div class="req-outcomes">
+                            <div class="req-outcome"><strong><span class="out-pill out-ok" data-i18n="oApproved">Approved</span></strong><span class="out-text" data-i18n="oApprovedT">The resource and placement passed review. Payment instructions and a link to submit your transfer receipt follow.</span></div>
+                            <div class="req-outcome"><strong><span class="out-pill out-bad" data-i18n="oRejected">Rejected</span></strong><span class="out-text" data-i18n="oRejectedT">The resource did not meet the requirements.</span></div>
+                            <div class="req-outcome"><strong><span class="out-pill out-warn" data-i18n="oUnsuccessful">Unsuccessful</span></strong><span class="out-text" data-i18n="oUnsuccessfulT">A check could not be completed, for example when a receipt is unclear.</span></div>
+                        </div>
+                        <p class="req-note" data-i18n="outcomeNote">Every decision comes with a clear status update and is recorded in the activity log.</p>
+                    </div>
+                </details>
+            </div>
+
+            <p class="requirements-footnote" data-i18n="reqFootnote">Each request is reviewed before a placement is approved. If approved, you’ll receive a separate setup link for the required bank details and verification proof.</p>
+            <a class="hero-secondary-link" href="../referrals/refer-user.html"><span data-i18n="promoteByPoint">Promte by point</span> <span aria-hidden="true">&rarr;</span></a>
         </section>
 
         <form class="promotion-form" id="newPromotionForm">
             <section class="form-section" aria-labelledby="placementTitle">
-                <div class="form-section-heading">
-                    <span class="step-number" aria-hidden="true">1</span>
-                    <div>
-                        <p class="page-eyebrow">Choose one placement</p>
-                        <h2 id="placementTitle">Promotion options</h2>
-                        <p>Select the placement that best fits your resource. The preview total updates with your choice.</p>
-                    </div>
-                </div>
-
-                <fieldset class="plan-fieldset">
-                    <legend class="sr-only">Choose a promotion placement</legend>
+                <div class="form-section-heading"><span class="step-number" aria-hidden="true">1</span><div><p class="page-eyebrow" data-i18n="choosePlacement">Choose a promotion type</p><h2 id="placementTitle" data-i18n="promotionOptions">Promotion options</h2><p data-i18n="promotionOptionsHelp">Choose one placement and duration or level. The total updates automatically.</p></div></div>
+                <fieldset class="plan-fieldset"><legend class="sr-only" data-i18n="chooseOne">Choose one promotion option</legend>
                     <div class="plan-grid">
-                        <label class="plan-card is-selected">
-                            <input class="plan-radio" type="radio" name="promotionOption" value="browse-top" data-name="Browse page — top placement" data-duration="14 days" data-price="500" checked required>
-                            <span class="plan-card-top">
-                                <span class="plan-location">Browse page</span>
-                                <span class="plan-choice">Top placement</span>
-                            </span>
-                            <span class="plan-description">Featured near the top of the browse results for added visibility.</span>
-                            <span class="plan-details"><span>Duration</span><strong>14 days</strong></span>
-                            <span class="plan-price"><strong>500</strong><span>ETB</span></span>
-                            <span class="plan-sample">Sample rate</span>
-                        </label>
-
-                        <label class="plan-card">
-                            <input class="plan-radio" type="radio" name="promotionOption" value="browse-bottom" data-name="Browse page — bottom placement" data-duration="14 days" data-price="250">
-                            <span class="plan-card-top">
-                                <span class="plan-location">Browse page</span>
-                                <span class="plan-choice">Bottom placement</span>
-                            </span>
-                            <span class="plan-description">Feature your resource lower in the browse results at a lower sample rate.</span>
-                            <span class="plan-details"><span>Duration</span><strong>14 days</strong></span>
-                            <span class="plan-price"><strong>250</strong><span>ETB</span></span>
-                            <span class="plan-sample">Sample rate</span>
-                        </label>
-
-                        <label class="plan-card">
-                            <input class="plan-radio" type="radio" name="promotionOption" value="language-directory" data-name="Language directory spotlight" data-duration="7 days" data-price="250">
-                            <span class="plan-card-top">
-                                <span class="plan-location">Language directory</span>
-                                <span class="plan-choice">Directory spotlight</span>
-                            </span>
-                            <span class="plan-description">Highlight your resource in its selected programming-language directory.</span>
-                            <span class="plan-details"><span>Duration</span><strong>7 days</strong></span>
-                            <span class="plan-price"><strong>250</strong><span>ETB</span></span>
-                            <span class="plan-sample">Sample rate</span>
-                        </label>
+                        <section class="promotion-column" aria-label="Browse page promotion">
+                            <h3 data-i18n="browsePromotion">Browse Page Promotion</h3><p class="column-description" data-i18n="browseDescription">Choose a placement level. Each lower level costs 5,000 ETB less.</p>
+                            <div class="plan-grid">
+                                <label class="plan-card is-selected"><span class="plan-card-top"><span class="plan-location" data-i18n="browsePage">Browse page</span><span class="plan-choice" data-i18n="level1">Level 1 · Top</span></span><span class="plan-description" data-i18n="browseLevel1Desc">Highest-visibility placement.</span><span class="plan-price"><strong>120,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="browse-level-1" data-name="Browse Page — Level 1" data-duration="Level 1" data-price="120000" checked required></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="browsePage">Browse page</span><span class="plan-choice" data-i18n="level2">Level 2</span></span><span class="plan-description" data-i18n="browseLevel2Desc">Second placement level.</span><span class="plan-price"><strong>115,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="browse-level-2" data-name="Browse Page — Level 2" data-duration="Level 2" data-price="115000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="browsePage">Browse page</span><span class="plan-choice" data-i18n="level3">Level 3</span></span><span class="plan-description" data-i18n="browseLevel3Desc">Third placement level.</span><span class="plan-price"><strong>110,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="browse-level-3" data-name="Browse Page — Level 3" data-duration="Level 3" data-price="110000"></label>
+                                <div class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="browsePage">Browse page</span><span class="plan-choice" data-i18n="customLevel">Enter a level</span></span><span class="plan-description" data-i18n="customLevelDesc">Enter any whole-number level. Price decreases by 5,000 ETB for each level below Level 1.</span><label class="custom-level-row"><input class="plan-radio" type="radio" name="promotionOption" value="browse-custom" data-name="Browse Page — Custom level" data-duration="Custom level" data-price="105000"><span data-i18n="level">Level</span><input type="number" id="customBrowseLevel" min="4" step="1" value="4" aria-label="Enter browse placement level"><span class="custom-level-price" id="customBrowsePrice">105,000 ETB</span></label></div>
+                            </div>
+                        </section>
+                        <section class="promotion-column" aria-label="Home page promotion">
+                            <h3 data-i18n="homePromotion">Home Page Promotion</h3><p class="column-description" data-i18n="homeDescription">Feature your resource on the RightGuide home page for the selected period.</p>
+                            <div class="plan-grid">
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="homePage">Home page</span><span class="plan-choice" data-i18n="oneWeek">1 week</span></span><span class="plan-description" data-i18n="shortCampaign">Short campaign</span><span class="plan-price"><strong>3,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="home-1-week" data-name="Home Page Promotion" data-duration="1 week" data-price="3000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="homePage">Home page</span><span class="plan-choice" data-i18n="oneMonth">1 month</span></span><span class="plan-description" data-i18n="monthlyCampaign">Monthly campaign</span><span class="plan-price"><strong>10,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="home-1-month" data-name="Home Page Promotion" data-duration="1 month" data-price="10000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="homePage">Home page</span><span class="plan-choice" data-i18n="threeMonths">3 months</span></span><span class="plan-description" data-i18n="quarterCampaign">Quarterly campaign</span><span class="plan-price"><strong>28,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="home-3-months" data-name="Home Page Promotion" data-duration="3 months" data-price="28000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="homePage">Home page</span><span class="plan-choice" data-i18n="sixMonths">6 months</span></span><span class="plan-description" data-i18n="sixMonthCampaign">Six-month campaign</span><span class="plan-price"><strong>50,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="home-6-months" data-name="Home Page Promotion" data-duration="6 months" data-price="50000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="homePage">Home page</span><span class="plan-choice" data-i18n="oneYear">1 year</span></span><span class="plan-description" data-i18n="annualCampaign">Annual campaign</span><span class="plan-price"><strong>95,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="home-1-year" data-name="Home Page Promotion" data-duration="1 year" data-price="95000"></label>
+                            </div>
+                        </section>
+                        <section class="promotion-column" aria-label="Popup promotion">
+                            <h3 data-i18n="popupPromotion">Popup Promotion</h3><p class="column-description" data-i18n="popupDescription">Promote your resource through a popup placement for the selected period.</p>
+                            <div class="plan-grid">
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="popupPlacement">Popup placement</span><span class="plan-choice" data-i18n="oneWeek">1 week</span></span><span class="plan-description" data-i18n="shortCampaign">Short campaign</span><span class="plan-price"><strong>2,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="popup-1-week" data-name="Popup Promotion" data-duration="1 week" data-price="2000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="popupPlacement">Popup placement</span><span class="plan-choice" data-i18n="oneMonth">1 month</span></span><span class="plan-description" data-i18n="monthlyCampaign">Monthly campaign</span><span class="plan-price"><strong>6,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="popup-1-month" data-name="Popup Promotion" data-duration="1 month" data-price="6000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="popupPlacement">Popup placement</span><span class="plan-choice" data-i18n="threeMonths">3 months</span></span><span class="plan-description" data-i18n="quarterCampaign">Quarterly campaign</span><span class="plan-price"><strong>16,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="popup-3-months" data-name="Popup Promotion" data-duration="3 months" data-price="16000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="popupPlacement">Popup placement</span><span class="plan-choice" data-i18n="sixMonths">6 months</span></span><span class="plan-description" data-i18n="sixMonthCampaign">Six-month campaign</span><span class="plan-price"><strong>26,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="popup-6-months" data-name="Popup Promotion" data-duration="6 months" data-price="26000"></label>
+                                <label class="plan-card"><span class="plan-card-top"><span class="plan-location" data-i18n="popupPlacement">Popup placement</span><span class="plan-choice" data-i18n="oneYear">1 year</span></span><span class="plan-description" data-i18n="annualCampaign">Annual campaign</span><span class="plan-price"><strong>48,000</strong><span data-i18n="etb">ETB</span></span><input class="plan-radio" type="radio" name="promotionOption" value="popup-1-year" data-name="Popup Promotion" data-duration="1 year" data-price="48000"></label>
+                            </div>
+                        </section>
                     </div>
                 </fieldset>
-
-                <div class="price-summary" aria-live="polite" aria-atomic="true">
-                    <div>
-                        <span class="summary-label">Selected placement</span>
-                        <strong id="selectedPlanName">Browse page — top placement</strong>
-                    </div>
-                    <div class="summary-price"><strong id="selectedPlanPrice">500 ETB</strong><span id="selectedPlanDuration">14 days</span></div>
-                </div>
+                <div class="price-summary" aria-live="polite" aria-atomic="true"><div><span class="summary-label" data-i18n="selectedPlacement">Selected placement</span><strong id="selectedPlanName">Browse Page — Level 1</strong></div><div class="summary-price"><strong id="selectedPlanPrice">120,000 ETB</strong><span id="selectedPlanDuration">Level 1</span></div></div>
             </section>
 
-            <section class="form-section" aria-labelledby="resourceTitle">
+            <!-- Merged Section 2: Summary card matching section width + link to open full proposal pop-up -->
+            <section class="form-section" aria-labelledby="resourceTitle" id="ChannelOrWebsiteDetails">
                 <div class="form-section-heading">
                     <span class="step-number" aria-hidden="true">2</span>
                     <div>
-                        <p class="page-eyebrow">Tell us about the resource</p>
-                        <h2 id="resourceTitle">Channel or website details</h2>
-                        <p>These details help the review team assess the resource and place it in the right category.</p>
+                        <p class="page-eyebrow" data-i18n="resEyebrow">Tell us about the resource</p>
+                        <h2 id="resourceTitle" data-i18n="proposalSectionTitle">Detailed information about a channel or website for a proposal</h2>
+                        <p data-i18n="resText">These details help the review team assess the resource, place it in the right category, and prepare your proposal.</p>
                     </div>
                 </div>
 
-                <div class="resource-form-grid">
-                    <label class="form-field">
-                        <span>Resource name</span>
-                        <input type="text" name="resourceName" maxlength="120" placeholder="e.g. Python Learning Hub" autocomplete="organization" required>
-                    </label>
-                    <label class="form-field">
-                        <span>Destination URL</span>
-                        <input type="url" name="resourceUrl" placeholder="https://example.com" inputmode="url" required>
-                    </label>
-                    <label class="form-field">
-                        <span>Resource type</span>
-                        <select name="resourceType" required>
-                            <option value="" selected disabled>Choose a format</option>
-                            <option value="website">Educational website</option>
-                            <option value="youtube">YouTube channel</option>
-                        </select>
-                    </label>
-                    <label class="form-field">
-                        <span>Programming language or topic</span>
-                        <select name="topic" required>
-                            <option value="" selected disabled>Choose a language or topic</option>
-                            <option>JavaScript</option>
-                            <option>Python</option>
-                            <option>Java</option>
-                            <option>HTML &amp; CSS</option>
-                            <option>PHP</option>
-                            <option>SQL</option>
-                            <option>Other programming topic</option>
-                        </select>
-                    </label>
-                    <label class="form-field">
-                        <span>Learner access</span>
-                        <select name="accessType" required>
-                            <option value="" selected disabled>Choose an access type</option>
-                            <option value="free">Free</option>
-                            <option value="paid">Paid or subscription</option>
-                        </select>
-                    </label>
-                    <label class="form-field form-field-wide">
-                        <span>Short description</span>
-                        <textarea name="description" rows="4" maxlength="600" placeholder="What can learners study, and what makes this resource useful?" required></textarea>
-                        <span class="field-help">Up to 600 characters. Do not include private account or payment details.</span>
-                    </label>
+                <div class="proposal-overview-grid">
+                    <div class="proposal-overview-card">
+                        <strong data-i18n="overviewCard1Title">Channel or website details</strong>
+                        <span data-i18n="overviewCard1Desc">Provide your resource name, destination URL, format, programming topic, learner access, and description.</span>
+                    </div>
+                    <div class="proposal-overview-card">
+                        <strong data-i18n="overviewCard2Title">Confirm your request</strong>
+                        <span data-i18n="overviewCard2Desc">Verify that your information is accurate and meets the RightGuide quality requirements.</span>
+                    </div>
+                    <div class="proposal-overview-card">
+                        <strong data-i18n="overviewCard3Title">Submit your proposal</strong>
+                        <span data-i18n="overviewCard3Desc">Open the proposal pop-up below to fill in the details and send your request for review.</span>
+                    </div>
+                </div>
+
+                <div class="proposal-confirm-block">
+                    <div class="after-approval-note">
+                        <strong data-i18n="nextTitle">What happens next?</strong>
+                        <p data-i18n="nextText">We’ll review the resource and placement request first. If it’s approved, you’ll receive payment instructions and a separate link to submit your transfer receipt for a second verification.</p>
+                    </div>
+                    <div class="form-actions">
+                        <p class="form-status" id="promotionFormStatus" role="status" aria-live="polite"></p>
+                        <a class="rg-btn rg-btn-primary proposal-submit-link" href="#proposalModal" id="openProposalLink"><span data-i18n="submitProposalLink">Submit proposal</span> <span aria-hidden="true">&rarr;</span></a>
+                    </div>
                 </div>
             </section>
 
-            <section class="form-section review-section" aria-labelledby="reviewTitle">
-                <div class="form-section-heading">
-                    <span class="step-number" aria-hidden="true">3</span>
-                    <div>
-                        <p class="page-eyebrow">Review before sending</p>
-                        <h2 id="reviewTitle">Confirm your request</h2>
+            <!-- Pop-up containing the full content of the last section -->
+            <div class="rg-proposal-modal" id="proposalModal" role="dialog" aria-modal="true" aria-labelledby="proposalModalTitle" hidden>
+                <div class="rg-proposal-dialog">
+                    <button class="rg-auth-close" id="proposalModalClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+                    <div class="rg-proposal-head">
+                        <p class="page-eyebrow" data-i18n="resEyebrow">Tell us about the resource</p>
+                        <h2 id="proposalModalTitle" data-i18n="proposalSectionTitle">Detailed information about a channel or website for a proposal</h2>
+                        <p data-i18n="proposalModalSub">Enter the channel or website details below, confirm the requirements, and submit your proposal.</p>
+                    </div>
+
+                    <div class="rg-proposal-summary">
+                        <span><span data-i18n="selectedPlacement">Selected placement</span>: <strong id="propPlacement">Browse Page — Level 1</strong></span>
+                        <span><strong id="propPrice">120,000 ETB</strong> (<span id="propDuration">Level 1</span>)</span>
+                    </div>
+
+                    <div class="resource-form-grid">
+                        <label class="form-field">
+                            <span data-i18n="resName">Resource name</span>
+                            <input type="text" name="resourceName" maxlength="120" placeholder="e.g. Python Learning Hub" data-i18n-placeholder="resNamePh" autocomplete="organization" required>
+                        </label>
+                        <label class="form-field">
+                            <span data-i18n="destUrl">Destination URL</span>
+                            <input type="url" name="resourceUrl" placeholder="https://example.com" inputmode="url" required>
+                        </label>
+                        <label class="form-field">
+                            <span data-i18n="resType">Resource type</span>
+                            <select name="resourceType" required>
+                                <option value="" selected disabled data-i18n="chooseFormat">Choose a format</option>
+                                <option value="website" data-i18n="optWebsite">Educational website</option>
+                                <option value="youtube" data-i18n="optYoutube">YouTube channel</option>
+                            </select>
+                        </label>
+                        <label class="form-field">
+                            <span data-i18n="topic">Programming language or topic</span>
+                            <select name="topic" required>
+                                <option value="" selected disabled data-i18n="chooseTopic">Choose a language or topic</option>
+                                <option>JavaScript</option>
+                                <option>Python</option>
+                                <option>Java</option>
+                                <option>HTML &amp; CSS</option>
+                                <option>PHP</option>
+                                <option>SQL</option>
+                                <option data-i18n="otherTopic">Other programming topic</option>
+                            </select>
+                        </label>
+                        <label class="form-field">
+                            <span data-i18n="accessLabel">Learner access</span>
+                            <select name="accessType" required>
+                                <option value="" selected disabled data-i18n="chooseAccess">Choose an access type</option>
+                                <option value="free" data-i18n="optFree">Free</option>
+                                <option value="paid" data-i18n="optPaid">Paid or subscription</option>
+                            </select>
+                        </label>
+                        <label class="form-field form-field-wide">
+                            <span data-i18n="descLabel">Short description (Optional)</span>
+                            <textarea name="description" rows="4" maxlength="600" placeholder="What can learners study, and what makes this resource useful?" data-i18n-placeholder="descPh"></textarea>
+                            <span class="field-help" data-i18n="descHelp">Up to 600 characters. Do not include private account or payment details.</span>
+                        </label>
+                    </div>
+
+                    <label class="confirmation-check">
+                        <input type="checkbox" name="confirmRequirements" required>
+                        <span data-i18n="confirmText">I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
+                    </label>
+
+                    <div class="rg-proposal-actions">
+                        <button class="rg-auth-btn rg-auth-btn-secondary" id="proposalCancelBtn" type="button" data-i18n="cancelBtn">Cancel</button>
+                        <button class="rg-auth-btn rg-auth-btn-primary" id="proposalSubmitBtn" type="submit" data-i18n="submitBtn">Submit promotion request</button>
                     </div>
                 </div>
-                <label class="confirmation-check">
-                    <input type="checkbox" name="confirmRequirements" required>
-                    <span>I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
-                </label>
-                <div class="after-approval-note">
-                    <strong>What happens next?</strong>
-                    <p>We’ll review the resource and placement request first. If it’s approved, you’ll receive payment instructions and a separate link to submit your transfer receipt for a second verification.</p>
-                </div>
-                <div class="form-actions">
-                    <p class="form-status" id="promotionFormStatus" role="status" aria-live="polite"></p>
-                    <button class="rg-btn rg-btn-primary" type="submit">Submit promotion request</button>
-                </div>
-            </section>
+            </div>
         </form>
     </main>
 
     <footer class="page-wrap rg-footer site-footer">
-        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <span data-i18n="copyright">© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="footer-links" aria-label="Footer navigation">
-            <a href="pages/static/about.html">About</a>
-            <a href="pages/static/help.html">Help</a>
-            <a href="pages/static/contact.html">Contact</a>
-            <a href="pages/static/promoter-support.html">Promoter Support</a>
-            <a href="pages/static/privacy.html">Privacy</a>
-            <a href="pages/static/terms.html">Terms &amp; Conditions</a>
+            <a href="../static/about.html" data-i18n="fAbout">About</a>
+            <a href="../static/help.html" data-i18n="fHelp">Help</a>
+            <a href="../static/contact.html" data-i18n="contact">Contact</a>
+            <a href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+            <a href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+            <a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
 
     <script src="../../js/new-promotion.js" defer></script>
+    <script>
+(() => {
+  const dictionary = {
+    en: {
+      title:"New Promotion | RightGuide",skip:"Skip to promotion form",explore:"Explore",recommend:"Recommend",promoCenter:"Promotion Center",promoProof:"Promotion Proof",selectLanguage:"Select language",
+      login:"Log in",register:"Sign up",settings:"Display settings",appearance:"Appearance",day:"Day mode",night:"Night mode",reduceMotion:"Reduce motion",largeText:"Larger text",
+      closeModal:"Close",authTitleUser:"Log in to open your user profile",authTitlePromoter:"Log in to open your promoter profile",authTitleProposal:"Log in to submit your proposal",
+      authPromptDesc:"You need to log in or create an account before you can open this profile page.",authProposalDesc:"You need to log in or create an account before you can submit this proposal.",
+      lblWorkspace:"Promoter & workspace",dPromoCenter:"Promotion center",dSubmitProof:"Submit payment proof",lblProfiles:"Profiles",userProfile:"User profile",promoterProfile:"Promoter profile",
+      exploreRes:"Explore resources",addRec:"Add a recommendation",addLang:"Add new language",promotedCh:"Promoted channels",infoSupport:"Information & support",about:"About us",contact:"Contact",help:"Help Center",promoterSupport:"Promoter Support",terms:"Terms & Conditions",privacy:"Privacy",
+      drawerNote:"Payment instructions and receipt submission are available only after a promotion request is approved.",
+      heroEyebrow:"Create a promotion request",heroTitle:"Put a learning resource in the spotlight",heroText:"Review the quality requirements, choose a placement, and send your channel or website for review.",viewRequests:"View your requests",
+      reqEyebrow:"Before you continue",reqTitle:"Promotion requirements",reqLabel:"Required",
+      reqIntro:"Every website or YouTube channel follows the same verification standard, whether it is submitted organically or put up for promotion. Pick your resource type below to see what applies to you.",
+      reqType:"Resource type",segWebsite:"Website",segYoutube:"YouTube channel",reqAccess:"Learner access",optFree:"Free",segPaid:"Paid",reqCategory:"Your category",reqExtra:"Extra checks for this type",
+      catWebFreeT:"Free educational website",catWebFreeD:"Open tutorials, documentation, courses and free coding sites.",
+      catWebPaidT:"Paid educational website",catWebPaidD:"Subscription platforms, paid courses or paid bootcamps, clearly marked as paid or access-restricted.",
+      catYtFreeT:"Free educational YouTube channel",catYtFreeD:"Publicly accessible programming channels that do not require a paid channel membership.",
+      catYtPaidT:"Paid educational YouTube channel",catYtPaidD:"Channels built around paid memberships or gated lessons, clearly marked as paid.",
+      w1:"The website loads properly and the destination link works without deceptive redirects.",w2:"It offers tutorials, documentation or courses focused on programming.",
+      y1:"The channel is publicly accessible and loads properly.",y2:"Its videos are focused on programming education, without clickbait or spam.",
+      f1:"Learners can use the content without paying; no paid membership is required.",a1:"It is clearly marked as paid or access-restricted before learners open the link.",
+      srcCheck:"Source check",s1:"The website or channel loads properly and the link works.",s2:"It is safe to visit: no malware, spam, clickbait, harmful or illegal content, or deceptive redirects.",s3:"The content has real programming learning value and fits the chosen language or topic.",s4:"Technical claims are accurate and not misleading.",
+      payCheck:"Payment or points",payPointsNote:"Payment or points (Note: For point promotion use the below link.)",p1:"Bank transfer: upload a clear, genuine screenshot that matches the required fee. A Customer Support Agent checks it manually.",p2:"Points: or have at least 20 points for point-based redemption.",p3:"Your proof is in an acceptable file format and size.",p4:"No sensitive credentials are exposed: no passwords, full card or bank details, or one-time codes in your description.",
+      listCheck:"Listing standards",l1:"You are signed in with a registered promoter or creator account.",l2:"The URL is not already listed and is not a duplicate waiting in moderation.",l3:"Free and paid resources are clearly labelled, so learners know what to expect before opening the link.",l4:"The source is tagged correctly as a website or YouTube channel and matched to the right programming language.",
+      outcomeTitle:"Review outcome",oApproved:"Approved",oApprovedT:"The resource and placement passed review. Payment instructions and a link to submit your transfer receipt follow.",oRejected:"Rejected",oRejectedT:"The resource did not meet the requirements.",oUnsuccessful:"Unsuccessful",oUnsuccessfulT:"A check could not be completed, for example when a receipt is unclear.",outcomeNote:"Every decision comes with a clear status update and is recorded in the activity log.",
+      reqFootnote:"Each request is reviewed before a placement is approved. If approved, you’ll receive a separate setup link for the required bank details and verification proof.",promoteByPoint:"Promte by point",
+      choosePlacement:"Choose a promotion type",promotionOptions:"Promotion options",promotionOptionsHelp:"Choose one placement and duration or level. The total updates automatically.",chooseOne:"Choose one promotion option",
+      browsePromotion:"Browse Page Promotion",browseDescription:"Choose a placement level. Each lower level costs 5,000 ETB less.",browsePage:"Browse page",level1:"Level 1 · Top",level2:"Level 2",level3:"Level 3",browseLevel1Desc:"Highest-visibility placement.",browseLevel2Desc:"Second placement level.",browseLevel3Desc:"Third placement level.",customLevel:"Enter a level",customLevelDesc:"Enter any whole-number level. Price decreases by 5,000 ETB for each level below Level 1.",level:"Level",
+      homePromotion:"Home Page Promotion",homeDescription:"Feature your resource on the RightGuide home page for the selected period.",homePage:"Home page",oneWeek:"1 week",oneMonth:"1 month",threeMonths:"3 months",sixMonths:"6 months",oneYear:"1 year",shortCampaign:"Short campaign",monthlyCampaign:"Monthly campaign",quarterCampaign:"Quarterly campaign",sixMonthCampaign:"Six-month campaign",annualCampaign:"Annual campaign",
+      popupPromotion:"Popup Promotion",popupDescription:"Promote your resource through a popup placement for the selected period.",popupPlacement:"Popup placement",
+      etb:"ETB",selectedPlacement:"Selected placement",
+      resEyebrow:"Tell us about the resource",proposalSectionTitle:"Detailed information about a channel or website for a proposal",resText:"These details help the review team assess the resource, place it in the right category, and prepare your proposal.",
+      overviewCard1Title:"Channel or website details",overviewCard1Desc:"Provide your resource name, destination URL, format, programming topic, learner access, and description.",
+      overviewCard2Title:"Confirm your request",overviewCard2Desc:"Verify that your information is accurate and meets the RightGuide quality requirements.",
+      overviewCard3Title:"Submit your proposal",overviewCard3Desc:"Open the proposal pop-up below to fill in the details and send your request for review.",
+      proposalModalSub:"Enter the channel or website details below, confirm the requirements, and submit your proposal.",
+      resName:"Resource name",resNamePh:"e.g. Python Learning Hub",destUrl:"Destination URL",resType:"Resource type",chooseFormat:"Choose a format",optWebsite:"Educational website",optYoutube:"YouTube channel",
+      topic:"Programming language or topic",chooseTopic:"Choose a language or topic",otherTopic:"Other programming topic",accessLabel:"Learner access",chooseAccess:"Choose an access type",optPaid:"Paid or subscription",
+      descLabel:"Short description (Optional)",descPh:"What can learners study, and what makes this resource useful?",descHelp:"Up to 600 characters. Do not include private account or payment details.",
+      confirmText:"I confirm that the resource details are accurate and that the link follows the promotion requirements.",
+      nextTitle:"What happens next?",nextText:"We’ll review the resource and placement request first. If it’s approved, you’ll receive payment instructions and a separate link to submit your transfer receipt for a second verification.",submitProposalLink:"Submit proposal",cancelBtn:"Cancel",submitBtn:"Submit promotion request",
+      copyright:"© 2026 RightGuide · Learn together, grow together.",fAbout:"About",fHelp:"Help"
+    },
+    am: {
+      title:"አዲስ ማስታወቂያ | RightGuide",skip:"ወደ ማስታወቂያ ቅጽ ይዝለሉ",explore:"ያስሱ",recommend:"ምክር ይስጡ",promoCenter:"የማስታወቂያ ማዕከል",promoProof:"የማስታወቂያ ማረጋገጫ",selectLanguage:"ቋንቋ ይምረጡ",
+      login:"ግባ",register:"ተመዝገብ",settings:"የማሳያ ቅንብሮች",appearance:"ገጽታ",day:"የቀን ሁነታ",night:"የሌሊት ሁነታ",reduceMotion:"እንቅስቃሴን ቀንስ",largeText:"ትልቅ ጽሑፍ",
+      closeModal:"ዝጋ",authTitleUser:"የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",authTitlePromoter:"የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",authTitleProposal:"ፕሮፖዛልዎን ለማስገባት ይግቡ",
+      authPromptDesc:"ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",authProposalDesc:"ይህን ፕሮፖዛል ከማስገባትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+      lblWorkspace:"አስተዋዋቂና የሥራ ቦታ",dPromoCenter:"የማስታወቂያ ማዕከል",dSubmitProof:"የክፍያ ማረጋገጫ ያስገቡ",lblProfiles:"መገለጫዎች",userProfile:"የተጠቃሚ መገለጫ",promoterProfile:"የአስተዋዋቂ መገለጫ",
+      exploreRes:"ግብዓቶችን ያስሱ",addRec:"ምክር ያክሉ",addLang:"አዲስ ቋንቋ ያክሉ",promotedCh:"የተዋወቁ ቻናሎች",infoSupport:"መረጃና ድጋፍ",about:"ስለ እኛ",contact:"አግኙን",help:"የእገዛ ማዕከል",promoterSupport:"የአስተዋዋቂ ድጋፍ",terms:"ውሎችና ሁኔታዎች",privacy:"ግላዊነት",
+      drawerNote:"የክፍያ መመሪያዎችና የደረሰኝ ማስገባት የሚገኙት የማስታወቂያ ጥያቄዎ ከተፈቀደ በኋላ ብቻ ነው።",
+      heroEyebrow:"የማስታወቂያ ጥያቄ ይፍጠሩ",heroTitle:"የመማሪያ ግብዓትዎን ትኩረት ውስጥ ያስገቡ",heroText:"የጥራት መስፈርቶችን ይመልከቱ፣ የማስታወቂያ ቦታ ይምረጡ፣ ቻናልዎን ወይም ድረ-ገጽዎን ለግምገማ ይላኩ።",viewRequests:"ጥያቄዎችዎን ይመልከቱ",
+      reqEyebrow:"ከመቀጠልዎ በፊት",reqTitle:"የማስታወቂያ መስፈርቶች",reqLabel:"አስፈላጊ",
+      reqIntro:"ማንኛውም ድረ-ገጽ ወይም የYouTube ቻናል በራሱ የቀረበም ሆነ ለማስታወቂያ የቀረበ ተመሳሳይ የማረጋገጫ ደረጃ ይከተላል። ለእርስዎ የሚሠራውን ለማየት ከታች የግብዓት አይነትዎን ይምረጡ።",
+      reqType:"የግብዓት አይነት",segWebsite:"ድረ-ገጽ",segYoutube:"የYouTube ቻናል",reqAccess:"የተማሪ መዳረሻ",optFree:"ነጻ",segPaid:"የሚከፈልበት",reqCategory:"ምድብዎ",reqExtra:"ለዚህ አይነት ተጨማሪ ፍተሻዎች",
+      catWebFreeT:"ነጻ የትምህርት ድረ-ገጽ",catWebFreeD:"ክፍት ትምህርቶች፣ ሰነዶች፣ ኮርሶችና ነጻ የኮድ ድረ-ገጾች።",
+      catWebPaidT:"የሚከፈልበት የትምህርት ድረ-ገጽ",catWebPaidD:"የደንበኝነት መድረኮች፣ የሚከፈልባቸው ኮርሶች ወይም ቡትካምፖች፤ የሚከፈልባቸው ወይም መዳረሻ የተገደበ መሆናቸው በግልጽ የተመለከተ።",
+      catYtFreeT:"ነጻ የትምህርት YouTube ቻናል",catYtFreeD:"የሚከፈልበት የቻናል አባልነት የማይጠይቁ በይፋ የሚገኙ የፕሮግራሚንግ ቻናሎች።",
+      catYtPaidT:"የሚከፈልበት የትምህርት YouTube ቻናል",catYtPaidD:"በሚከፈልባቸው አባልነቶች ወይም በተገደቡ ትምህርቶች ላይ የተመሠረቱ ቻናሎች፤ የሚከፈልባቸው መሆኑ በግልጽ የተመለከተ።",
+      w1:"ድረ-ገጹ በትክክል ይከፈታል፤ መድረሻ ሊንኩም ያለ አታላይ ማዘዋወር ይሠራል።",w2:"በፕሮግራሚንግ ላይ ያተኮሩ ትምህርቶችን፣ ሰነዶችን ወይም ኮርሶችን ያቀርባል።",
+      y1:"ቻናሉ በይፋ ተደራሽ ነው፤ በትክክልም ይከፈታል።",y2:"ቪዲዮዎቹ በፕሮግራሚንግ ትምህርት ላይ ያተኮሩ ናቸው፤ አታላይ ርዕስ ወይም አይፈለጌ ይዘት የሉም።",
+      f1:"ተማሪዎች ሳይከፍሉ ይዘቱን መጠቀም ይችላሉ፤ የሚከፈልበት አባልነት አያስፈልግም።",a1:"ተማሪዎች ሊንኩን ከመክፈታቸው በፊት የሚከፈልበት ወይም መዳረሻ የተገደበ መሆኑ በግልጽ ተመልክቷል።",
+      srcCheck:"የምንጭ ማረጋገጫ",s1:"ድረ-ገጹ ወይም ቻናሉ በትክክል ይከፈታል፤ ሊንኩም ይሠራል።",s2:"ለመጎብኘት ደህንነቱ የተጠበቀ ነው፤ ማልዌር፣ አይፈለጌ መልእክት፣ አታላይ ርዕሶች (ክሊክቤት)፣ ጎጂ ወይም ሕገ-ወጥ ይዘት ወይም አሳሳች ማዘዋወሪያዎች የሉትም።",s3:"ይዘቱ እውነተኛ የፕሮግራሚንግ የመማር ዋጋ አለው፤ ከተመረጠው ቋንቋ ወይም ርዕስም ጋር ይስማማል።",s4:"ቴክኒካዊ ገለጻዎቹ ትክክለኛ ናቸው፤ አሳሳችም አይደሉም።",
+      payCheck:"ክፍያ ወይም ነጥቦች",payPointsNote:"ክፍያ ወይም ነጥቦች (ማሳሰቢያ፦ በነጥብ ለማስተዋወቅ ከታች ያለውን ሊንክ ይጠቀሙ።)",p1:"የባንክ ዝውውር፦ ከሚፈለገው ክፍያ ጋር የሚመሳሰል ግልጽና እውነተኛ ስክሪንሾት ይጫኑ። የደንበኞች ድጋፍ ባለሙያ በእጅ ይመረምረዋል።",p2:"ነጥቦች፦ ወይም ለነጥብ ቤዛነት ቢያንስ 20 ነጥብ ይኑርዎት።",p3:"ማረጋገጫዎ ተቀባይነት ባለው የፋይል ቅርጸትና መጠን ነው።",p4:"ምንም ሚስጥራዊ መረጃ አልተጋለጠም፦ በመግለጫዎ ውስጥ የይለፍ ቃል፣ ሙሉ የካርድ ወይም የባንክ ዝርዝር፣ ወይም የአንድ ጊዜ ኮዶች የሉም።",
+      listCheck:"የዝርዝር ደረጃዎች",l1:"በተመዘገበ የአስተዋዋቂ ወይም የይዘት ፈጣሪ መለያ ገብተዋል።",l2:"ዩአርኤሉ አስቀድሞ አልተዘረዘረም፤ በግምገማ ላይ የሚጠብቅ ተደጋጋሚ ግቤትም አይደለም።",l3:"ነጻና የሚከፈልባቸው ግብዓቶች በግልጽ ተለይተዋል፤ ተማሪዎች ሊንኩን ከመክፈታቸው በፊት የሚጠብቁትን ያውቃሉ።",l4:"ምንጩ እንደ ድረ-ገጽ ወይም YouTube ቻናል በትክክል ተመድቧል፤ ከትክክለኛው የፕሮግራሚንግ ቋንቋም ጋር ተያይዟል።",
+      outcomeTitle:"የግምገማ ውጤት",oApproved:"ተፈቅዷል",oApprovedT:"ግብዓቱና የማስታወቂያ ቦታው ግምገማውን አልፈዋል። የክፍያ መመሪያዎችና የደረሰኝ ማስገቢያ ሊንክ ይላክልዎታል።",oRejected:"ውድቅ ተደርጓል",oRejectedT:"ግብዓቱ መስፈርቶቹን አላሟላም።",oUnsuccessful:"አልተሳካም",oUnsuccessfulT:"አንድ ማረጋገጫ ሊጠናቀቅ አልቻለም፤ ለምሳሌ ደረሰኙ ግልጽ ካልሆነ።",outcomeNote:"እያንዳንዱ ውሳኔ ግልጽ የሁኔታ ማሳወቂያ ይዞ ይመጣል፤ በእንቅስቃሴ መዝገብም ይመዘገባል።",
+      reqFootnote:"እያንዳንዱ ጥያቄ የማስታወቂያ ቦታ ከመፈቀዱ በፊት ይገመገማል። ከተፈቀደ አስፈላጊውን የባንክ ዝርዝርና የማረጋገጫ ማስረጃ ለማስገባት የተለየ የማዋቀሪያ ሊንክ ይደርስዎታል።",promoteByPoint:"በነጥብ ያስተዋውቁ",
+      choosePlacement:"የማስተዋወቂያ አይነት ይምረጡ",promotionOptions:"የማስተዋወቂያ አማራጮች",promotionOptionsHelp:"አንድ ቦታና የጊዜ ቆይታ ወይም ደረጃ ይምረጡ። ጠቅላላ ዋጋው በራስ-ሰር ይታያል።",chooseOne:"አንድ የማስተዋወቂያ አማራጭ ይምረጡ",
+      browsePromotion:"የBrowse ገጽ ማስተዋወቂያ",browseDescription:"የቦታ ደረጃ ይምረጡ። ከዚያ በታች ያለው እያንዳንዱ ደረጃ በ5,000 ብር ያነሰ ነው።",browsePage:"Browse ገጽ",level1:"ደረጃ 1 · ከፍተኛ",level2:"ደረጃ 2",level3:"ደረጃ 3",browseLevel1Desc:"ከፍተኛ የታይነት ቦታ።",browseLevel2Desc:"ሁለተኛ የቦታ ደረጃ።",browseLevel3Desc:"ሦስተኛ የቦታ ደረጃ።",customLevel:"ደረጃ ያስገቡ",customLevelDesc:"ማንኛውንም ሙሉ ቁጥር ያስገቡ። ከደረጃ 1 በታች ለሚሄድ እያንዳንዱ ደረጃ ዋጋው በ5,000 ብር ይቀንሳል።",level:"ደረጃ",
+      homePromotion:"የመነሻ ገጽ ማስተዋወቂያ",homeDescription:"ምንጭዎን በRightGuide መነሻ ገጽ ላይ ለተመረጠው ጊዜ ያሳዩ።",homePage:"መነሻ ገጽ",oneWeek:"1 ሳምንት",oneMonth:"1 ወር",threeMonths:"3 ወር",sixMonths:"6 ወር",oneYear:"1 ዓመት",shortCampaign:"አጭር ዘመቻ",monthlyCampaign:"ወርሃዊ ዘመቻ",quarterCampaign:"የሦስት ወር ዘመቻ",sixMonthCampaign:"የስድስት ወር ዘመቻ",annualCampaign:"ዓመታዊ ዘመቻ",
+      popupPromotion:"Popup ማስተዋወቂያ",popupDescription:"ምንጭዎን በPopup ቦታ ለተመረጠው ጊዜ ያስተዋውቁ።",popupPlacement:"Popup ቦታ",
+      etb:"ብር",selectedPlacement:"የተመረጠ የማስታወቂያ ቦታ",
+      resEyebrow:"ስለ ግብዓቱ ይንገሩን",proposalSectionTitle:"ለፕሮፖዛል ስለ ቻናል ወይም ድረ-ገጽ ዝርዝር መረጃ",resText:"እነዚህ ዝርዝሮች የግምገማ ቡድኑ ግብዓቱን እንዲመዝን፣ በትክክለኛው ምድብ እንዲያስቀምጥና ፕሮፖዛልዎን እንዲያዘጋጅ ይረዳሉ።",
+      overviewCard1Title:"የቻናል ወይም የድረ-ገጽ ዝርዝሮች",overviewCard1Desc:"የግብዓቱን ስም፣ መድረሻ ዩአርኤል፣ ቅርጸት፣ የፕሮግራሚንግ ርዕስ፣ የተማሪ መዳረሻ እና መግለጫ ያስገቡ።",
+      overviewCard2Title:"ጥያቄዎን ያረጋግጡ",overviewCard2Desc:"መረጃዎ ትክክል መሆኑንና የRightGuide የጥራት መስፈርቶችን እንደሚያሟላ ያረጋግጡ።",
+      overviewCard3Title:"ፕሮፖዛልዎን ያስገቡ",overviewCard3Desc:"ዝርዝሮቹን ለመሙላትና ጥያቄዎን ለግምገማ ለመላክ ከታች ያለውን የፕሮፖዛል ብቅ-ባይ ይክፈቱ።",
+      proposalModalSub:"ከታች የቻናሉን ወይም የድረ-ገጹን ዝርዝሮች ያስገቡ፣ መስፈርቶቹን ያረጋግጡ እና ፕሮፖዛልዎን ያስገቡ።",
+      resName:"የግብዓት ስም",resNamePh:"ለምሳሌ፦ የፓይዘን መማሪያ ማዕከል",destUrl:"መድረሻ ዩአርኤል",resType:"የግብዓት አይነት",chooseFormat:"ቅርጸት ይምረጡ",optWebsite:"የትምህርት ድረ-ገጽ",optYoutube:"የYouTube ቻናል",
+      topic:"የፕሮግራሚንግ ቋንቋ ወይም ርዕስ",chooseTopic:"ቋንቋ ወይም ርዕስ ይምረጡ",otherTopic:"ሌላ የፕሮግራሚንግ ርዕስ",accessLabel:"የተማሪ መዳረሻ",chooseAccess:"የመዳረሻ አይነት ይምረጡ",optPaid:"የሚከፈልበት ወይም የደንበኝነት",
+      descLabel:"አጭር መግለጫ (አማራጭ)",descPh:"ተማሪዎች ምን ሊማሩ ይችላሉ፤ ይህ ግብዓት ጠቃሚ የሚያደርገውስ ምንድን ነው?",descHelp:"እስከ 600 ቁምፊዎች። የግል መለያ ወይም የክፍያ ዝርዝሮችን አያካትቱ።",
+      confirmText:"የግብዓቱ ዝርዝሮች ትክክል መሆናቸውንና ሊንኩ የማስታወቂያ መስፈርቶችን እንደሚከተል አረጋግጣለሁ።",
+      nextTitle:"ቀጥሎ ምን ይሆናል?",nextText:"መጀመሪያ ግብዓቱንና የማስታወቂያ ቦታ ጥያቄውን እንገመግማለን። ከተፈቀደ የክፍያ መመሪያዎችና የዝውውር ደረሰኝዎን ለሁለተኛ ማረጋገጫ የሚያስገቡበት የተለየ ሊንክ ይደርስዎታል።",submitProposalLink:"ፕሮፖዛሉን አስገባ",cancelBtn:"ተወው",submitBtn:"የማስተዋወቂያ ጥያቄ ያስገቡ",
+      copyright:"© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",fAbout:"ስለ እኛ",fHelp:"እገዛ"
+    }
+  };
+
+  const fmt = n => Math.max(0, Number(n)).toLocaleString("en-US");
+  let lang = "en";
+  let currentAuthMode = "user";
+  const t = key => (dictionary[lang] && dictionary[lang][key]) || dictionary.en[key] || key;
+
+  /* ---------- auth prompt modal ---------- */
+  const authModal = document.getElementById("authPromptModal");
+  const authTitle = document.getElementById("authPromptTitle");
+  const authDesc = document.getElementById("authPromptDesc");
+  const authCloseBtn = document.getElementById("authPromptClose");
+
+  function isLoggedIn() {
+    try {
+      return Boolean(
+        localStorage.getItem("rightguide-user") ||
+        localStorage.getItem("rightguide-token") ||
+        localStorage.getItem("rg-user") ||
+        localStorage.getItem("rg_user") ||
+        localStorage.getItem("authToken")
+      );
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function updateAuthModalText() {
+    if (!authTitle || !authDesc) return;
+    if (currentAuthMode === "proposal") {
+      authTitle.textContent = t("authTitleProposal");
+      authDesc.textContent = t("authProposalDesc");
+    } else if (currentAuthMode === "promoter") {
+      authTitle.textContent = t("authTitlePromoter");
+      authDesc.textContent = t("authPromptDesc");
+    } else {
+      authTitle.textContent = t("authTitleUser");
+      authDesc.textContent = t("authPromptDesc");
+    }
+  }
+
+  function openAuthModal(mode) {
+    currentAuthMode = mode === "promoter" || mode === "proposal" ? mode : "user";
+    updateAuthModalText();
+    const drawer = document.getElementById("siteMenu");
+    if (drawer && drawer.getAttribute("aria-hidden") === "false") {
+      document.getElementById("menuClose")?.click();
+    }
+    if (authModal) {
+      authModal.hidden = false;
+      authCloseBtn?.focus();
+    }
+  }
+
+  function closeAuthModal() {
+    if (authModal) authModal.hidden = true;
+  }
+
+  /* ---------- proposal modal (contains the last section's form content) ---------- */
+  const proposalModal = document.getElementById("proposalModal");
+  const proposalCloseBtn = document.getElementById("proposalModalClose");
+  const proposalCancelBtn = document.getElementById("proposalCancelBtn");
+
+  function syncProposalSummary() {
+    const planName = document.getElementById("selectedPlanName")?.textContent || "—";
+    const planPrice = document.getElementById("selectedPlanPrice")?.textContent || "—";
+    const planDuration = document.getElementById("selectedPlanDuration")?.textContent || "—";
+    const pName = document.getElementById("propPlacement");
+    const pPrice = document.getElementById("propPrice");
+    const pDuration = document.getElementById("propDuration");
+    if (pName) pName.textContent = planName;
+    if (pPrice) pPrice.textContent = planPrice;
+    if (pDuration) pDuration.textContent = planDuration;
+  }
+
+  function openProposalModal() {
+    syncProposalSummary();
+    if (proposalModal) {
+      proposalModal.hidden = false;
+      document.querySelector('#proposalModal input[name="resourceName"]')?.focus();
+    }
+  }
+
+  function closeProposalModal() {
+    if (proposalModal) proposalModal.hidden = true;
+  }
+
+  /* ---------- requirement checker ---------- */
+  const reqState = { type: "website", access: "free" };
+  const categories = {
+    "website-free": ["catWebFreeT", "catWebFreeD"], "website-paid": ["catWebPaidT", "catWebPaidD"],
+    "youtube-free": ["catYtFreeT", "catYtFreeD"], "youtube-paid": ["catYtPaidT", "catYtPaidD"]
+  };
+  const typeItems = { website: ["w1", "w2"], youtube: ["y1", "y2"] };
+  const accessItems = { free: ["f1"], paid: ["a1"] };
+
+  function renderRequirements() {
+    const cat = categories[reqState.type + "-" + reqState.access];
+    const title = document.getElementById("reqCategoryTitle");
+    const desc = document.getElementById("reqCategoryDesc");
+    const list = document.getElementById("reqChecklist");
+    if (!title || !desc || !list) return;
+    title.textContent = t(cat[0]);
+    desc.textContent = t(cat[1]);
+    list.innerHTML = "";
+    typeItems[reqState.type].concat(accessItems[reqState.access]).forEach(key => {
+      const li = document.createElement("li");
+      li.textContent = t(key);
+      list.appendChild(li);
+    });
+    document.querySelectorAll("[data-req-type]").forEach(b => {
+      const on = b.dataset.reqType === reqState.type;
+      b.classList.toggle("is-selected", on); b.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll("[data-req-access]").forEach(b => {
+      const on = b.dataset.reqAccess === reqState.access;
+      b.classList.toggle("is-selected", on); b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  /* ---------- plan summary ---------- */
+  function updateCustomLevel() {
+    const levelInput = document.getElementById("customBrowseLevel");
+    const levelRadio = document.querySelector('input[value="browse-custom"]');
+    const customPrice = document.getElementById("customBrowsePrice");
+    if (!levelInput || !levelRadio) return;
+    const level = Math.max(4, Math.floor(Number(levelInput.value) || 4));
+    levelInput.value = level;
+    const price = Math.max(0, 120000 - ((level - 1) * 5000));
+    levelRadio.dataset.price = String(price);
+    levelRadio.dataset.name = "Browse Page — Level " + level;
+    levelRadio.dataset.duration = "Level " + level;
+    if (customPrice) customPrice.textContent = fmt(price) + " " + t("etb");
+    if (levelRadio.checked) updateSummary();
+  }
+
+  function updateSummary() {
+    const checked = document.querySelector('input[name="promotionOption"]:checked');
+    document.querySelectorAll(".plan-card").forEach(card => {
+      const input = card.querySelector(".plan-radio");
+      card.classList.toggle("is-selected", !!(input && input.checked));
+    });
+    if (!checked) return;
+
+    let displayName = checked.dataset.name || checked.value;
+    let displayDuration = checked.dataset.duration || "";
+    const levelInput = document.getElementById("customBrowseLevel");
+
+    if (checked.value.startsWith("browse-level-")) {
+      const level = checked.value.split("-").pop();
+      displayName = (lang === "am" ? "Browse ገጽ — ደረጃ " : "Browse Page — Level ") + level;
+      displayDuration = t("level") + " " + level;
+    } else if (checked.value === "browse-custom") {
+      const level = levelInput ? levelInput.value : "4";
+      displayName = (lang === "am" ? "Browse ገጽ — ደረጃ " : "Browse Page — Level ") + level;
+      displayDuration = t("level") + " " + level;
+    } else {
+      const periodMap = {
+        "1 week": t("oneWeek"),
+        "1 month": t("oneMonth"),
+        "3 months": t("threeMonths"),
+        "6 months": t("sixMonths"),
+        "1 year": t("oneYear")
+      };
+      displayName = checked.value.startsWith("home-") ? t("homePromotion") : t("popupPromotion");
+      displayDuration = periodMap[checked.dataset.duration] || checked.dataset.duration;
+    }
+
+    const n = document.getElementById("selectedPlanName");
+    const p = document.getElementById("selectedPlanPrice");
+    const du = document.getElementById("selectedPlanDuration");
+    if (n) n.textContent = displayName;
+    if (p) p.textContent = fmt(checked.dataset.price || 0) + " " + t("etb");
+    if (du) du.textContent = displayDuration;
+    syncProposalSummary();
+  }
+
+  /* ---------- language ---------- */
+  const languageSelect = document.getElementById("languageSwitcher");
+  function setLanguage(next) {
+    lang = dictionary[next] ? next : "en";
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(node => { node.textContent = t(node.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(node => { node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder)); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(node => {
+      const v = t(node.dataset.i18nAria); node.setAttribute("aria-label", v); node.setAttribute("title", v);
+    });
+    if (languageSelect) languageSelect.value = lang;
+    try { localStorage.setItem("rightguide-language", lang); } catch (error) {}
+    updateAuthModalText();
+    renderRequirements();
+    updateCustomLevel();
+    updateSummary();
+  }
+
+  /* ---------- settings: theme, motion, larger text ---------- */
+  const settingsButton = document.getElementById("settingsToggle");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const themeSelect = document.getElementById("themeSwitcher");
+  const motionToggle = document.getElementById("motionToggle");
+  const textToggle = document.getElementById("textToggle");
+
+  function setTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("rg-dark", dark);
+    if (themeSelect) themeSelect.value = dark ? "dark" : "light";
+    try { localStorage.setItem("rightguide-theme", dark ? "dark" : "light"); } catch (error) {}
+  }
+  function setMotion(enabled) {
+    document.documentElement.classList.toggle("rg-reduce-motion", enabled);
+    if (motionToggle) motionToggle.checked = enabled;
+    try { localStorage.setItem("rightguide-reduce-motion", String(enabled)); } catch (error) {}
+  }
+  function setLargeText(enabled) {
+    document.documentElement.classList.toggle("rg-large-text", enabled);
+    if (textToggle) textToggle.checked = enabled;
+    try { localStorage.setItem("rightguide-large-text", String(enabled)); } catch (error) {}
+  }
+  function stored(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (error) { return fallback; } }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    /* protected profile links inside hamburger menu */
+    document.querySelectorAll("[data-requires-auth]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (!isLoggedIn()) {
+          event.preventDefault();
+          openAuthModal(link.dataset.requiresAuth);
+        }
+      });
+    });
+    authCloseBtn?.addEventListener("click", closeAuthModal);
+    authModal?.addEventListener("click", event => {
+      if (event.target === authModal) closeAuthModal();
+    });
+
+    /* open proposal pop-up when clicking the link in Section 2 */
+    const form = document.getElementById("newPromotionForm");
+    document.getElementById("openProposalLink")?.addEventListener("click", event => {
+      event.preventDefault();
+      openProposalModal();
+    });
+    proposalCloseBtn?.addEventListener("click", closeProposalModal);
+    proposalCancelBtn?.addEventListener("click", closeProposalModal);
+    proposalModal?.addEventListener("click", event => {
+      if (event.target === proposalModal) closeProposalModal();
+    });
+
+    /* when user clicks Submit inside the proposal pop-up -> validate, then prompt login/register */
+    form?.addEventListener("submit", event => {
+      if (proposalModal && proposalModal.hidden) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openProposalModal();
+        return;
+      }
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        form.reportValidity();
+        return;
+      }
+      if (!isLoggedIn()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeProposalModal();
+        openAuthModal("proposal");
+        return;
+      }
+      closeProposalModal();
+    }, true);
+
+    /* header controls */
+    languageSelect?.addEventListener("change", event => setLanguage(event.target.value));
+    themeSelect?.addEventListener("change", event => setTheme(event.target.value));
+    motionToggle?.addEventListener("change", event => setMotion(event.target.checked));
+    textToggle?.addEventListener("change", event => setLargeText(event.target.checked));
+    settingsButton?.addEventListener("click", () => {
+      const open = settingsPanel.hidden;
+      settingsPanel.hidden = !open;
+      settingsButton.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", event => {
+      if (settingsPanel && !settingsPanel.hidden && !settingsPanel.contains(event.target) && !settingsButton.contains(event.target)) {
+        settingsPanel.hidden = true; settingsButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (authModal && !authModal.hidden) {
+          closeAuthModal();
+          return;
+        }
+        if (proposalModal && !proposalModal.hidden) {
+          closeProposalModal();
+          return;
+        }
+        if (settingsPanel && !settingsPanel.hidden) {
+          settingsPanel.hidden = true; settingsButton?.setAttribute("aria-expanded", "false"); settingsButton?.focus();
+        }
+      }
+    });
+
+    /* requirement checker */
+    document.querySelectorAll("[data-req-type]").forEach(b => b.addEventListener("click", () => { reqState.type = b.dataset.reqType; renderRequirements(); }));
+    document.querySelectorAll("[data-req-access]").forEach(b => b.addEventListener("click", () => { reqState.access = b.dataset.reqAccess; renderRequirements(); }));
+    form?.elements["resourceType"]?.addEventListener("change", event => { if (typeItems[event.target.value]) { reqState.type = event.target.value; renderRequirements(); } });
+    form?.elements["accessType"]?.addEventListener("change", event => { if (accessItems[event.target.value]) { reqState.access = event.target.value; renderRequirements(); } });
+
+    /* plan selection (runs after new-promotion.js so the localized summary wins) */
+    document.querySelectorAll('input[name="promotionOption"]').forEach(radio => radio.addEventListener("change", updateSummary));
+    const levelInput = document.getElementById("customBrowseLevel");
+    const levelRadio = document.querySelector('input[value="browse-custom"]');
+    levelInput?.addEventListener("input", () => {
+      if (levelRadio) levelRadio.checked = true;
+      updateCustomLevel();
+      updateSummary();
+    });
+    levelInput?.addEventListener("focus", () => {
+      if (levelRadio) levelRadio.checked = true;
+      updateCustomLevel();
+      updateSummary();
+    });
+
+    /* restore saved preferences */
+    setTheme(stored("rightguide-theme", "light"));
+    setMotion(stored("rightguide-reduce-motion", "false") === "true");
+    setLargeText(stored("rightguide-large-text", "false") === "true");
+    setLanguage(stored("rightguide-language", "en"));
+  });
+})();
+    </script>
 </body>
 </html>

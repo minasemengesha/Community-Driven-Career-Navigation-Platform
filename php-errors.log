@@ -29,3 +29,19 @@
  https://support.google.com/mail/?p=BadCredentials 5b1f17b1804b1-4bd8977c55dsm248108065e9.3 - gsmtp
  SMTP server error: QUIT command failed
 [17-Dec-2026 23:36:32 UTC] Password recovery email could not be sent.
+[19-Dec-2026 13:00:04 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user 'root'@'localhost' (using password: YES) in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:25
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(25): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(32): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 25
+[19-Dec-2026 13:01:28 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user 'root'@'localhost' (using password: YES) in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:25
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(25): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(32): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 25

@@ -1,259 +1,439 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manage promotion requests, active placements, and account actions in your RightGuide promoter dashboard.">
-    <meta name="theme-color" content="#f7f8fc">
-    <title>Promoter Dashboard | RightGuide</title>
-    <link rel="stylesheet" href="../../components/tokens.css">
-    <link rel="stylesheet" href="../../components/layout-pages.css">
-    <link rel="stylesheet" href="../../css/homepage.css">
-    <link rel="stylesheet" href="../../css/promoter-dashboard.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Explore the RightGuide Promotion Hub, review requirements and options, and track promotion requests and payment submissions.">
+<meta name="theme-color" content="#f7f8fc">
+<title>Promotion Center | RightGuide</title>
+<link rel="stylesheet" href="../../components/tokens.css">
+<link rel="stylesheet" href="../../components/layout-pages.css">
+<link rel="stylesheet" href="../../css/homepage.css">
+<link rel="stylesheet" href="../../css/promoter-dashboard.css">
+<style>
+.promoter-header{position:sticky;top:0;z-index:100}
+.promoter-header .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:nowrap}
+.rg-control{min-height:38px;padding:0 11px;border:1px solid var(--color-border,#e5e7eb);border-radius:11px;background:var(--color-surface,#fff);color:var(--color-text,#202638);display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.rg-control:hover{border-color:#5964bd}
+.rg-language{min-width:58px}.rg-gear{width:38px;padding:0;font-size:17px}
+.rg-login{font-weight:650}.rg-register{background:#111827;color:#fff;border-color:#111827;border-radius:13px;font-weight:700;padding:0 17px}
+.rg-register:hover{background:#29334a;color:#fff}
+.rg-settings{position:absolute;right:18px;top:calc(100% + 8px);z-index:120;width:min(285px,calc(100vw - 28px));padding:16px;border:1px solid var(--color-border,#ddd);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#202638);box-shadow:0 16px 45px #141c3226}
+.rg-settings[hidden]{display:none}.rg-settings h2{font-size:16px;margin:0 0 10px}
+.rg-setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.rg-setting-row+ .rg-setting-row{border-top:1px solid var(--color-border,#ddd)}
+.rg-setting-row label{font-size:14px;font-weight:600}
+.rg-setting-row select{max-width:125px;padding:7px;border:1px solid var(--color-border,#ddd);border-radius:8px;background:transparent;color:inherit}
+.pc-shell{padding-bottom:40px}
+.pc-hero{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:clamp(25px,4vw,42px);margin-bottom:20px;border-radius:25px;background:linear-gradient(125deg,#202b4c,#414e91 58%,#665eb2);color:#fff;position:relative;overflow:hidden}
+.pc-hero:after{content:"";position:absolute;width:320px;height:320px;border:1px solid #ffffff22;border-radius:50%;right:14%;top:-235px;box-shadow:0 0 0 42px #ffffff09,0 0 0 84px #ffffff08}
+.pc-hero-copy{position:relative;z-index:1;max-width:700px}.pc-eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.8}
+.pc-hero h1{font-size:clamp(29px,4vw,43px);line-height:1.12;margin:0 0 12px}.pc-hero-copy>p:last-child{line-height:1.7;color:#ffffffdc;margin:0}
+.pc-hero-action{position:relative;z-index:1;flex:none;background:#fff;color:#202b4c;border-color:#fff}.pc-hero-action:hover{background:#f0f2ff;color:#202b4c}
+.pc-preview{padding:12px 15px;margin:0 0 25px;border:1px solid var(--color-border,#e5e7eb);border-radius:12px;background:var(--color-surface,#fff);font-size:13px;color:var(--color-muted,#647084)}
+.pc-section{margin-top:30px}.pc-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.pc-heading h2{margin:3px 0 0;font-size:clamp(22px,2.5vw,28px);color:var(--color-text,#202638)}
+.pc-muted{color:var(--color-muted,#667085)}
+.pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.pc-card{padding:22px;border:1px solid var(--color-border,#e5e7eb);border-radius:19px;background:var(--color-surface,#fff);box-shadow:0 8px 24px #1923410b;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.pc-icon{display:grid;place-items:center;width:43px;height:43px;margin-bottom:14px;border-radius:13px;background:#eef0ff;color:#4c56a6;font-size:20px;font-weight:800}
+.pc-card h3{margin:0 0 9px;font-size:18px;color:var(--color-text,#202638)}
+.pc-card p,.pc-card ul{font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
+.pc-card p{margin:0 0 12px}.pc-card ul{padding-left:19px;margin:0 0 17px;font-size:13px}
+.pc-card-link{margin-top:auto;font-size:14px;font-weight:750;color:var(--color-primary,#4c56a6);text-decoration:none}.pc-card-link:hover{text-decoration:underline}
+.pc-hub-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:17px;padding:18px 21px;border:1px solid var(--color-border,#e5e7eb);border-radius:16px;background:var(--color-surface,#fff)}
+.pc-hub-footer strong{display:block;margin-bottom:4px;color:var(--color-text,#202638)}.pc-hub-footer p{margin:0;color:var(--color-muted,#667085);font-size:13px}
+.pc-submission{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr);gap:25px;padding:clamp(22px,3vw,30px);border:1px solid var(--color-border,#e5e7eb);border-radius:21px;background:var(--color-surface,#fff);box-shadow:0 8px 24px #1923410b}
+.pc-submission h3{margin:0 0 9px;font-size:20px;color:var(--color-text,#202638)}.pc-submission p{font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
+.pc-steps{list-style:none;padding:0;margin:17px 0;display:grid;gap:13px}.pc-steps li{display:flex;gap:11px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--color-text,#30394b)}
+.pc-step{flex:none;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#eef0ff;color:#4c56a6;font-size:12px;font-weight:800}
+.pc-payment-summary{align-self:stretch;padding:20px;border-radius:16px;background:var(--color-page,#f6f7fb);border:1px solid var(--color-border,#e5e7eb)}
+.pc-payment-summary h4{margin:0 0 10px;color:var(--color-text,#202638)}.pc-payment-summary p{margin:0 0 12px;font-size:13px}
+.pc-payment-summary ul{padding-left:18px;margin:0;color:var(--color-muted,#667085);font-size:13px;line-height:1.8}
+.pc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.pc-stat{padding:18px 20px;border:1px solid var(--color-border,#e5e7eb);border-radius:16px;background:var(--color-surface,#fff)}
+.pc-stat span,.pc-stat small{display:block;color:var(--color-muted,#667085);font-size:13px}.pc-stat strong{display:block;margin:5px 0;font-size:28px;color:var(--color-text,#202638)}
+.pc-activity{padding:20px;border:1px solid var(--color-border,#e5e7eb);border-radius:18px;background:var(--color-surface,#fff)}
+.pc-activity h2{color:var(--color-text,#202638)}.pc-footer{margin-top:35px}
+body.rg-dark{--color-page:#111827;--color-surface:#1c2638;--color-text:#edf1f8;--color-muted:#aab5c7;--color-border:#344156;--color-primary:#aab3ff;background:#111827;color:#edf1f8}
+body.rg-dark .rg-navbar,body.rg-dark .site-header{background:#151f30;border-color:#344156}
+body.rg-dark .desktop-nav a,body.rg-dark .brand{color:#edf1f8}
+body.rg-dark .rg-control{background:#1c2638;color:#edf1f8;border-color:#344156}
+body.rg-dark .rg-register{background:#edf1f8;color:#172033}
+body.rg-dark .pc-card,body.rg-dark .pc-submission,body.rg-dark .pc-activity,body.rg-dark .pc-stat,body.rg-dark .pc-hub-footer,body.rg-dark .pc-preview{background:#1c2638}
+body.rg-dark .pc-card h3,body.rg-dark .pc-card p,body.rg-dark .pc-card ul,body.rg-dark .pc-submission h3,body.rg-dark .pc-submission p,body.rg-dark .pc-steps li,body.rg-dark .pc-payment-summary h4,body.rg-dark .pc-payment-summary ul,body.rg-dark .pc-stat strong,body.rg-dark .pc-hub-footer strong{color:#edf1f8}
+body.rg-dark .pc-payment-summary{background:#172235}
+
+/* Hamburger menu (internal) */
+.promoter-header .header-start{margin-left:50px}
+.menu-toggle{display:flex!important;position:fixed;top:14px;left:16px;z-index:1100;width:40px;height:40px;padding:9px;flex-direction:column;justify-content:center;gap:5px;border:1px solid var(--color-border,#e2e6ef);border-radius:10px;background:var(--color-surface,#fff);color:var(--color-text,#202938);opacity:1;visibility:visible;cursor:pointer}
+.menu-toggle:hover{border-color:#5964bd}
+.menu-toggle span{display:block;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .25s ease,opacity .25s ease}
+.menu-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(10,18,32,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+.menu-backdrop.is-visible,.menu-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.menu-drawer{position:fixed;top:0;right:0;z-index:1300;width:min(340px,88vw);height:100vh;height:100dvh;padding:22px;overflow-y:auto;background:var(--color-surface,#fff);color:var(--color-text,#202938);box-shadow:-12px 0 35px rgba(10,20,40,.15);transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s ease}
+.menu-drawer.is-open{transform:translateX(0);visibility:visible}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.drawer-close{width:36px;height:36px;border:1px solid var(--color-border,#e2e6ef);border-radius:9px;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.drawer-label{display:block;margin:22px 0 9px;color:var(--color-muted,#687386);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.drawer-link{display:block;padding:11px 12px;border-radius:9px;color:var(--color-text,#202938);font-size:14px;text-decoration:none;transition:background .2s ease,color .2s ease}
+.drawer-link:hover,.drawer-link[aria-current="page"]{background:var(--color-page,#f2f4f8);color:var(--color-primary,#5368d5)}
+/* Button version of a drawer link (My Promotions) */
+button.drawer-link{width:100%;border:0;background:transparent;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.drawer-note{margin-top:25px;padding:14px;border-radius:10px;background:var(--color-page,#f2f4f8);color:var(--color-muted,#687386);font-size:12px;line-height:1.6}
+body.rg-dark .menu-toggle,body.rg-dark .menu-drawer{background:#182131;color:#edf1f8;border-color:#354155}
+body.rg-dark .drawer-link{color:#edf1f8}
+body.rg-dark .drawer-link:hover,body.rg-dark .drawer-link[aria-current="page"]{background:#263349}
+body.rg-dark .drawer-note{background:#1f2b3f;color:#aab5c7}
+
+/* My Promotions prompt (login / new user) */
+.rg-modal-backdrop{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,18,32,.55)}
+.rg-modal-backdrop[hidden]{display:none}
+.rg-modal{position:relative;width:min(420px,100%);padding:28px 24px 24px;border:1px solid var(--color-border,#e2e6ef);border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#202638);box-shadow:0 24px 60px rgba(10,20,40,.28)}
+.rg-modal h2{margin:0 36px 8px 0;font-size:21px;line-height:1.25}
+.rg-modal p{margin:0 0 20px;font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
+.rg-modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid var(--color-border,#e2e6ef);border-radius:9px;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.rg-modal-close:hover{border-color:#5964bd}
+.rg-modal-actions{display:grid;gap:10px}
+.rg-modal-actions .rg-btn{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;text-decoration:none;box-sizing:border-box}
+.rg-modal-secondary{border:1px solid var(--color-border,#d5d9e5);background:transparent;color:var(--color-text,#202638);border-radius:12px;font-weight:700}
+.rg-modal-secondary:hover{border-color:#5964bd;color:var(--color-primary,#4c56a6)}
+body.rg-dark .rg-modal{background:#1c2638;color:#edf1f8;border-color:#344156}
+body.rg-dark .rg-modal p{color:#aab5c7}
+body.rg-dark .rg-modal-secondary{color:#edf1f8;border-color:#344156}
+
+@media(max-width:900px){.pc-grid{grid-template-columns:1fr 1fr}.pc-submission{grid-template-columns:1fr}}
+@media(max-width:680px){.promoter-header .header-start{margin-left:44px}.menu-toggle{top:11px;left:10px;width:36px;height:36px;padding:8px}.promoter-header .desktop-nav{display:none}.promoter-header .header-actions{gap:5px}.rg-control{min-height:35px;padding:0 8px;font-size:12px}.rg-gear{width:35px}.rg-register{padding:0 10px}.pc-hero{align-items:flex-start;flex-direction:column}.pc-hero-action{width:100%;text-align:center}.pc-grid,.pc-stats{grid-template-columns:1fr}.pc-heading,.pc-hub-footer{align-items:flex-start;flex-direction:column}.pc-hub-footer .rg-btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <a class="skip-link" href="#dashboardMain">Skip to dashboard content</a>
-    <header class="rg-navbar site-header promoter-header">
-        <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
-                <span class="brand-mark" aria-hidden="true">R</span>
-                <span>RightGuide</span>
-            </a>
+<a class="skip-link" href="#dashboardMain" data-i18n="skip">Skip to dashboard content</a>
+<header class="rg-navbar site-header promoter-header">
+    <div class="header-start"><a class="brand" href="../../index.html" aria-label="RightGuide home"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a></div>
+    <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="../../index.html#recommendations" data-i18n="explore">Explore</a>
+        <a href="../../index.html#recommendHeading" data-i18n="recommend">Recommend</a>
+        <a href="../promotions/new-promotion.html" data-i18n="newPromotion">New Promotion</a>
+        <a href="../promotions/submit-promotions.html" data-i18n="submitProof">Submit Proof</a>
+    </nav>
+    <div class="header-actions">
+        <label class="sr-only" for="languageSwitcher">Select language</label>
+        <select class="rg-control rg-language" id="languageSwitcher" aria-label="Select language"><option value="en">EN</option><option value="am">አማ</option></select>
+        <button class="rg-control rg-gear" id="settingsToggle" type="button" aria-label="Display settings" aria-expanded="false" aria-controls="settingsPanel" title="Display settings">⚙</button>
+        <a class="rg-control rg-login" href="../auth/login.html" data-i18n="login">Log in</a>
+        <a class="rg-control rg-register" href="../auth/register.html" data-i18n="register">Sign up</a>
+        <!--<div class="account-menu">
+            <button class="profile-menu-toggle" id="profileMenuToggle" type="button" aria-label="Open profile options" aria-controls="profileOptions" aria-expanded="false"><img src="../../assets/images/profile-user.svg" alt=""></button>
+            <div class="profile-options" id="profileOptions" aria-label="Profile options" hidden>
+                <div class="profile-options-heading"><img src="../../assets/images/profile-user.svg" alt=""><div><strong data-i18n="promoterAccount">Promoter account</strong><span data-i18n="profileOptions">Profile options</span></div></div>
+                <a href="../profiles/promoter-profile.html#detailsTitle" data-i18n="profileDetails">Profile details</a>
+                <a href="../profiles/promoter-profile.html#securityTitle" data-i18n="passwordSecurity">Password &amp; security</a>
+            </div>
+        </div>-->
+    </div>
+    <div class="rg-settings" id="settingsPanel" hidden>
+        <h2 data-i18n="settings">Display settings</h2>
+        <div class="rg-setting-row"><label for="themeSwitcher" data-i18n="appearance">Appearance</label><select id="themeSwitcher"><option value="light" data-i18n="day">Day mode</option><option value="dark" data-i18n="night">Night mode</option></select></div>
+        <div class="rg-setting-row"><label for="motionToggle" data-i18n="reduceMotion">Reduce motion</label><input type="checkbox" id="motionToggle"></div>
+    </div>
+</header>
+
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
+    <div class="drawer-top"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a><button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
+    <span class="drawer-label" data-i18n="workspace">Promoter workspace</span>
+    <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="newPromotion">New Promotion</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html#requirements" data-i18n="criteria">Promotion Criteria</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html#newPromotionForm" data-i18n="optionsMenu">Promotion options</a>
+    <a class="drawer-link" href="../promotions/new-promotion.html#ChannelOrWebsiteDetails" data-i18n="entryMenu">New promotion entry</a>
+    <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="submitPay">Submit payment proof</a>
+    <span class="drawer-label" data-i18n="profiles">Profiles</span>
+    <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User profile</a>
+    <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter profile</a>
+    <span class="drawer-label">RightGuide</span>
+    <a class="drawer-link" href="../../index.html" data-i18n="exploreRes">Explore resources</a>
+    <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="addRec">Add recommendation</a>
+    <a class="drawer-link" href="../../index.html#newLanguageSection" data-i18n="addLang">Add New Language</a>
+    <a class="drawer-link" href="../../index.html#featured" data-i18n="promotedCh">Promoted channels</a>
+    <span class="drawer-label" data-i18n="infoSupport">Information &amp; support</span>
+    <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+    <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+    <a class="drawer-link" href="../static/about.html" data-i18n="about">About us</a>
+    <a class="drawer-link" href="../static/help.html" data-i18n="help">Help Center</a>
+    <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+    <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+    <div class="drawer-note" data-i18n="drawerNote">Your approved payment task stays here, even if you dismiss a notification.</div>
+</aside>
+
+<!-- My Promotions prompt: log in or new user -->
+<div class="rg-modal-backdrop" id="myPromotionsModal" hidden>
+    <div class="rg-modal" role="dialog" aria-modal="true" aria-labelledby="myPromotionsTitle" aria-describedby="myPromotionsText">
+        <button class="rg-modal-close" id="myPromotionsClose" type="button" aria-label="Close">&times;</button>
+        <h2 id="myPromotionsTitle" data-i18n="myPromoTitle">View your promotions</h2>
+        <p id="myPromotionsText" data-i18n="myPromoText">Log in to see your promotions, or get started if you are new to RightGuide.</p>
+        <div class="rg-modal-actions">
+            <a class="rg-btn rg-btn-primary" id="myPromotionsLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="rg-btn rg-modal-secondary" id="myPromotionsNewUser" href="../promotions/new-promotion.html" data-i18n="newUser">I am a new user</a>
         </div>
-        <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html">Explore</a>
-            <a href="../promotions/new-promotion.html">New Promotion</a>
-            <a href="promotion-center.html#promotions">My Promotions</a>
-            <a href="../promotions/new-promotion.html#requirementsTitle">Promotion Criteria</a>
-        </nav>
-        <div class="header-actions">
-            <div class="account-menu">
-                <button class="profile-menu-toggle" id="profileMenuToggle" type="button" aria-label="Open profile options" aria-controls="profileOptions" aria-expanded="false">
-                    <img src="../../assets/images/profile-user.svg" alt="">
-                </button>
-                <div class="profile-options" id="profileOptions" aria-label="Profile options" hidden>
-                    <div class="profile-options-heading">
-                        <img src="../../assets/images/profile-user.svg" alt="">
-                        <div>
-                            <strong>Promoter account</strong>
-                            <span>Profile options</span>
-                        </div>
-                    </div>
-                    <a href="../profiles/promoter-profile.html#detailsTitle">Profile details</a>
-                    <a href="../profiles/promoter-profile.html#securityTitle">Password &amp; security</a>
-                </div>
-            </div>
+    </div>
+</div>
+
+<!-- Profile gate: log in or sign up before opening a user / promoter profile -->
+<div class="rg-modal-backdrop" id="profileGateModal" hidden>
+    <div class="rg-modal" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle" aria-describedby="profileGateText">
+        <button class="rg-modal-close" id="profileGateClose" type="button" aria-label="Close">&times;</button>
+        <h2 id="profileGateTitle" data-i18n="gateTitleUser">Log in to open your profile</h2>
+        <p id="profileGateText" data-i18n="gateText">You need to log in or create an account before you can open this profile page.</p>
+        <div class="rg-modal-actions">
+            <a class="rg-btn rg-btn-primary" id="profileGateLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+            <a class="rg-btn rg-modal-secondary" id="profileGateRegister" href="../auth/register.html" data-i18n="register">Sign up</a>
         </div>
-    </header>
+    </div>
+</div>
 
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
-        <span></span><span></span><span></span>
-    </button>
-    <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Promoter menu" aria-hidden="true">
-        <div class="drawer-top">
-            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+<main class="page-wrap rg-page-shell promoter-shell pc-shell" id="dashboardMain">
+    <section class="pc-hero" aria-labelledby="dashboardGreeting">
+        <div class="pc-hero-copy"><p class="pc-eyebrow" data-i18n="workspace">Promoter workspace</p><h1 id="dashboardGreeting" data-i18n="heroTitle">Your Promotion Hub</h1><p data-i18n="heroText">Everything you need to understand, plan, submit, and track a RightGuide promotion — organized in one place.</p></div>
+        <a class="rg-btn rg-btn-primary pc-hero-action" href="../promotions/new-promotion.html" data-i18n="heroLink">Create a new promotion →</a>
+    </section>
+    <section class="pc-section" id="promotion-hub" aria-labelledby="hubTitle">
+        <div class="pc-heading"><div><p class="pc-eyebrow pc-muted" data-i18n="planCampaign">Plan your campaign</p><h2 id="hubTitle" data-i18n="hubTitle">Promotion Hub</h2></div></div>
+        <div class="pc-grid">
+            <article class="pc-card" id="promotion-requirements"><span class="pc-icon" aria-hidden="true">✓</span><h3 data-i18n="requirementsTitle">1. Promotional Requirements</h3><p data-i18n="requirementsText">Check that your channel or website meets the eligibility and quality standards before submitting a request.</p><ul><li data-i18n="req1">Use a working, safe destination link.</li><li data-i18n="req2">Provide accurate access and pricing details.</li><li data-i18n="req3">Choose an eligible website or YouTube channel.</li></ul><a class="pc-card-link" href="../promotions/new-promotion.html#requirements" data-i18n="reqLink">Review all requirements →</a></article>
+            <article class="pc-card" id="promotion-options"><span class="pc-icon" aria-hidden="true">▦</span><h3 data-i18n="optionsTitle">2. Promotional Options</h3><p data-i18n="optionsText">Compare available placements and choose the option that fits your audience, campaign goals, and budget.</p><ul><li data-i18n="opt1">Review placement types and visibility.</li><li data-i18n="opt2">Check duration, price, and eligibility.</li><li data-i18n="opt3">Choose the option that fits your campaign.</li></ul><a class="pc-card-link" href="../promotions/new-promotion.html#newPromotionForm" data-i18n="optLink">Explore promotion options →</a></article>
+            <article class="pc-card" id="new-promotion-entry"><span class="pc-icon" aria-hidden="true">＋</span><h3 data-i18n="entryTitle">3. New Promotion Entry</h3><p data-i18n="entryText">Provide your channel or company details, choose a placement, and send your promotion request for review.</p><ul><li data-i18n="entry1">Enter your channel or website information.</li><li data-i18n="entry2">Add the requested campaign details.</li><li data-i18n="entry3">Review your information before submission.</li></ul><a class="pc-card-link" href="../promotions/new-promotion.html#ChannelOrWebsiteDetails" data-i18n="entryLink">Start a new promotion →</a></article>
         </div>
-        <span class="drawer-label">Promoter workspace</span>
-        <a class="drawer-link" href="promotion-center.html" aria-current="page">Dashboard</a>
-        <a class="drawer-link" href="../promotions/new-promotion.html">New Promotion</a>
-        <a class="drawer-link" href="promotion-center.html#promotions">My Promotions</a>
-        <a class="drawer-link" href="../promotions/new-promotion.html#requirementsTitle">Promotion Criteria</a>
-        <a class="drawer-link" href="../promotions/submit-promotions.html">Submit payment proof</a>
-        <span class="drawer-label">Profiles</span>
-        <a class="drawer-link" href="../profiles/promoter-profile.html">Profile</a>
-        <span class="drawer-label">RightGuide</span>
-        <a class="drawer-link" href="../../index.html">Explore resources</a>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="../static/about.html">About us</a>
-        <a class="drawer-link" href="../static/contact.html">Contact</a>
-        <a class="drawer-link" href="../static/help.html">Help Center</a>
-        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
-        <span 
-        <div class="drawer-note">Your approved payment task stays here, even if you dismiss a notification.</div>
-    </aside>
+        <div class="pc-hub-footer"><div><strong data-i18n="readyTitle">Ready to promote your channel or website?</strong><p data-i18n="readyText">The new promotion page guides you through requirements, available options, and the request form.</p></div><a class="rg-btn rg-btn-primary" href="../promotions/new-promotion.html" data-i18n="readyLink">Go to New Promotion</a></div>
+    </section>
 
-    <main class="page-wrap rg-page-shell promoter-shell" id="dashboardMain">
-        <section class="dashboard-welcome" aria-labelledby="dashboardGreeting">
-            <div class="welcome-copy">
-                <div class="welcome-meta">
-                    <span class="workspace-label">Promoter workspace</span>
-                    <time id="dashboardDate">Your dashboard</time>
-                </div>
-                <h1 id="dashboardGreeting">Your promotions, at a glance</h1>
-                <p>Keep track of channel reviews, active placements, and required payment steps from one place.</p>
+    <section class="pc-section" id="submission-proposal" aria-labelledby="submissionTitle">
+        <div class="pc-heading"><div><p class="pc-eyebrow pc-muted" data-i18n="afterApproval">After approval</p><h2 id="submissionTitle" data-i18n="submissionTitle">Submission / Proposal</h2></div></div>
+        <div class="pc-submission">
+            <div><h3 data-i18n="submitHeading">Submit your payment proposal and proof</h3><p data-i18n="submitIntro">After your promotion request is approved, follow the payment instructions in your approval notice. Open the submission page to enter the transfer details and upload clear proof of payment.</p>
+                <ol class="pc-steps">
+                    <li><span class="pc-step">1</span><span data-i18n="step1">Read the approval notice and confirm the amount, payment method, and deadline.</span></li>
+                    <li><span class="pc-step">2</span><span data-i18n="step2">Enter the company account number, account name, transaction reference, amount, and payment date.</span></li>
+                    <li><span class="pc-step">3</span><span data-i18n="step3">Upload a clear screenshot or receipt as payment evidence, then submit it for review.</span></li>
+                    <li><span class="pc-step">4</span><span data-i18n="step4">Track the verification status while your payment proof is reviewed.</span></li>
+                </ol>
+                <a class="rg-btn rg-btn-primary" href="../promotions/submit-promotions.html" data-i18n="submitButton">Go to Submission / Proposal →</a>
             </div>
-            <a class="rg-btn rg-btn-primary welcome-action" href="../promotions/new-promotion.html">Start a new promotion</a>
-        </section>
-
-        <p class="preview-notice" role="note">
-            <strong>Preview data:</strong> The promotion examples below are illustrative and are not connected to a signed-in account.
-        </p>
-
-        <section class="stats-grid" aria-label="Promotion summary">
-            <article class="stat-card rg-card">
-                <p class="stat-label">Active placements</p>
-                <p class="stat-value">1</p>
-                <p class="stat-note">Currently promoting</p>
-            </article>
-            <article class="stat-card rg-card">
-                <p class="stat-label">Requests under review</p>
-                <p class="stat-value">1</p>
-                <p class="stat-note">First approval pending</p>
-            </article>
-            <article class="stat-card stat-card-action rg-card">
-                <p class="stat-label">Payment due</p>
-                <p class="stat-value">1</p>
-                <p class="stat-note">Second approval follows receipt review</p>
-            </article>
-        </section>
-
-        <section class="dashboard-section action-section" id="setup-due" aria-labelledby="actionTitle">
-            <div class="section-heading-row">
-                <div>
-                    <p class="card-eyebrow">Next step</p>
-                    <h2 id="actionTitle">An approved promotion needs payment</h2>
-                </div>
-                <span class="status-pill status-needs-action">Action needed</span>
-            </div>
-            <p>Your approval notice explains how to pay and gives the deadline. After the transfer, submit its receipt here. This task remains if you dismiss the notification.</p>
-            <a class="text-action" href="../promotions/submit-promotions.html">Submit payment proof <span aria-hidden="true">&rarr;</span></a>
-        </section>
-
-        <section class="dashboard-section" id="promotions" aria-labelledby="promotionsTitle">
-            <div class="section-heading-row promotions-heading">
-                <div>
-                    <p class="card-eyebrow">Your channels</p>
-                    <h2 id="promotionsTitle">Promotion activity</h2>
-                </div>
-                <a class="text-action" href="promotion-center.html#promotions">View all requests <span aria-hidden="true">&rarr;</span></a>
-            </div>
-            <div class="promotion-toolbar">
-                <div class="filter-group" role="group" aria-label="Filter promotion activity">
-                    <button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true">All</button>
-                    <button class="filter-button" type="button" data-filter="action" aria-pressed="false">Needs action</button>
-                    <button class="filter-button" type="button" data-filter="review" aria-pressed="false">In review</button>
-                    <button class="filter-button" type="button" data-filter="active" aria-pressed="false">Active</button>
-                </div>
-                <a class="rg-btn rg-btn-secondary new-request-link" href="../promotions/new-promotion.html">New request</a>
-            </div>
-
-            <div class="promotion-list" id="promotionList">
-                <article class="promotion-card rg-card" data-status="active">
-                    <div class="promotion-card-main">
-                        <div class="promotion-title-row">
-                            <h3>Modern JavaScript Learning Channel</h3>
-                            <span class="status-pill status-active">Active</span>
-                        </div>
-                        <p class="promotion-meta">Browse page <span aria-hidden="true">&middot;</span> Top placement</p>
-                        <p class="promotion-description">Your placement is live. Review its schedule and details here.</p>
-                    </div>
-                    <a class="text-action promotion-card-action" href="promotion-center.html#promotions">View placement <span aria-hidden="true">&rarr;</span></a>
-                </article>
-
-                <article class="promotion-card rg-card" data-status="action">
-                    <div class="promotion-card-main">
-                        <div class="promotion-title-row">
-                            <h3>Practical Web Learning Hub</h3>
-                            <span class="status-pill status-needs-action">Payment required</span>
-                        </div>
-                        <p class="promotion-meta">Request approved <span aria-hidden="true">&middot;</span> Payment pending</p>
-                        <p class="promotion-description">Make the transfer using your approval notice, then submit the receipt for a second review.</p>
-                    </div>
-                    <a class="rg-btn rg-btn-primary promotion-card-action" href="../promotions/submit-promotions.html">Submit payment proof</a>
-                </article>
-
-                <article class="promotion-card rg-card" data-status="review">
-                    <div class="promotion-card-main">
-                        <div class="promotion-title-row">
-                            <h3>Data Skills Tutorial Series</h3>
-                            <span class="status-pill status-review">In review</span>
-                        </div>
-                        <p class="promotion-meta">Resource review <span aria-hidden="true">&middot;</span> Promotion decision pending</p>
-                        <p class="promotion-description">We’ll show the latest status here when the review is complete.</p>
-                    </div>
-                    <a class="text-action promotion-card-action" href="promotion-center.html#promotions">View request <span aria-hidden="true">&rarr;</span></a>
-                </article>
-            </div>
-            <p class="empty-filter-state" id="emptyFilterState" hidden>No promotion requests match this filter.</p>
-        </section>
-
-        <div class="dashboard-lower-grid">
-            <section class="dashboard-section notifications-section" aria-labelledby="notificationsTitle">
-                <div class="section-heading-row">
-                    <div>
-                        <p class="card-eyebrow">Recent updates</p>
-                        <h2 id="notificationsTitle">Notifications</h2>
-                    </div>
-                    <a class="text-action" href="#setup-due">View action items <span aria-hidden="true">&rarr;</span></a>
-                </div>
-                <div class="notification-list" id="notificationList" aria-live="polite">
-                    <article class="notification-item" data-notification="approval">
-                        <span class="notification-marker" aria-hidden="true"></span>
-                        <div>
-                            <h3>Request approved — payment needed</h3>
-                            <p>Make the transfer and submit its receipt before the deadline in your approval notice.</p>
-                            <a class="text-action" href="../promotions/submit-promotions.html">Submit payment proof <span aria-hidden="true">&rarr;</span></a>
-                        </div>
-                        <button class="dismiss-notification" type="button" data-dismiss-notification aria-label="Dismiss approval notification">Dismiss</button>
-                    </article>
-                    <article class="notification-item" data-notification="review">
-                        <span class="notification-marker notification-marker-muted" aria-hidden="true"></span>
-                        <div>
-                            <h3>Request is being reviewed</h3>
-                            <p>Your channel and promotion details are awaiting review.</p>
-                            <a class="text-action" href="promotion-center.html#promotions">View request <span aria-hidden="true">&rarr;</span></a>
-                        </div>
-                        <button class="dismiss-notification" type="button" data-dismiss-notification aria-label="Dismiss review notification">Dismiss</button>
-                    </article>
-                </div>
-                <p class="notification-status" id="notificationStatus" role="status" aria-live="polite"></p>
-            </section>
-
-            <section class="dashboard-section codes-section" aria-labelledby="codesTitle">
-                <div>
-                    <p class="card-eyebrow">Offers &amp; eligibility</p>
-                    <h2 id="codesTitle">Trial codes</h2>
-                </div>
-                <p class="empty-codes-title">No active trial codes are configured in this preview.</p>
-                <p>When codes are available, this area can show each code’s eligible placement, value, expiry date, and redemption status.</p>
-                <a class="text-action" href="../promotions/new-promotion.html">Review promotion options <span aria-hidden="true">&rarr;</span></a>
-            </section>
+            <aside class="pc-payment-summary"><h4 data-i18n="prepareTitle">Details to prepare</h4><p data-i18n="prepareText">Have these details ready before opening the submission form:</p><ul><li data-i18n="detail1">Company account number</li><li data-i18n="detail2">Account holder / company name</li><li data-i18n="detail3">Transferred amount and payment date</li><li data-i18n="detail4">Transaction or reference number</li><li data-i18n="detail5">Screenshot or receipt of payment</li></ul></aside>
         </div>
+    </section>
 
-        <section class="requirements-strip" aria-labelledby="requirementsTitle">
-            <div>
-                <p class="card-eyebrow">Before requesting a promotion</p>
-                <h2 id="requirementsTitle">A quick eligibility check</h2>
-            </div>
-            <ul>
-                <li>Use a working, safe destination link.</li>
-                <li>Choose an eligible website or YouTube channel.</li>
-                <li>Describe access and pricing accurately.</li>
-                <li>Submit transfer proof only after your request is approved.</li>
-            </ul>
-            <a class="text-action" href="../promotions/new-promotion.html">Read requirements and start <span aria-hidden="true">&rarr;</span></a>
-        </section>
-    </main>
+    <section class="pc-section" aria-labelledby="summaryTitle"><div class="pc-heading"><div><p class="pc-eyebrow pc-muted" data-i18n="accountOverview">Your account overview</p><h2 id="summaryTitle" data-i18n="summaryTitle">Promotion Summary Sample</h2></div></div>
+        <div class="pc-stats"><article class="pc-stat"><span data-i18n="active">Active placements</span><strong>1</strong><small data-i18n="activeNote">Currently promoting</small></article><article class="pc-stat"><span data-i18n="review">Requests under review</span><strong>1</strong><small data-i18n="reviewNote">Promotion decision pending</small></article><article class="pc-stat"><span data-i18n="due">Payment due</span><strong>1</strong><small data-i18n="dueNote">Approved request awaiting proof</small></article></div>
+    </section>
 
-    <footer class="page-wrap rg-footer site-footer">
-        <span>&copy; 2026 RightGuide · Learn together, grow together.</span>
-        <nav class="footer-links" aria-label="Footer navigation">
-            <a href="../static/about.html">About</a>
-            <a href="../static/help.html">Help</a>
-            <a href="../static/contact.html">Contact</a>
-            <a href="../static/promoter-support.html">Promoter Support</a>
-            <a href="../static/privacy.html">Privacy</a>
-            <a href="../static/terms.html">Terms &amp; Conditions</a>
-        </nav>
-    </footer>
+    <section class="pc-section pc-activity" id="promotions" aria-labelledby="promotionsTitle">
+        <div class="section-heading-row promotions-heading"><div><p class="card-eyebrow" data-i18n="yourChannels">Your channels</p><h2 id="promotionsTitle" data-i18n="activityTitle">Promotion Activity Sample</h2></div></div>
+        <div class="promotion-toolbar"><div class="filter-group" role="group" aria-label="Filter promotion activity"><button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true" data-i18n="fAll">All</button><button class="filter-button" type="button" data-filter="action" aria-pressed="false" data-i18n="fAction">Needs action</button><button class="filter-button" type="button" data-filter="review" aria-pressed="false" data-i18n="fReview">In review</button><button class="filter-button" type="button" data-filter="active" aria-pressed="false" data-i18n="fActive">Active</button></div></div>
+        <div class="promotion-list" id="promotionList">
+            <article class="promotion-card rg-card" data-status="active"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Modern JavaScript Learning Channel</h3><span class="status-pill status-active" data-i18n="fActive">Active</span></div><p class="promotion-meta"><span data-i18n="metaBrowse">Browse page</span> <span aria-hidden="true">&middot;</span> <span data-i18n="metaTop">Top placement</span></p><p class="promotion-description" data-i18n="descActive">Your placement is live. Review its schedule and details here.</p></div></article>
+            <article class="promotion-card rg-card" data-status="action"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Practical Web Learning Hub</h3><span class="status-pill status-needs-action" data-i18n="payRequired">Payment required</span></div><p class="promotion-meta"><span data-i18n="metaApproved">Request approved</span> <span aria-hidden="true">&middot;</span> <span data-i18n="metaPayPending">Payment pending</span></p><p class="promotion-description" data-i18n="descAction">Make the transfer using your approval notice, then submit the receipt for a second review.</p></div></article>
+            <article class="promotion-card rg-card" data-status="review"><div class="promotion-card-main"><div class="promotion-title-row"><h3>Data Skills Tutorial Series</h3><span class="status-pill status-review" data-i18n="fReview">In review</span></div><p class="promotion-meta"><span data-i18n="metaResReview">Resource review</span> <span aria-hidden="true">&middot;</span> <span data-i18n="reviewNote">Promotion decision pending</span></p><p class="promotion-description" data-i18n="descReview">We’ll show the latest status here when the review is complete.</p></div></article>
+        </div><p class="empty-filter-state" id="emptyFilterState" hidden data-i18n="emptyFilter">No promotion requests match this filter.</p>
+    </section>
 
-    <script src="../../js/promoter-dashboard.js" defer></script>
+</main>
+
+<footer class="page-wrap rg-footer site-footer pc-footer"><span data-i18n="copyright">&copy; 2026 RightGuide · Learn together, grow together.</span><nav class="footer-links" aria-label="Footer navigation"><a href="../static/about.html" data-i18n="fAbout">About</a><a href="../static/help.html" data-i18n="fHelp">Help</a><a href="../static/contact.html" data-i18n="contact">Contact</a><a href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a><a href="../static/privacy.html" data-i18n="privacy">Privacy</a><a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a></nav></footer>
+
+<script src="../../js/promoter-dashboard.js" defer></script>
+<script>
+(() => {
+  const dictionary = {
+    en:{skip:"Skip to dashboard content",recommend:"Recommend",promoterAccount:"Promoter account",profileOptions:"Profile options",profileDetails:"Profile details",passwordSecurity:"Password & security",pcCenter:"Promotion Center",criteria:"Promotion Criteria",optionsMenu:"Promotion options",entryMenu:"New promotion entry",submitPay:"Submit payment proof",profiles:"Profiles",userProfile:"User profile",promoterProfile:"Promoter profile",exploreRes:"Explore resources",addRec:"Add recommendation",addLang:"Add New Language",promotedCh:"Promoted channels",infoSupport:"Information & support",about:"About us",contact:"Contact",help:"Help Center",promoterSupport:"Promoter Support",terms:"Terms & Conditions",privacy:"Privacy",drawerNote:"Your approved payment task stays here, even if you dismiss a notification.",gateTitleUser:"Log in to open your user profile",gateTitlePromoter:"Log in to open your promoter profile",gateText:"You need to log in or create an account before you can open this profile page.",yourChannels:"Your channels",activityTitle:"Promotion Activity Sample",fAll:"All",fAction:"Needs action",fReview:"In review",fActive:"Active",payRequired:"Payment required",metaBrowse:"Browse page",metaTop:"Top placement",metaApproved:"Request approved",metaPayPending:"Payment pending",metaResReview:"Resource review",descActive:"Your placement is live. Review its schedule and details here.",descAction:"Make the transfer using your approval notice, then submit the receipt for a second review.",descReview:"We’ll show the latest status here when the review is complete.",emptyFilter:"No promotion requests match this filter.",copyright:"© 2026 RightGuide · Learn together, grow together.",fAbout:"About",fHelp:"Help",explore:"Explore",newPromotion:"New Promotion",submitProof:"Submit Proof",myPromotions:"My Promotions",login:"Log in",register:"Sign up",settings:"Display settings",appearance:"Appearance",day:"Day mode",night:"Night mode",reduceMotion:"Reduce motion",myPromoTitle:"View your promotions",myPromoText:"Log in to see your promotions, or get started if you are new to RightGuide.",newUser:"I am a new user",workspace:"Promoter workspace",heroTitle:"Your Promotion Hub",heroText:"Everything you need to understand, plan, submit, and track a RightGuide promotion — organized in one place.",heroLink:"Create a new promotion →",previewLabel:"Preview information:",previewText:"Some activity examples are illustrative. Your actual requests will appear after account integration.",planCampaign:"Plan your campaign",hubTitle:"Promotion Hub",hubLink:"Open new promotion page →",requirementsTitle:"1. Promotional Requirements",requirementsText:"Check that your channel or website meets the eligibility and quality standards before submitting a request.",req1:"Use a working, safe destination link.",req2:"Provide accurate access and pricing details.",req3:"Choose an eligible website or YouTube channel.",reqLink:"Review all requirements →",optionsTitle:"2. Promotional Options",optionsText:"Compare available placements and choose the option that fits your audience, campaign goals, and budget.",opt1:"Review placement types and visibility.",opt2:"Check duration, price, and eligibility.",opt3:"Choose the option that fits your campaign.",optLink:"Explore promotion options →",entryTitle:"3. New Promotion Entry",entryText:"Provide your channel or company details, choose a placement, and send your promotion request for review.",entry1:"Enter your channel or website information.",entry2:"Add the requested campaign details.",entry3:"Review your information before submission.",entryLink:"Start a new promotion →",readyTitle:"Ready to promote your channel or website?",readyText:"The new promotion page guides you through requirements, available options, and the request form.",readyLink:"Go to New Promotion",afterApproval:"After approval",submissionTitle:"Submission / Proposal",submissionLink:"Open submission page →",submitHeading:"Submit your payment proposal and proof",submitIntro:"After your promotion request is approved, follow the payment instructions in your approval notice. Open the submission page to enter the transfer details and upload clear proof of payment.",step1:"Read the approval notice and confirm the amount, payment method, and deadline.",step2:"Enter the company account number, account name, transaction reference, amount, and payment date.",step3:"Upload a clear screenshot or receipt as payment evidence, then submit it for review.",step4:"Track the verification status while your payment proof is reviewed.",submitButton:"Go to Submission / Proposal →",prepareTitle:"Details to prepare",prepareText:"Have these details ready before opening the submission form:",detail1:"Company account number",detail2:"Account holder / company name",detail3:"Transferred amount and payment date",detail4:"Transaction or reference number",detail5:"Screenshot or receipt of payment",accountOverview:"Your account overview",summaryTitle:"Promotion Summary Sample",active:"Active placements",activeNote:"Currently promoting",review:"Requests under review",reviewNote:"Promotion decision pending",due:"Payment due",dueNote:"Approved request awaiting proof"},
+    am:{skip:"ወደ ዳሽቦርድ ይዘት ይዝለሉ",recommend:"ምክር ይስጡ",promoterAccount:"የአስተዋዋቂ መለያ",profileOptions:"የመገለጫ አማራጮች",profileDetails:"የመገለጫ ዝርዝሮች",passwordSecurity:"የይለፍ ቃልና ደህንነት",pcCenter:"የማስታወቂያ ማዕከል",criteria:"የማስታወቂያ መስፈርቶች",optionsMenu:"የማስታወቂያ አማራጮች",entryMenu:"አዲስ ማስታወቂያ ማስገቢያ",submitPay:"የክፍያ ማረጋገጫ ያስገቡ",profiles:"መገለጫዎች",userProfile:"የተጠቃሚ መገለጫ",promoterProfile:"የአስተዋዋቂ መገለጫ",exploreRes:"ግብዓቶችን ያስሱ",addRec:"ምክር ያክሉ",addLang:"አዲስ ቋንቋ ያክሉ",promotedCh:"የተስተዋወቁ ቻናሎች",infoSupport:"መረጃና ድጋፍ",about:"ስለ እኛ",contact:"አግኙን",help:"የእገዛ ማዕከል",promoterSupport:"የአስተዋዋቂ ድጋፍ",terms:"ውሎችና ሁኔታዎች",privacy:"ግላዊነት",drawerNote:"የተፈቀደው የክፍያ ተግባርዎ ማሳወቂያውን ቢዘጉትም እዚህ ይቆያል።",gateTitleUser:"የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",gateTitlePromoter:"የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",gateText:"ይህን የመገለጫ ገጽ ለመክፈት መጀመሪያ መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",yourChannels:"የእርስዎ ቻናሎች",activityTitle:"የማስታወቂያ እንቅስቃሴ ናሙና",fAll:"ሁሉም",fAction:"እርምጃ ይፈልጋል",fReview:"በግምገማ ላይ",fActive:"ንቁ",payRequired:"ክፍያ ያስፈልጋል",metaBrowse:"የማሰሻ ገጽ",metaTop:"ከፍተኛ ቦታ",metaApproved:"ጥያቄ ተፈቅዷል",metaPayPending:"ክፍያ በመጠባበቅ ላይ",metaResReview:"የግብዓት ግምገማ",descActive:"ማስታወቂያዎ በቀጥታ እየታየ ነው። መርሃ ግብሩንና ዝርዝሮቹን እዚህ ይመልከቱ።",descAction:"በፈቃድ ማሳወቂያው መሠረት ክፍያውን ያስተላልፉ፤ ከዚያም ለሁለተኛ ግምገማ ደረሰኙን ያስገቡ።",descReview:"ግምገማው ሲጠናቀቅ የቅርብ ጊዜውን ሁኔታ እዚህ እናሳያለን።",emptyFilter:"ከዚህ ማጣሪያ ጋር የሚመሳሰል የማስታወቂያ ጥያቄ የለም።",copyright:"© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",fAbout:"ስለ እኛ",fHelp:"እገዛ",explore:"ያስሱ",newPromotion:"አዲስ ማስታወቂያ",submitProof:"የክፍያ ማረጋገጫ",myPromotions:"የእኔ ማስታወቂያዎች",login:"ግባ",register:"ተመዝገብ",settings:"የማሳያ ቅንብሮች",appearance:"ገጽታ",day:"የቀን ሁነታ",night:"የሌሊት ሁነታ",reduceMotion:"እንቅስቃሴን ቀንስ",myPromoTitle:"ማስታወቂያዎችዎን ይመልከቱ",myPromoText:"ማስታወቂያዎችዎን ለማየት ይግቡ፤ በRightGuide አዲስ ከሆኑ ይጀምሩ።",newUser:"አዲስ ተጠቃሚ ነኝ",workspace:"የአስተዋዋቂ የሥራ ቦታ",heroTitle:"የእርስዎ የማስታወቂያ ማዕከል",heroText:"የRightGuide ማስታወቂያን ለመረዳት፣ ለማቀድ፣ ለማስገባትና ለመከታተል የሚያስፈልግዎት ሁሉ በአንድ ቦታ።",heroLink:"አዲስ ማስታወቂያ ይፍጠሩ →",previewLabel:"የቅድመ እይታ መረጃ፦",previewText:"አንዳንድ የእንቅስቃሴ ምሳሌዎች ለማብራሪያ ብቻ ናቸው።",planCampaign:"ዘመቻዎን ያቅዱ",hubTitle:"የማስታወቂያ ማዕከል",hubLink:"ወደ አዲስ ማስታወቂያ ገጽ →",requirementsTitle:"1. የማስታወቂያ መስፈርቶች",requirementsText:"ጥያቄዎን ከማስገባትዎ በፊት ቻናልዎ ወይም ድረ-ገጽዎ የብቁነትና የጥራት መስፈርቶችን እንደሚያሟላ ያረጋግጡ።",req1:"የሚሰራና ደህንነቱ የተጠበቀ ሊንክ ይጠቀሙ።",req2:"የመዳረሻና የዋጋ መረጃን በትክክል ያቅርቡ።",req3:"ብቁ የሆነ ድረ-ገጽ ወይም YouTube ቻናል ይምረጡ።",reqLink:"ሁሉንም መስፈርቶች ይመልከቱ →",optionsTitle:"2. የማስታወቂያ አማራጮች",optionsText:"ያሉትን የማስታወቂያ ቦታዎች ያነጻጽሩና ለታዳሚዎችዎ፣ ለዘመቻዎና ለበጀትዎ የሚስማማውን ይምረጡ።",opt1:"የማስታወቂያ አይነቶችንና ታይነትን ይመልከቱ።",opt2:"ቆይታን፣ ዋጋንና ብቁነትን ያረጋግጡ።",opt3:"ለዘመቻዎ የሚስማማውን አማራጭ ይምረጡ።",optLink:"የማስታወቂያ አማራጮችን ይመልከቱ →",entryTitle:"3. አዲስ ማስታወቂያ ማስገቢያ",entryText:"የቻናልዎን ወይም የድርጅትዎን መረጃ ያስገቡ፣ የማስታወቂያ ቦታ ይምረጡና ለግምገማ ያቅርቡ።",entry1:"የቻናልዎን ወይም የድረ-ገጽዎን መረጃ ያስገቡ።",entry2:"የሚፈለጉትን የዘመቻ ዝርዝሮች ያክሉ።",entry3:"ከማስገባትዎ በፊት መረጃዎን ይመርምሩ።",entryLink:"አዲስ ማስታወቂያ ይጀምሩ →",readyTitle:"ቻናልዎን ወይም ድረ-ገጽዎን ለማስተዋወቅ ዝግጁ ነዎት?",readyText:"አዲሱ የማስታወቂያ ገጽ በመስፈርቶች፣ በአማራጮችና በጥያቄ ቅጹ ይመራዎታል።",readyLink:"ወደ አዲስ ማስታወቂያ ይሂዱ",afterApproval:"ከተፈቀደ በኋላ",submissionTitle:"የክፍያ ማስረከቢያ / ፕሮፖዛል",submissionLink:"ወደ ማስረከቢያ ገጽ →",submitHeading:"የክፍያ መረጃና ማረጋገጫ ያስገቡ",submitIntro:"የማስታወቂያ ጥያቄዎ ከተፈቀደ በኋላ በፈቃድ ማሳወቂያው ያሉትን የክፍያ መመሪያዎች ይከተሉ። ከዚያ የዝውውር መረጃውን ለማስገባትና የክፍያ ማረጋገጫ ለመጫን ወደ ማስረከቢያ ገጹ ይሂዱ።",step1:"የፈቃድ ማሳወቂያውን ያንብቡ፤ መጠኑን፣ የክፍያ ዘዴውንና ቀነ-ገደቡን ያረጋግጡ።",step2:"የድርጅቱን የሂሳብ ቁጥር፣ የሂሳብ ስም፣ የግብይት ማጣቀሻ፣ መጠንና ቀን ያስገቡ።",step3:"ግልጽ የሆነ ስክሪንሾት ወይም ደረሰኝ እንደ የክፍያ ማስረጃ ይጫኑ።",step4:"የክፍያ ማረጋገጫው እየተገመገመ ሳለ ሁኔታውን ይከታተሉ።",submitButton:"ወደ ክፍያ ማስረከቢያ ይሂዱ →",prepareTitle:"ማዘጋጀት ያለብዎት መረጃ",prepareText:"የማስረከቢያ ቅጹን ከመክፈትዎ በፊት እነዚህን ያዘጋጁ፦",detail1:"የድርጅቱ የሂሳብ ቁጥር",detail2:"የሂሳብ ባለቤት / የድርጅት ስም",detail3:"የተላከው የገንዘብ መጠንና የክፍያ ቀን",detail4:"የግብይት ወይም የማጣቀሻ ቁጥር",detail5:"የክፍያ ስክሪንሾት ወይም ደረሰኝ",accountOverview:"የመለያዎ አጠቃላይ እይታ",summaryTitle:"የማስታወቂያ ማጠቃለያ",active:"ንቁ ማስታወቂያዎች",activeNote:"በአሁኑ ጊዜ በማስተዋወቅ ላይ",review:"በግምገማ ላይ ያሉ ጥያቄዎች",reviewNote:"የማስታወቂያ ውሳኔ በመጠባበቅ ላይ",due:"የሚከፈል ክፍያ",dueNote:"የተፈቀደ ጥያቄ ማስረጃ በመጠባበቅ ላይ"}
+  };
+  const languageSelect=document.getElementById("languageSwitcher");
+  function setLanguage(lang){
+    const language=dictionary[lang]?lang:"en";
+    document.documentElement.lang=language;
+    document.querySelectorAll("[data-i18n]").forEach(node=>{
+      const value=dictionary[language][node.dataset.i18n];
+      if(value) node.textContent=value;
+    });
+    if(languageSelect) languageSelect.value=language;
+    try{localStorage.setItem("rightguide-language",language)}catch(error){}
+  }
+  let language="en";
+  try{language=localStorage.getItem("rightguide-language")||"en"}catch(error){}
+  setLanguage(language);
+  languageSelect?.addEventListener("change",event=>setLanguage(event.target.value));
+
+  const settingsButton=document.getElementById("settingsToggle");
+  const settingsPanel=document.getElementById("settingsPanel");
+  const themeSelect=document.getElementById("themeSwitcher");
+  const motionToggle=document.getElementById("motionToggle");
+  function setTheme(theme){
+    const dark=theme==="dark";
+    document.body.classList.toggle("rg-dark",dark);
+    if(themeSelect) themeSelect.value=dark?"dark":"light";
+    try{localStorage.setItem("rightguide-theme",dark?"dark":"light")}catch(error){}
+  }
+  let theme="light";
+  try{theme=localStorage.getItem("rightguide-theme")||"light"}catch(error){}
+  setTheme(theme);
+  themeSelect?.addEventListener("change",event=>setTheme(event.target.value));
+  let reduceMotion=false;
+  try{reduceMotion=localStorage.getItem("rightguide-reduce-motion")==="true"}catch(error){}
+  if(motionToggle) motionToggle.checked=reduceMotion;
+  function setMotion(enabled){
+    document.documentElement.classList.toggle("rg-reduce-motion",enabled);
+    document.documentElement.style.scrollBehavior=enabled?"auto":"";
+    try{localStorage.setItem("rightguide-reduce-motion",String(enabled))}catch(error){}
+  }
+  setMotion(reduceMotion);
+  motionToggle?.addEventListener("change",event=>setMotion(event.target.checked));
+  settingsButton?.addEventListener("click",()=>{
+    const open=settingsPanel.hidden;
+    settingsPanel.hidden=!open;
+    settingsButton.setAttribute("aria-expanded",String(open));
+  });
+  document.addEventListener("click",event=>{
+    if(settingsPanel&&!settingsPanel.hidden&&!settingsPanel.contains(event.target)&&!settingsButton.contains(event.target)){
+      settingsPanel.hidden=true;settingsButton.setAttribute("aria-expanded","false");
+    }
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&settingsPanel&&!settingsPanel.hidden){
+      settingsPanel.hidden=true;settingsButton?.setAttribute("aria-expanded","false");settingsButton?.focus();
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const oldToggle = document.getElementById("menuToggle");
+    const oldClose = document.getElementById("menuClose");
+    const oldBackdrop = document.getElementById("menuBackdrop");
+    const siteMenu = document.getElementById("siteMenu");
+    const profileBtn = document.getElementById("profileMenuToggle");
+    const profileMenu = document.getElementById("profileOptions");
+
+    if (!oldToggle || !oldClose || !oldBackdrop || !siteMenu) return;
+
+    const menuToggle = oldToggle.cloneNode(true);
+    const menuClose = oldClose.cloneNode(true);
+    const menuBackdrop = oldBackdrop.cloneNode(true);
+    oldToggle.replaceWith(menuToggle);
+    oldClose.replaceWith(menuClose);
+    oldBackdrop.replaceWith(menuBackdrop);
+
+    function setMenuOpen(open, restoreFocus = true) {
+      siteMenu.classList.toggle("is-open", open);
+      menuBackdrop.classList.toggle("is-visible", open);
+      menuBackdrop.classList.toggle("is-open", open);
+      siteMenu.setAttribute("aria-hidden", String(!open));
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      document.body.style.overflow = open ? "hidden" : "";
+
+      if (open) {
+        if (profileMenu) profileMenu.hidden = true;
+        profileBtn?.setAttribute("aria-expanded", "false");
+        menuClose.focus();
+      } else if (restoreFocus) {
+        menuToggle.focus();
+      }
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!isOpen);
+    });
+
+    menuClose.addEventListener("click", () => setMenuOpen(false));
+    menuBackdrop.addEventListener("click", () => setMenuOpen(false));
+
+    siteMenu.querySelectorAll(".drawer-link").forEach(link => {
+      link.addEventListener("click", () => setMenuOpen(false, false));
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+      }
+    });
+
+    /* My Promotions: ask the visitor to log in or say they are a new user */
+    const promoTrigger = document.getElementById("myPromotionsTrigger");
+    const promoModal = document.getElementById("myPromotionsModal");
+    const promoClose = document.getElementById("myPromotionsClose");
+    const promoLogin = document.getElementById("myPromotionsLogin");
+
+    function setPromoModal(open, restoreFocus = true) {
+      if (!promoModal) return;
+      promoModal.hidden = !open;
+      document.body.style.overflow = open ? "hidden" : "";
+      if (open) {
+        promoLogin?.focus();
+      } else if (restoreFocus) {
+        menuToggle.focus();
+      }
+    }
+
+    promoTrigger?.addEventListener("click", () => setPromoModal(true));
+    promoClose?.addEventListener("click", () => setPromoModal(false));
+    promoModal?.addEventListener("click", event => {
+      if (event.target === promoModal) setPromoModal(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && promoModal && !promoModal.hidden) {
+        setPromoModal(false);
+      }
+    });
+
+    /* Profile gate: user and promoter profiles need a signed-in account.
+       The login page should set localStorage "rightguide-auth" = "true" after a
+       successful sign-in; until then visitors get the log in / sign up prompt. */
+    const gateModal = document.getElementById("profileGateModal");
+    const gateTitle = document.getElementById("profileGateTitle");
+    const gateLogin = document.getElementById("profileGateLogin");
+    const gateRegister = document.getElementById("profileGateRegister");
+    const gateClose = document.getElementById("profileGateClose");
+
+    function isSignedIn() {
+      try { return localStorage.getItem("rightguide-auth") === "true"; } catch (error) { return false; }
+    }
+
+    function setGate(open, restoreFocus = true) {
+      if (!gateModal) return;
+      gateModal.hidden = !open;
+      document.body.style.overflow = open ? "hidden" : "";
+      if (open) {
+        gateLogin?.focus();
+      } else if (restoreFocus) {
+        menuToggle.focus();
+      }
+    }
+
+    siteMenu.querySelectorAll("[data-requires-auth]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (isSignedIn()) return;
+        event.preventDefault();
+        const target = encodeURIComponent(link.getAttribute("href"));
+        if (gateLogin) gateLogin.href = "../auth/login.html?next=" + target;
+        if (gateRegister) gateRegister.href = "../auth/register.html?next=" + target;
+        if (gateTitle) {
+          gateTitle.dataset.i18n = link.dataset.requiresAuth === "promoter" ? "gateTitlePromoter" : "gateTitleUser";
+          setLanguage(document.documentElement.lang);
+        }
+        setGate(true);
+      });
+    });
+
+    gateClose?.addEventListener("click", () => setGate(false));
+    gateModal?.addEventListener("click", event => {
+      if (event.target === gateModal) setGate(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && gateModal && !gateModal.hidden) setGate(false);
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,3 +1,158 @@
+
+/* =========================================
+   MOBILE HAMBURGER MENU
+========================================= */
+
+.menu-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    padding: 9px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--color-border, #e2e6ef);
+    border-radius: 10px;
+    background: var(--color-surface, #fff);
+    cursor: pointer;
+    z-index: 1100;
+}
+
+.menu-toggle span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-text, #202938);
+    transition: transform .25s ease, opacity .25s ease;
+}
+
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(10, 18, 32, .5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.menu-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1300;
+    width: min(340px, 88vw);
+    height: 100vh;
+    height: 100dvh;
+    padding: 22px;
+    overflow-y: auto;
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #202938);
+    box-shadow: -12px 0 35px rgba(10, 20, 40, .15);
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform .3s ease, visibility .3s ease;
+}
+
+.menu-drawer.is-open {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.menu-backdrop.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.drawer-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border, #e2e6ef);
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.drawer-label {
+    display: block;
+    margin: 22px 0 9px;
+    color: var(--color-text-muted, #687386);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.drawer-link {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 9px;
+    color: var(--color-text, #202938);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+.drawer-link:hover,
+.drawer-link[aria-current="page"] {
+    background: var(--color-surface-muted, #f2f4f8);
+    color: var(--color-primary, #5368d5);
+}
+
+.drawer-note {
+    margin-top: 25px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--color-surface-muted, #f2f4f8);
+    color: var(--color-text-muted, #687386);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Mobile responsive behavior */
+
+@media (max-width: 900px) {
+    .menu-toggle {
+        display: flex;
+    }
+
+    .desktop-nav {
+        display: none;
+    }
+}
+
+/* Dark mode */
+
+html[data-theme="dark"] .menu-toggle,
+html[data-theme="dark"] .menu-drawer {
+    background: #182131;
+    color: #edf1f8;
+    border-color: #354155;
+}
+
+html[data-theme="dark"] .menu-toggle span {
+    background: #edf1f8;
+}
+
+html[data-theme="dark"] .drawer-link {
+    color: #edf1f8;
+}
+
+html[data-theme="dark"] .drawer-link:hover,
+html[data-theme="dark"] .drawer-link[aria-current="page"] {
+    background: #263349;
+}
+
 .skip-link {
   position: absolute;
   top: 8px;

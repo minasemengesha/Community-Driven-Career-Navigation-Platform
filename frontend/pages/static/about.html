@@ -39,77 +39,158 @@
                 gap: 6px;
             }
         }
+
+        /* ===== Public header settings (matches index.html & login.html) ===== */
+        .settings-wrap { position: relative; display: inline-flex; align-items: center; flex: 0 0 34px; width: 34px; height: 34px; }
+        .settings-toggle { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid var(--border-color, #d9deea); background: transparent; color: inherit; border-radius: 8px; cursor: pointer; font: inherit; font-size: 18px; line-height: 1; }
+        .site-header .header-actions { min-width: 0; gap: 8px; }
+        .settings-panel { position: absolute; z-index: 1000; top: calc(100% + 10px); right: 0; width: min(280px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--border-color, #d9deea); border-radius: 12px; background: var(--surface, #fff); color: var(--text, #172033); box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+        .settings-panel[hidden] { display: none; }
+        .settings-panel h2 { margin: 0 0 12px; font-size: 1rem; }
+        .settings-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; font-size: .92rem; }
+        .settings-option select { max-width: 125px; padding: 6px; border-radius: 6px; }
+        .settings-option input { accent-color: var(--primary, #4f46e5); }
+
+        html[data-theme="dark"] { color-scheme: dark; --surface: #172033; --text: #edf2ff; --border-color: #3b465d; --page-bg: #101827; }
+        html[data-theme="dark"] body { background: var(--page-bg) !important; color: var(--text) !important; }
+        html[data-theme="dark"] .rg-navbar,
+        html[data-theme="dark"] .site-header,
+        html[data-theme="dark"] .settings-panel,
+        html[data-theme="dark"] .rg-card,
+        html[data-theme="dark"] .rg-footer,
+        html[data-theme="dark"] .menu-drawer,
+        html[data-theme="dark"] .menu-toggle { background: #172033 !important; color: #edf2ff !important; border-color: #3b465d !important; }
+        html[data-theme="dark"] .rg-alert { background: #202c40 !important; color: #edf2ff !important; border-color: #3b465d !important; }
+        html[data-theme="dark"] .rg-section-title,
+        html[data-theme="dark"] .drawer-link,
+        html[data-theme="dark"] .desktop-nav a,
+        html[data-theme="dark"] .brand { color: #edf2ff !important; }
+        html[data-theme="dark"] .rg-card-body,
+        html[data-theme="dark"] .rg-footer p { color: #c3ccdd !important; }
+        html[data-theme="dark"] select { background-color: #202c40 !important; color: #edf2ff !important; border-color: #536078 !important; }
+        html[data-theme="dark"] a { color: #a9c4ff; }
+        html[data-font-size="small"] body { font-size: 14px; }
+        html[data-font-size="large"] body { font-size: 18px; }
+        html[data-reduce-motion="true"] *,
+        html[data-reduce-motion="true"] *::before,
+        html[data-reduce-motion="true"] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+        /* ===== Auth prompt modal (for User Profile & Promoter Profile) ===== */
+        .rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+        .rg-auth-modal[hidden]{display:none}
+        .rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+        .rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);color:var(--text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+        .rg-auth-close:hover{border-color:#94a3b8}
+        .rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--text,#111827)}
+        .rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:#6b7280}
+        .rg-auth-actions{display:grid;gap:10px}
+        .rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+        .rg-auth-btn-primary{background:#1e3a8a;color:#fff !important;border:1px solid #1e3a8a}
+        .rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff !important}
+        .rg-auth-btn-secondary{background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb)}
+        .rg-auth-btn-secondary:hover{background:#f8fafc;border-color:#cbd5e1}
+        html[data-theme="dark"] .rg-auth-dialog{background:#172033;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog h2{color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-dialog p{color:#c3ccdd}
+        html[data-theme="dark"] .rg-auth-close{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary{background:#202c40;border-color:#3b465d;color:#edf2ff}
+        html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
     </style>
 </head>
 <body>
     <header class="rg-navbar site-header">
         <div class="header-start">
-            <a class="brand" href="../../index.html" aria-label="RightGuide home">
+            <a class="brand" href="../../index.html" aria-label="RightGuide home" data-i18n-aria="homeAria">
                 <span class="brand-mark" aria-hidden="true">R</span>
                 <span>RightGuide</span>
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../../pages/promotions/promotion-center.html">Promotions</a>
+            <a href="../../index.html#recommendations" data-i18n="navExplore">Explore</a>
+            <a href="../../index.html#recommendSection" data-i18n="navRecommend">Recommend</a>
+            <a href="../../index.html#newLanguageSection" data-i18n="navAddLang">Add Language</a>
+            <a href="../../pages/promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
         <div class="header-actions">
-            <label class="sr-only" for="languageSelector">Language</label>
-            <select class="language-select" id="languageSelector" aria-label="Select language">
+            <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria">
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
-            <a class="login-link" href="../../pages/auth/login.html">Log in</a>
-            <a class="join-link" href="../../pages/auth/register.html">Sign up</a>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2 data-i18n="pageSettings">Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span data-i18n="darkMode">Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span data-i18n="textSize">Text size</span><select id="fontSizeSetting"><option value="normal" data-i18n="sizeDefault">Default</option><option value="small" data-i18n="sizeSmall">Small</option><option value="large" data-i18n="sizeLarge">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span data-i18n="reduceAnim">Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
+            <a class="login-link" href="../../pages/auth/login.html" data-i18n="login">Log in</a>
+            <a class="join-link" href="../../pages/auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
 
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeMenu">&times;</button>
         </div>
-        <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span>
-        <a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a>
-        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="about.html">About us</a>
-        <a class="drawer-link" href="contact.html">Contact</a>
-        <a class="drawer-link" href="help.html">Help Center</a>
-        <a class="drawer-link" href="promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="privacy.html">Privacy</a>
-        <span class="drawer-label">Profiles</span>
-        <a class="drawer-link" href="../profiles/user-profile.html">User Profile</a>
-        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+        <span class="drawer-label" data-i18n="lblDiscover">Discover</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
+        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
+        <span class="drawer-label" data-i18n="lblAccounts">Accounts</span>
+        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User Profile</a>
+        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter Profile</a>
+        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About Us</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+        <div class="drawer-note" data-i18n="drawerNote">Learn together. Share the resources that helped you get there.</div>
     </aside>
+
+    <!-- Auth prompt modal (for User Profile & Promoter Profile) -->
+    <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
+        <div class="rg-auth-dialog">
+            <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close" data-i18n-aria="closeModal">&times;</button>
+            <h2 id="authPromptTitle">Log in to open your user profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
+            <div class="rg-auth-actions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="../auth/login.html" data-i18n="login">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="../auth/register.html" data-i18n="signup">Sign up</a>
+            </div>
+        </div>
+    </div>
 
     <div class="rg-page-shell">
         <section class="rg-hero-banner" aria-labelledby="about-heading">
-            <span class="rg-badge rg-badge--info">About RightGuide</span>
-            <h1 id="about-heading">Discover the right learning resources</h1>
-            <p>RightGuide is a community-driven platform that helps learners find useful educational websites and YouTube channels.</p>
+            <span class="rg-badge rg-badge--info" data-i18n="heroBadge">About RightGuide</span>
+            <h1 id="about-heading" data-i18n="heroTitle">Discover the right learning resources</h1>
+            <p data-i18n="heroSubtitle">RightGuide is a community-driven platform that helps learners find useful educational websites and YouTube channels.</p>
         </section>
 
         <main>
             <section class="rg-card" aria-labelledby="about-us-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="about-us-heading" class="rg-section-title">About RightGuide</h2>
-                <p class="rg-card-body">
+                <h2 id="about-us-heading" class="rg-section-title" data-i18n="aboutCardTitle">About RightGuide</h2>
+                <p class="rg-card-body" data-i18n="aboutCardP1">
                     RightGuide is a resource discovery platform designed to help users
                     find learning materials based on programming languages and topics
                     they are interested in.
                 </p>
-                <p class="rg-card-body">
+                <p class="rg-card-body" data-i18n="aboutCardP2">
                     The platform makes it easier to find relevant online resources
                     without spending time searching across many websites. Community
                     recommendations and votes help learners discover resources, while
@@ -118,8 +199,8 @@
             </section>
 
             <section class="rg-card" aria-labelledby="mission-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="mission-heading" class="rg-section-title">Our mission</h2>
-                <p class="rg-card-body">
+                <h2 id="mission-heading" class="rg-section-title" data-i18n="missionTitle">Our mission</h2>
+                <p class="rg-card-body" data-i18n="missionText">
                     Our mission is to guide users toward useful, reliable, and relevant
                     learning resources that support their education, creativity, and
                     personal growth.
@@ -127,8 +208,8 @@
             </section>
 
             <section class="rg-card" aria-labelledby="vision-heading" style="margin-bottom: var(--space-6);">
-                <h2 id="vision-heading" class="rg-section-title">Our vision</h2>
-                <p class="rg-card-body">
+                <h2 id="vision-heading" class="rg-section-title" data-i18n="visionTitle">Our vision</h2>
+                <p class="rg-card-body" data-i18n="visionText">
                     Our vision is to become a helpful platform where everyone can easily
                     discover the right online learning resources for their interests
                     and goals.
@@ -136,27 +217,316 @@
             </section>
 
             <section class="rg-card" aria-labelledby="objectives-heading">
-                <h2 id="objectives-heading" class="rg-section-title">Our objectives</h2>
+                <h2 id="objectives-heading" class="rg-section-title" data-i18n="objectivesTitle">Our objectives</h2>
                 <ul class="rg-topic-list">
-                    <li class="rg-alert">Help users find learning resources relevant to their interests.</li>
-                    <li class="rg-alert">Save learners time when searching for online resources.</li>
-                    <li class="rg-alert">Organize learning resources by programming language and topic.</li>
-                    <li class="rg-alert">Improve access to useful websites and YouTube channels through community participation.</li>
+                    <li class="rg-alert" data-i18n="obj1">Help users find learning resources relevant to their interests.</li>
+                    <li class="rg-alert" data-i18n="obj2">Save learners time when searching for online resources.</li>
+                    <li class="rg-alert" data-i18n="obj3">Organize learning resources by programming language and topic.</li>
+                    <li class="rg-alert" data-i18n="obj4">Improve access to useful websites and YouTube channels through community participation.</li>
                 </ul>
             </section>
         </main>
     </div>
 
     <footer class="rg-footer">
-        <p style="margin: 0;">© 2026 Community-Driven Career Navigation Platform</p>
+        <p style="margin: 0;" data-i18n="footerCopy">© 2026 Community-Driven Career Navigation Platform</p>
         <div class="rg-footer-links">
-            <a href="help.html">Help</a>
-            <a href="terms.html">Terms</a>
-            <a href="privacy.html">Privacy</a>
-            <a href="contact.html">Contact</a>
-            <a href="promoter-support.html">Promoter Support</a>
+            <a href="help.html" data-i18n="fHelp">Help</a>
+            <a href="terms.html" data-i18n="fTerms">Terms</a>
+            <a href="privacy.html" data-i18n="privacy">Privacy</a>
+            <a href="contact.html" data-i18n="contact">Contact</a>
+            <a href="promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
         </div>
     </footer>
+
     <script src="../../js/homepage.js" defer></script>
+    <script defer>
+    (() => {
+        const root = document.documentElement;
+        const $ = (id) => document.getElementById(id);
+
+        // Page settings (matches index.html & login.html).
+        const settingsToggle = $('settingsToggle');
+        const settingsPanel = $('settingsPanel');
+        settingsToggle?.addEventListener('click', () => {
+            const isOpen = settingsPanel.hidden;
+            settingsPanel.hidden = !isOpen;
+            settingsToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        document.addEventListener('click', (event) => {
+            if (settingsPanel && !event.target.closest('.settings-wrap')) {
+                settingsPanel.hidden = true;
+                settingsToggle?.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        const savedTheme = localStorage.getItem('rightguide-theme') || 'light';
+        const savedFont = localStorage.getItem('rightguide-font-size') || 'normal';
+        const savedMotion = localStorage.getItem('rightguide-reduce-motion') === 'true';
+        root.dataset.theme = savedTheme;
+        root.dataset.fontSize = savedFont;
+        root.dataset.reduceMotion = String(savedMotion);
+        $('themeToggle').checked = savedTheme === 'dark';
+        $('fontSizeSetting').value = savedFont;
+        $('motionSetting').checked = savedMotion;
+
+        $('themeToggle')?.addEventListener('change', (event) => {
+            const theme = event.target.checked ? 'dark' : 'light';
+            root.dataset.theme = theme;
+            localStorage.setItem('rightguide-theme', theme);
+        });
+        $('fontSizeSetting')?.addEventListener('change', (event) => {
+            root.dataset.fontSize = event.target.value;
+            localStorage.setItem('rightguide-font-size', event.target.value);
+        });
+        $('motionSetting')?.addEventListener('change', (event) => {
+            root.dataset.reduceMotion = String(event.target.checked);
+            localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
+        });
+
+        // Full page translations (EN / AM).
+        const dictionary = {
+            en: {
+                pageTitle: "About Us | RightGuide",
+                homeAria: "RightGuide home",
+                navExplore: "Explore",
+                navRecommend: "Recommend",
+                navAddLang: "Add Language",
+                navPromoCenter: "Promotion Center",
+                langLabel: "Language",
+                selectLangAria: "Select language",
+                pageSettings: "Page settings",
+                darkMode: "Dark mode",
+                textSize: "Text size",
+                sizeDefault: "Default",
+                sizeSmall: "Small",
+                sizeLarge: "Large",
+                reduceAnim: "Reduce animations",
+                login: "Log in",
+                signup: "Sign up",
+                openMenu: "Open menu",
+                closeMenu: "Close menu",
+                closeModal: "Close",
+                lblDiscover: "Discover",
+                dAddLang: "Add language",
+                dPromotedCh: "Promoted channels",
+                lblPromotions: "Promotions",
+                dNewPromoDetails: "New promotion details",
+                dSubmitProof: "Submit promotion proof",
+                lblAccounts: "Accounts",
+                userProfile: "User Profile",
+                promoterProfile: "Promoter Profile",
+                lblInfoSupport: "Information & support",
+                contact: "Contact",
+                privacy: "Privacy",
+                aboutUs: "About Us",
+                helpCenter: "Help Center",
+                promoterSupport: "Promoter Support",
+                terms: "Terms & Conditions",
+                drawerNote: "Learn together. Share the resources that helped you get there.",
+                authUserTitle: "Log in to open your user profile",
+                authPromoterTitle: "Log in to open your promoter profile",
+                authProfileDesc: "You need to log in or create an account before you can open this profile page.",
+                heroBadge: "About RightGuide",
+                heroTitle: "Discover the right learning resources",
+                heroSubtitle: "RightGuide is a community-driven platform that helps learners find useful educational websites and YouTube channels.",
+                aboutCardTitle: "About RightGuide",
+                aboutCardP1: "RightGuide is a resource discovery platform designed to help users find learning materials based on programming languages and topics they are interested in.",
+                aboutCardP2: "The platform makes it easier to find relevant online resources without spending time searching across many websites. Community recommendations and votes help learners discover resources, while submitted resources are reviewed before being added to the collection.",
+                missionTitle: "Our mission",
+                missionText: "Our mission is to guide users toward useful, reliable, and relevant learning resources that support their education, creativity, and personal growth.",
+                visionTitle: "Our vision",
+                visionText: "Our vision is to become a helpful platform where everyone can easily discover the right online learning resources for their interests and goals.",
+                objectivesTitle: "Our objectives",
+                obj1: "Help users find learning resources relevant to their interests.",
+                obj2: "Save learners time when searching for online resources.",
+                obj3: "Organize learning resources by programming language and topic.",
+                obj4: "Improve access to useful websites and YouTube channels through community participation.",
+                footerCopy: "© 2026 Community-Driven Career Navigation Platform",
+                fHelp: "Help",
+                fTerms: "Terms"
+            },
+            am: {
+                pageTitle: "ስለ እኛ | RightGuide",
+                homeAria: "የRightGuide መነሻ ገጽ",
+                navExplore: "ይመልከቱ",
+                navRecommend: "ይመክሩ",
+                navAddLang: "ቋንቋ ያክሉ",
+                navPromoCenter: "የማስታወቂያ ማዕከል",
+                langLabel: "ቋንቋ",
+                selectLangAria: "ቋንቋ ይምረጡ",
+                pageSettings: "የገጽ ቅንብሮች",
+                darkMode: "ጨለማ ሁነታ",
+                textSize: "የጽሑፍ መጠን",
+                sizeDefault: "መደበኛ",
+                sizeSmall: "ትንሽ",
+                sizeLarge: "ትልቅ",
+                reduceAnim: "እንቅስቃሴዎችን ቀንስ",
+                login: "ግባ",
+                signup: "ተመዝገብ",
+                openMenu: "ምናሌ ክፈት",
+                closeMenu: "ምናሌ ዝጋ",
+                closeModal: "ዝጋ",
+                lblDiscover: "ያግኙ",
+                dAddLang: "ቋንቋ ያክሉ",
+                dPromotedCh: "የተደገፉ ቻናሎች",
+                lblPromotions: "ማስታወቂያዎች",
+                dNewPromoDetails: "የአዲስ ማስታወቂያ ዝርዝሮች",
+                dSubmitProof: "የማስታወቂያ ማረጋገጫ ያስገቡ",
+                lblAccounts: "መለያዎች",
+                userProfile: "የተጠቃሚ መገለጫ",
+                promoterProfile: "የአስተዋዋቂ መገለጫ",
+                lblInfoSupport: "መረጃና ድጋፍ",
+                contact: "ያግኙን",
+                privacy: "ግላዊነት",
+                aboutUs: "ስለ እኛ",
+                helpCenter: "የእገዛ ማዕከል",
+                promoterSupport: "የአስተዋዋቂ ድጋፍ",
+                terms: "ውሎችና ሁኔታዎች",
+                drawerNote: "አብረን እንማር። እዚህ እንዲደርሱ የረዱዎትን ግብዓቶች ያጋሩ።",
+                authUserTitle: "የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ",
+                authPromoterTitle: "የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ",
+                authProfileDesc: "ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።",
+                heroBadge: "ስለ RightGuide",
+                heroTitle: "ትክክለኛ የመማሪያ ግብዓቶችን ያግኙ",
+                heroSubtitle: "RightGuide ተማሪዎች ጠቃሚ የትምህርት ድረ-ገጾችን እና የYouTube ቻናሎችን እንዲያገኙ የሚረዳ በማህበረሰብ የሚመራ መድረክ ነው።",
+                aboutCardTitle: "ስለ RightGuide",
+                aboutCardP1: "RightGuide ተጠቃሚዎች በሚፈልጉት የፕሮግራሚንግ ቋንቋ እና ርዕስ መሰረት የመማሪያ ግብዓቶችን እንዲያገኙ የተዘጋጀ የግብዓት ማግኛ መድረክ ነው።",
+                aboutCardP2: "መድረኩ በብዙ ድረ-ገጾች ላይ በመፈለግ ጊዜ ሳያጠፉ ተገቢ የመስመር ላይ ግብዓቶችን በቀላሉ እንዲያገኙ ያደርጋል። የማህበረሰብ ምክረ ሃሳቦች እና ድምፆች ተማሪዎች ግብዓቶችን እንዲያገኙ ይረዳሉ፣ የቀረቡ ግብዓቶችም ወደ ስብስቡ ከመጨመራቸው በፊት ይገመገማሉ።",
+                missionTitle: "ተልዕኳችን",
+                missionText: "ተልዕኳችን ትምህርታቸውን፣ ፈጠራቸውን እና የግል እድገታቸውን የሚደግፉ ጠቃሚ፣ አስተማማኝ እና ተገቢ የመማሪያ ግብዓቶችን ወደ ተጠቃሚዎች ማቅረብ ነው።",
+                visionTitle: "ራዕያችን",
+                visionText: "ራዕያችን ሁሉም ሰው ለፍላጎቱ እና ለዓላማው ትክክለኛ የሆኑ የመስመር ላይ የመማሪያ ግብዓቶችን በቀላሉ የሚያገኝበት ጠቃሚ መድረክ መሆን ነው።",
+                objectivesTitle: "ዓላማዎቻችን",
+                obj1: "ተጠቃሚዎች ከፍላጎታቸው ጋር የሚስማሙ የመማሪያ ግብዓቶችን እንዲያገኙ መርዳት።",
+                obj2: "ተማሪዎች የመስመር ላይ ግብዓቶችን ሲፈልጉ ጊዜያቸውን መቆጠብ።",
+                obj3: "የመማሪያ ግብዓቶችን በፕሮግራሚንግ ቋንቋ እና በርዕስ ማደራጀት።",
+                obj4: "በማህበረሰብ ተሳትፎ አማካኝነት ጠቃሚ ድረ-ገጾችን እና የYouTube ቻናሎችን ተደራሽነት ማሻሻል።",
+                footerCopy: "© 2026 በማህበረሰብ የሚመራ የሙያ መመሪያ መድረክ",
+                fHelp: "እገዛ",
+                fTerms: "ውሎች"
+            }
+        };
+
+        let currentLang = 'en';
+        let currentAuthMode = 'user';
+        const languageSelector = $('languageSelector');
+        const authModal = $('authPromptModal');
+        const authTitle = $('authPromptTitle');
+        const authDesc = $('authPromptDesc');
+        const authCloseBtn = $('authPromptClose');
+
+        const isLoggedIn = () => {
+            try {
+                return Boolean(
+                    localStorage.getItem('rightguide-user') ||
+                    localStorage.getItem('rightguide-token') ||
+                    localStorage.getItem('rg-user') ||
+                    localStorage.getItem('rg_user') ||
+                    localStorage.getItem('authToken')
+                );
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const updateAuthModalText = () => {
+            const dict = dictionary[currentLang] || dictionary.en;
+            if (authTitle) {
+                authTitle.textContent = currentAuthMode === 'promoter' ? dict.authPromoterTitle : dict.authUserTitle;
+            }
+            if (authDesc) authDesc.textContent = dict.authProfileDesc;
+        };
+
+        const closeDrawerIfOpen = () => {
+            const drawer = $('siteMenu');
+            const backdrop = $('menuBackdrop');
+            const toggle = $('menuToggle');
+            if (!drawer) return;
+            const isOpen = drawer.getAttribute('aria-hidden') === 'false' || drawer.classList.contains('is-open') || drawer.classList.contains('open');
+            if (isOpen) {
+                $('menuClose')?.click();
+                drawer.classList.remove('is-open', 'open');
+                drawer.setAttribute('aria-hidden', 'true');
+                backdrop?.classList.remove('is-open', 'open');
+                toggle?.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        const openAuthModal = (mode) => {
+            currentAuthMode = mode === 'promoter' ? 'promoter' : 'user';
+            updateAuthModalText();
+            closeDrawerIfOpen();
+            if (authModal) {
+                authModal.hidden = false;
+                authCloseBtn?.focus();
+            }
+        };
+
+        const closeAuthModal = () => {
+            if (authModal) authModal.hidden = true;
+        };
+
+        const applyLanguage = (next) => {
+            currentLang = dictionary[next] ? next : 'en';
+            const dict = dictionary[currentLang];
+            root.lang = currentLang;
+            document.title = dict.pageTitle;
+            if (languageSelector) languageSelector.value = currentLang;
+
+            document.querySelectorAll('[data-i18n]').forEach((node) => {
+                const key = node.dataset.i18n;
+                if (dict[key]) node.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+                const key = node.dataset.i18nAria;
+                if (dict[key]) {
+                    node.setAttribute('aria-label', dict[key]);
+                    if (node.hasAttribute('title')) node.setAttribute('title', dict[key]);
+                }
+            });
+
+            updateAuthModalText();
+            try { localStorage.setItem('rightguide-language', currentLang); } catch (error) {}
+        };
+
+        const savedLang = (() => {
+            try { return localStorage.getItem('rightguide-language') || 'en'; } catch (error) { return 'en'; }
+        })();
+
+        applyLanguage(savedLang);
+        languageSelector?.addEventListener('change', (event) => applyLanguage(event.target.value));
+
+        // Auth prompt modal for User Profile & Promoter Profile inside hamburger menu.
+        document.querySelectorAll('[data-requires-auth]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (!isLoggedIn()) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    openAuthModal(link.dataset.requiresAuth);
+                }
+            }, true);
+        });
+
+        authCloseBtn?.addEventListener('click', closeAuthModal);
+        authModal?.addEventListener('click', (event) => {
+            if (event.target === authModal) closeAuthModal();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                if (authModal && !authModal.hidden) {
+                    closeAuthModal();
+                    return;
+                }
+                if (settingsPanel && !settingsPanel.hidden) {
+                    settingsPanel.hidden = true;
+                    settingsToggle?.setAttribute('aria-expanded', 'false');
+                    settingsToggle?.focus();
+                }
+            }
+        });
+    })();
+    </script>
 </body>
 </html>
