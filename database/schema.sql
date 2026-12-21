@@ -264,12 +264,13 @@ CREATE TABLE promotionPackages (
     packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     packageName VARCHAR(100) NOT NULL,
     advertisementFormat VARCHAR(100) NOT NULL,
-    durationDays SMALLINT UNSIGNED NOT NULL,
+    durationDays SMALLINT UNSIGNED NULL,
     feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
     isActive BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY (packageId),
     UNIQUE KEY uq_promotionPackages_packageName (packageName),
-    CONSTRAINT chk_promotionPackages_duration CHECK (durationDays > 0)
+    CONSTRAINT chk_promotionPackages_duration
+        CHECK (durationDays IS NULL OR durationDays > 0)
 ) ENGINE=InnoDB;
 
 CREATE TABLE promotionRequests (

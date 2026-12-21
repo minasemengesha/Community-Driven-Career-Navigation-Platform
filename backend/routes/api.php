@@ -1,3 +1,4 @@
+
 <?php
 
 declare(strict_types=1);
@@ -5,17 +6,24 @@ declare(strict_types=1);
 use Controllers\AuthController;
 use Controllers\StaffController;
 use Controllers\ResourceController;
+use Controllers\ProfileController;
+use Controllers\PromoterProfileController;
+use Controllers\PromotionController;
+use Services\PromotionService;
 use Core\Database;
 use Core\Response;
 use Middleware\SessionMiddleware;
 use Models\UserModel;
 use Models\ResourceModel;
+use Models\PromoterProfileModel;
+use Models\PromotionModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
+
 $baseDir = dirname(__DIR__);
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -39,16 +47,28 @@ $pdo = Database::connect($dbConfig);
 // Initialize models.
 $userModel = new UserModel($pdo);
 $resourceModel = new ResourceModel($pdo);
+$promoterProfileModel = new PromoterProfileModel($pdo);
+$promotionModel = new PromotionModel($pdo);
+
+// Initialize services.
+$promotionService = new PromotionService($promotionModel);
 
 // Initialize controllers.
 $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
+$profileController = new ProfileController($userModel);
 
-$promoterProfileModel = new \Models\PromoterProfileModel($pdo);
-$promoterProfileController = new \Controllers\PromoterProfileController(
+$promoterProfileController = new PromoterProfileController(
     $promoterProfileModel
 );
+
+$promotionController = new PromotionController(
+    $promotionService,
+    $promotionModel,
+    $promoterProfileModel
+);
+
 // Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
@@ -60,6 +80,7 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+
 // =====================================================
 // PROMOTER PROFILE ROUTES
 // =====================================================
@@ -123,6 +144,41 @@ if ($path === '/api/promoter/history') {
         'message' => 'Method not allowed.',
     ]);
 }
+
+// =====================================================
+// PROMOTION ROUTES
+// =====================================================
+
+// GET /api/promotions/packages
+if ($path === '/api/promotions/packages') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $promotionController->packages();
+    }
+
+    header('Allow: GET');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// POST /api/promotions
+if ($path === '/api/promotions') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $promotionController->store();
+    }
+
+    header('Allow: POST');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
+
 // =====================================================
 // RESOURCE ROUTES
 // =====================================================
@@ -191,25 +247,28 @@ switch ($path) {
             'message' => 'Method not allowed.'
         ]);
         break;
-     case '/api/profile':
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $profileController->show();
-    }
 
-    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
-        $profileController->update();
-    }
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $profileController->uploadPhoto();
-   }
-    Response::json(405, [
-        'message' => 'Method not allowed.'
-    ]);
-    break;
+    case '/api/profile':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $profileController->show();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+            $profileController->update();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $profileController->uploadPhoto();
+        }
+
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+
     default:
         Response::json(404, [
             'message' => 'Endpoint not found.'
         ]);
-
-
 }
