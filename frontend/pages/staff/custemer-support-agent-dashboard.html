@@ -7,25 +7,156 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="RightGuide Customer Support Agent Dashboard for managing promotions, payment verification, and support tickets.">
+    <meta name="theme-color" content="#f7f8fc">
     <title>Customer Support Dashboard | RightGuide</title>
 
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <link rel="stylesheet" href="../../css/support-dashboard.css">
+    <style>
+        .settings-wrap{position:relative;display:inline-flex;align-items:center;flex:0 0 34px}
+        .settings-toggle{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--color-border,#d9deea);border-radius:9px;background:transparent;color:inherit;font-size:19px;cursor:pointer}
+        .settings-panel{position:absolute;z-index:1000;top:calc(100% + 10px);right:0;width:min(280px,calc(100vw - 32px));padding:16px;border:1px solid var(--color-border,#d9deea);border-radius:12px;background:var(--color-bg-surface,#fff);color:var(--color-text-primary,#172033);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+        .settings-panel[hidden]{display:none}
+        .settings-panel h2{margin:0 0 12px;font-size:1rem}
+        .settings-option{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:.92rem}
+        .settings-option select{max-width:125px;padding:6px;border-radius:6px}
+        .settings-option input{accent-color:var(--color-primary,#4f46e5)}
+        html[data-theme="dark"]{color-scheme:dark;--surface:#172033;--text:#edf2ff;--border-color:#3b465d;--page-bg:#101827}
+        html[data-theme="dark"] body{background:#101827!important;color:#edf2ff!important}
+        html[data-theme="dark"] .rg-navbar,html[data-theme="dark"] .site-header,html[data-theme="dark"] .settings-panel,html[data-theme="dark"] .menu-drawer,html[data-theme="dark"] .rg-stat-card,html[data-theme="dark"] .support-section,html[data-theme="dark"] .owner-card,html[data-theme="dark"] .owner-modal-dialog,html[data-theme="dark"] dialog#supportActionDialog{background:#172033!important;color:#edf2ff!important;border-color:#3b465d!important}
+        html[data-theme="dark"] .owner-profile-menu-btn{background:#202c40!important;color:#edf2ff!important;border-color:#3b465d!important}
+        html[data-theme="dark"] .owner-profile-menu-btn:hover{background:#28364e!important;border-color:#536fdc!important}
+        html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#202c40!important;color:#edf2ff!important;border-color:#536078!important}
+        html[data-theme="dark"] a{color:#a9c4ff}
+        html[data-theme="dark"] .rg-btn-primary{color:#fff}
+        html[data-font-size="small"] body{font-size:14px}
+        html[data-font-size="large"] body{font-size:18px}
+        html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *::before,html[data-reduce-motion="true"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+        /* Header & hamburger layout matching owner dashboard */
+        .rg-navbar.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:nowrap}
+        .rg-navbar.site-header>.header-start{flex:0 0 auto;min-width:0}
+        .rg-navbar.site-header>.desktop-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,22px);flex:1 1 auto;min-width:0}
+        .rg-navbar.site-header>.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;min-width:0}
+        .owner-profile-shortcut-wrap{
+            display:flex!important;align-items:center!important;justify-content:center!important;
+            flex:0 0 40px!important;width:40px!important;height:40px!important;
+            position:relative!important;visibility:visible!important;opacity:1!important;
+        }
+        .rg-navbar.site-header .header-actions .owner-profile-shortcut{
+            display:inline-flex!important;align-items:center!important;justify-content:center!important;
+            box-sizing:border-box!important;width:40px!important;height:40px!important;
+            min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;
+            margin:0!important;padding:0!important;border:2px solid #536fdc!important;
+            border-radius:50%!important;background:#536fdc!important;color:#fff!important;
+            text-decoration:none!important;visibility:visible!important;opacity:1!important;
+            overflow:visible!important;position:relative!important;z-index:5!important;
+            cursor:pointer;
+        }
+        .rg-navbar.site-header .header-actions .owner-profile-shortcut svg{
+            display:block!important;visibility:visible!important;opacity:1!important;
+            width:22px!important;height:22px!important;min-width:22px!important;
+            stroke:#fff!important;fill:none!important;flex:0 0 22px!important;
+            pointer-events:none!important;
+        }
+        .rg-navbar.site-header .header-actions .owner-profile-shortcut:hover{
+            background:#354fc2!important;border-color:#354fc2!important;color:#fff!important;
+        }
+
+        /* Full-width stacked page sections like owner dashboard */
+        .support-main{
+            width:min(100% - 32px,1440px);
+            margin-inline:auto;
+            display:grid;
+            gap:24px;
+        }
+        .support-main .support-section{
+            display:block!important;
+            scroll-margin-top:90px;
+        }
+
+        /* Profile popup modal styles matching owner dashboard */
+        .owner-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px)}
+        .owner-modal[hidden]{display:none!important}
+        .owner-modal-dialog{width:min(100%,540px);max-height:90vh;overflow-y:auto;padding:24px;border:1px solid var(--color-border,#d9deea);border-radius:16px;background:var(--color-bg-surface,#fff);color:var(--color-text-primary,#172033);box-shadow:0 24px 56px rgba(15,23,42,.26)}
+        .owner-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+        .owner-modal-title-wrap{display:grid;gap:4px}
+        .owner-modal-title-wrap h2{margin:0;font-size:1.25rem}
+        .owner-modal-title-wrap p{margin:0;font-size:.92rem;opacity:.85}
+        .owner-modal-close{display:inline-grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--color-border,#d9deea);border-radius:9px;background:transparent;color:inherit;font-size:1.35rem;line-height:1;cursor:pointer}
+        .owner-modal-close:hover{background:var(--color-bg-subtle,#eef2ff)}
+        .owner-profile-menu-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+        .owner-profile-menu-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;border:1px solid var(--color-border,#d9deea);border-radius:12px;background:var(--color-bg-subtle,#f7f8fc);color:inherit;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+        .owner-profile-menu-btn:hover{border-color:#536fdc;background:#eef2ff;transform:translateY(-1px)}
+        .owner-profile-menu-text{display:grid;gap:3px}
+        .owner-profile-menu-text strong{font-size:1rem}
+        .owner-profile-menu-text span{font-size:.86rem;opacity:.8}
+        .owner-profile-menu-arrow{font-size:1.15rem;font-weight:700;opacity:.75}
+        .owner-modal-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:6px 10px;border:1px solid var(--color-border,#d9deea);border-radius:8px;background:transparent;color:inherit;font-size:.88rem;cursor:pointer}
+        .owner-modal-back:hover{background:var(--color-bg-subtle,#eef2ff)}
+        .owner-profile-view[hidden]{display:none!important}
+        .owner-card{padding:20px;border:1px solid var(--color-border,#d9deea);border-radius:14px;background:var(--color-bg-surface,#fff)}
+        .owner-profile-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:0;text-align:center;padding:24px 18px}
+        .owner-profile-avatar{position:relative;display:grid;place-items:center;width:132px;height:132px;flex:0 0 132px;overflow:hidden;border-radius:50%;border:4px solid var(--color-border,#d9deea);background:linear-gradient(135deg,#536fdc,#8298ef);color:#fff;font-size:2rem;font-weight:700;box-shadow:0 5px 18px rgba(35,55,110,.14)}
+        .owner-profile-avatar #profile-initials{display:grid;place-items:center;width:100%;height:100%}
+        .owner-profile-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+        .owner-profile-avatar img[hidden]{display:none!important}
+        .owner-profile-card h3,.owner-profile-card p{margin:0;overflow-wrap:anywhere}
+        .owner-profile-card .owner-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        .owner-profile-card label[for="profile-image-input"]{cursor:pointer;margin-top:4px}
+        .owner-profile-form,.owner-password-form{display:grid;gap:12px;min-width:0;width:100%;box-sizing:border-box}
+        .owner-panel-title{margin:0;font-size:1.1rem}
+        .owner-panel-copy{margin:0;font-size:.92rem;opacity:.85}
+        .owner-muted{margin:0;font-size:.86rem;opacity:.8}
+        .owner-profile-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+        body.modal-open{overflow:hidden}
+
+        @media(max-width:980px){
+            .rg-navbar.site-header{gap:10px}
+            .rg-navbar.site-header>.desktop-nav{gap:9px}
+            .rg-navbar.site-header>.desktop-nav a{font-size:.84rem}
+            .rg-navbar.site-header>.header-actions{gap:7px}
+        }
+        @media(max-width:760px){
+            .rg-navbar.site-header{flex-wrap:wrap;padding-block:10px}
+            .rg-navbar.site-header>.header-start{flex:1 1 auto}
+            .rg-navbar.site-header>.desktop-nav{display:none!important}
+            .rg-navbar.site-header>.header-actions{flex:0 0 auto;margin-left:auto;gap:6px!important}
+            .support-main{width:min(100% - 24px,1440px)}
+        }
+        @media(max-width:420px){
+            .rg-navbar.site-header>.header-actions{gap:5px}
+            .rg-navbar.site-header .header-actions .owner-profile-shortcut{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+            .settings-toggle{width:34px;height:34px}
+            .language-select{max-width:54px}
+            .join-link{padding-inline:8px}
+        }
+    </style>
 </head>
 <body>
 
-    <header class="rg-navbar site-header support-header">
-        <div class="header-start support-header-start">
+    <header class="rg-navbar site-header">
+        <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home">
                 <span class="brand-mark" aria-hidden="true">R</span>
-                <span>RightGuide</span>
+                <span>RightGuide <span class="rg-badge rg-badge--info">Customer Support</span></span>
             </a>
-            <span class="agent-badge">Support Desk</span>
         </div>
-
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="#overview">Overview</a>
+            <a href="#activities">Recent Activities</a>
+            <a href="#tab-promotions">Promotions</a>
+            <a href="#tab-payments">Payments</a>
+            <a href="#tab-tickets">Tickets</a>
+        </nav>
         <div class="header-actions">
+            <label class="sr-only" for="languageSelector">Language</label>
+            <select class="language-select" id="languageSelector" aria-label="Select language">
+                <option value="en">EN</option>
+                <option value="am">አማ</option>
+            </select>
             <div class="settings-wrap">
                 <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
                 <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
@@ -35,352 +166,425 @@
                     <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
                 </section>
             </div>
-
-            <div class="agent-account-wrap">
-                <button class="agent-account-btn" id="agentAccountToggle" type="button" aria-expanded="false" aria-controls="agentAccountMenu">
-                    <span class="agent-avatar" id="agentAvatarInitials" aria-hidden="true">SA</span>
-                    <span class="agent-account-meta">
-                        <strong id="agentAccountName">Support Agent</strong>
-                        <small id="agentAccountRole">Customer Support</small>
-                    </span>
-                </button>
-                <div class="agent-account-menu" id="agentAccountMenu" hidden>
-                    <a href="../../index.html">Public Site</a>
-                    <a href="../static/help.html">Help Center</a>
-                    <button type="button" class="agent-logout-btn" id="agentLogoutBtn">Log out</button>
-                </div>
+            <div class="owner-profile-shortcut-wrap">
+                <a class="owner-profile-shortcut" id="headerProfileBtn" href="#profile" aria-label="Go to support agent profile" title="Support Agent profile" aria-haspopup="dialog" aria-controls="supportProfileModal">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20a7 7 0 0 1 14 0"></path>
+                    </svg>
+                </a>
             </div>
+            <a class="join-link" href="../../index.html">Exit</a>
         </div>
     </header>
 
-    <div class="page-wrap rg-page-shell support-shell">
-        <aside class="support-sidebar" aria-label="Dashboard navigation">
-            <h2>Workspace</h2>
-            <nav aria-label="Support dashboard menu">
-                <ul class="support-nav-list" role="tablist">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
+        <div class="drawer-top">
+            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
+            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
+        </div>
+        <span class="drawer-label">Dashboard</span>
+        <a class="drawer-link" href="#overview-heading">Overview</a>
+        <a class="drawer-link" href="#activities">Recent activities</a>
+        <a class="drawer-link" href="#tab-promotions">Promotions &amp; inquiries</a>
+        <a class="drawer-link" href="#tab-payments">Payment verification</a>
+        <a class="drawer-link" href="#tab-tickets">Support tickets</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" id="drawerProfileLink" href="#profile">Your profile</a>
+        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
+        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About Us</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
+        <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
+    </aside>
+
+    <main class="rg-page-shell support-main" id="overview">
+        <section class="section-heading" aria-labelledby="page-title">
+            <div>
+                <p class="section-kicker">SUPPORT MANAGEMENT</p>
+                <h1 id="page-title">Customer Support Dashboard</h1>
+                <p class="section-subtitle">
+                    Review promotion requests, verify bank-transfer payment evidence, and resolve user support tickets.
+                </p>
+            </div>
+        </section>
+
+        <!-- Overview Section -->
+        <section id="tab-overview" class="support-section" aria-labelledby="overview-heading">
+            <h2 id="overview-heading">Overview</h2>
+            <div class="rg-stats-grid">
+                <article class="rg-stat-card">
+                    <span class="rg-stat-label">Pending Payments</span>
+                    <p class="rg-stat-value" id="statPendingPayments">1</p>
+                </article>
+                <article class="rg-stat-card">
+                    <span class="rg-stat-label">Verified Payments</span>
+                    <p class="rg-stat-value" id="statVerifiedPayments">1</p>
+                </article>
+                <article class="rg-stat-card">
+                    <span class="rg-stat-label">Active Tickets</span>
+                    <p class="rg-stat-value" id="statOpenTickets">2</p>
+                </article>
+                <article class="rg-stat-card">
+                    <span class="rg-stat-label">Resolved Tickets</span>
+                    <p class="rg-stat-value" id="statResolvedTickets">1</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Recent Activities Section -->
+        <section id="activities" class="support-section" aria-labelledby="activities-heading">
+            <h2 id="activities-heading">Recent Activities</h2>
+            <ul class="support-activity-list" id="supportActivityList">
+                <li>Payment verification completed for PAY-1042 (800 ETB).</li>
+                <li>Ticket TKT-2091 moved to In Progress by Support Agent.</li>
+                <li>New promotion request PRM-3018 submitted by Dawit Tadesse.</li>
+            </ul>
+        </section>
+
+        <!-- Promotions Section -->
+        <section id="tab-promotions" class="support-section" aria-labelledby="promotions-heading">
+            <h2 id="promotions-heading">Promotions &amp; Inquiries</h2>
+            <p class="section-copy">
+                Review promotion requests, approve or reject placements, and respond to promoter inquiries.
+            </p>
+
+            <form class="support-filters" aria-label="Promotion filters" action="#" method="get">
+                <div class="filter-field">
+                    <label class="rg-label" for="promo-search">Search promotions</label>
+                    <input class="rg-input" id="promo-search" name="promotion-search"
+                           type="search" placeholder="Search ID, promoter, or package...">
+                </div>
+
+                <div class="filter-field">
+                    <label class="rg-label" for="promo-status">Promotion status</label>
+                    <select class="rg-select" id="promo-status" name="promotion-status">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label class="rg-label" for="promo-date">Requested date</label>
+                    <input class="rg-input" id="promo-date" name="promotion-date" type="date">
+                </div>
+
+                <div class="filter-actions">
+                    <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
+                </div>
+            </form>
+
+            <div class="rg-table-wrap" role="region" aria-label="Promotion records" tabindex="0">
+                <table class="rg-table">
+                    <caption class="sr-only">Promotion requests and promoter inquiries</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Request ID</th>
+                            <th scope="col">Promoter</th>
+                            <th scope="col">Package / Placement</th>
+                            <th scope="col">Requested</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="promotions-table-body">
+                        <tr data-id="PRM-3018" data-promoter="Dawit Tadesse" data-subject="Featured Channel Spotlight (7 Days)" data-date="2026-12-16" data-status="pending">
+                            <td>PRM-3018</td>
+                            <td>Dawit Tadesse</td>
+                            <td>Featured Channel Spotlight (7 Days)</td>
+                            <td><time datetime="2026-12-16">Dec 16, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--warning">Pending</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="respond-promotion">Respond</button>
+                                <button class="rg-btn rg-btn-primary" type="button" data-action="approve-promotion">Approve</button>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-promotion">Reject</button>
+                            </td>
+                        </tr>
+                        <tr data-id="PRM-3015" data-promoter="Sara Mohammed" data-subject="20-Point Reward Placement" data-date="2026-12-14" data-status="approved">
+                            <td>PRM-3015</td>
+                            <td>Sara Mohammed</td>
+                            <td>20-Point Reward Placement</td>
+                            <td><time datetime="2026-12-14">Dec 14, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--success">Approved</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="view-promotion">View</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payment Verification Section -->
+        <section id="tab-payments" class="support-section" aria-labelledby="payments-heading">
+            <h2 id="payments-heading">Payment Verification</h2>
+            <p class="section-copy">
+                Inspect uploaded bank-transfer receipts and verify or reject promotion payments.
+            </p>
+
+            <form class="support-filters" aria-label="Payment filters" action="#" method="get">
+                <div class="filter-field">
+                    <label class="rg-label" for="payment-search">Search payments</label>
+                    <input class="rg-input" id="payment-search" name="payment-search"
+                           type="search" placeholder="Search payment ID, reference, or promoter...">
+                </div>
+
+                <div class="filter-field">
+                    <label class="rg-label" for="payment-status">Verification status</label>
+                    <select class="rg-select" id="payment-status" name="payment-status">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="verified">Verified</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label class="rg-label" for="payment-date">Submission date</label>
+                    <input class="rg-input" id="payment-date" name="payment-date" type="date">
+                </div>
+
+                <div class="filter-actions">
+                    <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
+                </div>
+            </form>
+
+            <div class="rg-table-wrap" role="region" aria-label="Payment records" tabindex="0">
+                <table class="rg-table">
+                    <caption class="sr-only">Promotion payment verification records</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Payment ID</th>
+                            <th scope="col">Promoter</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Submitted</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-table-body">
+                        <tr data-id="PAY-1045" data-promoter="Dawit Tadesse" data-amount="500 ETB" data-bank="Commercial Bank of Ethiopia" data-ref="FT2635088421" data-date="2026-12-16" data-status="pending">
+                            <td>PAY-1045</td>
+                            <td>Dawit Tadesse</td>
+                            <td>500 ETB</td>
+                            <td><time datetime="2026-12-16">Dec 16, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--warning">Pending</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="view-proof">View Receipt</button>
+                                <button class="rg-btn rg-btn-primary" type="button" data-action="verify-payment">Verify</button>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-payment">Reject</button>
+                            </td>
+                        </tr>
+                        <tr data-id="PAY-1042" data-promoter="Hanna Tesfaye" data-amount="800 ETB" data-bank="Awash Bank" data-ref="FT2634883904" data-date="2026-12-14" data-status="verified">
+                            <td>PAY-1042</td>
+                            <td>Hanna Tesfaye</td>
+                            <td>800 ETB</td>
+                            <td><time datetime="2026-12-14">Dec 14, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--success">Verified</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="view-proof">View Receipt</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Support Tickets Section -->
+        <section id="tab-tickets" class="support-section" aria-labelledby="tickets-heading">
+            <h2 id="tickets-heading">Support Tickets</h2>
+            <p class="section-copy">
+                Claim, reply to, and resolve support tickets submitted by learners and promoters.
+            </p>
+
+            <form class="support-filters" aria-label="Support ticket filters" action="#" method="get">
+                <div class="filter-field">
+                    <label class="rg-label" for="ticket-search">Search tickets</label>
+                    <input class="rg-input" id="ticket-search" name="ticket-search"
+                           type="search" placeholder="Search ticket ID, subject, user, or assignee...">
+                </div>
+
+                <div class="filter-field">
+                    <label class="rg-label" for="ticket-status">Ticket status</label>
+                    <select class="rg-select" id="ticket-status" name="ticket-status">
+                        <option value="all">All Statuses</option>
+                        <option value="open">Open</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label class="rg-label" for="ticket-date">Updated date</label>
+                    <input class="rg-input" id="ticket-date" name="ticket-date" type="date">
+                </div>
+
+                <div class="filter-actions">
+                    <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
+                </div>
+            </form>
+
+            <div class="rg-table-wrap" role="region" aria-label="Support ticket records" tabindex="0">
+                <table class="rg-table">
+                    <caption class="sr-only">User support tickets</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Ticket ID</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Submitted By</th>
+                            <th scope="col">Assigned To</th>
+                            <th scope="col">Updated</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tickets-table-body">
+                        <tr data-id="TKT-2094" data-subject="Promotion Payment Receipt Upload Error" data-user="Dawit Tadesse" data-assignee="Unassigned" data-date="2026-12-17" data-status="open">
+                            <td>TKT-2094</td>
+                            <td>Promotion Payment Receipt Upload Error</td>
+                            <td>Dawit Tadesse</td>
+                            <td data-cell="assignee">Unassigned</td>
+                            <td><time datetime="2026-12-17">Dec 17, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--warning">Open</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="assign-ticket">Assign to me</button>
+                                <button class="rg-btn rg-btn-primary" type="button" data-action="reply-ticket">Reply</button>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="resolve-ticket">Resolve</button>
+                            </td>
+                        </tr>
+                        <tr data-id="TKT-2091" data-subject="Featured Channel Dates Clarification" data-user="Sara Mohammed" data-assignee="Support Agent" data-date="2026-12-16" data-status="in_progress">
+                            <td>TKT-2091</td>
+                            <td>Featured Channel Dates Clarification</td>
+                            <td>Sara Mohammed</td>
+                            <td data-cell="assignee">Support Agent</td>
+                            <td><time datetime="2026-12-16">Dec 16, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--info">In Progress</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-primary" type="button" data-action="reply-ticket">Reply</button>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="resolve-ticket">Resolve</button>
+                            </td>
+                        </tr>
+                        <tr data-id="TKT-2085" data-subject="Account Email Verification" data-user="Abebe Bikila" data-assignee="Support Agent" data-date="2026-12-14" data-status="resolved">
+                            <td>TKT-2085</td>
+                            <td>Account Email Verification</td>
+                            <td>Abebe Bikila</td>
+                            <td data-cell="assignee">Support Agent</td>
+                            <td><time datetime="2026-12-14">Dec 14, 2026</time></td>
+                            <td><span class="rg-badge rg-badge--success">Resolved</span></td>
+                            <td class="table-actions">
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="view-ticket">View Thread</button>
+                                <button class="rg-btn rg-btn-secondary" type="button" data-action="close-ticket">Close</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Support Agent Profile Popup Modal -->
+    <div class="owner-modal" id="supportProfileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
+        <div class="owner-modal-dialog">
+            <div class="owner-modal-header">
+                <div class="owner-modal-title-wrap">
+                    <h2 id="profileModalTitle">Support Agent profile</h2>
+                    <p>Manage your account information and profile image.</p>
+                </div>
+                <button class="owner-modal-close" id="closeProfileModalBtn" type="button" aria-label="Close support profile dialog">&times;</button>
+            </div>
+
+            <!-- Step 1: Three-item option list -->
+            <div class="owner-profile-view" id="profileMenuView">
+                <ul class="owner-profile-menu-list" aria-label="Support profile options">
                     <li>
-                        <button class="support-nav-btn is-active" id="tab-btn-overview" type="button" role="tab" aria-selected="true" aria-controls="tab-overview" data-tab="overview">
-                            <span>Overview</span>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profileCurrentView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Current profile</strong>
+                                <span>View your account information and profile image</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
                         </button>
                     </li>
                     <li>
-                        <button class="support-nav-btn" id="tab-btn-promotions" type="button" role="tab" aria-selected="false" aria-controls="tab-promotions" data-tab="promotions">
-                            <span>Promotions</span>
-                            <span class="nav-count" id="navCountPromotions">1</span>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profileUpdateView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Profile update</strong>
+                                <span>Edit your full name and username</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
                         </button>
                     </li>
                     <li>
-                        <button class="support-nav-btn" id="tab-btn-payments" type="button" role="tab" aria-selected="false" aria-controls="tab-payments" data-tab="payments">
-                            <span>Payment Verification</span>
-                            <span class="nav-count" id="navCountPayments">1</span>
-                        </button>
-                    </li>
-                    <li>
-                        <button class="support-nav-btn" id="tab-btn-tickets" type="button" role="tab" aria-selected="false" aria-controls="tab-tickets" data-tab="tickets">
-                            <span>Support Tickets</span>
-                            <span class="nav-count" id="navCountTickets">2</span>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profilePasswordView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Password change</strong>
+                                <span>Use your current password and choose a new one</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
                         </button>
                     </li>
                 </ul>
-            </nav>
-        </aside>
-
-        <main class="support-main">
-            <section class="section-heading" aria-labelledby="page-title">
-                <div>
-                    <p class="section-kicker">SUPPORT MANAGEMENT</p>
-                    <h1 id="page-title">Customer Support Dashboard</h1>
-                    <p class="section-subtitle">
-                        Review promotion requests, verify bank-transfer payment evidence, and resolve user support tickets.
-                    </p>
-                </div>
-            </section>
-
-            <div class="rg-alert rg-alert--info support-prototype-banner" role="note">
-                <strong>Frontend Prototype:</strong> Records and actions below run in browser memory only.
-                Real staff authentication, role authorization, and database persistence require backend APIs.
             </div>
 
-            <p class="rg-alert rg-alert--info support-toast" id="supportNotice" role="status" aria-live="polite" hidden></p>
+            <!-- Option 1: Current profile -->
+            <div class="owner-profile-view" id="profileCurrentView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <article class="owner-card owner-profile-card">
+                    <div class="owner-profile-avatar" id="profile-avatar"><span id="profile-initials">SA</span><img id="profile-image" alt="Support agent profile preview" hidden></div>
+                    <h3 id="profile-display-name">Support Agent</h3>
+                    <p id="profile-display-username">@support.agent</p>
+                    <span class="rg-badge rg-badge--info">Customer Support</span>
+                    <label class="rg-btn rg-btn-secondary" for="profile-image-input">Choose profile image</label>
+                    <input class="owner-file-input" id="profile-image-input" type="file" accept="image/png,image/jpeg,image/webp">
+                    <span class="owner-muted">PNG, JPG, or WebP · maximum 5 MB</span>
+                    <span class="owner-muted">Image is a local preview until profile storage is connected.</span>
+                </article>
+            </div>
 
-            <!-- Overview Tab -->
-            <section id="tab-overview" class="support-tab-panel" role="tabpanel" data-panel="overview" aria-labelledby="tab-btn-overview">
-                <div class="support-section">
-                    <h2 id="overview-heading">Overview</h2>
-                    <div class="rg-stats-grid">
-                        <article class="rg-stat-card">
-                            <span class="rg-stat-label">Pending Payments</span>
-                            <p class="rg-stat-value" id="statPendingPayments">1</p>
-                        </article>
-                        <article class="rg-stat-card">
-                            <span class="rg-stat-label">Verified Payments</span>
-                            <p class="rg-stat-value" id="statVerifiedPayments">1</p>
-                        </article>
-                        <article class="rg-stat-card">
-                            <span class="rg-stat-label">Active Tickets</span>
-                            <p class="rg-stat-value" id="statOpenTickets">2</p>
-                        </article>
-                        <article class="rg-stat-card">
-                            <span class="rg-stat-label">Resolved Tickets</span>
-                            <p class="rg-stat-value" id="statResolvedTickets">1</p>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="support-section">
-                    <h2 id="activities-heading">Recent Activities</h2>
-                    <ul class="support-activity-list" id="supportActivityList">
-                        <li>Payment verification completed for PAY-1042 (800 ETB).</li>
-                        <li>Ticket TKT-2091 moved to In Progress by Support Agent.</li>
-                        <li>New promotion request PRM-3018 submitted by Dawit Tadesse.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- Promotions Tab -->
-            <section id="tab-promotions" class="support-section support-tab-panel" role="tabpanel" data-panel="promotions" aria-labelledby="tab-btn-promotions" hidden>
-                <h2 id="promotions-heading">Promotions &amp; Inquiries</h2>
-                <p class="section-copy">
-                    Review promotion requests, approve or reject placements, and respond to promoter inquiries.
-                </p>
-
-                <form class="support-filters" aria-label="Promotion filters" action="#" method="get">
-                    <div class="filter-field">
-                        <label class="rg-label" for="promo-search">Search promotions</label>
-                        <input class="rg-input" id="promo-search" name="promotion-search"
-                               type="search" placeholder="Search ID, promoter, or package...">
-                    </div>
-
-                    <div class="filter-field">
-                        <label class="rg-label" for="promo-status">Promotion status</label>
-                        <select class="rg-select" id="promo-status" name="promotion-status">
-                            <option value="all">All Statuses</option>
-                            <option value="pending">Pending</option>
-                            <option value="approved">Approved</option>
-                            <option value="rejected">Rejected</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-field">
-                        <label class="rg-label" for="promo-date">Requested date</label>
-                        <input class="rg-input" id="promo-date" name="promotion-date" type="date">
-                    </div>
-
-                    <div class="filter-actions">
-                        <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
-                    </div>
+            <!-- Option 2: Profile update -->
+            <div class="owner-profile-view" id="profileUpdateView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <form class="owner-card owner-profile-form" id="profile-form">
+                    <div class="rg-field"><label class="rg-label" for="agent-full-name">Full name</label><input class="rg-input" id="agent-full-name" name="fullName" type="text" value="Support Agent" autocomplete="name" maxlength="100" required></div>
+                    <div class="rg-field"><label class="rg-label" for="agent-username">Username</label><input class="rg-input" id="agent-username" name="username" type="text" value="support.agent" autocomplete="username" minlength="3" maxlength="30" required></div>
+                    <div class="owner-profile-actions"><button class="rg-btn rg-btn-primary" type="submit">Update profile preview</button></div>
+                    <p class="owner-muted" id="profile-form-message" role="status" aria-live="polite"></p>
                 </form>
+            </div>
 
-                <div class="rg-table-wrap" role="region" aria-label="Promotion records" tabindex="0">
-                    <table class="rg-table">
-                        <caption class="sr-only">Promotion requests and promoter inquiries</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">Request ID</th>
-                                <th scope="col">Promoter</th>
-                                <th scope="col">Package / Placement</th>
-                                <th scope="col">Requested</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="promotions-table-body">
-                            <tr data-id="PRM-3018" data-promoter="Dawit Tadesse" data-subject="Featured Channel Spotlight (7 Days)" data-date="2026-12-16" data-status="pending">
-                                <td>PRM-3018</td>
-                                <td>Dawit Tadesse</td>
-                                <td>Featured Channel Spotlight (7 Days)</td>
-                                <td><time datetime="2026-12-16">Dec 16, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--warning">Pending</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="respond-promotion">Respond</button>
-                                    <button class="rg-btn rg-btn-primary" type="button" data-action="approve-promotion">Approve</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-promotion">Reject</button>
-                                </td>
-                            </tr>
-                            <tr data-id="PRM-3015" data-promoter="Sara Mohammed" data-subject="20-Point Reward Placement" data-date="2026-12-14" data-status="approved">
-                                <td>PRM-3015</td>
-                                <td>Sara Mohammed</td>
-                                <td>20-Point Reward Placement</td>
-                                <td><time datetime="2026-12-14">Dec 14, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--success">Approved</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="view-promotion">View</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Payment Verification Tab -->
-            <section id="tab-payments" class="support-section support-tab-panel" role="tabpanel" data-panel="payments" aria-labelledby="tab-btn-payments" hidden>
-                <h2 id="payments-heading">Payment Verification</h2>
-                <p class="section-copy">
-                    Inspect uploaded bank-transfer receipts and verify or reject promotion payments.
-                </p>
-
-                <form class="support-filters" aria-label="Payment filters" action="#" method="get">
-                    <div class="filter-field">
-                        <label class="rg-label" for="payment-search">Search payments</label>
-                        <input class="rg-input" id="payment-search" name="payment-search"
-                               type="search" placeholder="Search payment ID, reference, or promoter...">
-                    </div>
-
-                    <div class="filter-field">
-                        <label class="rg-label" for="payment-status">Verification status</label>
-                        <select class="rg-select" id="payment-status" name="payment-status">
-                            <option value="all">All Statuses</option>
-                            <option value="pending">Pending</option>
-                            <option value="verified">Verified</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-field">
-                        <label class="rg-label" for="payment-date">Submission date</label>
-                        <input class="rg-input" id="payment-date" name="payment-date" type="date">
-                    </div>
-
-                    <div class="filter-actions">
-                        <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
-                    </div>
+            <!-- Option 3: Password change -->
+            <div class="owner-profile-view" id="profilePasswordView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <form class="owner-card owner-password-form" id="password-form">
+                    <h3 class="owner-panel-title">Change password</h3>
+                    <p class="owner-panel-copy">Use your current password and choose a new one.</p>
+                    <div class="rg-field"><label class="rg-label" for="current-password">Current password</label><input class="rg-input" id="current-password" name="currentPassword" type="password" autocomplete="current-password" required></div>
+                    <div class="rg-field"><label class="rg-label" for="new-password">New password</label><input class="rg-input" id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                    <div class="rg-field"><label class="rg-label" for="confirm-password">Confirm new password</label><input class="rg-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                    <button class="rg-btn rg-btn-primary" type="submit">Validate password change</button>
+                    <p class="owner-muted" id="password-form-message" role="status" aria-live="polite">Password changes are validated locally until the Support API is connected.</p>
                 </form>
-
-                <div class="rg-table-wrap" role="region" aria-label="Payment records" tabindex="0">
-                    <table class="rg-table">
-                        <caption class="sr-only">Promotion payment verification records</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">Payment ID</th>
-                                <th scope="col">Promoter</th>
-                                <th scope="col">Amount</th>
-                                <th scope="col">Submitted</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="payments-table-body">
-                            <tr data-id="PAY-1045" data-promoter="Dawit Tadesse" data-amount="500 ETB" data-bank="Commercial Bank of Ethiopia" data-ref="FT2635088421" data-date="2026-12-16" data-status="pending">
-                                <td>PAY-1045</td>
-                                <td>Dawit Tadesse</td>
-                                <td>500 ETB</td>
-                                <td><time datetime="2026-12-16">Dec 16, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--warning">Pending</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="view-proof">View Receipt</button>
-                                    <button class="rg-btn rg-btn-primary" type="button" data-action="verify-payment">Verify</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-payment">Reject</button>
-                                </td>
-                            </tr>
-                            <tr data-id="PAY-1042" data-promoter="Hanna Tesfaye" data-amount="800 ETB" data-bank="Awash Bank" data-ref="FT2634883904" data-date="2026-12-14" data-status="verified">
-                                <td>PAY-1042</td>
-                                <td>Hanna Tesfaye</td>
-                                <td>800 ETB</td>
-                                <td><time datetime="2026-12-14">Dec 14, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--success">Verified</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="view-proof">View Receipt</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Support Tickets Tab -->
-            <section id="tab-tickets" class="support-section support-tab-panel" role="tabpanel" data-panel="tickets" aria-labelledby="tab-btn-tickets" hidden>
-                <h2 id="tickets-heading">Support Tickets</h2>
-                <p class="section-copy">
-                    Claim, reply to, and resolve support tickets submitted by learners and promoters.
-                </p>
-
-                <form class="support-filters" aria-label="Support ticket filters" action="#" method="get">
-                    <div class="filter-field">
-                        <label class="rg-label" for="ticket-search">Search tickets</label>
-                        <input class="rg-input" id="ticket-search" name="ticket-search"
-                               type="search" placeholder="Search ticket ID, subject, user, or assignee...">
-                    </div>
-
-                    <div class="filter-field">
-                        <label class="rg-label" for="ticket-status">Ticket status</label>
-                        <select class="rg-select" id="ticket-status" name="ticket-status">
-                            <option value="all">All Statuses</option>
-                            <option value="open">Open</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="resolved">Resolved</option>
-                            <option value="closed">Closed</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-field">
-                        <label class="rg-label" for="ticket-date">Updated date</label>
-                        <input class="rg-input" id="ticket-date" name="ticket-date" type="date">
-                    </div>
-
-                    <div class="filter-actions">
-                        <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
-                    </div>
-                </form>
-
-                <div class="rg-table-wrap" role="region" aria-label="Support ticket records" tabindex="0">
-                    <table class="rg-table">
-                        <caption class="sr-only">User support tickets</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">Ticket ID</th>
-                                <th scope="col">Subject</th>
-                                <th scope="col">Submitted By</th>
-                                <th scope="col">Assigned To</th>
-                                <th scope="col">Updated</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tickets-table-body">
-                            <tr data-id="TKT-2094" data-subject="Promotion Payment Receipt Upload Error" data-user="Dawit Tadesse" data-assignee="Unassigned" data-date="2026-12-17" data-status="open">
-                                <td>TKT-2094</td>
-                                <td>Promotion Payment Receipt Upload Error</td>
-                                <td>Dawit Tadesse</td>
-                                <td data-cell="assignee">Unassigned</td>
-                                <td><time datetime="2026-12-17">Dec 17, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--warning">Open</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="assign-ticket">Assign to me</button>
-                                    <button class="rg-btn rg-btn-primary" type="button" data-action="reply-ticket">Reply</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="resolve-ticket">Resolve</button>
-                                </td>
-                            </tr>
-                            <tr data-id="TKT-2091" data-subject="Featured Channel Dates Clarification" data-user="Sara Mohammed" data-assignee="Support Agent" data-date="2026-12-16" data-status="in_progress">
-                                <td>TKT-2091</td>
-                                <td>Featured Channel Dates Clarification</td>
-                                <td>Sara Mohammed</td>
-                                <td data-cell="assignee">Support Agent</td>
-                                <td><time datetime="2026-12-16">Dec 16, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--info">In Progress</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-primary" type="button" data-action="reply-ticket">Reply</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="resolve-ticket">Resolve</button>
-                                </td>
-                            </tr>
-                            <tr data-id="TKT-2085" data-subject="Account Email Verification" data-user="Abebe Bikila" data-assignee="Support Agent" data-date="2026-12-14" data-status="resolved">
-                                <td>TKT-2085</td>
-                                <td>Account Email Verification</td>
-                                <td>Abebe Bikila</td>
-                                <td data-cell="assignee">Support Agent</td>
-                                <td><time datetime="2026-12-14">Dec 14, 2026</time></td>
-                                <td><span class="rg-badge rg-badge--success">Resolved</span></td>
-                                <td class="table-actions">
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="view-ticket">View Thread</button>
-                                    <button class="rg-btn rg-btn-secondary" type="button" data-action="close-ticket">Close</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+            </div>
+        </div>
     </div>
 
     <dialog id="supportActionDialog" aria-labelledby="supportDialogTitle">
@@ -404,6 +608,362 @@
         </nav>
     </footer>
 
+    <script src="../../js/homepage.js" defer></script>
     <script src="../../js/support-dashboard.js" defer></script>
+    <script>
+    (() => {
+        const $ = id => document.getElementById(id);
+
+        /* Support Agent Profile Popup Controls */
+        const profileModal = $('supportProfileModal');
+        const headerProfileBtn = $('headerProfileBtn');
+        const drawerProfileLink = $('drawerProfileLink');
+        const closeProfileBtn = $('closeProfileModalBtn');
+        const profileViews = Array.from(document.querySelectorAll('.owner-profile-view'));
+
+        function showProfileView(viewId) {
+            profileViews.forEach(view => {
+                view.hidden = view.id !== viewId;
+            });
+        }
+
+        function openProfileModal() {
+            if (!profileModal) return;
+            showProfileView('profileMenuView');
+            profileModal.hidden = false;
+            document.body.classList.add('modal-open');
+            profileModal.querySelector('.owner-profile-menu-btn')?.focus();
+        }
+
+        function closeProfileModal() {
+            if (!profileModal) return;
+            profileModal.hidden = true;
+            document.body.classList.remove('modal-open');
+        }
+
+        headerProfileBtn?.addEventListener('click', event => {
+            event.preventDefault();
+            openProfileModal();
+        });
+
+        drawerProfileLink?.addEventListener('click', event => {
+            event.preventDefault();
+            $('menuClose')?.click();
+            openProfileModal();
+        });
+
+        closeProfileBtn?.addEventListener('click', closeProfileModal);
+        profileModal?.addEventListener('click', event => {
+            if (event.target === profileModal) closeProfileModal();
+        });
+
+        document.querySelectorAll('[data-profile-target]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                showProfileView(btn.getAttribute('data-profile-target'));
+            });
+        });
+
+        document.querySelectorAll('[data-profile-back]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                showProfileView('profileMenuView');
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && profileModal && !profileModal.hidden) {
+                closeProfileModal();
+            }
+        });
+
+        /* Profile preview update & password validation */
+        let currentLanguage = 'en';
+
+        const profileForm = $('profile-form');
+        profileForm?.addEventListener('submit', event => {
+            event.preventDefault();
+            const fullNameInput = $('agent-full-name');
+            const usernameInput = $('agent-username');
+            const name = (fullNameInput?.value || '').trim() || 'Support Agent';
+            const username = (usernameInput?.value || '').trim().replace(/^@+/, '') || 'support.agent';
+            if ($('profile-display-name')) $('profile-display-name').textContent = name;
+            if ($('profile-display-username')) $('profile-display-username').textContent = '@' + username;
+            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'SA';
+            if ($('profile-initials')) $('profile-initials').textContent = initials;
+            const msg = $('profile-form-message');
+            if (msg) {
+                msg.textContent = currentLanguage === 'am'
+                    ? 'የመገለጫ ቅድመ-እይታ ተዘምኗል።'
+                    : 'Profile preview updated.';
+            }
+        });
+
+        const passwordForm = $('password-form');
+        passwordForm?.addEventListener('submit', event => {
+            event.preventDefault();
+            const newPw = $('new-password')?.value || '';
+            const confirmPw = $('confirm-password')?.value || '';
+            const msg = $('password-form-message');
+            if (!msg) return;
+            if (newPw !== confirmPw) {
+                msg.textContent = currentLanguage === 'am'
+                    ? 'አዲሱ የይለፍ ቃል እና ማረጋገጫው አይመሳሰሉም።'
+                    : 'New password and confirmation do not match.';
+                return;
+            }
+            msg.textContent = currentLanguage === 'am'
+                ? 'የይለፍ ቃል ቅርጸት ትክክል ነው (ከድጋፍ API ጋር ሲገናኝ ይቀየራል)።'
+                : 'Password change validated (prototype mode until connected to the Support API).';
+            passwordForm.reset();
+        });
+
+        /* Profile image upload preview */
+        const input = $('profile-image-input');
+        const image = $('profile-image');
+        const initialsEl = $('profile-initials');
+        if (input && image && initialsEl) {
+            let currentObjectUrl = null;
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert(currentLanguage === 'am' ? 'እባክዎ PNG፣ JPG ወይም WebP ምስል ይምረጡ።' : 'Please choose a PNG, JPG, or WebP image.');
+                    input.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert(currentLanguage === 'am' ? 'የመገለጫ ምስሉ 5 ሜባ ወይም ከዚያ በታች መሆን አለበት።' : 'The profile image must be 5 MB or smaller.');
+                    input.value = '';
+                    return;
+                }
+
+                if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = URL.createObjectURL(file);
+                image.onload = () => {
+                    image.hidden = false;
+                    initialsEl.hidden = true;
+                };
+                image.onerror = () => {
+                    image.hidden = true;
+                    initialsEl.hidden = false;
+                    alert(currentLanguage === 'am' ? 'የተመረጠው ምስል ሊታይ አልቻለም። እባክዎ ሌላ ፋይል ይምረጡ።' : 'The selected image could not be displayed. Please choose another file.');
+                };
+                image.src = currentObjectUrl;
+            });
+        }
+
+        /* Full-page English <-> Amharic translation */
+        const am = {
+            'Customer Support Dashboard | RightGuide': 'የደንበኛ ድጋፍ ዳሽቦርድ | RightGuide',
+            'Customer Support': 'የደንበኛ ድጋፍ',
+            'Overview': 'አጠቃላይ እይታ',
+            'Recent Activities': 'የቅርብ ጊዜ እንቅስቃሴዎች',
+            'Recent activities': 'የቅርብ ጊዜ እንቅስቃሴዎች',
+            'Promotions': 'ማስተዋወቂያዎች',
+            'Payments': 'ክፍያዎች',
+            'Tickets': 'ቲኬቶች',
+            'Language': 'ቋንቋ',
+            'Page settings': 'የገጽ ቅንብሮች',
+            'Dark mode': 'ጨለማ ሁነታ',
+            'Text size': 'የጽሑፍ መጠን',
+            'Default': 'መደበኛ',
+            'Small': 'ትንሽ',
+            'Large': 'ትልቅ',
+            'Reduce animations': 'እንቅስቃሴዎችን ቀንስ',
+            'Exit': 'ውጣ',
+            'Dashboard': 'ዳሽቦርድ',
+            'Promotions & inquiries': 'ማስተዋወቂያዎች እና ጥያቄዎች',
+            'Promotions & Inquiries': 'ማስተዋወቂያዎች እና ጥያቄዎች',
+            'Payment verification': 'የክፍያ ማረጋገጫ',
+            'Payment Verification': 'የክፍያ ማረጋገጫ',
+            'Support tickets': 'የድጋፍ ቲኬቶች',
+            'Support Tickets': 'የድጋፍ ቲኬቶች',
+            'Explore': 'ያስሱ',
+            'Recommend': 'ይምከሩ',
+            'Add language': 'ቋንቋ ያክሉ',
+            'Promoted channels': 'የተስተዋወቁ ቻናሎች',
+            'Accounts': 'መለያዎች',
+            'Your profile': 'መገለጫዎ',
+            'Promotion Center': 'የማስተዋወቂያ ማዕከል',
+            'New promotion details': 'አዲስ የማስተዋወቂያ ዝርዝሮች',
+            'Submit promotion proof': 'የማስተዋወቂያ ማረጋገጫ ያስገቡ',
+            'Information & support': 'መረጃ እና ድጋፍ',
+            'Contact': 'ያግኙን',
+            'Privacy': 'ግላዊነት',
+            'About Us': 'ስለ እኛ',
+            'Help Center': 'የእርዳታ ማዕከል',
+            'Promoter Support': 'የአስተዋዋቂ ድጋፍ',
+            'Terms & Conditions': 'ውሎች እና ሁኔታዎች',
+            'Learn together. Share the resources that helped you get there.': 'በጋራ ይማሩ። እዚያ ለመድረስ የረዱዎትን ምንጮች ያጋሩ።',
+            'SUPPORT MANAGEMENT': 'የድጋፍ አስተዳደር',
+            'Customer Support Dashboard': 'የደንበኛ ድጋፍ ዳሽቦርድ',
+            'Review promotion requests, verify bank-transfer payment evidence, and resolve user support tickets.': 'የማስተዋወቂያ ጥያቄዎችን ይገምግሙ፣ የባንክ ዝውውር የክፍያ ማስረጃዎችን ያረጋግጡ እና የተጠቃሚ የድጋፍ ቲኬቶችን ይፍቱ።',
+            'Pending Payments': 'በመጠባበቅ ላይ ያሉ ክፍያዎች',
+            'Verified Payments': 'የተረጋገጡ ክፍያዎች',
+            'Active Tickets': 'ንቁ ቲኬቶች',
+            'Resolved Tickets': 'የተፈቱ ቲኬቶች',
+            'Payment verification completed for PAY-1042 (800 ETB).': 'ለ PAY-1042 (800 ብር) የክፍያ ማረጋገጫ ተጠናቋል።',
+            'Ticket TKT-2091 moved to In Progress by Support Agent.': 'ቲኬት TKT-2091 በድጋፍ ሰራተኛ ወደ በሂደት ላይ ተዛውሯል።',
+            'New promotion request PRM-3018 submitted by Dawit Tadesse.': 'አዲስ የማስተዋወቂያ ጥያቄ PRM-3018 በዳዊት ታደሰ ቀርቧል።',
+            'Review promotion requests, approve or reject placements, and respond to promoter inquiries.': 'የማስተዋወቂያ ጥያቄዎችን ይገምግሙ፣ ማስቀመጫዎችን ያጽድቁ ወይም ውድቅ ያድርጉ እና ለአስተዋዋቂ ጥያቄዎች ምላሽ ይስጡ።',
+            'Search promotions': 'ማስተዋወቂያዎችን ይፈልጉ',
+            'Search ID, promoter, or package...': 'መለያ፣ አስተዋዋቂ ወይም ጥቅል ይፈልጉ...',
+            'Promotion status': 'የማስተዋወቂያ ሁኔታ',
+            'All Statuses': 'ሁሉም ሁኔታዎች',
+            'Pending': 'በመጠባበቅ ላይ',
+            'Approved': 'ጸድቋል',
+            'Rejected': 'ውድቅ ተደርጓል',
+            'Completed': 'ተጠናቋል',
+            'Cancelled': 'ተሰርዟል',
+            'Requested date': 'የተጠየቀበት ቀን',
+            'Reset': 'ዳግም አስጀምር',
+            'Promotion requests and promoter inquiries': 'የማስተዋወቂያ ጥያቄዎች እና የአስተዋዋቂ ጥያቄዎች',
+            'Request ID': 'የጥያቄ መለያ',
+            'Promoter': 'አስተዋዋቂ',
+            'Package / Placement': 'ጥቅል / ማስቀመጫ ቦታ',
+            'Requested': 'የተጠየቀበት',
+            'Status': 'ሁኔታ',
+            'Actions': 'እርምጃዎች',
+            'Dawit Tadesse': 'ዳዊት ታደሰ',
+            'Featured Channel Spotlight (7 Days)': 'ተለይቶ የቀረበ ቻናል ማሳያ (7 ቀናት)',
+            'Dec 16, 2026': 'ታኅሣሥ 16, 2026',
+            'Respond': 'ምላሽ ስጥ',
+            'Approve': 'አጽድቅ',
+            'Reject': 'ውድቅ አድርግ',
+            'Sara Mohammed': 'ሳራ መሐመድ',
+            '20-Point Reward Placement': 'የ20-ነጥብ ሽልማት ማስቀመጫ',
+            'Dec 14, 2026': 'ታኅሣሥ 14, 2026',
+            'View': 'ይመልከቱ',
+            'Inspect uploaded bank-transfer receipts and verify or reject promotion payments.': 'የተጫኑ የባንክ ዝውውር ደረሰኞችን ይመርምሩ እና የማስተዋወቂያ ክፍያዎችን ያረጋግጡ ወይም ውድቅ ያድርጉ።',
+            'Search payments': 'ክፍያዎችን ይፈልጉ',
+            'Search payment ID, reference, or promoter...': 'የክፍያ መለያ፣ ማጣቀሻ ወይም አስተዋዋቂ ይፈልጉ...',
+            'Verification status': 'የማረጋገጫ ሁኔታ',
+            'Verified': 'ተረጋግጧል',
+            'Submission date': 'የቀረበበት ቀን',
+            'Promotion payment verification records': 'የማስተዋወቂያ ክፍያ ማረጋገጫ መዝገቦች',
+            'Payment ID': 'የክፍያ መለያ',
+            'Amount': 'መጠን',
+            'Submitted': 'የቀረበበት',
+            '500 ETB': '500 ብር',
+            'View Receipt': 'ደረሰኝ ይመልከቱ',
+            'Verify': 'አረጋግጥ',
+            'Hanna Tesfaye': 'ሐና ተስፋዬ',
+            '800 ETB': '800 ብር',
+            'Claim, reply to, and resolve support tickets submitted by learners and promoters.': 'በተማሪዎች እና በአስተዋዋቂዎች የቀረቡ የድጋፍ ቲኬቶችን ይውሰዱ፣ ይመልሱ እና ይፍቱ።',
+            'Search tickets': 'ቲኬቶችን ይፈልጉ',
+            'Search ticket ID, subject, user, or assignee...': 'የቲኬት መለያ፣ ርዕስ፣ ተጠቃሚ ወይም የተመደበለትን ይፈልጉ...',
+            'Ticket status': 'የቲኬት ሁኔታ',
+            'Open': 'ክፍት',
+            'In Progress': 'በሂደት ላይ',
+            'Resolved': 'ተፈቷል',
+            'Closed': 'ተዘግቷል',
+            'Updated date': 'የተዘመነበት ቀን',
+            'User support tickets': 'የተጠቃሚ ድጋፍ ቲኬቶች',
+            'Ticket ID': 'የቲኬት መለያ',
+            'Subject': 'ርዕስ',
+            'Submitted By': 'ያቀረበው',
+            'Assigned To': 'የተመደበለት',
+            'Updated': 'የተዘመነበት',
+            'Promotion Payment Receipt Upload Error': 'የማስተዋወቂያ ክፍያ ደረሰኝ መጫን ስህተት',
+            'Unassigned': 'ያልተመደበ',
+            'Dec 17, 2026': 'ታኅሣሥ 17, 2026',
+            'Assign to me': 'ለእኔ መድብ',
+            'Reply': 'መልስ ስጥ',
+            'Resolve': 'ፍታ',
+            'Featured Channel Dates Clarification': 'ስለተለየ ቻናል ቀናት ማብራሪያ',
+            'Support Agent': 'የድጋፍ ሰራተኛ',
+            'Account Email Verification': 'የመለያ ኢሜይል ማረጋገጫ',
+            'Abebe Bikila': 'አበበ ቢቂላ',
+            'View Thread': 'ውይይቱን ይመልከቱ',
+            'Close': 'ዝጋ',
+            'Support Agent profile': 'የድጋፍ ሰራተኛ መገለጫ',
+            'Manage your account information and profile image.': 'የመለያ መረጃዎን እና የመገለጫ ምስልዎን ያስተዳድሩ።',
+            'Current profile': 'የአሁኑ መገለጫ',
+            'View your account information and profile image': 'የመለያ መረጃዎን እና የመገለጫ ምስልዎን ይመልከቱ',
+            'Profile update': 'መገለጫ አዘምን',
+            'Edit your full name and username': 'ሙሉ ስምዎን እና የተጠቃሚ ስምዎን ያስተካክሉ',
+            'Password change': 'የይለፍ ቃል ቀይር',
+            'Use your current password and choose a new one': 'የአሁኑን የይለፍ ቃልዎን ይጠቀሙ እና አዲስ ይምረጡ',
+            '← Back to options': '← ወደ አማራጮች ተመለስ',
+            'Choose profile image': 'የመገለጫ ምስል ይምረጡ',
+            'PNG, JPG, or WebP · maximum 5 MB': 'PNG፣ JPG ወይም WebP · ከፍተኛው 5 ሜባ',
+            'Image is a local preview until profile storage is connected.': 'የመገለጫ ማከማቻ እስኪገናኝ ድረስ ምስሉ የአካባቢ ቅድመ-እይታ ነው።',
+            'Full name': 'ሙሉ ስም',
+            'Username': 'የተጠቃሚ ስም',
+            'Update profile preview': 'የመገለጫ ቅድመ-እይታ አዘምን',
+            'Change password': 'የይለፍ ቃል ይቀይሩ',
+            'Use your current password and choose a new one.': 'የአሁኑን የይለፍ ቃልዎን ይጠቀሙ እና አዲስ ይምረጡ።',
+            'Current password': 'የአሁኑ የይለፍ ቃል',
+            'New password': 'አዲስ የይለፍ ቃል',
+            'Confirm new password': 'አዲሱን የይለፍ ቃል ያረጋግጡ',
+            'Validate password change': 'የይለፍ ቃል ለውጥን ያረጋግጡ',
+            'Password changes are validated locally until the Support API is connected.': 'የድጋፍ API እስኪገናኝ ድረስ የይለፍ ቃል ለውጦች በአካባቢው ይረጋገጣሉ።',
+            'Support action': 'የድጋፍ እርምጃ',
+            'Details': 'ዝርዝሮች',
+            '© 2026 RightGuide · Customer Support Operations': '© 2026 RightGuide · የደንበኛ ድጋፍ አገልግሎት',
+            'Open menu': 'ምናሌ ክፈት',
+            'Close menu': 'ምናሌ ዝጋ',
+            'Page settings': 'የገጽ ቅንብሮች',
+            'Select language': 'ቋንቋ ይምረጡ',
+            'Close dialog': 'መስኮቱን ዝጋ',
+            'Close support profile dialog': 'የድጋፍ መገለጫ መስኮቱን ዝጋ',
+            'Go to support agent profile': 'ወደ የድጋፍ ሰራተኛ መገለጫ ይሂዱ'
+        };
+
+        const en = Object.fromEntries(Object.entries(am).map(([key, value]) => [value, key]));
+        const normalizedAm = Object.fromEntries(Object.entries(am).map(([k, v]) => [k.replace(/\s+/g, ' ').trim(), v]));
+        const normalizedEn = Object.fromEntries(Object.entries(en).map(([k, v]) => [k.replace(/\s+/g, ' ').trim(), v]));
+
+        function translatePage(language) {
+            const dictionary = language === 'am' ? normalizedAm : normalizedEn;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                const raw = node.nodeValue;
+                const trimmed = raw.replace(/\s+/g, ' ').trim();
+                if (trimmed && dictionary[trimmed]) {
+                    const leading = raw.match(/^\s*/)[0];
+                    const trailing = raw.match(/\s*$/)[0];
+                    node.nodeValue = leading + dictionary[trimmed] + trailing;
+                }
+            }
+            document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(el => {
+                ['placeholder', 'aria-label', 'title'].forEach(attr => {
+                    const val = el.getAttribute(attr);
+                    if (val && dictionary[val.trim()]) {
+                        el.setAttribute(attr, dictionary[val.trim()]);
+                    }
+                });
+            });
+            if (dictionary[document.title]) {
+                document.title = dictionary[document.title];
+            }
+            document.documentElement.lang = language;
+            const selector = $('languageSelector');
+            if (selector) selector.value = language;
+        }
+
+        const languageSelector = $('languageSelector');
+        try {
+            const saved = localStorage.getItem('rightguide-language');
+            if (saved === 'am' || saved === 'en') currentLanguage = saved;
+        } catch (error) {}
+
+        if (languageSelector) {
+            languageSelector.value = currentLanguage;
+            window.addEventListener('DOMContentLoaded', () => {
+                if (currentLanguage === 'am') translatePage('am');
+            });
+            if (currentLanguage === 'am') translatePage('am');
+
+            languageSelector.addEventListener('change', () => {
+                currentLanguage = languageSelector.value === 'am' ? 'am' : 'en';
+                setTimeout(() => translatePage(currentLanguage), 0);
+                try { localStorage.setItem('rightguide-language', currentLanguage); } catch (error) {}
+            });
+        }
+    })();
+    </script>
 </body>
 </html>

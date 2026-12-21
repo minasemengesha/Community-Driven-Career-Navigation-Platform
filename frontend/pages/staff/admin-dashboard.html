@@ -4,116 +4,120 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="RightGuide administration dashboard.">
+    <meta name="theme-color" content="#f7f8fc">
     <title>Admin dashboard | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
     <style>
-                .site-header .desktop-nav {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-left: 0;
-            transform: translate(-50%, -50%);
+        .settings-wrap{position:relative;display:inline-flex;align-items:center;flex:0 0 34px}
+        .settings-toggle{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--color-border,#d9deea);border-radius:9px;background:transparent;color:inherit;font-size:19px;cursor:pointer}
+        .settings-panel{position:absolute;z-index:1000;top:calc(100% + 10px);right:0;width:min(280px,calc(100vw - 32px));padding:16px;border:1px solid var(--color-border,#d9deea);border-radius:12px;background:var(--color-bg-surface,#fff);color:var(--color-text-primary,#172033);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+        .settings-panel[hidden]{display:none}
+        .settings-panel h2{margin:0 0 12px;font-size:1rem}
+        .settings-option{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:.92rem}
+        .settings-option select{max-width:125px;padding:6px;border-radius:6px}
+        .settings-option input{accent-color:var(--color-primary,#4f46e5)}
+
+        html[data-theme="dark"]{color-scheme:dark;--surface:#172033;--text:#edf2ff;--border-color:#3b465d;--page-bg:#101827}
+        html[data-theme="dark"] body,
+        html[data-theme="dark"] .admin-page{background:#101827!important;color:#edf2ff!important}
+        html[data-theme="dark"] .rg-navbar,
+        html[data-theme="dark"] .site-header,
+        html[data-theme="dark"] .site-footer,
+        html[data-theme="dark"] .rg-hero-banner,
+        html[data-theme="dark"] .rg-stat-card,
+        html[data-theme="dark"] .admin-card,
+        html[data-theme="dark"] .settings-panel,
+        html[data-theme="dark"] .menu-drawer,
+        html[data-theme="dark"] .owner-modal-dialog{background:#172033!important;color:#edf2ff!important;border-color:#3b465d!important}
+        html[data-theme="dark"] .owner-profile-menu-btn,
+        html[data-theme="dark"] .admin-language-list li{background:#202c40!important;color:#edf2ff!important;border-color:#3b465d!important}
+        html[data-theme="dark"] .owner-profile-menu-btn:hover{background:#28364e!important;border-color:#536fdc!important}
+        html[data-theme="dark"] input,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea{background:#202c40!important;color:#edf2ff!important;border-color:#536078!important}
+        html[data-theme="dark"] a{color:#a9c4ff}
+        html[data-theme="dark"] .rg-btn-primary{color:#fff}
+        html[data-theme="dark"] .admin-hero p,
+        html[data-theme="dark"] .admin-section-heading p,
+        html[data-theme="dark"] .admin-issue p,
+        html[data-theme="dark"] .admin-promo p{color:#c5d1eb}
+        html[data-font-size="small"] body{font-size:14px}
+        html[data-font-size="large"] body{font-size:18px}
+        html[data-reduce-motion="true"] *,
+        html[data-reduce-motion="true"] *::before,
+        html[data-reduce-motion="true"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+        /* Header & hamburger layout matching owner dashboard */
+        .rg-navbar.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:nowrap}
+        .rg-navbar.site-header>.header-start{flex:0 0 auto;min-width:0}
+        .rg-navbar.site-header>.desktop-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,22px);flex:1 1 auto;min-width:0}
+        .rg-navbar.site-header>.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;min-width:0}
+        .owner-profile-shortcut-wrap{
+            display:flex!important;align-items:center!important;justify-content:center!important;
+            flex:0 0 40px!important;width:40px!important;height:40px!important;
+            position:relative!important;visibility:visible!important;opacity:1!important;
+        }
+        .rg-navbar.site-header .header-actions .owner-profile-shortcut{
+            display:inline-flex!important;align-items:center!important;justify-content:center!important;
+            box-sizing:border-box!important;width:40px!important;height:40px!important;
+            min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;
+            margin:0!important;padding:0!important;border:2px solid #536fdc!important;
+            border-radius:50%!important;background:#536fdc!important;color:#fff!important;
+            text-decoration:none!important;visibility:visible!important;opacity:1!important;
+            overflow:visible!important;position:relative!important;z-index:5!important;
+            cursor:pointer;
+        }
+        .rg-navbar.site-header .header-actions .owner-profile-shortcut svg{
+            display:block!important;visibility:visible!important;opacity:1!important;
+            width:22px!important;height:22px!important;min-width:22px!important;
+            stroke:#fff!important;fill:none!important;flex:0 0 22px!important;
+            pointer-events:none!important;
+        }
+        .rg-navbar.site-header .header-actions .owner-profile-shortcut:hover{
+            background:#354fc2!important;border-color:#354fc2!important;color:#fff!important;
         }
 
-        .site-header .desktop-nav a {
-            padding: 8px 10px;
-            font-size: 12px;
-        }
+        /* Profile popup modal styles matching owner dashboard */
+        .owner-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px)}
+        .owner-modal[hidden]{display:none!important}
+        .owner-modal-dialog{width:min(100%,540px);max-height:90vh;overflow-y:auto;padding:24px;border:1px solid var(--color-border,#d9deea);border-radius:16px;background:var(--color-bg-surface,#fff);color:var(--color-text-primary,#172033);box-shadow:0 24px 56px rgba(15,23,42,.26)}
+        .owner-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+        .owner-modal-title-wrap{display:grid;gap:4px}
+        .owner-modal-title-wrap h2{margin:0;font-size:1.25rem}
+        .owner-modal-title-wrap p{margin:0;font-size:.92rem;opacity:.85}
+        .owner-modal-close{display:inline-grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--color-border,#d9deea);border-radius:9px;background:transparent;color:inherit;font-size:1.35rem;line-height:1;cursor:pointer}
+        .owner-modal-close:hover{background:var(--color-bg-subtle,#eef2ff)}
+        .owner-profile-menu-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+        .owner-profile-menu-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;border:1px solid var(--color-border,#d9deea);border-radius:12px;background:var(--color-bg-subtle,#f7f8fc);color:inherit;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+        .owner-profile-menu-btn:hover{border-color:#536fdc;background:#eef2ff;transform:translateY(-1px)}
+        .owner-profile-menu-text{display:grid;gap:3px}
+        .owner-profile-menu-text strong{font-size:1rem}
+        .owner-profile-menu-text span{font-size:.86rem;opacity:.8}
+        .owner-profile-menu-arrow{font-size:1.15rem;font-weight:700;opacity:.75}
+        .owner-modal-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:6px 10px;border:1px solid var(--color-border,#d9deea);border-radius:8px;background:transparent;color:inherit;font-size:.88rem;cursor:pointer}
+        .owner-modal-back:hover{background:var(--color-bg-subtle,#eef2ff)}
+        .owner-profile-view[hidden]{display:none!important}
+        .owner-card{padding:20px;border:1px solid var(--color-border,#d9deea);border-radius:14px;background:var(--color-bg-surface,#fff)}
+        .owner-profile-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:0;text-align:center;padding:24px 18px}
+        .owner-profile-avatar{position:relative;display:grid;place-items:center;width:132px;height:132px;flex:0 0 132px;overflow:hidden;border-radius:50%;border:4px solid var(--color-border,#d9deea);background:linear-gradient(135deg,#536fdc,#8298ef);color:#fff;font-size:2rem;font-weight:700;box-shadow:0 5px 18px rgba(35,55,110,.14)}
+        .owner-profile-avatar #profile-initials{display:grid;place-items:center;width:100%;height:100%}
+        .owner-profile-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+        .owner-profile-avatar img[hidden]{display:none!important}
+        .owner-profile-card h3,.owner-profile-card p{margin:0;overflow-wrap:anywhere}
+        .owner-profile-card .owner-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        .owner-profile-card label[for="profile-image-input"]{cursor:pointer;margin-top:4px}
+        .owner-profile-form,.owner-password-form{display:grid;gap:12px;min-width:0;width:100%;box-sizing:border-box}
+        .owner-panel-title{margin:0;font-size:1.1rem}
+        .owner-panel-copy{margin:0;font-size:.92rem;opacity:.85}
+        .owner-muted{margin:0;font-size:.86rem;opacity:.8}
+        .owner-profile-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+        body.modal-open{overflow:hidden}
 
-        @media (min-width: 768px) and (max-width: 1023px) {
-            .site-header .desktop-nav {
-                display: flex;
-                align-items: center;
-                gap: 2px;
-                white-space: nowrap;
-            }
-
-            .site-header .desktop-nav a {
-                padding: 8px 5px;
-                white-space: nowrap;
-            }
-
-            .site-header .header-actions {
-                gap: 6px;
-            }
-        }
         .admin-page {
             min-height: 100vh;
             background: var(--color-bg-page);
-        }
-
-        .admin-header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-4);
-            min-height: 72px;
-            padding: var(--space-3) var(--space-6);
-            background: var(--color-bg-surface);
-            border-bottom: 1px solid var(--color-border);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .admin-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--space-2);
-            color: var(--color-text-primary);
-            font-weight: var(--font-bold);
-            text-decoration: none;
-        }
-
-        .admin-brand-mark,
-        .admin-avatar {
-            display: grid;
-            place-items: center;
-            width: 36px;
-            height: 36px;
-            border-radius: var(--radius-md);
-            color: #fff;
-            background: linear-gradient(145deg, #5c76f3, #785ae5);
-            font-weight: var(--font-bold);
-        }
-
-        .admin-nav {
-            display: flex;
-            align-items: center;
-            gap: var(--space-1);
-        }
-
-        .admin-nav a {
-            padding: var(--space-2) var(--space-3);
-            border-radius: var(--radius-md);
-            color: var(--color-text-secondary);
-            font-size: var(--text-sm);
-            font-weight: var(--font-medium);
-            text-decoration: none;
-        }
-
-        .admin-nav a:hover,
-        .admin-nav a[aria-current="page"] {
-            color: var(--color-primary);
-            background: var(--color-primary-tint);
-        }
-
-        .admin-account {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            color: var(--color-text-secondary);
-            font-size: var(--text-sm);
-        }
-
-        .admin-language-select {
-            width: auto;
-            min-width: 122px;
-            padding: var(--space-2) var(--space-3);
-            font-size: var(--text-sm);
         }
 
         .sr-only {
@@ -128,15 +132,9 @@
             border: 0;
         }
 
-        .admin-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--color-primary);
-            font-size: var(--text-xs);
-        }
-
         .admin-main {
+            width: min(100% - 32px, 1440px);
+            margin-inline: auto;
             gap: var(--space-6);
         }
 
@@ -182,6 +180,7 @@
             justify-content: space-between;
             gap: var(--space-3);
             min-width: 0;
+            flex-wrap: wrap;
         }
 
         .admin-section-heading h2 {
@@ -397,41 +396,19 @@
             text-align: center;
         }
 
-        @media (max-width: 1100px) {
-            .admin-header {
-                flex-wrap: wrap;
-            }
-
-            .admin-nav {
-                order: 3;
-                width: 100%;
-                overflow-x: auto;
-            }
-
-            .admin-nav a {
-                white-space: nowrap;
-            }
+        @media(max-width:980px){
+            .rg-navbar.site-header{gap:10px}
+            .rg-navbar.site-header>.desktop-nav{gap:9px}
+            .rg-navbar.site-header>.desktop-nav a{font-size:.84rem}
+            .rg-navbar.site-header>.header-actions{gap:7px}
         }
 
         @media (max-width: 760px) {
-            .admin-header {
-                flex-wrap: wrap;
-                padding: var(--space-3) var(--space-4);
-            }
-
-            .admin-nav {
-                order: 3;
-                width: 100%;
-                overflow-x: auto;
-            }
-
-            .admin-nav a {
-                white-space: nowrap;
-            }
-
-            .admin-account span:last-child {
-                display: none;
-            }
+            .rg-navbar.site-header{flex-wrap:wrap;padding-block:10px}
+            .rg-navbar.site-header>.header-start{flex:1 1 auto}
+            .rg-navbar.site-header>.desktop-nav{display:none!important}
+            .rg-navbar.site-header>.header-actions{flex:0 0 auto;margin-left:auto;gap:6px!important}
+            .admin-main{width:min(100% - 24px, 1440px)}
 
             .admin-hero,
             .admin-issue,
@@ -456,6 +433,14 @@
                 align-self: flex-start;
             }
         }
+
+        @media(max-width:420px){
+            .rg-navbar.site-header>.header-actions{gap:5px}
+            .rg-navbar.site-header .header-actions .owner-profile-shortcut{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+            .settings-toggle{width:34px;height:34px}
+            .language-select{max-width:54px}
+            .join-link{padding-inline:8px}
+        }
     </style>
 </head>
 <body class="admin-page">
@@ -467,10 +452,12 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../promotions/promotion-center.html">Promotions</a>
+            <a href="#overview">Overview</a>
+            <a href="#recommendations">Recommendations</a>
+            <a href="#channels">Channels</a>
+            <a href="#incidents">Incidents</a>
+            <a href="#languages">Languages</a>
+            <a href="#promotions">Promotions</a>
         </nav>
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
@@ -478,7 +465,23 @@
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
-            <span class="admin-avatar" aria-hidden="true">AD</span>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2>Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
+            <div class="owner-profile-shortcut-wrap">
+                <a class="owner-profile-shortcut" id="headerProfileBtn" href="#profile" aria-label="Go to admin profile" title="Admin profile" aria-haspopup="dialog" aria-controls="adminProfileModal">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20a7 7 0 0 1 14 0"></path>
+                    </svg>
+                </a>
+            </div>
             <a class="join-link" href="../../index.html">Exit</a>
         </div>
     </header>
@@ -492,20 +495,31 @@
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
-        <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span>
-        <a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a>
-        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="../static/about.html">About us</a>
-        <a class="drawer-link" href="../static/contact.html">Contact</a>
-        <a class="drawer-link" href="../static/help.html">Help Center</a>
-        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <span class="drawer-label">Dashboard</span>
+        <a class="drawer-link" href="#overview">Overview</a>
+        <a class="drawer-link" href="#recommendations">Channel recommendations</a>
+        <a class="drawer-link" href="#channels">Published channels</a>
+        <a class="drawer-link" href="#incidents">System incidents</a>
+        <a class="drawer-link" href="#languages">Directory languages</a>
+        <a class="drawer-link" href="#promotions">Promotion management</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" id="drawerProfileLink" href="#profile">Your profile</a>
+        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
+        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About Us</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
@@ -542,7 +556,7 @@
             <article class="rg-stat-card admin-stat">
                 <div>
                     <div class="rg-stat-label">Promotions ready</div>
-                    <div class="admin-stat-value" id="promotion-count">1</div>
+                    <div class="admin-stat-value" id="promotion-count">2</div>
                     <div class="admin-stat-note">Approved by support</div>
                 </div>
                 <span class="admin-stat-icon" aria-hidden="true">◆</span>
@@ -738,12 +752,12 @@
                     <button class="rg-btn rg-btn-primary" type="submit">Add</button>
                 </form>
                 <ul class="admin-language-list" id="language-list" aria-label="Available languages">
-                    <li>JavaScript <button type="button" data-action="remove-language" aria-label="Remove JavaScript">×</button></li>
-                    <li>Python <button type="button" data-action="remove-language" aria-label="Remove Python">×</button></li>
-                    <li>Java <button type="button" data-action="remove-language" aria-label="Remove Java">×</button></li>
-                    <li>TypeScript <button type="button" data-action="remove-language" aria-label="Remove TypeScript">×</button></li>
-                    <li>Web design <button type="button" data-action="remove-language" aria-label="Remove Web design">×</button></li>
-                    <li>Data <button type="button" data-action="remove-language" aria-label="Remove Data">×</button></li>
+                    <li>JavaScript <button type="button" data-action="remove-language" data-language-name="JavaScript" aria-label="Remove JavaScript">×</button></li>
+                    <li>Python <button type="button" data-action="remove-language" data-language-name="Python" aria-label="Remove Python">×</button></li>
+                    <li>Java <button type="button" data-action="remove-language" data-language-name="Java" aria-label="Remove Java">×</button></li>
+                    <li>TypeScript <button type="button" data-action="remove-language" data-language-name="TypeScript" aria-label="Remove TypeScript">×</button></li>
+                    <li>Web design <button type="button" data-action="remove-language" data-language-name="Web design" aria-label="Remove Web design">×</button></li>
+                    <li>Data <button type="button" data-action="remove-language" data-language-name="Data" aria-label="Remove Data">×</button></li>
                 </ul>
             </div>
         </section>
@@ -784,24 +798,375 @@
                         <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Approve promotion</button>
                     </div>
                 </article>
+                <article class="admin-card admin-promo" data-promotion="ready">
+                    <div>
+                        <h3>Data science track</h3>
+                        <p>DataTrack · Featured homepage placement</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--success">Offer approved by support</span>
+                            <span>Ready for admin review</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Approve promotion</button>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="pending">
+                    <div>
+                        <h3>Cloud fundamentals prep</h3>
+                        <p>CloudPath · Language directory spotlight</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
+                            <span>Offer submitted May 15, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note-2">Activate promotion</button>
+                        <span class="admin-inline-note" id="promotion-pending-note-2">Requires agent approval</span>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="active">
+                    <div>
+                        <h3>Frontend UI mastery</h3>
+                        <p>SkillSpring · 14-day community banner</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--success" data-role="status">Active</span>
+                            <span>Activated May 10, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" disabled>Promotion active</button>
+                    </div>
+                </article>
             </div>
         </section>
     </main>
 
+    <!-- Admin Profile Popup Modal -->
+    <div class="owner-modal" id="adminProfileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
+        <div class="owner-modal-dialog">
+            <div class="owner-modal-header">
+                <div class="owner-modal-title-wrap">
+                    <h2 id="profileModalTitle">Admin profile</h2>
+                    <p>Manage your account information and profile image.</p>
+                </div>
+                <button class="owner-modal-close" id="closeProfileModalBtn" type="button" aria-label="Close admin profile dialog">&times;</button>
+            </div>
+
+            <!-- Step 1: Three-item option list -->
+            <div class="owner-profile-view" id="profileMenuView">
+                <ul class="owner-profile-menu-list" aria-label="Admin profile options">
+                    <li>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profileCurrentView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Current profile</strong>
+                                <span>View your account information and profile image</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profileUpdateView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Profile update</strong>
+                                <span>Edit your full name and username</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profilePasswordView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Password change</strong>
+                                <span>Use your current password and choose a new one</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Option 1: Current profile -->
+            <div class="owner-profile-view" id="profileCurrentView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <article class="owner-card owner-profile-card">
+                    <div class="owner-profile-avatar" id="profile-avatar"><span id="profile-initials">AD</span><img id="profile-image" alt="Admin profile preview" hidden></div>
+                    <h3 id="profile-display-name">Administrator</h3>
+                    <p id="profile-display-username">@admin.rightguide</p>
+                    <span class="rg-badge rg-badge--info">Admin</span>
+                    <label class="rg-btn rg-btn-secondary" for="profile-image-input">Choose profile image</label>
+                    <input class="owner-file-input" id="profile-image-input" type="file" accept="image/png,image/jpeg,image/webp">
+                    <span class="owner-muted">PNG, JPG, or WebP · maximum 5 MB</span>
+                    <span class="owner-muted">Image is a local preview until profile storage is connected.</span>
+                </article>
+            </div>
+
+            <!-- Option 2: Profile update -->
+            <div class="owner-profile-view" id="profileUpdateView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <form class="owner-card owner-profile-form" id="profile-form">
+                    <div class="rg-field"><label class="rg-label" for="admin-full-name">Full name</label><input class="rg-input" id="admin-full-name" name="fullName" type="text" value="Administrator" autocomplete="name" maxlength="100" required></div>
+                    <div class="rg-field"><label class="rg-label" for="admin-username">Username</label><input class="rg-input" id="admin-username" name="username" type="text" value="admin.rightguide" autocomplete="username" minlength="3" maxlength="30" required></div>
+                    <div class="owner-profile-actions"><button class="rg-btn rg-btn-primary" type="submit">Update profile preview</button></div>
+                    <p class="owner-muted" id="profile-form-message" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+
+            <!-- Option 3: Password change -->
+            <div class="owner-profile-view" id="profilePasswordView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <form class="owner-card owner-password-form" id="password-form">
+                    <h3 class="owner-panel-title">Change password</h3>
+                    <p class="owner-panel-copy">Use your current password and choose a new one.</p>
+                    <div class="rg-field"><label class="rg-label" for="current-password">Current password</label><input class="rg-input" id="current-password" name="currentPassword" type="password" autocomplete="current-password" required></div>
+                    <div class="rg-field"><label class="rg-label" for="new-password">New password</label><input class="rg-input" id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                    <div class="rg-field"><label class="rg-label" for="confirm-password">Confirm new password</label><input class="rg-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                    <button class="rg-btn rg-btn-primary" type="submit">Validate password change</button>
+                    <p class="owner-muted" id="password-form-message" role="status" aria-live="polite">Password changes are validated locally until the Admin API is connected.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
+    <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="../static/about.html">About</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../static/contact.html">Contact</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../static/terms.html">Terms &amp; Conditions</a>
+        </nav>
+    </footer>
+
     <script>
+        const root = document.documentElement;
+        const $ = id => document.getElementById(id);
+
+        /* Page Settings (Dark mode, Text size, Reduce animations) */
+        const settingsToggle = $('settingsToggle');
+        const settingsPanel = $('settingsPanel');
+
+        settingsToggle?.addEventListener('click', () => {
+            const open = settingsPanel.hidden;
+            settingsPanel.hidden = !open;
+            settingsToggle.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', event => {
+            if (settingsPanel && !event.target.closest('.settings-wrap')) {
+                settingsPanel.hidden = true;
+                settingsToggle?.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        try {
+            const theme = localStorage.getItem('rightguide-theme') || 'light';
+            const font = localStorage.getItem('rightguide-font-size') || 'normal';
+            const motion = localStorage.getItem('rightguide-reduce-motion') === 'true';
+            root.dataset.theme = theme;
+            root.dataset.fontSize = font;
+            root.dataset.reduceMotion = String(motion);
+            if ($('themeToggle')) $('themeToggle').checked = theme === 'dark';
+            if ($('fontSizeSetting')) $('fontSizeSetting').value = font;
+            if ($('motionSetting')) $('motionSetting').checked = motion;
+        } catch (error) {
+            root.dataset.theme = 'light';
+            root.dataset.fontSize = 'normal';
+            root.dataset.reduceMotion = 'false';
+        }
+
+        $('themeToggle')?.addEventListener('change', event => {
+            const value = event.target.checked ? 'dark' : 'light';
+            root.dataset.theme = value;
+            try { localStorage.setItem('rightguide-theme', value); } catch (error) {}
+        });
+        $('fontSizeSetting')?.addEventListener('change', event => {
+            root.dataset.fontSize = event.target.value;
+            try { localStorage.setItem('rightguide-font-size', event.target.value); } catch (error) {}
+        });
+        $('motionSetting')?.addEventListener('change', event => {
+            root.dataset.reduceMotion = String(event.target.checked);
+            try { localStorage.setItem('rightguide-reduce-motion', String(event.target.checked)); } catch (error) {}
+        });
+
+        /* Admin Profile Popup Controls */
+        const profileModal = $('adminProfileModal');
+        const headerProfileBtn = $('headerProfileBtn');
+        const drawerProfileLink = $('drawerProfileLink');
+        const closeProfileBtn = $('closeProfileModalBtn');
+        const profileViews = Array.from(document.querySelectorAll('.owner-profile-view'));
+
+        function showProfileView(viewId) {
+            profileViews.forEach(view => {
+                view.hidden = view.id !== viewId;
+            });
+        }
+
+        function openProfileModal() {
+            if (!profileModal) return;
+            showProfileView('profileMenuView');
+            profileModal.hidden = false;
+            document.body.classList.add('modal-open');
+            profileModal.querySelector('.owner-profile-menu-btn')?.focus();
+        }
+
+        function closeProfileModal() {
+            if (!profileModal) return;
+            profileModal.hidden = true;
+            document.body.classList.remove('modal-open');
+        }
+
+        headerProfileBtn?.addEventListener('click', event => {
+            event.preventDefault();
+            openProfileModal();
+        });
+
+        drawerProfileLink?.addEventListener('click', event => {
+            event.preventDefault();
+            $('menuClose')?.click();
+            openProfileModal();
+        });
+
+        closeProfileBtn?.addEventListener('click', closeProfileModal);
+        profileModal?.addEventListener('click', event => {
+            if (event.target === profileModal) closeProfileModal();
+        });
+
+        document.querySelectorAll('[data-profile-target]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                showProfileView(btn.getAttribute('data-profile-target'));
+            });
+        });
+
+        document.querySelectorAll('[data-profile-back]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                showProfileView('profileMenuView');
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && profileModal && !profileModal.hidden) {
+                closeProfileModal();
+            }
+        });
+
+        /* Profile preview update & password validation */
+        $('profile-form')?.addEventListener('submit', event => {
+            event.preventDefault();
+            const name = ($('admin-full-name')?.value || '').trim() || 'Administrator';
+            const username = ($('admin-username')?.value || '').trim().replace(/^@+/, '') || 'admin.rightguide';
+            if ($('profile-display-name')) $('profile-display-name').textContent = name;
+            if ($('profile-display-username')) $('profile-display-username').textContent = '@' + username;
+            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'AD';
+            if ($('profile-initials')) $('profile-initials').textContent = initials;
+            const msg = $('profile-form-message');
+            if (msg) {
+                msg.textContent = root.lang === 'am'
+                    ? 'የመገለጫ ቅድመ-እይታ ተዘምኗል።'
+                    : 'Profile preview updated.';
+            }
+        });
+
+        $('password-form')?.addEventListener('submit', event => {
+            event.preventDefault();
+            const newPw = $('new-password')?.value || '';
+            const confirmPw = $('confirm-password')?.value || '';
+            const msg = $('password-form-message');
+            if (!msg) return;
+            if (newPw !== confirmPw) {
+                msg.textContent = root.lang === 'am'
+                    ? 'አዲሱ የይለፍ ቃል እና ማረጋገጫው አይመሳሰሉም።'
+                    : 'New password and confirmation do not match.';
+                return;
+            }
+            msg.textContent = root.lang === 'am'
+                ? 'የይለፍ ቃል ቅርጸት ትክክል ነው (ከአስተዳዳሪ API ጋር ሲገናኝ ይቀየራል)።'
+                : 'Password change validated (prototype mode until connected to the Admin API).';
+            $('password-form').reset();
+        });
+
+        /* Profile image upload preview */
+        (() => {
+            const input = $('profile-image-input');
+            const image = $('profile-image');
+            const initialsEl = $('profile-initials');
+            if (!input || !image || !initialsEl) return;
+
+            let currentObjectUrl = null;
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert(root.lang === 'am' ? 'እባክዎ PNG፣ JPG ወይም WebP ምስል ይምረጡ።' : 'Please choose a PNG, JPG, or WebP image.');
+                    input.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert(root.lang === 'am' ? 'የመገለጫ ምስሉ 5 ሜባ ወይም ከዚያ በታች መሆን አለበት።' : 'The profile image must be 5 MB or smaller.');
+                    input.value = '';
+                    return;
+                }
+
+                if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = URL.createObjectURL(file);
+                image.onload = () => {
+                    image.hidden = false;
+                    initialsEl.hidden = true;
+                };
+                image.onerror = () => {
+                    image.hidden = true;
+                    initialsEl.hidden = false;
+                    alert(root.lang === 'am' ? 'የተመረጠው ምስል ሊታይ አልቻለም። እባክዎ ሌላ ፋይል ይምረጡ።' : 'The selected image could not be displayed. Please choose another file.');
+                };
+                image.src = currentObjectUrl;
+            });
+        })();
+
+        /* Full-page English <-> Amharic translations */
         const amharicTranslations = {
             "Admin": "አስተዳዳሪ",
-            "RightGuide, home": "RightGuide፣ መነሻ",
-            "Administration navigation": "የአስተዳደር አሰሳ",
-            "Display language": "የማሳያ ቋንቋ",
+            "RightGuide home": "RightGuide መነሻ",
+            "Main navigation": "ዋና አሰሳ",
+            "Select language": "ቋንቋ ይምረጡ",
+            "Page settings": "የገጽ ቅንብሮች",
+            "Dark mode": "ጨለማ ሁነታ",
+            "Text size": "የጽሑፍ መጠን",
+            "Default": "መደበኛ",
+            "Small": "ትንሽ",
+            "Large": "ትልቅ",
+            "Reduce animations": "እንቅስቃሴዎችን ቀንስ",
+            "Exit": "ውጣ",
+            "Open menu": "ምናሌ ክፈት",
+            "Close menu": "ምናሌ ዝጋ",
+            "Site menu": "የጣቢያ ምናሌ",
+            "Dashboard": "ዳሽቦርድ",
             "Overview": "አጠቃላይ እይታ",
             "Recommendations": "ምክረ ሐሳቦች",
             "Channels": "ቻናሎች",
             "Incidents": "ችግሮች",
             "Languages": "ቋንቋዎች",
             "Promotions": "ማስታወቂያዎች",
+            "Explore": "ያስሱ",
+            "Recommend": "ይምከሩ",
+            "Add language": "ቋንቋ ያክሉ",
+            "Promoted channels": "የተስተዋወቁ ቻናሎች",
+            "Accounts": "መለያዎች",
+            "Your profile": "መገለጫዎ",
+            "Promotion Center": "የማስተዋወቂያ ማዕከል",
+            "New promotion details": "አዲስ የማስተዋወቂያ ዝርዝሮች",
+            "Submit promotion proof": "የማስተዋወቂያ ማረጋገጫ ያስገቡ",
+            "Information & support": "መረጃ እና ድጋፍ",
+            "Contact": "ያግኙን",
+            "Privacy": "ግላዊነት",
+            "About Us": "ስለ እኛ",
+            "Help Center": "የእርዳታ ማዕከል",
+            "Promoter Support": "የአስተዋዋቂ ድጋፍ",
+            "Terms & Conditions": "ውሎች እና ሁኔታዎች",
+            "Learn together. Share the resources that helped you get there.": "በጋራ ይማሩ። እዚያ ለመድረስ የረዱዎትን ምንጮች ያጋሩ።",
             "Administrator": "አስተዳዳሪ",
             "Administration dashboard": "የአስተዳደር ዳሽቦርድ",
             "Welcome, administrator": "እንኳን ደህና መጡ፣ አስተዳዳሪ",
@@ -869,7 +1234,6 @@
             "Add a language or category": "ቋንቋ ወይም ምድብ ያክሉ",
             "e.g., Rust": "ለምሳሌ Rust",
             "Add": "አክል",
-            "Available languages": "ያሉ ቋንቋዎች",
             "Remove": "አስወግድ",
             "Remove JavaScript": "JavaScript አስወግድ",
             "Remove Python": "Python አስወግድ",
@@ -886,13 +1250,47 @@
             "Offer submitted May 14, 2026": "ቅናሹ ግንቦት 6፣ 2018 ቀርቧል",
             "Activate promotion": "ማስታወቂያውን አንቃ",
             "Requires agent approval": "የወኪሉ ፈቃድ ያስፈልጋል",
+            "Python bootcamp": "የPython ስልጠና",
             "LearnLab · 20% off for the community": "LearnLab · ለማህበረሰቡ 20% ቅናሽ",
             "Offer approved by support": "ቅናሹ በድጋፍ ቡድኑ ጸድቋል",
             "Ready for admin review": "የአስተዳዳሪ ግምገማ ይጠብቃል",
             "Approve promotion": "ማስታወቂያውን አጽድቅ",
+            "Data science track": "የዳታ ሳይንስ መንገድ",
+            "DataTrack · Featured homepage placement": "DataTrack · የመነሻ ገጽ ተለይቶ የቀረበ ቦታ",
+            "Cloud fundamentals prep": "የክላውድ መሰረታዊ ዝግጅት",
+            "CloudPath · Language directory spotlight": "CloudPath · የቋንቋ ማውጫ ማሳያ",
+            "Offer submitted May 15, 2026": "ቅናሹ ግንቦት 7፣ 2018 ቀርቧል",
+            "Frontend UI mastery": "የFrontend UI ብቃት",
+            "SkillSpring · 14-day community banner": "SkillSpring · የ14 ቀናት የማህበረሰብ ባነር",
+            "Activated May 10, 2026": "ግንቦት 2፣ 2018 ነቅቷል",
             "Active": "ንቁ",
             "Promotion active": "ማስታወቂያው ንቁ ነው",
             "Resolved": "ተፈትቷል",
+            "Admin profile": "የአስተዳዳሪ መገለጫ",
+            "Go to admin profile": "ወደ አስተዳዳሪ መገለጫ ይሂዱ",
+            "Close admin profile dialog": "የአስተዳዳሪ መገለጫ መስኮቱን ዝጋ",
+            "Admin profile options": "የአስተዳዳሪ መገለጫ አማራጮች",
+            "Manage your account information and profile image.": "የመለያ መረጃዎን እና የመገለጫ ምስልዎን ያስተዳድሩ።",
+            "Current profile": "የአሁኑ መገለጫ",
+            "View your account information and profile image": "የመለያ መረጃዎን እና የመገለጫ ምስልዎን ይመልከቱ",
+            "Profile update": "መገለጫ አዘምን",
+            "Edit your full name and username": "ሙሉ ስምዎን እና የተጠቃሚ ስምዎን ያስተካክሉ",
+            "Password change": "የይለፍ ቃል ቀይር",
+            "Use your current password and choose a new one": "የአሁኑን የይለፍ ቃልዎን ይጠቀሙ እና አዲስ ይምረጡ",
+            "← Back to options": "← ወደ አማራጮች ተመለስ",
+            "Choose profile image": "የመገለጫ ምስል ይምረጡ",
+            "PNG, JPG, or WebP · maximum 5 MB": "PNG፣ JPG ወይም WebP · ከፍተኛው 5 ሜባ",
+            "Image is a local preview until profile storage is connected.": "የመገለጫ ማከማቻ እስኪገናኝ ድረስ ምስሉ የአካባቢ ቅድመ-እይታ ነው።",
+            "Full name": "ሙሉ ስም",
+            "Username": "የተጠቃሚ ስም",
+            "Update profile preview": "የመገለጫ ቅድመ-እይታ አዘምን",
+            "Change password": "የይለፍ ቃል ይቀይሩ",
+            "Use your current password and choose a new one.": "የአሁኑን የይለፍ ቃልዎን ይጠቀሙ እና አዲስ ይምረጡ።",
+            "Current password": "የአሁኑ የይለፍ ቃል",
+            "New password": "አዲስ የይለፍ ቃል",
+            "Confirm new password": "አዲሱን የይለፍ ቃል ያረጋግጡ",
+            "Validate password change": "የይለፍ ቃል ለውጥን ያረጋግጡ",
+            "Password changes are validated locally until the Admin API is connected.": "የአስተዳዳሪ API እስኪገናኝ ድረስ የይለፍ ቃል ለውጦች በአካባቢው ይረጋገጣሉ።",
             "Add a valid name.": "ትክክለኛ ስም ያስገቡ።",
             "This language is already in the list.": "ይህ ቋንቋ በዝርዝሩ ውስጥ አስቀድሞ አለ።",
             "Recommendation rejected.": "ምክረ ሐሳቡ ውድቅ ተደርጓል።",
@@ -901,37 +1299,60 @@
             "Channel paused in this view.": "በዚህ ገጽ ላይ ቻናሉ ታግዷል።",
             "Language removed from this view.": "በዚህ ገጽ ላይ ቋንቋው ተወግዷል።",
             "Language added to this view.": "በዚህ ገጽ ላይ ቋንቋው ታክሏል።",
-            "Promotion activated in this view.": "በዚህ ገጽ ላይ ማስታወቂያው ነቅቷል።"
+            "Promotion activated in this view.": "በዚህ ገጽ ላይ ማስታወቂያው ነቅቷል።",
+            "© 2026 RightGuide · Learn together, grow together.": "© 2026 RightGuide · በጋራ ይማሩ፣ በጋራ ያድጉ።",
+            "Footer navigation": "የግርጌ አሰሳ",
+            "About": "ስለ እኛ",
+            "Help": "እርዳታ"
         };
 
-        const englishText = new Map(
-            Object.entries(amharicTranslations).map(([english, amharic]) => [amharic, english])
+        const normalizedAm = Object.fromEntries(
+            Object.entries(amharicTranslations).map(([k, v]) => [k.replace(/\s+/g, ' ').trim(), v])
+        );
+        const normalizedEn = Object.fromEntries(
+            Object.entries(normalizedAm).map(([english, amharic]) => [amharic, english])
         );
 
         function translate(value, language) {
-            const pointMessage = value.match(/^Recommendation approved\. The user will receive (\d+) points when changes are saved\.$/);
+            const clean = value.replace(/\s+/g, ' ').trim();
+            const pointMessage = clean.match(/^Recommendation approved\. The user will receive (\d+) points when changes are saved\.$/);
             if (pointMessage && language === "am") {
                 return `ምክረ ሐሳቡ ጸድቋል። ለውጦቹ ሲቀመጡ ተጠቃሚው ${pointMessage[1]} ነጥብ ያገኛል።`;
             }
-            if (language === "am") return amharicTranslations[value] || value;
-            return englishText.get(value) || value;
+            const pointMessageAm = clean.match(/^ምክረ ሐሳቡ ጸድቋል። ለውጦቹ ሲቀመጡ ተጠቃሚው (\d+) ነጥብ ያገኛል።$/);
+            if (pointMessageAm && language === "en") {
+                return `Recommendation approved. The user will receive ${pointMessageAm[1]} points when changes are saved.`;
+            }
+            if (language === "am") return normalizedAm[clean] || value;
+            return normalizedEn[clean] || value;
         }
 
         function setLanguage(language) {
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    const parentTag = node.parentElement?.tagName;
+                    if (parentTag === 'SCRIPT' || parentTag === 'STYLE') return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
             let textNode;
             while ((textNode = walker.nextNode())) {
-                const original = textNode.nodeValue.trim();
+                const original = textNode.nodeValue.replace(/\s+/g, ' ').trim();
                 if (!original) continue;
                 const leading = textNode.nodeValue.match(/^\s*/)[0];
                 const trailing = textNode.nodeValue.match(/\s*$/)[0];
-                textNode.nodeValue = `${leading}${translate(original, language)}${trailing}`;
+                const translated = translate(original, language);
+                if (translated !== original) {
+                    textNode.nodeValue = `${leading}${translated}${trailing}`;
+                }
             }
 
-            document.querySelectorAll("[aria-label], [placeholder]").forEach((element) => {
-                ["aria-label", "placeholder"].forEach((attribute) => {
+            document.querySelectorAll("[aria-label], [placeholder], [title]").forEach((element) => {
+                ["aria-label", "placeholder", "title"].forEach((attribute) => {
                     if (element.hasAttribute(attribute)) {
-                        element.setAttribute(attribute, translate(element.getAttribute(attribute), language));
+                        const current = element.getAttribute(attribute);
+                        const next = translate(current, language);
+                        if (next !== current) element.setAttribute(attribute, next);
                     }
                 });
             });
@@ -945,14 +1366,21 @@
 
             document.documentElement.lang = language;
             document.title = language === "am" ? "የአስተዳደር ዳሽቦርድ | RightGuide" : "Admin dashboard | RightGuide";
-            document.querySelector('meta[name="description"]').content =
-                language === "am" ? "የRightGuide አስተዳደር ዳሽቦርድ።" : "RightGuide administration dashboard.";
-            document.getElementById("current-date").textContent = new Intl.DateTimeFormat(
-                language === "am" ? "am-ET" : "en-US",
-                { dateStyle: "long" }
-            ).format(new Date());
-            document.getElementById("languageSelector").value = language;
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) {
+                metaDesc.content = language === "am" ? "የRightGuide አስተዳደር ዳሽቦርድ።" : "RightGuide administration dashboard.";
+            }
+            const currentDateEl = document.getElementById("current-date");
+            if (currentDateEl) {
+                currentDateEl.textContent = new Intl.DateTimeFormat(
+                    language === "am" ? "am-ET" : "en-US",
+                    { dateStyle: "long" }
+                ).format(new Date());
+            }
+            const selector = document.getElementById("languageSelector");
+            if (selector) selector.value = language;
             updateRecommendationCounts();
+            updatePromotionCount();
             if (toast && !toast.hidden && toast.dataset.message) {
                 toast.textContent = translate(toast.dataset.message, language);
             }
@@ -1004,11 +1432,22 @@
             document.getElementById("recommendation-empty").hidden = visible > 0;
         }
 
+        let initialLanguage = "en";
+        try {
+            const savedLang = localStorage.getItem("rightguide-language");
+            if (savedLang === "am" || savedLang === "en") initialLanguage = savedLang;
+        } catch (error) {}
+
         document.getElementById("languageSelector").addEventListener("change", (event) => {
-            setLanguage(event.currentTarget.value);
+            const nextLang = event.currentTarget.value === "am" ? "am" : "en";
+            setTimeout(() => setLanguage(nextLang), 0);
+            try { localStorage.setItem("rightguide-language", nextLang); } catch (error) {}
         });
 
-        setLanguage("en");
+        setLanguage(initialLanguage);
+        window.addEventListener("DOMContentLoaded", () => {
+            if (initialLanguage === "am") setLanguage("am");
+        });
 
         document.getElementById("recommendation-search").addEventListener("input", filterRecommendations);
         document.getElementById("recommendation-filter").addEventListener("change", filterRecommendations);
