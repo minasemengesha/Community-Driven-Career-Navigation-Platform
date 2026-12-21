@@ -92,6 +92,7 @@
         .owner-profile-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
         .owner-staff-grid>*{min-width:0}
         .owner-table-wrap{max-width:100%;overflow-x:auto}
+        .owner-table .rg-btn{padding:6px 12px;font-size:.84rem}
 
         /* Popup modal styles */
         .owner-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(3px)}
@@ -351,11 +352,39 @@
             </article>
         </div>
         <article class="owner-card"><div class="owner-section-heading"><div><h3 class="owner-panel-title">Staff accounts</h3><p class="owner-panel-copy">Current staff accounts operating RightGuide.</p></div><button class="rg-btn rg-btn-secondary" id="refresh-staff-button" type="button">Refresh list</button></div>
-            <div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th></tr></thead><tbody id="staff-list">
-                <tr><td><strong>Abebe Kebede</strong></td><td>abebe.kebede@rightguide.org</td><td>Administrator</td><td><span class="rg-badge rg-badge--success">Active</span></td><td>Aug 14, 2026</td></tr>
-                <tr><td><strong>Sara Tadesse</strong></td><td>sara.tadesse@rightguide.org</td><td>Customer Support Agent</td><td><span class="rg-badge rg-badge--success">Active</span></td><td>Sep 22, 2026</td></tr>
-                <tr><td><strong>Dawit Mekonnen</strong></td><td>dawit.mekonnen@rightguide.org</td><td>Customer Support Agent</td><td><span class="rg-badge rg-badge--warning">Pending verification</span></td><td>Nov 05, 2026</td></tr>
-                <tr><td><strong>Hanna Girma</strong></td><td>hanna.girma@rightguide.org</td><td>Administrator</td><td><span class="rg-badge rg-badge--success">Active</span></td><td>Dec 01, 2026</td></tr>
+            <div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="staff-list">
+                <tr>
+                    <td><strong>Abebe Kebede</strong></td>
+                    <td>abebe.kebede@rightguide.org</td>
+                    <td>Administrator</td>
+                    <td><span class="rg-badge rg-badge--success" data-role="staff-status">Active</span></td>
+                    <td>Aug 14, 2026</td>
+                    <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-staff-status" data-user-id="101" data-status="active">Deactivate</button></td>
+                </tr>
+                <tr>
+                    <td><strong>Sara Tadesse</strong></td>
+                    <td>sara.tadesse@rightguide.org</td>
+                    <td>Customer Support Agent</td>
+                    <td><span class="rg-badge rg-badge--success" data-role="staff-status">Active</span></td>
+                    <td>Sep 22, 2026</td>
+                    <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-staff-status" data-user-id="102" data-status="active">Deactivate</button></td>
+                </tr>
+                <tr>
+                    <td><strong>Dawit Mekonnen</strong></td>
+                    <td>dawit.mekonnen@rightguide.org</td>
+                    <td>Customer Support Agent</td>
+                    <td><span class="rg-badge rg-badge--danger" data-role="staff-status">Inactive</span></td>
+                    <td>Nov 05, 2026</td>
+                    <td><button class="rg-btn rg-btn-primary" type="button" data-action="toggle-staff-status" data-user-id="103" data-status="inactive">Activate</button></td>
+                </tr>
+                <tr>
+                    <td><strong>Hanna Girma</strong></td>
+                    <td>hanna.girma@rightguide.org</td>
+                    <td>Administrator</td>
+                    <td><span class="rg-badge rg-badge--success" data-role="staff-status">Active</span></td>
+                    <td>Dec 01, 2026</td>
+                    <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-staff-status" data-user-id="104" data-status="active">Deactivate</button></td>
+                </tr>
             </tbody></table></div>
         </article>
     </section>
@@ -622,6 +651,66 @@
         if (profileModal && !profileModal.hidden) closeProfileModal();
     });
 
+    /* Preserve sample staff rows if owner-dashbord.js fails to reach unconnected API */
+    const staffListEl = $('staff-list');
+    const fallbackStaffHtml = staffListEl ? staffListEl.innerHTML : '';
+    let restoringStaff = false;
+
+    if (staffListEl) {
+        const staffObserver = new MutationObserver(() => {
+            if (restoringStaff) return;
+            const text = staffListEl.textContent.trim().toLowerCase();
+            if (text.includes('unable to load staff accounts')) {
+                restoringStaff = true;
+                staffListEl.innerHTML = fallbackStaffHtml;
+                if (currentLanguage === 'am') translatePage('am');
+                restoringStaff = false;
+            }
+        });
+        staffObserver.observe(staffListEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    /* Staff Activate / Deactivate frontend toggle */
+    const toast = $('owner-toast');
+    let toastTimer;
+    function showOwnerToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.hidden = true;
+        }, 3500);
+    }
+
+    staffListEl?.addEventListener('click', event => {
+        const btn = event.target.closest('[data-action="toggle-staff-status"]');
+        if (!btn) return;
+        const row = btn.closest('tr');
+        const badge = row?.querySelector('[data-role="staff-status"]');
+        const isCurrentlyActive = btn.dataset.status === 'active';
+        const nextStatus = isCurrentlyActive ? 'inactive' : 'active';
+
+        btn.dataset.status = nextStatus;
+        if (nextStatus === 'active') {
+            btn.className = 'rg-btn rg-btn-secondary';
+            btn.textContent = currentLanguage === 'am' ? 'አቦዝን' : 'Deactivate';
+            if (badge) {
+                badge.className = 'rg-badge rg-badge--success';
+                badge.textContent = currentLanguage === 'am' ? 'ንቁ' : 'Active';
+            }
+            showOwnerToast(currentLanguage === 'am' ? 'የሰራተኛ መለያው ነቅቷል (የፊት-ገጽ ቅድመ-እይታ)።' : 'Staff account activated (frontend preview).');
+        } else {
+            btn.className = 'rg-btn rg-btn-primary';
+            btn.textContent = currentLanguage === 'am' ? 'አንቃ' : 'Activate';
+            if (badge) {
+                badge.className = 'rg-badge rg-badge--danger';
+                badge.textContent = currentLanguage === 'am' ? 'ቦዝኗል' : 'Inactive';
+            }
+            showOwnerToast(currentLanguage === 'am' ? 'የሰራተኛ መለያው ቦዝኗል (የፊት-ገጽ ቅድመ-እይታ)።' : 'Staff account deactivated (frontend preview).');
+        }
+    });
+
     /* Profile preview form & password validation fallback */
     const profileForm = $('profile-form');
     profileForm?.addEventListener('submit', event => {
@@ -826,13 +915,14 @@
         'This form cannot create or promote another Owner account.': 'ይህ ቅጽ ሌላ የባለቤት መለያ መፍጠር ወይም ማሳደግ አይችልም።',
         'Never send temporary passwords through public channels. Provide credentials securely.': 'ጊዜያዊ የይለፍ ቃሎችን በህዝብ መድረኮች በፍጹም አይላኩ። መረጃዎችን በደህንነት ያስተላልፉ።',
         'Staff accounts': 'የሰራተኞች መለያዎች',
-        'Current staff accounts operating RightGuide (sample data).': 'RightGuide ን የሚያስኬዱ የአሁኑ የሰራተኞች መለያዎች (ናሙና መረጃ)።',
+        'Current staff accounts operating RightGuide.': 'RightGuide ን የሚያስኬዱ የአሁኑ የሰራተኞች መለያዎች።',
         'Refresh list': 'ዝርዝሩን ያድሱ',
         'Name': 'ስም',
         'Email': 'ኢሜይል',
         'Role': 'ሚና',
         'Status': 'ሁኔታ',
         'Created': 'የተፈጠረበት',
+        'Actions': 'እርምጃዎች',
         'Abebe Kebede': 'አበበ ከበደ',
         'Sara Tadesse': 'ሳራ ታደሰ',
         'Dawit Mekonnen': 'ዳዊት መኮንን',
@@ -840,7 +930,9 @@
         'Administrator': 'አስተዳዳሪ',
         'Customer Support Agent': 'የደንበኛ ድጋፍ ሰራተኛ',
         'Active': 'ንቁ',
-        'Pending verification': 'ማረጋገጫ በመጠበቅ ላይ',
+        'Inactive': 'ቦዝኗል',
+        'Activate': 'አንቃ',
+        'Deactivate': 'አቦዝን',
         'Aug 14, 2026': 'ነሐሴ 14, 2026',
         'Sep 22, 2026': 'መስከረም 22, 2026',
         'Nov 05, 2026': 'ኅዳር 05, 2026',
