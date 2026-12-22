@@ -170,4 +170,160 @@ class ResourceModel
             throw $e;
         }
     }
+
+/**
+ * Save a resource vote from a guest.
+ */
+public function voteAsGuest(int $resourceId, string $guestToken): bool
+{
+    if ($resourceId <= 0 || !preg_match('/^[a-f0-9]{32}$/', $guestToken)) {
+        throw new \InvalidArgumentException('Invalid resource ID or guest token.');
+    }
+
+    $identifierHash = hash('sha256', $guestToken);
+
+    try {
+        $this->db->beginTransaction();
+
+        // Confirm that the resource is published.
+        $resourceStmt = $this->db->prepare(
+            "SELECT resourceId
+             FROM resources
+             WHERE resourceId = :resourceId
+               AND resourceStatus = 'published'
+             LIMIT 1"
+        );
+
+        $resourceStmt->execute(['resourceId' => $resourceId]);
+
+        if (!$resourceStmt->fetchColumn()) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        // Register or retrieve the guest identity.
+        $guestStmt = $this->db->prepare(
+            "INSERT INTO guestIdentifiers (identifierHash)
+             VALUES (:identifierHash)
+             ON DUPLICATE KEY UPDATE lastSeenAt = CURRENT_TIMESTAMP"
+        );
+
+        $guestStmt->execute(['identifierHash' => $identifierHash]);
+
+        $guestLookup = $this->db->prepare(
+            "SELECT guestId
+             FROM guestIdentifiers
+             WHERE identifierHash = :identifierHash
+             LIMIT 1"
+        );
+
+        $guestLookup->execute(['identifierHash' => $identifierHash]);
+        $guestId = (int) $guestLookup->fetchColumn();
+
+        // Record the vote. The database unique key prevents duplicates.
+        $voteStmt = $this->db->prepare(
+            "INSERT INTO votes (resourceId, guestId)
+             VALUES (:resourceId, :guestId)"
+        );
+
+        $voteStmt->execute([
+            'resourceId' => $resourceId,
+            'guestId' => $guestId
+        ]);
+
+        $this->db->commit();
+
+        return true;
+
+    } catch (\PDOException $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        // MySQL duplicate-key error.
+        if (isset($e->errorInfo[1]) && (int) $e->errorInfo[1] === 1062) {
+            return false;
+        }
+
+throw $e;
+
+    } catch (\Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
+
+/**
+ * Save a resource vote from a registered user.
+ */
+public function voteAsUser(int $resourceId, int $userId): bool
+{
+    if ($resourceId <= 0 || $userId <= 0) {
+        throw new \InvalidArgumentException(
+            'Invalid resource ID or user ID.'
+        );
+    }
+
+    try {
+        $this->db->beginTransaction();
+
+        // Confirm that the resource is published.
+        $resourceStmt = $this->db->prepare(
+            "SELECT resourceId
+             FROM resources
+             WHERE resourceId = :resourceId
+               AND resourceStatus = 'published'
+             LIMIT 1"
+        );
+
+        $resourceStmt->execute([
+            'resourceId' => $resourceId
+        ]);
+
+        if (!$resourceStmt->fetchColumn()) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        // Record the registered user's vote.
+        $voteStmt = $this->db->prepare(
+            "INSERT INTO votes (resourceId, userId)
+             VALUES (:resourceId, :userId)"
+        );
+
+        $voteStmt->execute([
+            'resourceId' => $resourceId,
+            'userId' => $userId
+        ]);
+
+        $this->db->commit();
+
+        return true;
+
+    } catch (PDOException $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        // Prevent duplicate votes.
+        if (
+            isset($e->errorInfo[1]) &&
+            (int) $e->errorInfo[1] === 1062
+        ) {
+            return false;
+        }
+
+        throw $e;
+
+    } catch (\Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
 }

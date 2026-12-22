@@ -4,375 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="RightGuide administration dashboard.">
+    <meta name="theme-color" content="#f7f8fc">
     <title>Admin dashboard | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
     <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/admin-dashbord.css">
     <style>
-                .site-header .desktop-nav {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-left: 0;
-            transform: translate(-50%, -50%);
-        }
-
-        .site-header .desktop-nav a {
-            padding: 8px 10px;
-            font-size: 12px;
-        }
-
-        @media (min-width: 768px) and (max-width: 1023px) {
-            .site-header .desktop-nav {
-                display: flex;
-                align-items: center;
-                gap: 2px;
-                white-space: nowrap;
-            }
-
-            .site-header .desktop-nav a {
-                padding: 8px 5px;
-                white-space: nowrap;
-            }
-
-            .site-header .header-actions {
-                gap: 6px;
-            }
-        }
-        .admin-page {
-            min-height: 100vh;
-            background: var(--color-bg-page);
-        }
-
-        .admin-header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-4);
-            min-height: 72px;
-            padding: var(--space-3) var(--space-6);
-            background: var(--color-bg-surface);
-            border-bottom: 1px solid var(--color-border);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .admin-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--space-2);
-            color: var(--color-text-primary);
-            font-weight: var(--font-bold);
-            text-decoration: none;
-        }
-
-        .admin-brand-mark,
-        .admin-avatar {
-            display: grid;
-            place-items: center;
-            width: 36px;
-            height: 36px;
-            border-radius: var(--radius-md);
-            color: #fff;
-            background: linear-gradient(145deg, #5c76f3, #785ae5);
-            font-weight: var(--font-bold);
-        }
-
-        .admin-nav {
-            display: flex;
-            align-items: center;
-            gap: var(--space-1);
-        }
-
-        .admin-nav a {
-            padding: var(--space-2) var(--space-3);
-            border-radius: var(--radius-md);
-            color: var(--color-text-secondary);
-            font-size: var(--text-sm);
-            font-weight: var(--font-medium);
-            text-decoration: none;
-        }
-
-        .admin-nav a:hover,
-        .admin-nav a[aria-current="page"] {
-            color: var(--color-primary);
-            background: var(--color-primary-tint);
-        }
-
-        .admin-account {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            color: var(--color-text-secondary);
-            font-size: var(--text-sm);
-        }
-
-        .admin-language-select {
-            width: auto;
-            min-width: 122px;
-            padding: var(--space-2) var(--space-3);
-            font-size: var(--text-sm);
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-
-        .admin-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--color-primary);
-            font-size: var(--text-xs);
-        }
-
-        .admin-main {
-            gap: var(--space-6);
-        }
-
-        .admin-hero {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: var(--space-4);
-        }
-
-        .admin-hero h1 {
-            margin: var(--space-3) 0 var(--space-2);
-            font-size: clamp(1.7rem, 3vw, 2.25rem);
-            line-height: var(--leading-tight);
-            letter-spacing: -0.04em;
-        }
-
-        .admin-hero p {
-            max-width: 62ch;
-            margin: 0;
-            color: var(--color-text-secondary);
-        }
-
-        .admin-meta {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            color: var(--color-text-muted);
-            font-size: var(--text-xs);
-            white-space: nowrap;
-        }
-
-        .admin-section {
-            display: grid;
-            gap: var(--space-4);
-            min-width: 0;
-            scroll-margin-top: 92px;
-        }
-
-        .admin-section-heading {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: var(--space-3);
-            min-width: 0;
-        }
-
-        .admin-section-heading h2 {
-            margin: 0;
-            font-size: var(--text-xl);
-            line-height: var(--leading-tight);
-        }
-
-        .admin-section-heading p {
-            margin: var(--space-1) 0 0;
-            color: var(--color-text-secondary);
-            font-size: var(--text-sm);
-        }
-
-        .admin-card {
-            padding: var(--space-4);
-            min-width: 0;
-            background: var(--color-bg-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .admin-stat {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: var(--space-3);
-        }
-
-        .admin-stat-icon {
-            display: grid;
-            place-items: center;
-            width: 38px;
-            height: 38px;
-            border-radius: var(--radius-md);
-            color: var(--color-primary);
-            background: var(--color-primary-tint);
-            font-weight: var(--font-bold);
-        }
-
-        .admin-stat-value {
-            margin-top: var(--space-2);
-            font-size: 1.8rem;
-            font-weight: var(--font-bold);
-            line-height: 1;
-        }
-
-        .admin-stat-note {
-            margin-top: var(--space-2);
-            color: var(--color-text-muted);
-            font-size: var(--text-xs);
-        }
-
-        .admin-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: var(--space-3);
-        }
-
-        .admin-toolbar .rg-input,
-        .admin-toolbar .rg-select {
-            width: auto;
-            min-width: 180px;
-        }
-
-        .admin-table {
-            min-width: 760px;
-        }
-
-        .admin-table th {
-            color: var(--color-text-muted);
-            font-size: var(--text-xs);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .admin-table td {
-            vertical-align: middle;
-        }
-
-        .admin-table .rg-btn {
-            padding: var(--space-2) var(--space-3);
-            font-size: var(--text-xs);
-        }
-
-        .admin-table-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--space-2);
-        }
-
-        .admin-inline-note {
-            display: block;
-            margin-top: var(--space-1);
-            color: var(--color-text-muted);
-            font-size: var(--text-xs);
-        }
-
-        .admin-issue-list,
-        .admin-promo-list {
-            display: grid;
-            gap: var(--space-3);
-        }
-
-        .admin-issue,
-        .admin-promo {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: var(--space-4);
-            padding: var(--space-4);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-        }
-
-        .admin-issue h3,
-        .admin-promo h3 {
-            margin: 0;
-            font-size: var(--text-base);
-        }
-
-        .admin-issue p,
-        .admin-promo p {
-            margin: var(--space-1) 0 0;
-            color: var(--color-text-secondary);
-            font-size: var(--text-sm);
-        }
-
-        .admin-item-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: var(--space-2);
-            margin-top: var(--space-2);
-            color: var(--color-text-muted);
-            font-size: var(--text-xs);
-        }
-
-        .admin-item-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: flex-end;
-            gap: var(--space-2);
-            flex-shrink: 0;
-        }
-
-        .admin-language-form {
-            display: flex;
-            align-items: flex-end;
-            gap: var(--space-3);
-            max-width: 620px;
-        }
-
-        .admin-language-form .rg-field {
-            flex: 1;
-            margin: 0;
-        }
-
-        .admin-language-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--space-2);
-            margin: var(--space-4) 0 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .admin-language-list li {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--space-2);
-            padding: var(--space-2) var(--space-3);
-            color: var(--color-text-secondary);
-            background: var(--color-bg-subtle);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-pill);
-            font-size: var(--text-sm);
-        }
-
-        .admin-language-list button {
-            padding: 0;
-            border: 0;
-            color: var(--color-text-muted);
-            background: transparent;
-            font: inherit;
-            cursor: pointer;
-        }
-
         .admin-toast {
             position: fixed;
             right: var(--space-4);
@@ -397,41 +35,25 @@
             text-align: center;
         }
 
-        @media (max-width: 1100px) {
-            .admin-header {
-                flex-wrap: wrap;
-            }
+        @media(max-width:1100px){
+            .admin-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+            .admin-two-col{grid-template-columns:1fr}
+        }
 
-            .admin-nav {
-                order: 3;
-                width: 100%;
-                overflow-x: auto;
-            }
-
-            .admin-nav a {
-                white-space: nowrap;
-            }
+        @media(max-width:980px){
+            .rg-navbar.site-header{gap:10px}
+            .rg-navbar.site-header>.desktop-nav{gap:7px}
+            .rg-navbar.site-header>.desktop-nav a{font-size:.82rem}
+            .rg-navbar.site-header>.header-actions{gap:7px}
         }
 
         @media (max-width: 760px) {
-            .admin-header {
-                flex-wrap: wrap;
-                padding: var(--space-3) var(--space-4);
-            }
-
-            .admin-nav {
-                order: 3;
-                width: 100%;
-                overflow-x: auto;
-            }
-
-            .admin-nav a {
-                white-space: nowrap;
-            }
-
-            .admin-account span:last-child {
-                display: none;
-            }
+            .rg-navbar.site-header{flex-wrap:wrap;padding-block:10px}
+            .rg-navbar.site-header>.header-start{flex:1 1 auto}
+            .rg-navbar.site-header>.desktop-nav{display:none!important}
+            .rg-navbar.site-header>.header-actions{flex:0 0 auto;margin-left:auto;gap:6px!important}
+            .admin-main{width:min(100% - 24px, 1440px)}
+            .admin-form-grid,.admin-form-grid--2{grid-template-columns:1fr}
 
             .admin-hero,
             .admin-issue,
@@ -456,6 +78,14 @@
                 align-self: flex-start;
             }
         }
+
+        @media(max-width:420px){
+            .rg-navbar.site-header>.header-actions{gap:5px}
+            .rg-navbar.site-header .header-actions .owner-profile-shortcut{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+            .settings-toggle{width:34px;height:34px}
+            .language-select{max-width:54px}
+            .join-link{padding-inline:8px}
+        }
     </style>
 </head>
 <body class="admin-page">
@@ -467,10 +97,15 @@
             </a>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation">
-            <a href="../../index.html#recommendations">Explore</a>
-            <a href="../../index.html#recommendSection">Recommend</a>
-            <a href="../../index.html#newLanguageSection">Add Language</a>
-            <a href="../promotions/promotion-center.html">Promotions</a>
+            <a href="#overview">Overview</a>
+            <a href="#recommendations">Recommend</a>
+            <a href="#browse-prep">Browse</a>
+            <a href="#channels">Channels</a>
+            <a href="#promotions">Promotions</a>
+            <a href="#languages">Titles</a>
+            <a href="#announcements">Announce</a>
+            <a href="#static-pages">Pages</a>
+            <a href="#audit-log">Log</a>
         </nav>
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
@@ -478,7 +113,23 @@
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
-            <span class="admin-avatar" aria-hidden="true">AD</span>
+            <div class="settings-wrap">
+                <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+                <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
+                    <h2>Page settings</h2>
+                    <label class="settings-option" for="themeToggle"><span>Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
+                    <label class="settings-option" for="fontSizeSetting"><span>Text size</span><select id="fontSizeSetting"><option value="normal">Default</option><option value="small">Small</option><option value="large">Large</option></select></label>
+                    <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
+                </section>
+            </div>
+            <div class="owner-profile-shortcut-wrap">
+                <a class="owner-profile-shortcut" id="headerProfileBtn" href="#profile" aria-label="Go to admin profile" title="Admin profile" aria-haspopup="dialog" aria-controls="adminProfileModal">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20a7 7 0 0 1 14 0"></path>
+                    </svg>
+                </a>
+            </div>
             <a class="join-link" href="../../index.html">Exit</a>
         </div>
     </header>
@@ -492,20 +143,36 @@
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
-        <span class="drawer-label">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendSection">Add a recommendation</a>
-        <a class="drawer-link" href="../../index.html#newLanguageSection">Add New Language</a>
-        <a class="drawer-link" href="../../index.html#featured">Promoted channels</a>
-        <span class="drawer-label">Your community</span>
-        <a class="drawer-link" href="../promotions/new-promotion.html">Promote a channel</a>
-        <a class="drawer-link" href="../promotions/promotion-center.html#promotions">My promotions</a>
-        <span class="drawer-label">Information &amp; support</span>
-        <a class="drawer-link" href="../static/about.html">About us</a>
-        <a class="drawer-link" href="../static/contact.html">Contact</a>
-        <a class="drawer-link" href="../static/help.html">Help Center</a>
-        <a class="drawer-link" href="../static/promoter-support.html">Promoter Support</a>
-        <a class="drawer-link" href="../static/terms.html">Terms &amp; Conditions</a>
-        <a class="drawer-link" href="../static/privacy.html">Privacy</a>
+        <span class="drawer-label">Dashboard</span>
+        <a class="drawer-link" href="#overview">Overview</a>
+        <a class="drawer-link" href="#recommendations">Verify recommendations</a>
+        <a class="drawer-link" href="#browse-prep">Prepare browse</a>
+        <a class="drawer-link" href="#channels">Published channels</a>
+        <a class="drawer-link" href="#free-promotions">Free promotion requests</a>
+        <a class="drawer-link" href="#promotions">Approved promotions payment</a>
+        <a class="drawer-link" href="#languages">Manage new titles</a>
+        <a class="drawer-link" href="#announcements">Manage announcements</a>
+        <a class="drawer-link" href="#incidents">System incidents</a>
+        <a class="drawer-link" href="#static-pages">Update static pages</a>
+        <a class="drawer-link" href="#audit-log">Activity / audit log</a>
+        <span class="drawer-label">RightGuide</span>
+        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
+        <span class="drawer-label">Accounts</span>
+        <a class="drawer-link" id="drawerProfileLink" href="#profile">Your profile</a>
+        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
+        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
+        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+        <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
+        <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
+        <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
+        <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
+        <a class="drawer-link" href="../static/about.html" data-i18n="aboutUs">About Us</a>
+        <a class="drawer-link" href="../static/help.html" data-i18n="helpCenter">Help Center</a>
+        <a class="drawer-link" href="../static/promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
+        <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
@@ -514,7 +181,7 @@
             <div>
                 <span class="rg-badge rg-badge--info">Administration dashboard</span>
                 <h1 id="admin-title">Welcome, administrator</h1>
-                <p>Review community recommendations, keep the channel directory up to date, and take care of outstanding tasks.</p>
+                <p>Verify recommended courses, prepare Browse boxes, manage published channels, review free and approved promotions, publish new titles and announcements, resolve incidents, and update static pages.</p>
             </div>
             <div class="admin-meta">
                 <span class="rg-badge rg-badge--warning">Demo data</span>
@@ -542,7 +209,7 @@
             <article class="rg-stat-card admin-stat">
                 <div>
                     <div class="rg-stat-label">Promotions ready</div>
-                    <div class="admin-stat-value" id="promotion-count">1</div>
+                    <div class="admin-stat-value" id="promotion-count">2</div>
                     <div class="admin-stat-note">Approved by support</div>
                 </div>
                 <span class="admin-stat-icon" aria-hidden="true">◆</span>
@@ -557,11 +224,12 @@
             </article>
         </section>
 
+        <!-- 1. Verify Recommendations & Award Points -->
         <section class="admin-section" id="recommendations" aria-labelledby="recommendations-title">
             <div class="admin-section-heading">
                 <div>
-                    <h2 id="recommendations-title">Channel recommendations</h2>
-                    <p>Verify each channel before approving it. Valid recommendations earn points for the person who submitted them.</p>
+                    <h2 id="recommendations-title">Verify recommendations &amp; award points</h2>
+                    <p>Open the submitted link to confirm the channel or website exists and teaches the exact claimed language/course. Awarding points notifies the user.</p>
                 </div>
                 <span class="rg-badge rg-badge--warning" id="recommendation-status">3 pending</span>
             </div>
@@ -579,51 +247,63 @@
                     <table class="rg-table admin-table">
                         <thead>
                             <tr>
-                                <th scope="col">Channel</th>
+                                <th scope="col">Channel / Course Link</th>
                                 <th scope="col">Recommended by</th>
-                                <th scope="col">Language</th>
+                                <th scope="col">Claimed language</th>
                                 <th scope="col">Submitted</th>
                                 <th scope="col">Status</th>
-                                <th scope="col">Review</th>
+                                <th scope="col">Verification</th>
                             </tr>
                         </thead>
                         <tbody id="recommendation-rows">
-                            <tr data-status="pending">
-                                <td><strong>Frontend Mentor</strong><span class="admin-inline-note">frontendmentor.io</span></td>
+                            <tr data-status="pending" data-title="Frontend Mentor" data-url="https://www.frontendmentor.io" data-language="JavaScript" data-type="Website">
+                                <td>
+                                    <strong>Frontend Mentor</strong>
+                                    <span class="admin-inline-note"><a href="https://www.frontendmentor.io" target="_blank" rel="noopener noreferrer">frontendmentor.io ↗</a></span>
+                                </td>
                                 <td>@maya_codes</td>
                                 <td>JavaScript</td>
                                 <td>Today</td>
                                 <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
                                 <td>
                                     <div class="admin-table-actions">
-                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Approve · +25 pts</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Reject</button>
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Verify &amp; Award +25 pts</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Deny</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
                                     </div>
                                 </td>
                             </tr>
-                            <tr data-status="pending">
-                                <td><strong>Python Simplified</strong><span class="admin-inline-note">pythonsimplified.com</span></td>
+                            <tr data-status="pending" data-title="Python Simplified" data-url="https://pythonsimplified.com" data-language="Python" data-type="YouTube Channel">
+                                <td>
+                                    <strong>Python Simplified</strong>
+                                    <span class="admin-inline-note"><a href="https://pythonsimplified.com" target="_blank" rel="noopener noreferrer">pythonsimplified.com ↗</a></span>
+                                </td>
                                 <td>@devsam</td>
                                 <td>Python</td>
                                 <td>Yesterday</td>
                                 <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
                                 <td>
                                     <div class="admin-table-actions">
-                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Approve · +25 pts</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Reject</button>
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Verify &amp; Award +25 pts</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Deny</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
                                     </div>
                                 </td>
                             </tr>
-                            <tr data-status="pending">
-                                <td><strong>DesignCourse</strong><span class="admin-inline-note">designcourse.com</span></td>
+                            <tr data-status="pending" data-title="DesignCourse" data-url="https://designcourse.com" data-language="Web design" data-type="YouTube Channel">
+                                <td>
+                                    <strong>DesignCourse</strong>
+                                    <span class="admin-inline-note"><a href="https://designcourse.com" target="_blank" rel="noopener noreferrer">designcourse.com ↗</a></span>
+                                </td>
                                 <td>@lina_design</td>
                                 <td>Web design</td>
                                 <td>May 12, 2026</td>
                                 <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
                                 <td>
                                     <div class="admin-table-actions">
-                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Approve · +25 pts</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Reject</button>
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="approve-recommendation" data-points="25">Verify &amp; Award +25 pts</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-recommendation">Deny</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
                                     </div>
                                 </td>
                             </tr>
@@ -634,11 +314,87 @@
             </div>
         </section>
 
+        <!-- 2. Analyze Resources & Prepare Browse Boxes -->
+        <section class="admin-section" id="browse-prep" aria-labelledby="browse-prep-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="browse-prep-title">Analyze resources &amp; prepare Browse boxes</h2>
+                    <p>Prepare the Browse card for any approved recommended or promoted channel/website (details, Free/Paid label, certificate availability, and language placement).</p>
+                </div>
+                <span class="rg-badge rg-badge--info">Browse Directory Builder</span>
+            </div>
+            <form class="admin-card" id="browse-box-form">
+                <input id="browse-edit-id" type="hidden" value="">
+                <div class="admin-form-grid">
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-title">Channel / website name</label>
+                        <input class="rg-input" id="browse-title" type="text" placeholder="e.g., Frontend Mentor" required>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-url">Resource URL</label>
+                        <input class="rg-input" id="browse-url" type="url" placeholder="https://example.com" required>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-source">Source origin</label>
+                        <select class="rg-select" id="browse-source">
+                            <option value="Recommended">Recommended</option>
+                            <option value="Promoted">Promoted</option>
+                        </select>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-type">Resource format</label>
+                        <select class="rg-select" id="browse-type">
+                            <option value="Website">Website</option>
+                            <option value="YouTube Channel">YouTube Channel</option>
+                        </select>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-language">Programming language</label>
+                        <select class="rg-select" id="browse-language">
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="TypeScript">TypeScript</option>
+                            <option value="Web design">Web design</option>
+                            <option value="Data">Data</option>
+                        </select>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-access">Access cost</label>
+                        <select class="rg-select" id="browse-access">
+                            <option value="Free">Free</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-certificate">Certificate status</label>
+                        <select class="rg-select" id="browse-certificate">
+                            <option value="Certificate Available">Certificate Available</option>
+                            <option value="No Certificate">No Certificate</option>
+                        </select>
+                    </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="browse-rank">Display rank</label>
+                        <input class="rg-input" id="browse-rank" type="number" min="1" value="4" required>
+                    </div>
+                    <div class="rg-field admin-form-span-full">
+                        <label class="rg-label" for="browse-description">Browse box description</label>
+                        <textarea class="rg-input" id="browse-description" placeholder="Describe what learners can study on this channel or website..." required></textarea>
+                    </div>
+                </div>
+                <div class="admin-form-actions">
+                    <button class="rg-btn rg-btn-secondary" id="browse-reset-btn" type="reset">Clear form</button>
+                    <button class="rg-btn rg-btn-primary" id="browse-submit-btn" type="submit">Publish Browse Box</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 3. Manage Already-Published Channels -->
         <section class="admin-section" id="channels" aria-labelledby="channels-title">
             <div class="admin-section-heading">
                 <div>
                     <h2 id="channels-title">Published channels</h2>
-                    <p>Manage the visibility of resources already listed in the directory.</p>
+                    <p>Edit Browse box details, re-rank, pause/unpublish, or delete existing channels in the directory.</p>
                 </div>
                 <span class="rg-badge rg-badge--success">Directory active</span>
             </div>
@@ -647,34 +403,80 @@
                     <table class="rg-table admin-table">
                         <thead>
                             <tr>
+                                <th scope="col">Rank</th>
                                 <th scope="col">Channel</th>
-                                <th scope="col">Category</th>
+                                <th scope="col">Format &amp; Labels</th>
                                 <th scope="col">Language</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Manage</th>
                             </tr>
                         </thead>
                         <tbody id="channel-rows">
-                            <tr data-channel="active">
+                            <tr data-channel-id="CH-101" data-channel="active" data-title="freeCodeCamp" data-url="https://www.freecodecamp.org" data-source="Recommended" data-type="Website" data-language="JavaScript" data-access="Free" data-certificate="Certificate Available" data-rank="1" data-description="Free interactive web development curriculum and certifications.">
+                                <td data-role="rank">#1</td>
                                 <td><strong>freeCodeCamp</strong><span class="admin-inline-note">freecodecamp.org</span></td>
-                                <td>Web development</td>
+                                <td>
+                                    <div class="admin-badge-stack">
+                                        <span class="rg-badge rg-badge--info">Website</span>
+                                        <span class="rg-badge rg-badge--success">Free</span>
+                                        <span class="rg-badge rg-badge--info">Certificate Available</span>
+                                    </div>
+                                </td>
                                 <td>JavaScript</td>
                                 <td><span class="rg-badge rg-badge--success" data-role="status">Published</span></td>
-                                <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button></td>
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">Edit</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">Delete</button>
+                                    </div>
+                                </td>
                             </tr>
-                            <tr data-channel="active">
+                            <tr data-channel-id="CH-102" data-channel="active" data-title="CS50" data-url="https://cs50.harvard.edu" data-source="Recommended" data-type="YouTube Channel" data-language="Python" data-access="Free" data-certificate="Certificate Available" data-rank="2" data-description="Harvard introductory computer science and Python video lectures.">
+                                <td data-role="rank">#2</td>
                                 <td><strong>CS50</strong><span class="admin-inline-note">cs50.harvard.edu</span></td>
-                                <td>Computer science</td>
+                                <td>
+                                    <div class="admin-badge-stack">
+                                        <span class="rg-badge rg-badge--info">YouTube Channel</span>
+                                        <span class="rg-badge rg-badge--success">Free</span>
+                                        <span class="rg-badge rg-badge--info">Certificate Available</span>
+                                    </div>
+                                </td>
                                 <td>Python</td>
                                 <td><span class="rg-badge rg-badge--success" data-role="status">Published</span></td>
-                                <td><button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button></td>
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">Edit</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">Delete</button>
+                                    </div>
+                                </td>
                             </tr>
-                            <tr data-channel="paused">
+                            <tr data-channel-id="CH-103" data-channel="paused" data-title="MDN Web Docs" data-url="https://developer.mozilla.org" data-source="Recommended" data-type="Website" data-language="JavaScript" data-access="Free" data-certificate="No Certificate" data-rank="3" data-description="Comprehensive web standards and JavaScript documentation.">
+                                <td data-role="rank">#3</td>
                                 <td><strong>MDN Web Docs</strong><span class="admin-inline-note">developer.mozilla.org</span></td>
-                                <td>Documentation</td>
+                                <td>
+                                    <div class="admin-badge-stack">
+                                        <span class="rg-badge rg-badge--info">Website</span>
+                                        <span class="rg-badge rg-badge--success">Free</span>
+                                        <span class="rg-badge rg-badge--warning">No Certificate</span>
+                                    </div>
+                                </td>
                                 <td>JavaScript</td>
                                 <td><span class="rg-badge rg-badge--warning" data-role="status">Paused</span></td>
-                                <td><button class="rg-btn rg-btn-primary" type="button" data-action="toggle-channel">Publish channel</button></td>
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">Edit</button>
+                                        <button class="rg-btn rg-btn-primary" type="button" data-action="toggle-channel">Publish channel</button>
+                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">Delete</button>
+                                    </div>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -682,6 +484,302 @@
             </div>
         </section>
 
+        <!-- 4. Free Promotion Requests (Points-Based) -->
+        <section class="admin-section" id="free-promotions" aria-labelledby="free-promotions-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="free-promotions-title">Free promotion requests (points-based)</h2>
+                    <p>Manually check recommendation points and accept or deny free promotion requests.</p>
+                </div>
+                <span class="rg-badge rg-badge--info">Manual points check</span>
+            </div>
+            <div class="admin-promo-list" id="free-promotion-list">
+                <article class="admin-card admin-promo" data-free-promo="pending" data-title="CodeWithMaya" data-url="https://youtube.com/@codewithmaya" data-language="JavaScript" data-type="YouTube Channel">
+                    <div>
+                        <h3>CodeWithMaya · Featured Channel (5 Days)</h3>
+                        <p>Requested by @maya_codes · <strong>25 pts</strong> earned from approved recommendations</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--warning" data-role="status">Pending review</span>
+                            <span>20 pts required · Submitted May 15, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="accept-free-promo">Accept (Redeem 20 pts)</button>
+                        <button class="rg-btn rg-btn-secondary" type="button" data-action="deny-free-promo">Deny</button>
+                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-free-promo="pending" data-title="PyHelper Notes" data-url="https://pyhelper.dev" data-language="Python" data-type="Website">
+                    <div>
+                        <h3>PyHelper Notes · Language Directory Spotlight</h3>
+                        <p>Requested by @sam_dev · <strong>15 pts</strong> currently recorded</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--warning" data-role="status">Pending review</span>
+                            <span>Below 20-point threshold · Needs manual check</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="accept-free-promo">Accept</button>
+                        <button class="rg-btn rg-btn-secondary" type="button" data-action="deny-free-promo">Deny</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 5. View Approved Promotions & Step 2 Activation -->
+        <section class="admin-section" id="promotions" aria-labelledby="promotions-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="promotions-title">Approved promotions &amp; Step 2 activation</h2>
+                    <p>View promotions approved by the Customer Support Agent, assign placement location and dates, and activate them on the platform.</p>
+                </div>
+                <a class="rg-btn rg-btn-secondary" href="../promotions/promotion-center.html#promotions">View promotions</a>
+            </div>
+            <div class="admin-promo-list" id="promotion-list">
+                <article class="admin-card admin-promo" data-promotion="ready" data-title="Python bootcamp" data-url="https://learnlab.org/python" data-language="Python" data-type="Website">
+                    <div>
+                        <h3>Python bootcamp</h3>
+                        <p>LearnLab · 20% off for the community · Paid 8,500 ETB (Verified by Support)</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--success" data-role="status">Offer approved by support</span>
+                            <span>Ready for Step 2 placement</span>
+                        </div>
+                        <div class="admin-promo-controls">
+                            <select class="rg-select" aria-label="Placement location">
+                                <option value="Homepage Feature">Homepage Feature</option>
+                                <option value="Featured Placement">Featured Placement</option>
+                                <option value="Language Directory">Language Directory</option>
+                            </select>
+                            <input class="rg-input" type="date" value="2026-12-18" aria-label="Start date">
+                            <input class="rg-input" type="date" value="2026-12-31" aria-label="End date">
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Activate &amp; Place</button>
+                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="ready" data-title="Data science track" data-url="https://datatrack.io" data-language="Data" data-type="Website">
+                    <div>
+                        <h3>Data science track</h3>
+                        <p>DataTrack · Featured homepage placement · Paid 14,500 ETB (Verified by Support)</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--success" data-role="status">Offer approved by support</span>
+                            <span>Ready for Step 2 placement</span>
+                        </div>
+                        <div class="admin-promo-controls">
+                            <select class="rg-select" aria-label="Placement location">
+                                <option value="Homepage Feature">Homepage Feature</option>
+                                <option value="Featured Placement">Featured Placement</option>
+                                <option value="Language Directory">Language Directory</option>
+                            </select>
+                            <input class="rg-input" type="date" value="2026-12-20" aria-label="Start date">
+                            <input class="rg-input" type="date" value="2027-01-03" aria-label="End date">
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Activate &amp; Place</button>
+                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="pending">
+                    <div>
+                        <h3>Web development course</h3>
+                        <p>CodePath Academy · Intensive course promotion</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
+                            <span>Offer submitted May 14, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note">Activate &amp; Place</button>
+                        <span class="admin-inline-note" id="promotion-pending-note">Requires Step 1 support approval</span>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="pending">
+                    <div>
+                        <h3>Cloud fundamentals prep</h3>
+                        <p>CloudPath · Language directory spotlight</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
+                            <span>Offer submitted May 15, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note-2">Activate &amp; Place</button>
+                        <span class="admin-inline-note" id="promotion-pending-note-2">Requires Step 1 support approval</span>
+                    </div>
+                </article>
+                <article class="admin-card admin-promo" data-promotion="active">
+                    <div>
+                        <h3>Frontend UI mastery</h3>
+                        <p>SkillSpring · 14-day community banner</p>
+                        <div class="admin-item-meta">
+                            <span class="rg-badge rg-badge--success" data-role="status">Active</span>
+                            <span>Activated May 10, 2026</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="rg-btn rg-btn-primary" type="button" disabled>Promotion active</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 6. Manage New Titles (User Requests + Directory Languages) -->
+        <section class="admin-section" id="languages" aria-labelledby="languages-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="languages-title">Manage new titles &amp; directory languages</h2>
+                    <p>Review user-submitted title requests, prepare them, and publish them into Browse so users can vote on resources.</p>
+                </div>
+            </div>
+            <div class="admin-two-col">
+                <div class="admin-card">
+                    <h3 class="owner-panel-title" style="margin:0 0 12px">User-submitted title requests</h3>
+                    <div class="rg-table-wrap">
+                        <table class="rg-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Requested Title</th>
+                                    <th scope="col">Requested By</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="title-requests-body">
+                                <tr data-title-name="Rust" data-title-status="pending">
+                                    <td><strong>Rust</strong><span class="admin-inline-note">Systems programming &amp; WebAssembly</span></td>
+                                    <td>@abel_dev</td>
+                                    <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
+                                    <td>
+                                        <div class="admin-table-actions">
+                                            <button class="rg-btn rg-btn-primary" type="button" data-action="publish-title">Publish to Browse</button>
+                                            <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-title">Reject</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr data-title-name="SQL" data-title-status="pending">
+                                    <td><strong>SQL</strong><span class="admin-inline-note">Relational database fundamentals</span></td>
+                                    <td>@hana_data</td>
+                                    <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
+                                    <td>
+                                        <div class="admin-table-actions">
+                                            <button class="rg-btn rg-btn-primary" type="button" data-action="publish-title">Publish to Browse</button>
+                                            <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-title">Reject</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-card">
+                    <h3 class="owner-panel-title" style="margin:0 0 12px">Active directory languages</h3>
+                    <form class="admin-language-form" id="language-form">
+                        <div class="rg-field">
+                            <label class="rg-label" for="language-name">Add a language or category</label>
+                            <input class="rg-input" id="language-name" name="language" type="text" placeholder="e.g., Rust" maxlength="40" required>
+                        </div>
+                        <button class="rg-btn rg-btn-primary" type="submit">Add</button>
+                    </form>
+                    <ul class="admin-language-list" id="language-list" aria-label="Available languages">
+                        <li>JavaScript <button type="button" data-action="remove-language" data-language-name="JavaScript" aria-label="Remove JavaScript">×</button></li>
+                        <li>Python <button type="button" data-action="remove-language" data-language-name="Python" aria-label="Remove Python">×</button></li>
+                        <li>Java <button type="button" data-action="remove-language" data-language-name="Java" aria-label="Remove Java">×</button></li>
+                        <li>TypeScript <button type="button" data-action="remove-language" data-language-name="TypeScript" aria-label="Remove TypeScript">×</button></li>
+                        <li>Web design <button type="button" data-action="remove-language" data-language-name="Web design" aria-label="Remove Web design">×</button></li>
+                        <li>Data <button type="button" data-action="remove-language" data-language-name="Data" aria-label="Remove Data">×</button></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Manage Announcements & Scheduling -->
+        <section class="admin-section" id="announcements" aria-labelledby="announcements-title">
+            <div class="admin-section-heading">
+                <div>
+                    <h2 id="announcements-title">Manage announcements &amp; scheduling</h2>
+                    <p>Create, edit, publish, archive, and schedule site-wide announcements/popups based on paid promotions or free-point duration.</p>
+                </div>
+                <span class="rg-badge rg-badge--info">Site-wide popups</span>
+            </div>
+            <div class="admin-two-col">
+                <form class="admin-card" id="announcement-form">
+                    <h3 class="owner-panel-title" style="margin:0 0 12px">Create / schedule announcement</h3>
+                    <div class="admin-form-grid admin-form-grid--2">
+                        <div class="rg-field admin-form-span-full">
+                            <label class="rg-label" for="ann-title">Announcement title</label>
+                            <input class="rg-input" id="ann-title" type="text" placeholder="e.g., Python Bootcamp Spotlight" required>
+                        </div>
+                        <div class="rg-field">
+                            <label class="rg-label" for="ann-linked">Linked promotion / source</label>
+                            <select class="rg-select" id="ann-linked">
+                                <option value="Paid · Python bootcamp (14 days)">Paid · Python bootcamp (14 days)</option>
+                                <option value="Paid · Data science track (14 days)">Paid · Data science track (14 days)</option>
+                                <option value="Free Points · 20 pts (5 days)">Free Points · 20 pts (5 days)</option>
+                                <option value="Platform Notice">Platform Notice</option>
+                            </select>
+                        </div>
+                        <div class="rg-field">
+                            <label class="rg-label" for="ann-status">Initial status</label>
+                            <select class="rg-select" id="ann-status">
+                                <option value="Published">Published</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Draft">Draft</option>
+                            </select>
+                        </div>
+                        <div class="rg-field">
+                            <label class="rg-label" for="ann-start">Start date</label>
+                            <input class="rg-input" id="ann-start" type="date" value="2026-12-18" required>
+                        </div>
+                        <div class="rg-field">
+                            <label class="rg-label" for="ann-end">End date</label>
+                            <input class="rg-input" id="ann-end" type="date" value="2027-01-01" required>
+                        </div>
+                        <div class="rg-field admin-form-span-full">
+                            <label class="rg-label" for="ann-content">Announcement message</label>
+                            <textarea class="rg-input" id="ann-content" placeholder="Write the popup or announcement banner text..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="admin-form-actions">
+                        <button class="rg-btn rg-btn-primary" type="submit">Save announcement</button>
+                    </div>
+                </form>
+
+                <div class="admin-promo-list" id="announcement-list">
+                    <article class="admin-card admin-promo" data-ann-status="published">
+                        <div>
+                            <h3>LearnDev Python Bootcamp Spotlight</h3>
+                            <p>Paid · 14 days · Homepage popup &amp; announcement bar</p>
+                            <div class="admin-item-meta">
+                                <span class="rg-badge rg-badge--success" data-role="status">Published</span>
+                                <span>Dec 15, 2026 – Dec 29, 2026</span>
+                            </div>
+                        </div>
+                        <div class="admin-item-actions">
+                            <button class="rg-btn rg-btn-secondary" type="button" data-action="archive-announcement">Archive</button>
+                        </div>
+                    </article>
+                    <article class="admin-card admin-promo" data-ann-status="scheduled">
+                        <div>
+                            <h3>CodeWithMaya JavaScript Week</h3>
+                            <p>Free Points · 20 pts (5 days) · Language directory notice</p>
+                            <div class="admin-item-meta">
+                                <span class="rg-badge rg-badge--info" data-role="status">Scheduled</span>
+                                <span>Dec 19, 2026 – Dec 24, 2026</span>
+                            </div>
+                        </div>
+                        <div class="admin-item-actions">
+                            <button class="rg-btn rg-btn-primary" type="button" data-action="publish-announcement">Publish now</button>
+                            <button class="rg-btn rg-btn-secondary" type="button" data-action="archive-announcement">Archive</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. System Incidents -->
         <section class="admin-section" id="incidents" aria-labelledby="incidents-title">
             <div class="admin-section-heading">
                 <div>
@@ -722,410 +820,185 @@
             </div>
         </section>
 
-        <section class="admin-section" id="languages" aria-labelledby="languages-title">
+        <!-- 9. Update Static Pages (Non-Promotion Pages) -->
+        <section class="admin-section" id="static-pages" aria-labelledby="static-pages-title">
             <div class="admin-section-heading">
                 <div>
-                    <h2 id="languages-title">Directory languages</h2>
-                    <p>Manage the languages and categories available for classifying channels.</p>
+                    <h2 id="static-pages-title">Update static pages</h2>
+                    <p>Manage content on non-promotion static pages (About, Help/FAQ, Contact, Privacy, and Terms).</p>
                 </div>
+                <span class="rg-badge rg-badge--info">Excludes promotion pages</span>
             </div>
-            <div class="admin-card">
-                <form class="admin-language-form" id="language-form">
+            <form class="admin-card" id="static-page-form">
+                <div class="admin-form-grid admin-form-grid--2">
                     <div class="rg-field">
-                        <label class="rg-label" for="language-name">Add a language or category</label>
-                        <input class="rg-input" id="language-name" name="language" type="text" placeholder="e.g., Rust" maxlength="40" required>
+                        <label class="rg-label" for="static-page-select">Select static page</label>
+                        <select class="rg-select" id="static-page-select">
+                            <option value="about">About Us</option>
+                            <option value="help">Help / FAQ</option>
+                            <option value="contact">Contact</option>
+                            <option value="privacy">Privacy Policy</option>
+                            <option value="terms">Terms &amp; Conditions</option>
+                        </select>
                     </div>
-                    <button class="rg-btn rg-btn-primary" type="submit">Add</button>
-                </form>
-                <ul class="admin-language-list" id="language-list" aria-label="Available languages">
-                    <li>JavaScript <button type="button" data-action="remove-language" aria-label="Remove JavaScript">×</button></li>
-                    <li>Python <button type="button" data-action="remove-language" aria-label="Remove Python">×</button></li>
-                    <li>Java <button type="button" data-action="remove-language" aria-label="Remove Java">×</button></li>
-                    <li>TypeScript <button type="button" data-action="remove-language" aria-label="Remove TypeScript">×</button></li>
-                    <li>Web design <button type="button" data-action="remove-language" aria-label="Remove Web design">×</button></li>
-                    <li>Data <button type="button" data-action="remove-language" aria-label="Remove Data">×</button></li>
-                </ul>
-            </div>
+                    <div class="rg-field">
+                        <label class="rg-label" for="static-page-heading">Page heading</label>
+                        <input class="rg-input" id="static-page-heading" type="text" value="About RightGuide" required>
+                    </div>
+                    <div class="rg-field admin-form-span-full">
+                        <label class="rg-label" for="static-page-body">Page content</label>
+                        <textarea class="rg-input" id="static-page-body" required>RightGuide helps learners discover trusted programming websites and YouTube channels ranked by community feedback.</textarea>
+                    </div>
+                </div>
+                <div class="admin-form-actions">
+                    <span class="owner-muted" id="static-page-status">Preview mode</span>
+                    <button class="rg-btn rg-btn-primary" type="submit">Save static page</button>
+                </div>
+            </form>
         </section>
 
-        <section class="admin-section" id="promotions" aria-labelledby="promotions-title">
+        <!-- 10. Activity & Audit Log -->
+        <section class="admin-section" id="audit-log" aria-labelledby="audit-log-title">
             <div class="admin-section-heading">
                 <div>
-                    <h2 id="promotions-title">Promotion management</h2>
-                    <p>Promotions can only be activated after the customer support agent approves the offer.</p>
+                    <h2 id="audit-log-title">Activity &amp; audit log</h2>
+                    <p>Track moderation, point-award, Browse box, placement, announcement, and static-page actions performed.</p>
                 </div>
-                <a class="rg-btn rg-btn-secondary" href="../promotions/promotion-center.html#promotions">View promotions</a>
+                <span class="rg-badge rg-badge--info">Audit trail</span>
             </div>
-            <div class="admin-promo-list" id="promotion-list">
-                <article class="admin-card admin-promo" data-promotion="pending">
-                    <div>
-                        <h3>Web development course</h3>
-                        <p>CodePath Academy · Intensive course promotion</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
-                            <span>Offer submitted May 14, 2026</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note">Activate promotion</button>
-                        <span class="admin-inline-note" id="promotion-pending-note">Requires agent approval</span>
-                    </div>
-                </article>
-                <article class="admin-card admin-promo" data-promotion="ready">
-                    <div>
-                        <h3>Python bootcamp</h3>
-                        <p>LearnLab · 20% off for the community</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--success">Offer approved by support</span>
-                            <span>Ready for admin review</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Approve promotion</button>
-                    </div>
-                </article>
+            <div class="admin-card">
+                <div class="rg-table-wrap">
+                    <table class="rg-table admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Timestamp</th>
+                                <th scope="col">Admin</th>
+                                <th scope="col">Action</th>
+                                <th scope="col">Target</th>
+                                <th scope="col">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-log-body">
+                            <tr>
+                                <td>May 15, 2026 · 14:20</td>
+                                <td>Administrator</td>
+                                <td><span class="rg-badge rg-badge--success">Browse Box Published</span></td>
+                                <td>freeCodeCamp</td>
+                                <td>Prepared Browse card (Website · Free · Certificate Available · JavaScript).</td>
+                            </tr>
+                            <tr>
+                                <td>May 14, 2026 · 10:05</td>
+                                <td>Administrator</td>
+                                <td><span class="rg-badge rg-badge--info">Announcement Published</span></td>
+                                <td>LearnDev Python Bootcamp</td>
+                                <td>Published 14-day homepage popup announcement for PRM-3015.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>
 
+    <!-- Admin Profile Popup Modal -->
+    <div class="owner-modal" id="adminProfileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
+        <div class="owner-modal-dialog">
+            <div class="owner-modal-header">
+                <div class="owner-modal-title-wrap">
+                    <h2 id="profileModalTitle">Admin profile</h2>
+                    <p>Manage your account information and profile image.</p>
+                </div>
+                <button class="owner-modal-close" id="closeProfileModalBtn" type="button" aria-label="Close admin profile dialog">&times;</button>
+            </div>
+
+            <!-- Step 1: Three-item option list -->
+            <div class="owner-profile-view" id="profileMenuView">
+                <ul class="owner-profile-menu-list" aria-label="Admin profile options">
+                    <li>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profileCurrentView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Current profile</strong>
+                                <span>View your account information and profile image</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profileUpdateView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Profile update</strong>
+                                <span>Edit your full name and username</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="owner-profile-menu-btn" type="button" data-profile-target="profilePasswordView">
+                            <span class="owner-profile-menu-text">
+                                <strong>Password change</strong>
+                                <span>Use your current password and choose a new one</span>
+                            </span>
+                            <span class="owner-profile-menu-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Option 1: Current profile -->
+            <div class="owner-profile-view" id="profileCurrentView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <article class="owner-card owner-profile-card">
+                    <div class="owner-profile-avatar" id="profile-avatar"><span id="profile-initials">AD</span><img id="profile-image" alt="Admin profile preview" hidden></div>
+                    <h3 id="profile-display-name">Administrator</h3>
+                    <p id="profile-display-username">@admin.rightguide</p>
+                    <span class="rg-badge rg-badge--info">Admin</span>
+                    <label class="rg-btn rg-btn-secondary" for="profile-image-input">Choose profile image</label>
+                    <input class="owner-file-input" id="profile-image-input" type="file" accept="image/png,image/jpeg,image/webp">
+                    <span class="owner-muted">PNG, JPG, or WebP · maximum 5 MB</span>
+                    <span class="owner-muted">Image is a local preview until profile storage is connected.</span>
+                </article>
+            </div>
+
+            <!-- Option 2: Profile update -->
+            <div class="owner-profile-view" id="profileUpdateView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <form class="owner-card owner-profile-form" id="profile-form">
+                    <div class="rg-field"><label class="rg-label" for="admin-full-name">Full name</label><input class="rg-input" id="admin-full-name" name="fullName" type="text" value="Administrator" autocomplete="name" maxlength="100" required></div>
+                    <div class="rg-field"><label class="rg-label" for="admin-username">Username</label><input class="rg-input" id="admin-username" name="username" type="text" value="admin.rightguide" autocomplete="username" minlength="3" maxlength="30" required></div>
+                    <div class="owner-profile-actions"><button class="rg-btn rg-btn-primary" type="submit">Update profile preview</button></div>
+                    <p class="owner-muted" id="profile-form-message" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+
+            <!-- Option 3: Password change -->
+            <div class="owner-profile-view" id="profilePasswordView" hidden>
+                <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
+                <form class="owner-card owner-password-form" id="password-form">
+                    <h3 class="owner-panel-title">Change password</h3>
+                    <p class="owner-panel-copy">Use your current password and choose a new one.</p>
+                    <div class="rg-field"><label class="rg-label" for="current-password">Current password</label><input class="rg-input" id="current-password" name="currentPassword" type="password" autocomplete="current-password" required></div>
+                    <div class="rg-field"><label class="rg-label" for="new-password">New password</label><input class="rg-input" id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                    <div class="rg-field"><label class="rg-label" for="confirm-password">Confirm new password</label><input class="rg-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                    <button class="rg-btn rg-btn-primary" type="submit">Validate password change</button>
+                    <p class="owner-muted" id="password-form-message" role="status" aria-live="polite">Password changes are validated locally until the Admin API is connected.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
-    <script>
-        const amharicTranslations = {
-            "Admin": "አስተዳዳሪ",
-            "RightGuide, home": "RightGuide፣ መነሻ",
-            "Administration navigation": "የአስተዳደር አሰሳ",
-            "Display language": "የማሳያ ቋንቋ",
-            "Overview": "አጠቃላይ እይታ",
-            "Recommendations": "ምክረ ሐሳቦች",
-            "Channels": "ቻናሎች",
-            "Incidents": "ችግሮች",
-            "Languages": "ቋንቋዎች",
-            "Promotions": "ማስታወቂያዎች",
-            "Administrator": "አስተዳዳሪ",
-            "Administration dashboard": "የአስተዳደር ዳሽቦርድ",
-            "Welcome, administrator": "እንኳን ደህና መጡ፣ አስተዳዳሪ",
-            "Review community recommendations, keep the channel directory up to date, and take care of outstanding tasks.": "የማህበረሰቡን ምክረ ሐሳቦች ይገምግሙ፣ የቻናል ማውጫውን ያዘምኑ እና ቀሪ ሥራዎችን ይከታተሉ።",
-            "Demo data": "የሙከራ መረጃ",
-            "Activity overview": "የእንቅስቃሴ አጠቃላይ እይታ",
-            "Pending review": "ግምገማ የሚጠብቁ",
-            "Channel recommendations": "የቻናል ምክረ ሐሳቦች",
-            "Open incidents": "ክፍት ችግሮች",
-            "Need follow-up": "ክትትል የሚያስፈልጋቸው",
-            "Promotions ready": "ዝግጁ ማስታወቂያዎች",
-            "Approved by support": "በድጋፍ ቡድኑ የጸደቁ",
-            "Available languages": "ያሉ ቋንቋዎች",
-            "In the channel directory": "በቻናል ማውጫው ውስጥ",
-            "Verify each channel before approving it. Valid recommendations earn points for the person who submitted them.": "ከማጽደቅዎ በፊት እያንዳንዱን ቻናል ያረጋግጡ። ትክክለኛ ምክረ ሐሳቦችን ያቀረቡ ተጠቃሚዎች ነጥብ ያገኛሉ።",
-            "pending": "በመጠባበቅ ላይ",
-            "Search channels or users": "ቻናሎችን ወይም ተጠቃሚዎችን ይፈልጉ",
-            "Search recommendations": "ምክረ ሐሳቦችን ይፈልጉ",
-            "Filter by status": "በሁኔታ ያጣሩ",
-            "All statuses": "ሁሉም ሁኔታዎች",
-            "Pending": "በመጠባበቅ ላይ",
-            "Approved": "ጸድቋል",
-            "Rejected": "ውድቅ ተደርጓል",
-            "Channel": "ቻናል",
-            "Recommended by": "ያቀረበው",
-            "Language": "ቋንቋ",
-            "Submitted": "የቀረበበት ቀን",
-            "Status": "ሁኔታ",
-            "Review": "ግምገማ",
-            "Today": "ዛሬ",
-            "Yesterday": "ትላንት",
-            "May 12, 2026": "ግንቦት 4፣ 2018",
-            "Approve · +25 pts": "አጽድቅ · +25 ነጥብ",
-            "Reject": "ውድቅ አድርግ",
-            "No recommendations match your search.": "ከፍለጋዎ ጋር የሚዛመድ ምክረ ሐሳብ የለም።",
-            "Published channels": "የታተሙ ቻናሎች",
-            "Manage the visibility of resources already listed in the directory.": "በማውጫው ውስጥ ያሉ ሀብቶችን ታይነት ያስተዳድሩ።",
-            "Directory active": "ማውጫው ንቁ ነው",
-            "Category": "ምድብ",
-            "Manage": "አስተዳድር",
-            "Web development": "የድር ገጽ ልማት",
-            "Web design": "የድር ገጽ ዲዛይን",
-            "Data": "ዳታ",
-            "Computer science": "የኮምፒውተር ሳይንስ",
-            "Documentation": "ሰነዶች",
-            "Published": "ታትሟል",
-            "Pause channel": "ቻናሉን አቁም",
-            "Paused": "ታግዷል",
-            "Publish channel": "ቻናሉን አትም",
-            "System incidents": "የስርዓት ችግሮች",
-            "Follow up on reported errors and mark resolved issues as complete.": "ሪፖርት የተደረጉ ስህተቶችን ይከታተሉ እና የተፈቱትን እንደተጠናቀቁ ምልክት ያድርጉ።",
-            "Needs attention": "ትኩረት ያስፈልጋል",
-            "Recommendation submission error": "ምክረ ሐሳብ ሲያቀርቡ የተፈጠረ ስህተት",
-            "Some users see an error message after submitting a channel.": "አንዳንድ ተጠቃሚዎች ቻናል ካቀረቡ በኋላ የስህተት መልዕክት ያያሉ።",
-            "Open": "ክፍት",
-            "INC-204 · Reported 35 min ago": "INC-204 · ከ35 ደቂቃ በፊት ሪፖርት ተደርጓል",
-            "View help": "የእገዛ መረጃ",
-            "Mark resolved": "እንደተፈታ ምልክት አድርግ",
-            "Channel link unavailable": "የቻናሉ አገናኝ አይገኝም",
-            "A YouTube link returns a page-not-found error during verification.": "በማረጋገጫ ጊዜ የYouTube አገናኝ ገጹ አልተገኘም የሚል ስህተት ያሳያል።",
-            "INC-198 · Reported yesterday": "INC-198 · ትላንት ሪፖርት ተደርጓል",
-            "Contact support": "ድጋፍን ያግኙ",
-            "Directory languages": "የማውጫ ቋንቋዎች",
-            "Manage the languages and categories available for classifying channels.": "ቻናሎችን ለመመደብ የሚያገለግሉ ቋንቋዎችን እና ምድቦችን ያስተዳድሩ።",
-            "Add a language or category": "ቋንቋ ወይም ምድብ ያክሉ",
-            "e.g., Rust": "ለምሳሌ Rust",
-            "Add": "አክል",
-            "Available languages": "ያሉ ቋንቋዎች",
-            "Remove": "አስወግድ",
-            "Remove JavaScript": "JavaScript አስወግድ",
-            "Remove Python": "Python አስወግድ",
-            "Remove Java": "Java አስወግድ",
-            "Remove TypeScript": "TypeScript አስወግድ",
-            "Remove Web design": "የድር ገጽ ዲዛይን አስወግድ",
-            "Remove Data": "ዳታ አስወግድ",
-            "Promotion management": "የማስታወቂያ አስተዳደር",
-            "Promotions can only be activated after the customer support agent approves the offer.": "የደንበኛ ድጋፍ ወኪሉ ከፈቀደ በኋላ ብቻ ማስታወቂያዎችን ማንቃት ይቻላል።",
-            "View promotions": "ማስታወቂያዎችን ይመልከቱ",
-            "Web development course": "የድር ገጽ ልማት ኮርስ",
-            "CodePath Academy · Intensive course promotion": "CodePath Academy · የኮርስ ማስታወቂያ",
-            "Awaiting support approval": "የድጋፍ ቡድኑን ፈቃድ በመጠባበቅ ላይ",
-            "Offer submitted May 14, 2026": "ቅናሹ ግንቦት 6፣ 2018 ቀርቧል",
-            "Activate promotion": "ማስታወቂያውን አንቃ",
-            "Requires agent approval": "የወኪሉ ፈቃድ ያስፈልጋል",
-            "LearnLab · 20% off for the community": "LearnLab · ለማህበረሰቡ 20% ቅናሽ",
-            "Offer approved by support": "ቅናሹ በድጋፍ ቡድኑ ጸድቋል",
-            "Ready for admin review": "የአስተዳዳሪ ግምገማ ይጠብቃል",
-            "Approve promotion": "ማስታወቂያውን አጽድቅ",
-            "Active": "ንቁ",
-            "Promotion active": "ማስታወቂያው ንቁ ነው",
-            "Resolved": "ተፈትቷል",
-            "Add a valid name.": "ትክክለኛ ስም ያስገቡ።",
-            "This language is already in the list.": "ይህ ቋንቋ በዝርዝሩ ውስጥ አስቀድሞ አለ።",
-            "Recommendation rejected.": "ምክረ ሐሳቡ ውድቅ ተደርጓል።",
-            "Incident marked as resolved in this view.": "በዚህ ገጽ ላይ ችግሩ እንደተፈታ ምልክት ተደርጓል።",
-            "Channel published in this view.": "በዚህ ገጽ ላይ ቻናሉ ታትሟል።",
-            "Channel paused in this view.": "በዚህ ገጽ ላይ ቻናሉ ታግዷል።",
-            "Language removed from this view.": "በዚህ ገጽ ላይ ቋንቋው ተወግዷል።",
-            "Language added to this view.": "በዚህ ገጽ ላይ ቋንቋው ታክሏል።",
-            "Promotion activated in this view.": "በዚህ ገጽ ላይ ማስታወቂያው ነቅቷል።"
-        };
-
-        const englishText = new Map(
-            Object.entries(amharicTranslations).map(([english, amharic]) => [amharic, english])
-        );
-
-        function translate(value, language) {
-            const pointMessage = value.match(/^Recommendation approved\. The user will receive (\d+) points when changes are saved\.$/);
-            if (pointMessage && language === "am") {
-                return `ምክረ ሐሳቡ ጸድቋል። ለውጦቹ ሲቀመጡ ተጠቃሚው ${pointMessage[1]} ነጥብ ያገኛል።`;
-            }
-            if (language === "am") return amharicTranslations[value] || value;
-            return englishText.get(value) || value;
-        }
-
-        function setLanguage(language) {
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            let textNode;
-            while ((textNode = walker.nextNode())) {
-                const original = textNode.nodeValue.trim();
-                if (!original) continue;
-                const leading = textNode.nodeValue.match(/^\s*/)[0];
-                const trailing = textNode.nodeValue.match(/\s*$/)[0];
-                textNode.nodeValue = `${leading}${translate(original, language)}${trailing}`;
-            }
-
-            document.querySelectorAll("[aria-label], [placeholder]").forEach((element) => {
-                ["aria-label", "placeholder"].forEach((attribute) => {
-                    if (element.hasAttribute(attribute)) {
-                        element.setAttribute(attribute, translate(element.getAttribute(attribute), language));
-                    }
-                });
-            });
-
-            document.querySelectorAll("[data-language-name]").forEach((button) => {
-                button.setAttribute(
-                    "aria-label",
-                    `${translate("Remove", language)} ${button.dataset.languageName}`
-                );
-            });
-
-            document.documentElement.lang = language;
-            document.title = language === "am" ? "የአስተዳደር ዳሽቦርድ | RightGuide" : "Admin dashboard | RightGuide";
-            document.querySelector('meta[name="description"]').content =
-                language === "am" ? "የRightGuide አስተዳደር ዳሽቦርድ።" : "RightGuide administration dashboard.";
-            document.getElementById("current-date").textContent = new Intl.DateTimeFormat(
-                language === "am" ? "am-ET" : "en-US",
-                { dateStyle: "long" }
-            ).format(new Date());
-            document.getElementById("languageSelector").value = language;
-            updateRecommendationCounts();
-            if (toast && !toast.hidden && toast.dataset.message) {
-                toast.textContent = translate(toast.dataset.message, language);
-            }
-        }
-
-        const toast = document.getElementById("admin-toast");
-        let toastTimer;
-
-        function showToast(message) {
-            toast.dataset.message = message;
-            toast.textContent = translate(message, document.documentElement.lang);
-            toast.hidden = false;
-            window.clearTimeout(toastTimer);
-            toastTimer = window.setTimeout(() => {
-                toast.hidden = true;
-            }, 4200);
-        }
-
-        function updateRecommendationCounts() {
-            const pending = document.querySelectorAll('#recommendation-rows tr[data-status="pending"]').length;
-            document.getElementById("pending-count").textContent = pending;
-            document.getElementById("recommendation-status").textContent =
-                `${pending} ${translate("pending", document.documentElement.lang)}`;
-        }
-
-        function updateIncidentCount() {
-            const open = document.querySelectorAll('#incident-list [data-incident="open"]').length;
-            document.getElementById("incident-count").textContent = open;
-        }
-
-        function updatePromotionCount() {
-            const ready = document.querySelectorAll('#promotion-list [data-promotion="ready"]').length;
-            document.getElementById("promotion-count").textContent = ready;
-        }
-
-        function filterRecommendations() {
-            const query = document.getElementById("recommendation-search").value.trim().toLowerCase();
-            const status = document.getElementById("recommendation-filter").value;
-            const rows = [...document.querySelectorAll("#recommendation-rows tr")];
-            let visible = 0;
-
-            rows.forEach((row) => {
-                const matchesQuery = row.textContent.toLowerCase().includes(query);
-                const matchesStatus = status === "all" || row.dataset.status === status;
-                row.hidden = !matchesQuery || !matchesStatus;
-                if (!row.hidden) visible += 1;
-            });
-
-            document.getElementById("recommendation-empty").hidden = visible > 0;
-        }
-
-        document.getElementById("languageSelector").addEventListener("change", (event) => {
-            setLanguage(event.currentTarget.value);
-        });
-
-        setLanguage("en");
-
-        document.getElementById("recommendation-search").addEventListener("input", filterRecommendations);
-        document.getElementById("recommendation-filter").addEventListener("change", filterRecommendations);
-
-        document.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-action]");
-            if (!button || button.disabled) return;
-
-            const action = button.dataset.action;
-
-            if (action === "approve-recommendation" || action === "reject-recommendation") {
-                const row = button.closest("tr");
-                if (row.dataset.status !== "pending") return;
-
-                const approved = action === "approve-recommendation";
-                row.dataset.status = approved ? "approved" : "rejected";
-                const badge = row.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${approved ? "rg-badge--success" : "rg-badge--danger"}`;
-                badge.textContent = translate(approved ? "Approved" : "Rejected", document.documentElement.lang);
-                row.querySelectorAll("button[data-action]").forEach((actionButton) => {
-                    actionButton.disabled = true;
-                });
-                updateRecommendationCounts();
-                filterRecommendations();
-                showToast(
-                    approved
-                        ? `Recommendation approved. The user will receive ${button.dataset.points} points when changes are saved.`
-                        : "Recommendation rejected."
-                );
-            }
-
-            if (action === "resolve-incident") {
-                const incident = button.closest("[data-incident]");
-                incident.dataset.incident = "resolved";
-                const badge = incident.querySelector('[data-role="status"]');
-                badge.className = "rg-badge rg-badge--success";
-                badge.textContent = translate("Resolved", document.documentElement.lang);
-                button.disabled = true;
-                button.textContent = translate("Resolved", document.documentElement.lang);
-                updateIncidentCount();
-                showToast("Incident marked as resolved in this view.");
-            }
-
-            if (action === "toggle-channel") {
-                const channel = button.closest("[data-channel]");
-                const active = channel.dataset.channel !== "active";
-                channel.dataset.channel = active ? "active" : "paused";
-                const badge = channel.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${active ? "rg-badge--success" : "rg-badge--warning"}`;
-                badge.textContent = translate(active ? "Published" : "Paused", document.documentElement.lang);
-                button.className = `rg-btn ${active ? "rg-btn-secondary" : "rg-btn-primary"}`;
-                button.textContent = translate(active ? "Pause channel" : "Publish channel", document.documentElement.lang);
-                showToast(active ? "Channel published in this view." : "Channel paused in this view.");
-            }
-
-            if (action === "remove-language") {
-                const language = button.closest("li");
-                language.remove();
-                document.getElementById("language-count").textContent =
-                    document.querySelectorAll("#language-list li").length;
-                showToast("Language removed from this view.");
-            }
-
-            if (action === "activate-promotion") {
-                const promotion = button.closest('[data-promotion="ready"]');
-                if (!promotion) return;
-                promotion.dataset.promotion = "active";
-                const previousStatus = promotion.querySelector('[data-role="status"]');
-                if (previousStatus) previousStatus.remove();
-                const status = document.createElement("span");
-                status.className = "rg-badge rg-badge--success";
-                status.dataset.role = "status";
-                status.textContent = translate("Active", document.documentElement.lang);
-                promotion.querySelector(".admin-item-meta").prepend(status);
-                button.disabled = true;
-                button.textContent = translate("Promotion active", document.documentElement.lang);
-                updatePromotionCount();
-                showToast("Promotion activated in this view.");
-            }
-        });
-
-        document.getElementById("language-form").addEventListener("submit", (event) => {
-            event.preventDefault();
-            const input = document.getElementById("language-name");
-            const name = input.value.trim();
-            const existing = [...document.querySelectorAll("#language-list li")]
-                .some((item) => item.firstChild.textContent.trim().toLowerCase() === name.toLowerCase());
-
-            if (!name || existing) {
-                input.setCustomValidity(translate(
-                    existing ? "This language is already in the list." : "Add a valid name.",
-                    document.documentElement.lang
-                ));
-                input.reportValidity();
-                return;
-            }
-
-            input.setCustomValidity("");
-            const item = document.createElement("li");
-            const removeButton = document.createElement("button");
-            removeButton.type = "button";
-            removeButton.dataset.action = "remove-language";
-            removeButton.dataset.languageName = name;
-            removeButton.setAttribute("aria-label", `${translate("Remove", document.documentElement.lang)} ${name}`);
-            removeButton.textContent = "×";
-            item.append(document.createTextNode(`${name} `), removeButton);
-            document.getElementById("language-list").append(item);
-            input.value = "";
-            document.getElementById("language-count").textContent =
-                document.querySelectorAll("#language-list li").length;
-            showToast("Language added to this view.");
-        });
-
-        document.getElementById("language-name").addEventListener("input", (event) => {
-            event.currentTarget.setCustomValidity("");
-        });
-    </script>
+    <footer class="page-wrap rg-footer site-footer">
+        <span>© 2026 RightGuide · Learn together, grow together.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <a href="../static/about.html">About</a>
+            <a href="../static/help.html">Help</a>
+            <a href="../static/contact.html">Contact</a>
+            <a href="../static/privacy.html">Privacy</a>
+            <a href="../static/terms.html">Terms &amp; Conditions</a>
+        </nav>
+    </footer>
     <script src="../../js/homepage.js" defer></script>
+    <script src="../../js/admin-dashbord.js" defer></script>
 </body>
 </html>

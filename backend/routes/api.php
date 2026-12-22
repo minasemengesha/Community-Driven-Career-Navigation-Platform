@@ -4,19 +4,22 @@
 declare(strict_types=1);
 
 use Controllers\AuthController;
+use Controllers\ProfileController;
 use Controllers\StaffController;
 use Controllers\ResourceController;
-use Controllers\ProfileController;
-use Controllers\PromoterProfileController;
 use Controllers\PromotionController;
-use Services\PromotionService;
+use Controllers\PromoterProfileController;
+use Controllers\AdminDashboardController;
+
 use Core\Database;
 use Core\Response;
+
 use Middleware\SessionMiddleware;
+
 use Models\UserModel;
 use Models\ResourceModel;
-use Models\PromoterProfileModel;
 use Models\PromotionModel;
+use Models\PromoterProfileModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -50,21 +53,19 @@ $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
 $promotionModel = new PromotionModel($pdo);
 
-// Initialize services.
-$promotionService = new PromotionService($promotionModel);
-
 // Initialize controllers.
 $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
 
+$adminDashboardController = new AdminDashboardController($pdo);
+
 $promoterProfileController = new PromoterProfileController(
     $promoterProfileModel
 );
 
 $promotionController = new PromotionController(
-    $promotionService,
     $promotionModel,
     $promoterProfileModel
 );
@@ -149,32 +150,14 @@ if ($path === '/api/promoter/history') {
 // PROMOTION ROUTES
 // =====================================================
 
-// GET /api/promotions/packages
-if ($path === '/api/promotions/packages') {
-
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $promotionController->packages();
-    }
-
-    header('Allow: GET');
-
-    Response::json(405, [
-        'success' => false,
-        'message' => 'Method not allowed.',
-    ]);
-}
-
-// POST /api/promotions
-if ($path === '/api/promotions') {
+// POST /api/promoter/promotions
+if ($path === '/api/promoter/promotions') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $promotionController->store();
+        $promotionController->create();
     }
 
-    header('Allow: POST');
-
     Response::json(405, [
-        'success' => false,
         'message' => 'Method not allowed.',
     ]);
 }
@@ -191,6 +174,16 @@ if ($path === '/api/resources') {
 // GET /api/resources/{id}
 if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
     $resourceController->show((int) $matches[1]);
+}
+
+// POST /api/resources/{id}/vote
+if (preg_match('#^/api/resources/([0-9]+)/vote$#', $path, $matches)) {
+    $resourceController->voteAsGuest((int) $matches[1]);
+}
+
+// POST /api/resources/{id}/vote/user
+if (preg_match('#^/api/resources/([0-9]+)/vote/user$#', $path, $matches)) {
+    $resourceController->voteAsUser((int) $matches[1]);
 }
 
 // =====================================================
@@ -231,6 +224,30 @@ switch ($path) {
         $authController->resetPassword();
         break;
 
+    // Check current authentication session.
+    case '/api/auth/session':
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        Response::json(200, [
+            'success' => true,
+            'authenticated' => is_array($authUser),
+            'user' => is_array($authUser) ? [
+                'id' => $authUser['id'] ?? null,
+                'name' => $authUser['name'] ?? '',
+                'role' => $authUser['role'] ?? ''
+            ] : null
+        ]);
+
+        break;
+
     // Owner staff-management routes.
     case '/api/owner/staff.php':
     case '/api/owner/staff':
@@ -244,10 +261,12 @@ switch ($path) {
         }
 
         Response::json(405, [
-            'message' => 'Method not allowed.'
+            'message' => 'Method not allowed.',
         ]);
+
         break;
 
+    // User profile routes.
     case '/api/profile':
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -265,10 +284,30 @@ switch ($path) {
         Response::json(405, [
             'message' => 'Method not allowed.'
         ]);
+
+        break;
+
+    // =================================================
+    // ADMIN DASHBOARD ROUTES
+    // =================================================
+
+    // GET /api/admin/overview
+    case '/api/admin/overview':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $adminDashboardController->overview();
+        }
+
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+
         break;
 
     default:
+
         Response::json(404, [
-            'message' => 'Endpoint not found.'
+            'message' => 'Endpoint not found.',
         ]);
 }

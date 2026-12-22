@@ -259,19 +259,7 @@ CREATE TABLE topicRequests (
         FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
-
-CREATE TABLE promotionPackages (
-    packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    packageName VARCHAR(100) NOT NULL,
-    advertisementFormat VARCHAR(100) NOT NULL,
-    durationDays SMALLINT UNSIGNED NULL,
-    feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
-    isActive BOOLEAN NOT NULL DEFAULT TRUE,
-    PRIMARY KEY (packageId),
-    UNIQUE KEY uq_promotionPackages_packageName (packageName),
-    CONSTRAINT chk_promotionPackages_duration
-        CHECK (durationDays IS NULL OR durationDays > 0)
-) ENGINE=InnoDB;
+E=InnoDB;
 
 CREATE TABLE promotionRequests (
     promotionRequestId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -323,7 +311,18 @@ CREATE TABLE paymentVerifications (
     verifiedAt DATETIME NULL,
     PRIMARY KEY (verificationId),
     KEY idx_paymentVerifications_evidenceId (evidenceId),
-    KEY idx_paymentVerifications_agentId (agentId),
+    KEY idx_payment
+CREATE TABLE promotionPackages (
+    packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    packageName VARCHAR(100) NOT NULL,
+    advertisementFormat VARCHAR(100) NOT NULL,
+    durationDays SMALLINT UNSIGNED NOT NULL,
+    feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (packageId),
+    UNIQUE KEY uq_promotionPackages_packageName (packageName),
+    CONSTRAINT chk_promotionPackages_duration CHECK (durationDays > 0)
+) ENGINVerifications_agentId (agentId),
     CONSTRAINT chk_paymentVerifications_decision
         CHECK ((verificationStatus = 'pending' AND agentId IS NULL AND verifiedAt IS NULL)
             OR (verificationStatus IN ('verified', 'rejected')
@@ -478,6 +477,13 @@ CREATE TABLE supportMessages (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE system_costs (
+    cost_id INT AUTO_INCREMENT PRIMARY KEY,
+    cost_month CHAR(7) NOT NULL, -- e.g. '2026-12'
+    category VARCHAR(80) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL
+)ENGINE=InnoDB;
+
 CREATE TABLE staticPages (
     pageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     pageSlug VARCHAR(100) NOT NULL,
@@ -491,50 +497,3 @@ CREATE TABLE staticPages (
         FOREIGN KEY (updatedBy) REFERENCES users (userId)
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
-
-USE rightGuideDB;
-
-INSERT INTO users
-    (name, email, username, passwordHash)
-VALUES
-(
-    'System Owner',
-    'minomengmain@gmail.com',
-    NULL,
-    '$2y$12$QLuR2i19CqmGTgg5hdrkG.CC6FKsYmt4OspZABU3hYdY3wkLZoZiO'
-);
-
-INSERT INTO roles (roleName, roleDescription)
-VALUES
-('owner', 'The system owner'),
-('admin', 'The system administrator that focus more in technical works'),
-('customer_support_agent', 'Customer support agent'),
-('registered_user', 'Registered platform user'),
-('promoter', 'Promoter of the platform'),
-('guest_user', 'Unregistered platform user');
-
-INSERT INTO userRoles (userId, roleId)
-SELECT u.userId, r.roleId
-FROM users u
-JOIN roles r ON r.roleName = 'owner'
-WHERE u.email = 'minomengmain@gmail.com';
-
-USE rightGuideDB;
-
-SELECT
-    u.userId,
-    u.name,
-    u.email,
-    u.isActive,
-    r.roleName
-FROM users u
-LEFT JOIN userRoles ur ON u.userId = ur.userId
-LEFT JOIN roles r ON ur.roleId = r.roleId
-ORDER BY u.userId;
-
-USE rightGuideDB;
-SHOW TABLES;
-SHOW TABLES LIKE 'resourceVotes';
-DESCRIBE votes;
-
-SHOW CREATE TABLE votes;

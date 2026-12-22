@@ -8,16 +8,13 @@ namespace Controllers;
 use Core\Response;
 use Models\PromotionModel;
 use Models\PromoterProfileModel;
-use Services\PromotionService;
 use PDOException;
-use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
 class PromotionController
 {
     public function __construct(
-        private PromotionService $promotionService,
         private PromotionModel $promotionModel,
         private PromoterProfileModel $promoterModel
     ) {
@@ -42,15 +39,13 @@ class PromotionController
 
         if ($userId <= 0) {
             Response::json(401, [
-                'success' => false,
-                'message' => 'Please log in to continue.'
+                'message' => 'Please log in to continue.',
             ]);
         }
 
         if (!$this->promoterModel->isActivePromoter($userId)) {
             Response::json(403, [
-                'success' => false,
-                'message' => 'An active promoter account is required.'
+                'message' => 'Access denied. Promoter account required.',
             ]);
         }
 
@@ -58,7 +53,7 @@ class PromotionController
     }
 
     /**
-     * Read JSON data sent by the frontend.
+     * Read and validate JSON request data.
      */
     private function getJsonInput(): array
     {
@@ -71,18 +66,15 @@ class PromotionController
                 512,
                 JSON_THROW_ON_ERROR
             );
-
-        } catch (\JsonException $e) {
+        } catch (\JsonException) {
             Response::json(400, [
-                'success' => false,
-                'message' => 'Invalid JSON request.'
+                'message' => 'Invalid JSON request.',
             ]);
         }
 
         if (!is_array($data)) {
             Response::json(400, [
-                'success' => false,
-                'message' => 'Invalid request data.'
+                'message' => 'Invalid JSON request.',
             ]);
         }
 
@@ -90,119 +82,150 @@ class PromotionController
     }
 
     /**
-     * GET /api/promotions/packages
-     *
-     * Retrieve active promotion packages.
+     * POST /api/promoter/promotions
      */
-    public function packages(): void
+    public function create(): void
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-            header('Allow: GET');
-
-            Response::json(405, [
-                'success' => false,
-                'message' => 'Method not allowed.'
-            ]);
-        }
-
-        // Only active promoters can access promotion packages.
-        $this->requirePromoter();
-
-        try {
-            $packages = $this->promotionModel->getActivePackages();
-
-            Response::json(200, [
-                'success' => true,
-                'message' => 'Promotion packages retrieved successfully.',
-                'data' => $packages
-            ]);
-
-        } catch (Throwable $e) {
-            error_log(
-                'PromotionController packages error: '
-                . $e->getMessage()
-            );
-
-            Response::json(500, [
-                'success' => false,
-                'message' => 'Unable to retrieve promotion packages.'
-            ]);
-        }
-    }
-
-    /**
-     * POST /api/promotions
-     *
-     * Submit a new promotion request.
-     */
-    public function store(): void
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Allow: POST');
-
-            Response::json(405, [
-                'success' => false,
-                'message' => 'Method not allowed.'
-            ]);
-        }
-
-        // Confirm that the user is an active promoter.
         $userId = $this->requirePromoter();
 
-        // Read the submitted JSON data.
-        $input = $this->getJsonInput();
+        $data = $this->getJsonInput();
 
-        try {
+        // 1. Read submitted values.
+        $resourceName = trim((string) ($data['resourceName'] ?? ''));
+        $resourceUrl = trim((string) ($data['resourceUrl'] ?? ''));
+        $resourceType = (string) ($data['resourceType'] ?? '');
+        $topic = trim((string) ($data['topic'] ?? ''));
+        $accessType = (string) ($data['accessType'] ?? '');
+        $description = trim((string) ($data['description'] ?? ''));
+        $promotionOption = (string) ($data['promotionOption'] ?? '');
+        $customLevel = $data['customLevel'] ?? null;
 
-            // Validate and process the request.
-            $result = $this->promotionService->submitPromotion(
-                $userId,
-                $input
-            );
+        $confirmRequirements = filter_var(
+            $data['confirmRequirements'] ?? false,
+            FILTER_VALIDATE_BOOLEAN
+        );
 
-            // Return successful submission.
-            Response::json(201, [
-                'success' => true,
-                'message' => 'Your promotion request was submitted successfully.',
-                'data' => $result
-            ]);
-
-        } catch (InvalidArgumentException $e) {
-
+        // 2. Validate resource name.
+        if (
+            $resourceName === ''
+            || mb_strlen($resourceName) > 120
+        ) {
             Response::json(422, [
-                'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'Resource name is required and must not exceed 120 characters.',
+            ]);
+        }
+
+        // 3. Validate resource URL.
+        if (
+            !filter_var($resourceUrl, FILTER_VALIDATE_URL)
+            || !in_array(
+                strtolower((string) parse_url($resourceUrl, PHP_URL_SCHEME)),
+                ['http', 'https'],
+                true
+            )
+        ) {
+            Response::json(422, [
+                'message' => 'Enter a valid website or YouTube URL.',
+            ]);
+        }
+
+        // 4. Validate resource type.
+        if (!in_array($resourceType, ['website', 'youtube'], true)) {
+            Response::json(422, [
+                'message' => 'Select a valid resource type.',
+            ]);
+        }
+
+        // 5. Validate topic.
+        $allowedTopics = [
+            'JavaScript',
+            'Python',
+            'Java',
+            'HTML & CSS',
+            'PHP',
+            'SQL',
+            'Other programming topic',
+        ];
+
+        if (!in_array($topic, $allowedTopics, true)) {
+            Response::json(422, [
+                'message' => 'Select a valid programming topic.',
+            ]);
+        }
+
+        // 6. Validate access type.
+        if (!in_array($accessType, ['free', 'paid'], true)) {
+            Response::json(422, [
+                'message' => 'Select whether the resource is free or paid.',
+            ]);
+        }
+
+        // 7. Validate description.
+        if (mb_strlen($description) > 600) {
+            Response::json(422, [
+                'message' => 'Description must not exceed 600 characters.',
+            ]);
+        }
+
+        // 8. Validate promotion package.
+        if ($promotionOption === '') {
+            Response::json(422, [
+                'message' => 'Please select a promotion package.',
+            ]);
+        }
+
+        // 9. Validate requirements confirmation.
+        if (!$confirmRequirements) {
+            Response::json(422, [
+                'message' => 'Please confirm that you agree to the promotion requirements.',
+            ]);
+        }
+
+        // 10. Save the resource and promotion request.
+        try {
+            $promotionRequestId = $this->promotionModel
+                ->createPromotionRequest(
+                    $userId,
+                    [
+                        'resourceName' => $resourceName,
+                        'resourceUrl' => $resourceUrl,
+                        'resourceType' => $resourceType,
+                        'topic' => $topic,
+                        'accessType' => $accessType,
+                        'description' => $description,
+                        'promotionOption' => $promotionOption,
+                        'customLevel' => $customLevel,
+                    ]
+                );
+
+            Response::json(201, [
+                'message' => 'Promotion request submitted successfully. It is waiting for review.',
+                'promotionRequestId' => $promotionRequestId,
             ]);
 
         } catch (PDOException $e) {
-
             error_log(
-                'Promotion database error: '
+                'PromotionController Database Error: '
                 . $e->getMessage()
             );
 
             Response::json(500, [
-                'success' => false,
-                'message' => 'A database error occurred while submitting your promotion.'
+                'message' => 'Could not submit your promotion request. Please try again.',
             ]);
 
         } catch (RuntimeException $e) {
-
             Response::json(422, [
-                'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ]);
 
         } catch (Throwable $e) {
-
             error_log(
-                'Promotion submission error: '
+                'PromotionController Error: '
                 . $e->getMessage()
             );
 
             Response::json(500, [
-                'success' => false,
-                'message' => 'An unexpected error occurred. Please try again later.'
+                'message' => 'An unexpected error occurred. Please try again.',
             ]);
         }
     }
