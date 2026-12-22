@@ -14,6 +14,7 @@ use Controllers\RecommendationController;
 use Controllers\VoteController;
 
 
+
 use Core\Database;
 use Core\Response;
 
@@ -108,6 +109,15 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+
+Response::json(200, [
+    'requested_uri' => $_SERVER['REQUEST_URI'] ?? '',
+    'script_name' => $_SERVER['SCRIPT_NAME'] ?? '',
+    'uri_path' => $uriPath,
+    'public_base_path' => $publicBasePath,
+    'resolved_path' => $path
+]);
+
 // =====================================================
 // VOTING ROUTE
 // =====================================================
