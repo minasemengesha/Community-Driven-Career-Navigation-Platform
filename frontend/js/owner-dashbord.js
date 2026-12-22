@@ -1,406 +1,1010 @@
+(() => {
+    "use strict";
 
-const toast = document.getElementById("owner-toast");
-const profileMenuToggle = document.getElementById("header-avatar");
-const profileOptions = document.getElementById("ownerProfileOptions");
+    // ==========================================
+    // SHARED CONFIG & HELPERS
+    // ==========================================
 
-let toastTimer;
-let previewUrl = "";
+    const API = {
+        staff: "/api/owner/staff",
+        staffStatus: (userId) => `/api/owner/staff/${encodeURIComponent(userId)}/status`,
+        profile: "/api/owner/profile",
+        profilePhoto: "/api/owner/profile/photo",
+        changePassword: "/api/owner/change-password",
+        analytics: "/api/analytics/owner-reports"
+    };
 
-function setProfileOptionsOpen(isOpen) {
-    if (!profileMenuToggle || !profileOptions) return;
+    const metaCsrf = document.querySelector('meta[name="csrf-token"]');
+    let csrfToken = metaCsrf ? metaCsrf.getAttribute("content") || "" : "";
 
-    profileOptions.hidden = !isOpen;
-    profileMenuToggle.setAttribute("aria-expanded", String(isOpen));
-    profileMenuToggle.setAttribute(
-        "aria-label",
-        isOpen ? "Close profile options" : "Open profile options"
-    );
-}
+    const toast = document.getElementById("owner-toast");
+    let toastTimer = null;
 
-if (profileMenuToggle && profileOptions) {
-    profileMenuToggle.addEventListener("click", () => {
-        setProfileOptionsOpen(
-            profileMenuToggle.getAttribute("aria-expanded") !== "true"
+    function getCurrentLanguage() {
+        return document.documentElement.lang === "am" ? "am" : "en";
+    }
+
+    function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+            toast.hidden = true;
+        }, 4500);
+    }
+
+    function setMessage(element, message, isError = false) {
+        if (!element) return;
+        element.textContent = message;
+        element.style.color = isError ? "#dc2626" : "";
+    }
+
+    function updateCsrfToken(token) {
+        if (typeof token === "string" && token.length > 0) {
+            csrfToken = token;
+            if (metaCsrf) metaCsrf.setAttribute("content", token);
+        }
+    }
+
+    function formatNumber(value) {
+        return new Intl.NumberFormat("en-US").format(Number(value) || 0);
+    }
+
+    function formatAmount(amount) {
+        const num = Number(amount) || 0;
+        return `ETB ${new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2
+        }).format(num)}`;
+    }
+
+    function formatMonth(month) {
+        if (!/^\d{4}-\d{2}$/.test(String(month || ""))) {
+            return String(month || "—");
+        }
+        return new Intl.DateTimeFormat("en-US", {
+            month: "long",
+            year: "numeric"
+        }).format(new Date(`${month}-01T00:00:00`));
+    }
+
+    function formatShortMonth(month) {
+        if (!/^\d{4}-\d{2}$/.test(String(month || ""))) {
+            return String(month || "");
+        }
+        return new Intl.DateTimeFormat("en-US", {
+            month: "short"
+        }).format(new Date(`${month}-01T00:00:00`));
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+        const date = new Date(String(value).replace(" ", "T"));
+        if (Number.isNaN(date.getTime())) {
+            return String(value);
+        }
+        return new Intl.DateTimeFormat("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        }).format(date);
+    }
+
+    function getInitials(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "SO";
+    }
+
+    async function readJsonResponse(response) {
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+            throw new Error(`Unexpected server response (HTTP ${response.status}).`);
+        }
+        return response.json();
+    }
+
+    // Helper for empty/error table rows using safe DOM APIs.
+    function renderTableMessage(tbody, colSpan, message) {
+        if (!tbody) return;
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = colSpan;
+        cell.textContent = message;
+        row.appendChild(cell);
+        tbody.replaceChildren(row);
+    }
+
+    // ==========================================
+    // ANALYTICS & REPORTING (GET /api/analytics/owner-reports)
+    // ==========================================
+
+    const reportForm = document.getElementById("report-range");
+    const dateFromInput = document.getElementById("date-from");
+    const dateToInput = document.getElementById("date-to");
+    const applyReportButton = document.getElementById("apply-report-button");
+    const reportStatusMessage = document.getElementById("report-status-message");
+    const periodLabel = document.getElementById("period-label");
+    const netPeriodLabel = document.getElementById("net-period-label");
+    const engagementChart = document.getElementById("engagement-chart");
+    const growthList = document.getElementById("growth-list");
+    const monthlyReportRows = document.getElementById("monthly-report-rows");
+    const promotionReportRows = document.getElementById("promotion-report-rows");
+    const costBreakdownList = document.getElementById("cost-breakdown-list");
+    const systemCostsNote = document.getElementById("system-costs-note");
+    const costsStatusBadge = document.getElementById("costs-status-badge");
+    const topResourcesRows = document.getElementById("top-resources-rows");
+
+    function renderEngagementChart(monthly) {
+        if (!engagementChart) return;
+        engagementChart.replaceChildren();
+
+        if (!Array.isArray(monthly) || monthly.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "owner-muted";
+            empty.textContent = "No engagement data for this period.";
+            engagementChart.appendChild(empty);
+            return;
+        }
+
+        const maxVotes = Math.max(
+            1,
+            ...monthly.map((item) => Number(item.interactions) || 0)
+        );
+
+        monthly.forEach((item) => {
+            const value = Number(item.interactions) || 0;
+            const heightPct = value === 0 ? 4 : Math.max(8, Math.round((value / maxVotes) * 100));
+
+            const wrap = document.createElement("div");
+            wrap.className = "owner-chart-month";
+
+            const col = document.createElement("div");
+            col.className = "owner-chart-column";
+
+            const bar = document.createElement("span");
+            bar.className = "owner-chart-bar";
+            bar.style.setProperty("--bar-height", `${heightPct}%`);
+            bar.setAttribute(
+                "aria-label",
+                `${formatMonth(item.month)}: ${formatNumber(value)} votes`
+            );
+            bar.title = `${formatMonth(item.month)}: ${formatNumber(value)} votes`;
+
+            const label = document.createElement("span");
+            label.className = "owner-chart-label";
+            label.textContent = formatShortMonth(item.month);
+
+            col.appendChild(bar);
+            wrap.appendChild(col);
+            wrap.appendChild(label);
+            engagementChart.appendChild(wrap);
+        });
+    }
+
+    function renderGrowthList(monthly) {
+        if (!growthList) return;
+        growthList.replaceChildren();
+
+        if (!Array.isArray(monthly) || monthly.length === 0) {
+            const li = document.createElement("li");
+            li.className = "owner-muted";
+            li.textContent = "No user growth records for this period.";
+            growthList.appendChild(li);
+            return;
+        }
+
+        const maxUsers = Math.max(
+            1,
+            ...monthly.map((item) => Number(item.newUsers) || 0)
+        );
+
+        monthly.forEach((item) => {
+            const users = Number(item.newUsers) || 0;
+            const pct = users === 0 ? 0 : Math.max(6, Math.round((users / maxUsers) * 100));
+
+            const li = document.createElement("li");
+
+            const top = document.createElement("div");
+            top.className = "owner-growth-item";
+
+            const label = document.createElement("span");
+            label.className = "owner-growth-label";
+            label.textContent = formatMonth(item.month);
+
+            const strong = document.createElement("strong");
+            strong.className = "owner-growth-value";
+            strong.textContent = `+${formatNumber(users)}`;
+
+            top.appendChild(label);
+            top.appendChild(strong);
+
+            const meter = document.createElement("div");
+            meter.className = "owner-growth-meter";
+
+            const fill = document.createElement("span");
+            fill.style.setProperty("--meter-width", `${pct}%`);
+            meter.appendChild(fill);
+
+            li.appendChild(top);
+            li.appendChild(meter);
+            growthList.appendChild(li);
+        });
+    }
+
+    function renderMonthlyTable(monthly) {
+        if (!monthlyReportRows) return;
+        if (!Array.isArray(monthly) || monthly.length === 0) {
+            renderTableMessage(monthlyReportRows, 5, "No monthly records found.");
+            return;
+        }
+
+        monthlyReportRows.replaceChildren();
+        monthly.forEach((item) => {
+            const tr = document.createElement("tr");
+
+            const th = document.createElement("th");
+            th.textContent = formatMonth(item.month);
+            tr.appendChild(th);
+
+            const cells = [
+                formatNumber(item.newUsers),
+                formatNumber(item.interactions),
+                formatAmount(item.verifiedRevenue),
+                formatAmount(item.systemCosts)
+            ];
+
+            cells.forEach((text) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                tr.appendChild(td);
+            });
+
+            monthlyReportRows.appendChild(tr);
+        });
+    }
+
+    function renderPromotionTable(promotions) {
+        if (!promotionReportRows) return;
+        if (!Array.isArray(promotions) || promotions.length === 0) {
+            renderTableMessage(
+                promotionReportRows,
+                6,
+                "No promotion requests found for the selected period."
+            );
+            return;
+        }
+
+        promotionReportRows.replaceChildren();
+        promotions.forEach((promo) => {
+            const tr = document.createElement("tr");
+
+            const titleTd = document.createElement("td");
+            const strong = document.createElement("strong");
+            strong.textContent = promo.resourceTitle || "Untitled resource";
+            titleTd.appendChild(strong);
+            if (promo.promoterName) {
+                const note = document.createElement("span");
+                note.className = "owner-table-note";
+                note.textContent = promo.promoterName;
+                titleTd.appendChild(note);
+            }
+            tr.appendChild(titleTd);
+
+            const placementTd = document.createElement("td");
+            placementTd.textContent = promo.placementLocation || "Pending placement";
+            tr.appendChild(placementTd);
+
+            const typeTd = document.createElement("td");
+            typeTd.textContent = promo.promotionType === "points" ? "Points redemption" : "Paid";
+            tr.appendChild(typeTd);
+
+            const statusLabels = {
+                verified: "Verified",
+                rejected: "Rejected",
+                pending: "Awaiting verification",
+                unsubmitted: "No payment proof"
+            };
+            const statusTd = document.createElement("td");
+            statusTd.textContent = promo.promotionType === "points"
+                ? `${promo.promotionStatus} · no payment`
+                : (statusLabels[promo.paymentVerificationStatus] || promo.paymentVerificationStatus);
+            tr.appendChild(statusTd);
+
+            const feeTd = document.createElement("td");
+            if (promo.promotionType === "points") {
+                feeTd.textContent = "ETB 0";
+            } else if (promo.countsAsRevenue) {
+                feeTd.textContent = formatAmount(promo.feeAmount);
+            } else {
+                feeTd.textContent = "Not counted";
+            }
+            tr.appendChild(feeTd);
+
+            const dateTd = document.createElement("td");
+            dateTd.textContent = formatDate(promo.requestedAt);
+            tr.appendChild(dateTd);
+
+            promotionReportRows.appendChild(tr);
+        });
+    }
+
+    function renderCostBreakdown(costBreakdown, available, note) {
+        if (!costBreakdownList) return;
+        costBreakdownList.replaceChildren();
+
+        if (costsStatusBadge) {
+            costsStatusBadge.textContent = available ? "Database source" : "Migration needed";
+            costsStatusBadge.className = available
+                ? "rg-badge rg-badge--success"
+                : "rg-badge rg-badge--warning";
+        }
+
+        if (systemCostsNote) {
+            if (note) {
+                systemCostsNote.textContent = note;
+                systemCostsNote.hidden = false;
+            } else {
+                systemCostsNote.textContent = "";
+                systemCostsNote.hidden = true;
+            }
+        }
+
+        if (!available) {
+            const li = document.createElement("li");
+            li.className = "owner-muted";
+            li.textContent = "System costs table is not yet migrated.";
+            costBreakdownList.appendChild(li);
+            return;
+        }
+
+        if (!Array.isArray(costBreakdown) || costBreakdown.length === 0) {
+            const li = document.createElement("li");
+            li.className = "owner-muted";
+            li.textContent = "No system cost records for the selected period.";
+            costBreakdownList.appendChild(li);
+            return;
+        }
+
+        const maxAmount = Math.max(
+            1,
+            ...costBreakdown.map((item) => Number(item.amount) || 0)
+        );
+
+        costBreakdown.forEach((item) => {
+            const amount = Number(item.amount) || 0;
+            const widthPct = Math.max(5, Math.round((amount / maxAmount) * 100));
+
+            const li = document.createElement("li");
+            li.className = "owner-cost-item";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "owner-cost-name";
+            nameSpan.textContent = item.category || "Uncategorized";
+
+            const track = document.createElement("span");
+            track.className = "owner-cost-track";
+            const fill = document.createElement("span");
+            fill.style.setProperty("--cost-width", `${widthPct}%`);
+            track.appendChild(fill);
+
+            const valueSpan = document.createElement("span");
+            valueSpan.className = "owner-cost-value";
+            valueSpan.textContent = formatAmount(amount);
+
+            li.appendChild(nameSpan);
+            li.appendChild(track);
+            li.appendChild(valueSpan);
+            costBreakdownList.appendChild(li);
+        });
+    }
+
+    function renderTopResources(resources) {
+        if (!topResourcesRows) return;
+        if (!Array.isArray(resources) || resources.length === 0) {
+            renderTableMessage(
+                topResourcesRows,
+                4,
+                "No published resources found for the selected period."
+            );
+            return;
+        }
+
+        topResourcesRows.replaceChildren();
+        resources.forEach((resource) => {
+            const tr = document.createElement("tr");
+
+            const rankTh = document.createElement("th");
+            rankTh.textContent = String(resource.rank).padStart(2, "0");
+            tr.appendChild(rankTh);
+
+            const resTd = document.createElement("td");
+            const strong = document.createElement("strong");
+            strong.textContent = resource.title || "Untitled";
+            resTd.appendChild(strong);
+            if (resource.resourceUrl) {
+                const note = document.createElement("span");
+                note.className = "owner-table-note";
+                try {
+                    const url = new URL(resource.resourceUrl);
+                    note.textContent = url.hostname.replace(/^www\./, "");
+                } catch (_err) {
+                    note.textContent = resource.resourceUrl;
+                }
+                resTd.appendChild(note);
+            }
+            tr.appendChild(resTd);
+
+            const topicTd = document.createElement("td");
+            topicTd.textContent = resource.topicName || "—";
+            tr.appendChild(topicTd);
+
+            const votesTd = document.createElement("td");
+            votesTd.textContent = formatNumber(resource.voteCount);
+            tr.appendChild(votesTd);
+
+            topResourcesRows.appendChild(tr);
+        });
+    }
+
+    async function loadOwnerReports(event) {
+        if (event) event.preventDefault();
+        if (!dateFromInput || !dateToInput) return;
+
+        const from = dateFromInput.value;
+        const to = dateToInput.value;
+
+        if (!from || !to || from > to) {
+            dateToInput.setCustomValidity("Choose an end month on or after the start month.");
+            dateToInput.reportValidity();
+            return;
+        }
+        dateToInput.setCustomValidity("");
+
+        if (applyReportButton) applyReportButton.disabled = true;
+        setMessage(reportStatusMessage, "Loading report data from database...");
+
+        try {
+            const params = new URLSearchParams({
+                report_type: "all",
+                date_from: from,
+                date_to: to
+            });
+
+            const response = await fetch(`${API.analytics}?${params.toString()}`, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+
+            const payload = await readJsonResponse(response);
+
+            if (!response.ok) {
+                throw new Error(payload.message || "Unable to load analytics report.");
+            }
+
+            const report = payload.report || {};
+            const totals = report.totals || {};
+            const rangeText = `${formatMonth(report.dateFrom || from)} – ${formatMonth(report.dateTo || to)}`;
+
+            if (periodLabel) periodLabel.textContent = rangeText;
+            if (netPeriodLabel) netPeriodLabel.textContent = rangeText;
+
+            const revenueEl = document.getElementById("revenue-total");
+            const usersEl = document.getElementById("new-users-total");
+            const interactionsEl = document.getElementById("interactions-total");
+            const costEl = document.getElementById("cost-total");
+            const netEl = document.getElementById("net-total");
+
+            if (revenueEl) revenueEl.textContent = formatAmount(totals.verifiedRevenue);
+            if (usersEl) usersEl.textContent = formatNumber(totals.newUsers);
+            if (interactionsEl) interactionsEl.textContent = formatNumber(totals.interactions);
+            if (costEl) costEl.textContent = formatAmount(totals.systemCosts);
+            if (netEl) netEl.textContent = formatAmount(totals.netRevenue);
+
+            if (engagementChart) {
+                engagementChart.setAttribute(
+                    "aria-label",
+                    `Monthly resource votes from ${rangeText}`
+                );
+            }
+
+            renderEngagementChart(report.monthly || []);
+            renderGrowthList(report.monthly || []);
+            renderMonthlyTable(report.monthly || []);
+            renderPromotionTable(report.promotions || []);
+            renderCostBreakdown(
+                report.costBreakdown || [],
+                report.systemCostsAvailable !== false,
+                report.systemCostsNote || null
+            );
+            renderTopResources(report.topResources || []);
+
+            setMessage(reportStatusMessage, "");
+        } catch (error) {
+            setMessage(reportStatusMessage, error.message, true);
+            renderTableMessage(monthlyReportRows, 5, "Unable to load monthly report.");
+            renderTableMessage(promotionReportRows, 6, "Unable to load promotion report.");
+            renderTableMessage(topResourcesRows, 4, "Unable to load top-voted resources.");
+        } finally {
+            if (applyReportButton) applyReportButton.disabled = false;
+        }
+    }
+
+    reportForm?.addEventListener("submit", loadOwnerReports);
+
+    // ==========================================
+    // OWNER PROFILE & PASSWORD API
+    // ==========================================
+
+    const profileImageInput = document.getElementById("profile-image-input");
+    const profileImage = document.getElementById("profile-image");
+    const profileInitials = document.getElementById("profile-initials");
+    const profileImageMessage = document.getElementById("profile-image-message");
+    const profileDisplayName = document.getElementById("profile-display-name");
+    const profileDisplayUsername = document.getElementById("profile-display-username");
+    const ownerFullNameInput = document.getElementById("owner-full-name");
+    const ownerUsernameInput = document.getElementById("owner-username");
+    const profileForm = document.getElementById("profile-form");
+    const saveProfileButton = document.getElementById("save-profile-button");
+    const profileFormMessage = document.getElementById("profile-form-message");
+
+    const passwordForm = document.getElementById("password-form");
+    const currentPasswordInput = document.getElementById("current-password");
+    const newPasswordInput = document.getElementById("new-password");
+    const confirmPasswordInput = document.getElementById("confirm-password");
+    const changePasswordButton = document.getElementById("change-password-button");
+    const passwordFormMessage = document.getElementById("password-form-message");
+
+    function applyProfileToUI(profile) {
+        if (!profile) return;
+
+        const name = String(profile.name || "System Owner").trim();
+        const username = String(profile.username || "").trim().replace(/^@+/, "");
+
+        if (profileDisplayName) profileDisplayName.textContent = name;
+        if (profileDisplayUsername) {
+            profileDisplayUsername.textContent = username ? `@${username}` : "No username set";
+        }
+        if (ownerFullNameInput) ownerFullNameInput.value = name;
+        if (ownerUsernameInput) ownerUsernameInput.value = username;
+        if (profileInitials) profileInitials.textContent = getInitials(name);
+
+        if (profile.profilePhoto && profileImage) {
+            profileImage.src = profile.profilePhoto;
+            profileImage.hidden = false;
+            if (profileInitials) profileInitials.hidden = true;
+        }
+    }
+
+    async function loadOwnerProfile() {
+        try {
+            const response = await fetch(API.profile, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+
+            const payload = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(payload.message || "Unable to load owner profile.");
+            }
+
+            updateCsrfToken(payload.csrf_token);
+            applyProfileToUI(payload.profile);
+        } catch (error) {
+            setMessage(profileFormMessage, error.message, true);
+        }
+    }
+
+    profileImageInput?.addEventListener("change", async (event) => {
+        const file = event.currentTarget.files && event.currentTarget.files[0];
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) {
+            event.currentTarget.value = "";
+            setMessage(profileImageMessage, "Choose a JPEG, PNG, or WebP image.", true);
+            showToast("Choose a JPEG, PNG, or WebP image.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            event.currentTarget.value = "";
+            setMessage(profileImageMessage, "The image must be 5 MB or smaller.", true);
+            showToast("The image must be 5 MB or smaller.");
+            return;
+        }
+
+        if (!csrfToken) {
+            setMessage(profileImageMessage, "Security token missing. Refresh the page.", true);
+            return;
+        }
+
+        setMessage(profileImageMessage, "Uploading profile image...");
+
+        const formData = new FormData();
+        formData.append("profilePhoto", file);
+
+        try {
+            const response = await fetch(API.profilePhoto, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-CSRF-Token": csrfToken
+                },
+                body: formData
+            });
+
+            const payload = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(payload.message || "Profile image upload failed.");
+            }
+
+            updateCsrfToken(payload.csrf_token);
+            applyProfileToUI(payload.profile || { profilePhoto: payload.profilePhoto });
+            setMessage(profileImageMessage, payload.message || "Profile image uploaded.");
+            showToast(payload.message || "Profile image uploaded successfully.");
+        } catch (error) {
+            setMessage(profileImageMessage, error.message, true);
+            showToast(error.message);
+        } finally {
+            event.currentTarget.value = "";
+        }
+    });
+
+    profileForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!profileForm.reportValidity()) return;
+
+        const name = (ownerFullNameInput?.value || "").trim();
+        const username = (ownerUsernameInput?.value || "").trim().replace(/^@+/, "");
+
+        if (!name) {
+            setMessage(profileFormMessage, "Enter a valid full name.", true);
+            return;
+        }
+
+        if (!csrfToken) {
+            setMessage(profileFormMessage, "Security token missing. Refresh the page.", true);
+            return;
+        }
+
+        if (saveProfileButton) {
+            saveProfileButton.disabled = true;
+            saveProfileButton.textContent = "Saving...";
+        }
+
+        try {
+            const response = await fetch(API.profile, {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken
+                },
+                body: JSON.stringify({ name, username })
+            });
+
+            const payload = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(payload.message || "Unable to update profile.");
+            }
+
+            updateCsrfToken(payload.csrf_token);
+            applyProfileToUI(payload.profile);
+            setMessage(profileFormMessage, payload.message || "Profile updated successfully.");
+            showToast(payload.message || "Profile updated successfully.");
+        } catch (error) {
+            setMessage(profileFormMessage, error.message, true);
+            showToast(error.message);
+        } finally {
+            if (saveProfileButton) {
+                saveProfileButton.disabled = false;
+                saveProfileButton.textContent = "Save profile";
+            }
+        }
+    });
+
+    confirmPasswordInput?.addEventListener("input", () => {
+        confirmPasswordInput.setCustomValidity(
+            confirmPasswordInput.value === newPasswordInput?.value
+                ? ""
+                : "New passwords do not match."
         );
     });
 
-    profileOptions.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-            setProfileOptionsOpen(false);
-        });
-    });
-
-    document.addEventListener("click", (event) => {
-        if (profileMenuToggle.getAttribute("aria-expanded") !== "true") return;
-
-        if (
-            !profileOptions.contains(event.target) &&
-            !profileMenuToggle.contains(event.target)
-        ) {
-            setProfileOptionsOpen(false);
+    newPasswordInput?.addEventListener("input", () => {
+        if (confirmPasswordInput?.value) {
+            confirmPasswordInput.dispatchEvent(new Event("input"));
         }
     });
 
-    document.addEventListener("keydown", (event) => {
-        if (
-            event.key === "Escape" &&
-            profileMenuToggle.getAttribute("aria-expanded") === "true"
-        ) {
-            setProfileOptionsOpen(false);
-            profileMenuToggle.focus();
+    passwordForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!passwordForm.reportValidity()) return;
+
+        if (!csrfToken) {
+            setMessage(passwordFormMessage, "Security token missing. Refresh the page.", true);
+            return;
+        }
+
+        const currentPassword = currentPasswordInput?.value || "";
+        const newPassword = newPasswordInput?.value || "";
+        const confirmPassword = confirmPasswordInput?.value || "";
+
+        if (changePasswordButton) {
+            changePasswordButton.disabled = true;
+            changePasswordButton.textContent = "Updating...";
+        }
+
+        try {
+            const response = await fetch(API.changePassword, {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken
+                },
+                body: JSON.stringify({
+                    currentPassword,
+                    newPassword,
+                    confirmPassword
+                })
+            });
+
+            const payload = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(payload.message || "Unable to change password.");
+            }
+
+            updateCsrfToken(payload.csrf_token);
+            passwordForm.reset();
+            confirmPasswordInput?.setCustomValidity("");
+            setMessage(passwordFormMessage, payload.message || "Password changed successfully.");
+            showToast(payload.message || "Password changed successfully.");
+        } catch (error) {
+            setMessage(passwordFormMessage, error.message, true);
+            showToast(error.message);
+        } finally {
+            if (changePasswordButton) {
+                changePasswordButton.disabled = false;
+                changePasswordButton.textContent = "Change password";
+            }
         }
     });
-}
 
+    // ==========================================
+    // OWNER STAFF MANAGEMENT API
+    // ==========================================
 
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && profileMenuToggle.getAttribute("aria-expanded") === "true") {
-                setProfileOptionsOpen(false);
-                profileMenuToggle.focus();
-            }
-        });
+    const staffForm = document.getElementById("staff-create-form");
+    const staffTable = document.getElementById("staff-list");
+    const staffMessage = document.getElementById("staff-form-message");
+    const createStaffButton = document.getElementById("create-staff-button");
+    const refreshStaffButton = document.getElementById("refresh-staff-button");
 
-        function showToast(message) {
-            toast.textContent = message;
-            toast.hidden = false;
-            window.clearTimeout(toastTimer);
-            toastTimer = window.setTimeout(() => {
-                toast.hidden = true;
-            }, 4500);
-        }
+    function getStaffRoleLabel(roles) {
+        const roleLabels = {
+            owner: "Owner",
+            admin: "Administrator",
+            customer_support_agent: "Customer Support Agent",
+            registered_user: "Registered User",
+            promoter: "Promoter",
+            guest_user: "Guest User"
+        };
 
-        function formatAmount(amount) {
-            return `ETB ${new Intl.NumberFormat("en-US").format(amount)}`;
-        }
+        const roleList = Array.isArray(roles)
+            ? roles
+            : (roles ? String(roles).split(",") : []);
 
-        function formatMonth(month) {
-            return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" })
-                .format(new Date(`${month}-01T00:00:00`));
-        }
-
-        function applyReportRange(event) {
-            if (event) event.preventDefault();
-            const fromInput = document.getElementById("date-from");
-            const toInput = document.getElementById("date-to");
-            const from = fromInput.value;
-            const to = toInput.value;
-
-            if (!from || !to || from > to) {
-                toInput.setCustomValidity("Choose an end date on or after the start date.");
-                toInput.reportValidity();
-                return;
-            }
-
-            toInput.setCustomValidity("");
-            const firstMonth = from;
-            const lastMonth = to;
-            const inRange = (month) => month >= firstMonth && month <= lastMonth;
-
-            document.querySelectorAll("[data-month]").forEach((item) => {
-                item.hidden = !inRange(item.dataset.month);
-            });
-
-            document.querySelectorAll("#promotion-report-rows tr[data-date]").forEach((row) => {
-                row.hidden = row.dataset.date < from || row.dataset.date > to;
-            });
-
-            const reportRows = [...document.querySelectorAll("#monthly-report-rows tr[data-month]")]
-                .filter((row) => inRange(row.dataset.month));
-            const totals = reportRows.reduce((result, row) => {
-                result.users += Number(row.dataset.users);
-                result.interactions += Number(row.dataset.interactions);
-                result.revenue += Number(row.dataset.revenue);
-                result.costs += Number(row.dataset.costs);
-                return result;
-            }, { users: 0, interactions: 0, revenue: 0, costs: 0 });
-
-            document.getElementById("new-users-total").textContent =
-                new Intl.NumberFormat("en-US").format(totals.users);
-            document.getElementById("interactions-total").textContent =
-                new Intl.NumberFormat("en-US").format(totals.interactions);
-            document.getElementById("revenue-total").textContent = formatAmount(totals.revenue);
-            document.getElementById("cost-total").textContent = formatAmount(totals.costs);
-            document.getElementById("net-total").textContent = formatAmount(totals.revenue - totals.costs);
-            document.getElementById("net-period-label").textContent =
-                `${formatMonth(firstMonth)} – ${formatMonth(lastMonth)}`;
-            document.getElementById("period-label").textContent =
-                `${formatMonth(firstMonth)} – ${formatMonth(lastMonth)}`;
-            document.getElementById("engagement-chart").setAttribute(
-                "aria-label",
-                `Monthly platform interactions from ${formatMonth(firstMonth)} to ${formatMonth(lastMonth)}`
-            );
-
-            document.querySelectorAll("#promotion-report-rows tr[data-date]").forEach((row) => {
-                const month = row.dataset.date.slice(0, 7);
-                row.hidden = month < firstMonth || month > lastMonth;
-            });
-
-            let allocatedCosts = 0;
-            const costItems = [...document.querySelectorAll("#cost-breakdown-list .owner-cost-value")];
-            costItems.forEach((item, index) => {
-                const amount = item.hasAttribute("data-cost-remainder")
-                    ? totals.costs - allocatedCosts
-                    : Math.round(totals.costs * Number(item.dataset.costShare));
-                allocatedCosts += amount;
-                item.textContent = formatAmount(amount);
-            });
-        }
-
-        document.getElementById("report-range").addEventListener("submit", applyReportRange);
-
-        document.getElementById("profile-image-input").addEventListener("change", (event) => {
-            const [file] = event.currentTarget.files;
-            if (!file) return;
-
-            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-            if (!allowedTypes.includes(file.type)) {
-                event.currentTarget.value = "";
-                showToast("Choose a PNG, JPG, or WebP image.");
-                return;
-            }
-
-            if (file.size > 5 * 1024 * 1024) {
-                event.currentTarget.value = "";
-                showToast("The image must be 5 MB or smaller.");
-                return;
-            }
-
-            if (previewUrl) URL.revokeObjectURL(previewUrl);
-            previewUrl = URL.createObjectURL(file);
-            const image = document.getElementById("profile-image");
-            image.src = previewUrl;
-            image.hidden = false;
-            document.getElementById("profile-initials").hidden = true;
-            const headerAvatarImage = document.getElementById("header-avatar-image");
-            headerAvatarImage.src = previewUrl;
-            headerAvatarImage.classList.add("is-profile-image");
-            showToast("Profile image preview ready. It is not uploaded or saved in this prototype.");
-        });
-
-        document.getElementById("profile-form").addEventListener("submit", (event) => {
-            event.preventDefault();
-            const name = document.getElementById("owner-full-name").value.trim();
-            const username = document.getElementById("owner-username").value.trim();
-
-            if (!name || username.length < 3) {
-                showToast("Enter a full name and a username with at least 3 characters.");
-                return;
-            }
-
-            const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-            document.getElementById("profile-display-name").textContent = name;
-            document.getElementById("profile-display-username").textContent = `@${username.replace(/^@/, "")}`;
-            document.getElementById("header-owner-name").textContent = name;
-            if (!previewUrl) {
-                document.getElementById("profile-initials").textContent = initials;
-            }
-            showToast("Profile preview updated. Changes are not saved to an account in this prototype.");
-        });
-
-        const newPassword = document.getElementById("new-password");
-        const confirmPassword = document.getElementById("confirm-password");
-
-        confirmPassword.addEventListener("input", () => {
-            confirmPassword.setCustomValidity(
-                confirmPassword.value === newPassword.value ? "" : "New passwords do not match."
-            );
-        });
-
-        newPassword.addEventListener("input", () => {
-            if (confirmPassword.value) {
-                confirmPassword.dispatchEvent(new Event("input"));
-            }
-        });
-
-        document.getElementById("password-form").addEventListener("submit", (event) => {
-            event.preventDefault();
-            if (!event.currentTarget.reportValidity()) return;
-            showToast("Password fields validated. No password was changed or stored; connect a secure backend endpoint.");
-            event.currentTarget.reset();
-            confirmPassword.setCustomValidity("");
-        });
-
-        applyReportRange();
-
-// ==========================================
-// OWNER STAFF MANAGEMENT API
-// ==========================================
-
-const staffApiUrl = "/api/owner/staff";
-
-const staffForm = document.getElementById("staff-create-form");
-const staffTable = document.getElementById("staff-list");
-const staffMessage = document.getElementById("staff-form-message");
-const createStaffButton = document.getElementById("create-staff-button");
-const refreshStaffButton = document.getElementById("refresh-staff-button");
-
-let staffCsrfToken = "";
-
-function setStaffMessage(message, isError = false) {
-    staffMessage.textContent = message;
-    staffMessage.style.color = isError ? "#dc2626" : "";
-}
-
-function formatStaffDate(value) {
-    if (!value) return "—";
-
-    const date = new Date(String(value).replace(" ", "T"));
-
-    if (Number.isNaN(date.getTime())) {
-        return String(value);
+        return roleList
+            .map((role) => roleLabels[role.trim()] || role.trim())
+            .join(", ") || "—";
     }
 
-    return new Intl.DateTimeFormat("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-    }).format(date);
-}
+    function renderStaffAccounts(staff) {
+        if (!staffTable) return;
+        staffTable.replaceChildren();
 
+        if (!Array.isArray(staff) || staff.length === 0) {
+            renderTableMessage(staffTable, 6, "No staff accounts found.");
+            return;
+        }
 
-function getStaffRoleLabel(roles) {
-    const roleLabels = {
-        owner: "Owner",
-        admin: "Administrator",
-        customer_support_agent: "Customer Support Agent",
-        registered_user: "Registered User",
-        promoter: "Promoter",
-        guest_user: "Guest User"
-    };
+        const lang = getCurrentLanguage();
 
-    const roleList = Array.isArray(roles)
-        ? roles
-        : (roles ? String(roles).split(",") : []);
+        staff.forEach((member) => {
+            const row = document.createElement("tr");
 
-    return roleList
-        .map(role => roleLabels[role.trim()] || role.trim())
-        .join(", ") || "—";
-}
+            const isActive =
+                member.isActive === true ||
+                Number(member.isActive) === 1;
 
+            const nameTd = document.createElement("td");
+            const nameStrong = document.createElement("strong");
+            nameStrong.textContent = member.name || "—";
+            nameTd.appendChild(nameStrong);
+            row.appendChild(nameTd);
 
-function renderStaffAccounts(staff) {
-    staffTable.replaceChildren();
+            const emailTd = document.createElement("td");
+            emailTd.textContent = member.email || "—";
+            row.appendChild(emailTd);
 
-    if (!Array.isArray(staff) || staff.length === 0) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
+            const roleTd = document.createElement("td");
+            roleTd.textContent = getStaffRoleLabel(member.roles);
+            row.appendChild(roleTd);
 
-        cell.colSpan = 5;
-        cell.textContent = "No staff accounts found.";
+            const statusTd = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = isActive
+                ? "rg-badge rg-badge--success"
+                : "rg-badge rg-badge--danger";
+            badge.dataset.role = "staff-status";
+            badge.textContent = isActive
+                ? (lang === "am" ? "ንቁ" : "Active")
+                : (lang === "am" ? "ቦዝኗል" : "Inactive");
+            statusTd.appendChild(badge);
+            row.appendChild(statusTd);
 
-        row.appendChild(cell);
-        staffTable.appendChild(row);
-        return;
+            const createdTd = document.createElement("td");
+            createdTd.textContent = formatDate(member.createdAt);
+            row.appendChild(createdTd);
+
+            const actionTd = document.createElement("td");
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = isActive
+                ? "rg-btn rg-btn-secondary"
+                : "rg-btn rg-btn-primary";
+            toggleBtn.dataset.action = "toggle-staff-status";
+            toggleBtn.dataset.userId = String(member.userId);
+            toggleBtn.dataset.status = isActive ? "active" : "inactive";
+            toggleBtn.textContent = isActive
+                ? (lang === "am" ? "አቦዝን" : "Deactivate")
+                : (lang === "am" ? "አንቃ" : "Activate");
+            actionTd.appendChild(toggleBtn);
+            row.appendChild(actionTd);
+
+            staffTable.appendChild(row);
+        });
     }
 
-    staff.forEach((member) => {
-        const row = document.createElement("tr");
+    async function loadStaffAccounts() {
+        if (refreshStaffButton) refreshStaffButton.disabled = true;
+        renderTableMessage(staffTable, 6, "Loading staff accounts...");
 
-        const isActive =
-            member.isActive === true ||
-            Number(member.isActive) === 1;
+        try {
+            const response = await fetch(API.staff, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
 
-        const values = [
-            member.name,
-            member.email,
-            getStaffRoleLabel(member.roles),
-            isActive ? "Active" : "Inactive",
-            formatStaffDate(member.createdAt)
-        ];
+            const result = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to load staff accounts.");
+            }
 
-        values.forEach((value) => {
-            const cell = document.createElement("td");
-            cell.textContent = value ?? "—";
-            row.appendChild(cell);
-        });
+            updateCsrfToken(result.csrf_token);
+            renderStaffAccounts(result.staff);
+        } catch (error) {
+            renderTableMessage(staffTable, 6, error.message || "Unable to load staff accounts.");
+            showToast(error.message || "Unable to load staff accounts.");
+        } finally {
+            if (refreshStaffButton) refreshStaffButton.disabled = false;
+        }
+    }
 
-        staffTable.appendChild(row);
+    async function toggleStaffStatus(button) {
+        const userId = button.dataset.userId;
+        const currentlyActive = button.dataset.status === "active";
+        const targetIsActive = !currentlyActive;
+
+        if (!userId) return;
+        if (!csrfToken) {
+            showToast("Security token unavailable. Refresh the staff list first.");
+            return;
+        }
+
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = targetIsActive ? "Activating..." : "Deactivating...";
+
+        try {
+            const response = await fetch(API.staffStatus(userId), {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken
+                },
+                body: JSON.stringify({ isActive: targetIsActive })
+            });
+
+            const result = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to update staff account status.");
+            }
+
+            updateCsrfToken(result.csrf_token);
+            showToast(result.message || "Staff status updated successfully.");
+
+            // Reload staff table strictly from the database after server confirmation.
+            await loadStaffAccounts();
+        } catch (error) {
+            // The request may have failed after the database committed.
+            await loadStaffAccounts();
+            showToast(error.message || "Unable to update staff account status.");
+        }
+    }
+
+    staffTable?.addEventListener("click", (event) => {
+        const button = event.target.closest('[data-action="toggle-staff-status"]');
+        if (!button) return;
+        toggleStaffStatus(button);
     });
-}
 
-async function loadStaffAccounts() {
-    refreshStaffButton.disabled = true;
-    staffTable.innerHTML = '<tr><td colspan="5">Loading staff accounts...</td></tr>';
+    staffForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!staffForm.reportValidity()) return;
 
-    try {
-        const response = await fetch(staffApiUrl, {
-            method: "GET",
-            credentials: "same-origin",
-            headers: {
-                "Accept": "application/json"
+        if (!csrfToken) {
+            setMessage(staffMessage, "Security token unavailable. Refresh the staff list first.", true);
+            return;
+        }
+
+        if (createStaffButton) {
+            createStaffButton.disabled = true;
+            createStaffButton.textContent = "Creating account...";
+        }
+
+        try {
+            const formData = new FormData(staffForm);
+
+            const response = await fetch(API.staff, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-CSRF-Token": csrfToken
+                },
+                body: formData
+            });
+
+            const result = await readJsonResponse(response);
+            if (!response.ok) {
+                throw new Error(result.message || "Staff account creation failed.");
             }
-        });
 
-        const result = await response.json();
+            staffForm.reset();
+            setMessage(staffMessage, result.message || "Staff account created successfully.");
+            showToast(result.message || "Staff account created successfully.");
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to load staff accounts.");
+            await loadStaffAccounts();
+        } catch (error) {
+            setMessage(staffMessage, error.message, true);
+        } finally {
+            if (createStaffButton) {
+                createStaffButton.disabled = false;
+                createStaffButton.textContent = "Create staff account";
+            }
         }
+    });
 
-        staffCsrfToken = result.csrf_token;
-        renderStaffAccounts(result.staff);
+    refreshStaffButton?.addEventListener("click", loadStaffAccounts);
 
-        setStaffMessage("Staff accounts loaded successfully.");
-    } catch (error) {
-        staffTable.innerHTML =
-            '<tr><td colspan="5">Unable to load staff accounts.</td></tr>';
+    // ==========================================
+    // INITIAL LOAD
+    // ==========================================
+    loadOwnerProfile();
+    loadStaffAccounts();
+    loadOwnerReports();
+})();
 
-        setStaffMessage(error.message, true);
-    } finally {
-        refreshStaffButton.disabled = false;
-    }
-}
-
-staffForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!staffForm.reportValidity()) return;
-
-    if (!staffCsrfToken) {
-        setStaffMessage("Security token unavailable. Refresh the staff list first.", true);
-        return;
-    }
-
-    createStaffButton.disabled = true;
-    createStaffButton.textContent = "Creating account...";
-
-    try {
-        const formData = new FormData(staffForm);
-
-        const response = await fetch(staffApiUrl, {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {
-                "Accept": "application/json",
-                "X-CSRF-Token": staffCsrfToken
-            },
-            body: formData
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Staff account creation failed.");
-        }
-
-        staffForm.reset();
-
-        setStaffMessage(result.message || "Staff account created successfully.");
-
-        await loadStaffAccounts();
-
-    } catch (error) {
-        setStaffMessage(error.message, true);
-    } finally {
-        createStaffButton.disabled = false;
-        createStaffButton.textContent = "Create staff account";
-    }
-});
-
-refreshStaffButton.addEventListener("click", loadStaffAccounts);
-
-// Load staff records and obtain the CSRF token when the dashboard opens.
-loadStaffAccounts();
 
 (() => {
     const root = document.documentElement;
@@ -408,11 +1012,8 @@ loadStaffAccounts();
     const settingsToggle = $('settingsToggle');
     const settingsPanel = $('settingsPanel');
 
-    settingsToggle?.addEventListener('click', () => {
-        const open = settingsPanel.hidden;
-        settingsPanel.hidden = !open;
-        settingsToggle.setAttribute('aria-expanded', String(open));
-    });
+
+
     document.addEventListener('click', event => {
         if (settingsPanel && !event.target.closest('.settings-wrap')) {
             settingsPanel.hidden = true;

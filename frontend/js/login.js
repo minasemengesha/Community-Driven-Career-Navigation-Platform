@@ -32,8 +32,8 @@
         loginForm.dataset.homeUrl || "../../index.html";
 
     const staffDashboardRoutes = {
-        owner: "../staff/owner-dashbord.html",
-        system_owner: "../staff/owner-dashbord.html",
+        owner: "../staff/owner-dashboard.php",
+        system_owner: "../staff/owner-dashboard.php",
         admin: "../staff/admin-dashboard.html",
         administrator: "../staff/admin-dashboard.html",
         customer_support_agent:

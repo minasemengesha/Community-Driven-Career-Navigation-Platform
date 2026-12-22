@@ -484,6 +484,27 @@ CREATE TABLE system_costs (
     amount DECIMAL(10,2) NOT NULL
 )ENGINE=InnoDB;
 
+CREATE TABLE audit_logs (
+    auditLogId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    actorUserId BIGINT UNSIGNED NOT NULL,
+    targetUserId BIGINT UNSIGNED NULL,
+    action VARCHAR(100) NOT NULL,
+    previousStatus VARCHAR(50) NULL,
+    newStatus VARCHAR(50) NULL,
+    details VARCHAR(255) NULL,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (auditLogId),
+    KEY idx_auditLogs_actorUserId (actorUserId),
+    KEY idx_auditLogs_targetUserId (targetUserId),
+    KEY idx_auditLogs_action_createdAt (action, createdAt),
+    CONSTRAINT fk_auditLogs_actorUser
+        FOREIGN KEY (actorUserId) REFERENCES users (userId)
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_auditLogs_targetUser
+        FOREIGN KEY (targetUserId) REFERENCES users (userId)
+        ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 CREATE TABLE staticPages (
     pageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     pageSlug VARCHAR(100) NOT NULL,
