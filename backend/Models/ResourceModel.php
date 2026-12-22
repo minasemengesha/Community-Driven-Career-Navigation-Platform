@@ -438,4 +438,109 @@ public function createAdminResource(array $data): int
         throw $e;
     }
 }
+/**
+ * Update an existing resource from the administrator dashboard.
+ */
+public function updateAdminResource(int $resourceId, array $data): bool
+{
+    $sql = "
+        UPDATE resources
+        SET
+            categoryId = :categoryId,
+            topicId = :topicId,
+            title = :title,
+            description = :description,
+            resourceUrl = :resourceUrl,
+            resourceType = :resourceType,
+            sourceOrigin = :sourceOrigin,
+            accessType = :accessType,
+            accessDescription = :accessDescription,
+            certificateStatus = :certificateStatus,
+            resourceRank = :resourceRank
+        WHERE resourceId = :resourceId
+    ";
+
+    try {
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':categoryId' => $data['categoryId'],
+            ':topicId' => $data['topicId'],
+            ':title' => $data['title'],
+            ':description' => $data['description'],
+            ':resourceUrl' => $data['resourceUrl'],
+            ':resourceType' => $data['resourceType'],
+            ':sourceOrigin' => $data['sourceOrigin'],
+            ':accessType' => $data['accessType'],
+            ':accessDescription' => $data['accessDescription'] ?? null,
+            ':certificateStatus' => $data['certificateStatus'],
+            ':resourceRank' => $data['resourceRank'] ?? null,
+            ':resourceId' => $resourceId
+        ]);
+
+        // Check whether the resource exists, even if no values changed.
+        $checkStmt = $this->db->prepare(
+            'SELECT 1 FROM resources
+             WHERE resourceId = :resourceId
+             LIMIT 1'
+        );
+
+        $checkStmt->execute([
+            ':resourceId' => $resourceId
+        ]);
+
+        return $checkStmt->fetchColumn() !== false;
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceModel Update Admin Resource Error: '
+            . $e->getMessage()
+        );
+
+        throw $e;
+    }
+}
+/**
+ * Update the publication status of an admin resource.
+ */
+public function updateAdminResourceStatus(
+    int $resourceId,
+    string $status
+): bool {
+    $allowedStatuses = [
+        'pending',
+        'published',
+        'rejected',
+        'archived'
+    ];
+
+    if (!in_array($status, $allowedStatuses, true)) {
+        throw new InvalidArgumentException(
+            'Invalid resource status.'
+        );
+    }
+
+    try {
+        $stmt = $this->db->prepare(
+            "UPDATE resources
+             SET resourceStatus = :status
+             WHERE resourceId = :resourceId"
+        );
+
+        $stmt->execute([
+            ':status' => $status,
+            ':resourceId' => $resourceId
+        ]);
+
+        return $stmt->rowCount() > 0;
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceModel Update Status Error: '
+            . $e->getMessage()
+        );
+
+        throw $e;
+    }
+}
 }
