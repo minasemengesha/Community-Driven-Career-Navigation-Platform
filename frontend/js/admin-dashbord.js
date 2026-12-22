@@ -607,6 +607,150 @@
             document.getElementById("recommendation-empty").hidden = visible > 0;
         }
 
+        async function loadRecommendations() {
+    const rowsContainer = document.getElementById("recommendation-rows");
+    const emptyMessage = document.getElementById("recommendation-empty");
+
+    if (!rowsContainer || !emptyMessage) return;
+
+    rowsContainer.innerHTML = `
+        <tr>
+            <td colspan="6" class="admin-empty">Loading recommendations...</td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch("/api/admin/recommendations", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to load recommendations."
+            );
+        }
+
+        rowsContainer.innerHTML = "";
+
+        const recommendations = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        if (recommendations.length === 0) {
+            emptyMessage.textContent = "No pending recommendations found.";
+            emptyMessage.hidden = false;
+            updateRecommendationCounts();
+            return;
+        }
+
+        emptyMessage.hidden = true;
+
+        recommendations.forEach(function (item) {
+            const row = document.createElement("tr");
+
+            const title = item.submittedTitle || "Untitled resource";
+            const url = item.submittedUrl || "";
+            const language = item.topicName || "Not specified";
+            const submitter = item.submitterName || "Unknown user";
+            const submittedDate = item.submittedAt
+                ? new Date(item.submittedAt.replace(" ", "T")).toLocaleDateString()
+                : "Unknown";
+
+            row.dataset.recommendationId = item.recommendationId;
+            row.dataset.status = item.recommendationStatus;
+            row.dataset.title = title;
+            row.dataset.url = url;
+            row.dataset.language = language;
+
+            const titleCell = document.createElement("td");
+            const titleElement = document.createElement("strong");
+            titleElement.textContent = title;
+
+            const linkNote = document.createElement("span");
+            linkNote.className = "admin-inline-note";
+
+            const link = document.createElement("a");
+            link.textContent = url || "No URL provided";
+
+            if (url) {
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+            }
+
+            linkNote.appendChild(link);
+            titleCell.append(titleElement, linkNote);
+
+            const submitterCell = document.createElement("td");
+            submitterCell.textContent = submitter;
+
+            const languageCell = document.createElement("td");
+            languageCell.textContent = language;
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = submittedDate;
+
+            const statusCell = document.createElement("td");
+            const statusBadge = document.createElement("span");
+            statusBadge.dataset.role = "status";
+            statusBadge.className = "rg-badge rg-badge--warning";
+            statusBadge.textContent = item.recommendationStatus;
+            statusCell.appendChild(statusBadge);
+
+            const actionCell = document.createElement("td");
+            const actions = document.createElement("div");
+            actions.className = "admin-table-actions";
+
+            if (item.recommendationStatus === "pending") {
+                actions.innerHTML = `
+                    <button class="rg-btn rg-btn-primary"
+                            type="button"
+                            data-action="approve-recommendation"
+                            data-points="25">
+                        Verify &amp; Award +25 pts
+                    </button>
+                    <button class="rg-btn rg-btn-secondary"
+                            type="button"
+                            data-action="reject-recommendation">
+                        Deny
+                    </button>
+                `;
+            } else {
+                actions.textContent = "Already reviewed";
+            }
+
+            actionCell.appendChild(actions);
+
+            row.append(
+                titleCell,
+                submitterCell,
+                languageCell,
+                dateCell,
+                statusCell,
+                actionCell
+            );
+
+            rowsContainer.appendChild(row);
+        });
+
+        updateRecommendationCounts();
+        filterRecommendations();
+
+    } catch (error) {
+        console.error("Recommendation loading error:", error);
+
+        rowsContainer.innerHTML = "";
+        emptyMessage.textContent = "Unable to load recommendations. Please refresh the page.";
+        emptyMessage.hidden = false;
+    }
+}
+
         let initialLanguage = "en";
         try {
             const savedLang = localStorage.getItem("rightguide-language");
@@ -802,33 +946,112 @@
 
             const action = button.dataset.action;
 
-            if (action === "approve-recommendation" || action === "reject-recommendation") {
-                const row = button.closest("tr");
-                if (row.dataset.status !== "pending") return;
+if (action === "approve-recommendation" || action === "reject-recommendation") {
+    const row = button.closest("tr");
 
-                const approved = action === "approve-recommendation";
-                const title = row.dataset.title || "Resource";
-                row.dataset.status = approved ? "approved" : "rejected";
-                const badge = row.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${approved ? "rg-badge--success" : "rg-badge--danger"}`;
-                badge.textContent = translate(approved ? "Approved" : "Rejected", document.documentElement.lang);
-                row.querySelectorAll('button[data-action="approve-recommendation"], button[data-action="reject-recommendation"]').forEach((actionButton) => {
-                    actionButton.disabled = true;
-                });
-                updateRecommendationCounts();
-                filterRecommendations();
-                addAuditLog(
-                    approved ? "Points Awarded" : "Recommendation Denied",
-                    approved ? "rg-badge--success" : "rg-badge--danger",
-                    title,
-                    approved ? `Verified course & awarded +${button.dataset.points} pts; user notified.` : "Denied recommendation; no points awarded."
-                );
-                showToast(
-                    approved
-                        ? `Recommendation verified. User receives ${button.dataset.points} points and notification.`
-                        : "Recommendation denied."
+    if (!row || row.dataset.status !== "pending") return;
+
+    const approved = action === "approve-recommendation";
+    const title = row.dataset.title || "Resource";
+    const recommendationId = row.dataset.recommendationId;
+
+    if (!recommendationId) {
+        showToast("Recommendation ID is missing.");
+        return;
+    }
+
+    const actionButtons = row.querySelectorAll(
+        'button[data-action="approve-recommendation"], button[data-action="reject-recommendation"]'
+    );
+
+    actionButtons.forEach((actionButton) => {
+        actionButton.disabled = true;
+    });
+
+    showToast(approved
+        ? "Approving recommendation..."
+        : "Rejecting recommendation..."
+    );
+
+    (async function () {
+        try {
+            const response = await fetch(
+                `/api/admin/recommendations/${encodeURIComponent(recommendationId)}/review`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        decision: approved ? "approved" : "rejected"
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to review recommendation."
                 );
             }
+
+            const finalStatus = approved ? "approved" : "rejected";
+            row.dataset.status = finalStatus;
+
+            const badge = row.querySelector('[data-role="status"]');
+
+            if (badge) {
+                badge.className = `rg-badge ${
+                    approved ? "rg-badge--success" : "rg-badge--danger"
+                }`;
+                badge.textContent = translate(
+                    approved ? "Approved" : "Rejected",
+                    document.documentElement.lang
+                );
+            }
+
+            actionButtons.forEach((actionButton) => {
+                actionButton.disabled = true;
+            });
+
+            updateRecommendationCounts();
+            filterRecommendations();
+
+            const rewarded = Boolean(result.data && result.data.rewarded);
+
+            addAuditLog(
+                approved ? "Points Awarded" : "Recommendation Denied",
+                approved ? "rg-badge--success" : "rg-badge--danger",
+                title,
+                approved
+                    ? (rewarded
+                        ? "Verified recommendation; awarded 25 points and sent notification."
+                        : "Verified recommendation; no registered-user points awarded.")
+                    : "Denied recommendation; no points awarded."
+            );
+
+            showToast(
+                approved
+                    ? (rewarded
+                        ? "Recommendation approved. 25 points awarded and notification sent."
+                        : "Recommendation approved successfully.")
+                    : "Recommendation rejected successfully."
+            );
+
+        } catch (error) {
+            console.error("Recommendation review error:", error);
+
+            actionButtons.forEach((actionButton) => {
+                actionButton.disabled = false;
+            });
+
+            showToast(error.message || "Review failed. Please try again.");
+        }
+    })();
+}
 
             if (action === "prefill-browse") {
                 const holder = button.closest("[data-title]");
@@ -1016,3 +1239,4 @@
         document.getElementById("language-name").addEventListener("input", (event) => {
             event.currentTarget.setCustomValidity("");
         });
+        loadRecommendations();
