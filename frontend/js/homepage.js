@@ -543,32 +543,6 @@ function createGuestToken() {
         return null;
     }
 }
-
-    function createGuestToken() {
-        try {
-            if (guestToken) return guestToken;
-            const existing = readGuestToken();
-            if (existing) {
-                guestToken = existing;
-                return guestToken;
-            }
-            if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
-                showStorageError("A secure guest ID cannot be created in this browser, so voting is disabled.");
-                return null;
-            }
-            const bytes = new Uint8Array(16);
-            window.crypto.getRandomValues(bytes);
-            guestToken = Array.from(bytes, function (byte) {
-                return byte.toString(16).padStart(2, "0");
-            }).join("");
-            localStorage.setItem("rightguide-guest-token", guestToken);
-            return guestToken;
-        } catch (error) {
-            showStorageError("This browser could not save a guest ID, so voting is disabled.");
-            return null;
-        }
-    }
-
     function selectedResourceKind() {
         const selected = resourceTypeInputs.find(function (input) { return input.checked; });
         return selected ? selected.value : "youtube";
@@ -1305,3 +1279,4 @@ if (voteAsRegistered) {
         if (languageSuggestionList) renderLanguageSuggestions();
         updateRecommendationFormLabels();
     });
+    })();
