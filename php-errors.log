@@ -208,3 +208,123 @@ Stack trace:
 #0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require()
 #1 {main}
 [22-Dec-2026 08:00:17 UTC] RightGuide SMTP configuration is incomplete.
+[22-Dec-2026 08:22:22 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(49): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 08:22:33 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(49): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 08:22:50 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(49): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:27:16 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:54:09 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:54:11 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:54:27 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:54:29 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:57:11 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:58:02 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:58:07 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:58:14 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:59:48 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 11:59:53 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
+[22-Dec-2026 12:00:06 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php:26
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php(26): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(52): Core\Database::connect(Array)
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#3 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#4 {main}
+  thrown in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Core\Database.php on line 26
