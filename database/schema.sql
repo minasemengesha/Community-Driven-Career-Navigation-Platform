@@ -15,6 +15,8 @@ CREATE TABLE users (
     location VARCHAR(120) NULL,
     bio VARCHAR(300) NULL,
     profilePhoto VARCHAR(255) NULL,
+    phoneNumber VARCHAR(20) NULL,
+    profilePhotoPath VARCHAR(1024) NULL,
     passwordHash VARCHAR(255) NOT NULL,
     isActive BOOLEAN NOT NULL DEFAULT TRUE,
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -174,6 +176,9 @@ CREATE TABLE resources (
     description TEXT NULL,
     resourceUrl VARCHAR(2048) NOT NULL,
     resourceType ENUM('youtube_channel', 'website', 'other') NOT NULL,
+    content TEXT NULL,
+    sourceOrigin ENUM('recommended', 'promoted') NOT NULL DEFAULT 'recommended',
+    accessDescription VARCHAR(150) NULL,
     accessType ENUM('free', 'paid') NOT NULL,
     certificateStatus ENUM('available', 'unavailable') NOT NULL DEFAULT 'unavailable',
     resourceStatus ENUM('pending', 'published', 'rejected', 'archived') NOT NULL DEFAULT 'pending',
@@ -259,7 +264,20 @@ CREATE TABLE topicRequests (
         FOREIGN KEY (userId) REFERENCES users (userId)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
-E=InnoDB;
+
+
+CREATE TABLE promotionPackages (
+    packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    packageName VARCHAR(100) NOT NULL,
+    advertisementFormat VARCHAR(100) NOT NULL,
+    durationDays SMALLINT UNSIGNED NOT NULL,
+    feeAmount DECIMAL(10,2) UNSIGNED NOT NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (packageId),
+    UNIQUE KEY uq_promotionPackages_packageName (packageName),
+    CONSTRAINT chk_promotionPackages_duration
+        CHECK (durationDays > 0)
+) ENGINE=InnoDB;
 
 CREATE TABLE promotionRequests (
     promotionRequestId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -269,8 +287,7 @@ CREATE TABLE promotionRequests (
     promotionType ENUM('paid', 'points') NOT NULL DEFAULT 'paid',
     promotionStatus ENUM('pending', 'approved', 'rejected', 'completed', 'cancelled')
         NOT NULL DEFAULT 'pending',
-    -- Store the agreed price at request time so package price changes do not rewrite history.
-    feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
+    feeAmount DECIMAL(10,2) UNSIGNED NOT NULL,
     requestedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (promotionRequestId),
     KEY idx_promotionRequests_userId (userId),
@@ -278,15 +295,18 @@ CREATE TABLE promotionRequests (
     KEY idx_promotionRequests_packageId (packageId),
     KEY idx_promotionRequests_status_requestedAt (promotionStatus, requestedAt),
     CONSTRAINT chk_promotionRequests_fee
-        CHECK ((promotionType = 'paid') OR (promotionType = 'points' AND feeAmount = 0)),
+        CHECK (
+            (promotionType = 'paid')
+            OR (promotionType = 'points' AND feeAmount = 0)
+        ),
     CONSTRAINT fk_promotionRequests_user
-        FOREIGN KEY (userId) REFERENCES users (userId)
+        FOREIGN KEY (userId) REFERENCES users(userId)
         ON DELETE RESTRICT,
     CONSTRAINT fk_promotionRequests_resource
-        FOREIGN KEY (resourceId) REFERENCES resources (resourceId)
+        FOREIGN KEY (resourceId) REFERENCES resources(resourceId)
         ON DELETE RESTRICT,
     CONSTRAINT fk_promotionRequests_package
-        FOREIGN KEY (packageId) REFERENCES promotionPackages (packageId)
+        FOREIGN KEY (packageId) REFERENCES promotionPackages(packageId)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -298,7 +318,8 @@ CREATE TABLE paymentEvidence (
     PRIMARY KEY (evidenceId),
     KEY idx_paymentEvidence_promotionRequestId (promotionRequestId),
     CONSTRAINT fk_paymentEvidence_promotionRequest
-        FOREIGN KEY (promotionRequestId) REFERENCES promotionRequests (promotionRequestId)
+        FOREIGN KEY (promotionRequestId)
+        REFERENCES promotionRequests(promotionRequestId)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -306,35 +327,28 @@ CREATE TABLE paymentVerifications (
     verificationId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     evidenceId BIGINT UNSIGNED NOT NULL,
     agentId BIGINT UNSIGNED NULL,
-    verificationStatus ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending',
+    verificationStatus ENUM('pending', 'verified', 'rejected')
+        NOT NULL DEFAULT 'pending',
     verificationNote TEXT NULL,
     verifiedAt DATETIME NULL,
     PRIMARY KEY (verificationId),
     KEY idx_paymentVerifications_evidenceId (evidenceId),
-    KEY idx_payment
-CREATE TABLE promotionPackages (
-    packageId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    packageName VARCHAR(100) NOT NULL,
-    advertisementFormat VARCHAR(100) NOT NULL,
-    durationDays SMALLINT UNSIGNED NOT NULL,
-    feeAmount DECIMAL(10, 2) UNSIGNED NOT NULL,
-    isActive BOOLEAN NOT NULL DEFAULT TRUE,
-    PRIMARY KEY (packageId),
-    UNIQUE KEY uq_promotionPackages_packageName (packageName),
-    CONSTRAINT chk_promotionPackages_duration CHECK (durationDays > 0)
-) ENGINVerifications_agentId (agentId),
+    KEY idx_paymentVerifications_agentId (agentId),
     CONSTRAINT chk_paymentVerifications_decision
-        CHECK ((verificationStatus = 'pending' AND agentId IS NULL AND verifiedAt IS NULL)
-            OR (verificationStatus IN ('verified', 'rejected')
-                AND agentId IS NOT NULL AND verifiedAt IS NOT NULL)),
+        CHECK (
+            (verificationStatus = 'pending'
+                AND agentId IS NULL AND verifiedAt IS NULL)
+            OR
+            (verificationStatus IN ('verified', 'rejected')
+                AND agentId IS NOT NULL AND verifiedAt IS NOT NULL)
+        ),
     CONSTRAINT fk_paymentVerifications_evidence
-        FOREIGN KEY (evidenceId) REFERENCES paymentEvidence (evidenceId)
+        FOREIGN KEY (evidenceId) REFERENCES paymentEvidence(evidenceId)
         ON DELETE CASCADE,
     CONSTRAINT fk_paymentVerifications_agent
-        FOREIGN KEY (agentId) REFERENCES users (userId)
+        FOREIGN KEY (agentId) REFERENCES users(userId)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
-
 CREATE TABLE promotionPlacements (
     placementId BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     promotionRequestId BIGINT UNSIGNED NOT NULL,

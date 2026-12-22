@@ -208,8 +208,25 @@ document.querySelector(".member-bio").textContent =
             throw new Error(result.message || "Photo upload failed.");
         }
 
-        photoStatus.textContent = "Profile photo uploaded successfully!";
-        await loadProfile();
+        if (!result.photo) {
+    throw new Error("Photo uploaded, but the server did not return its path.");
+}
+
+// Release the temporary preview URL.
+if (photoObjectUrl) {
+    URL.revokeObjectURL(photoObjectUrl);
+    photoObjectUrl = null;
+}
+
+// Display the permanently stored image.
+const savedPhotoPath = String(result.photo).replace(/^\/+/, "");
+photoPreview.src = "/public/" + savedPhotoPath.replace(/^public\//, "");
+
+photoPreview.hidden = false;
+photoInitials.hidden = true;
+removePhotoButton.hidden = false;
+
+photoStatus.textContent = "Profile photo uploaded successfully!";
 
     } catch (error) {
         photoStatus.textContent = error.message;
