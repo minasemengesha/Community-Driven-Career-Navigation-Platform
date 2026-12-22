@@ -11,6 +11,7 @@ use Controllers\PromotionController;
 use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
 use Controllers\RecommendationController;
+use Controllers\VoteController;
 
 
 use Core\Database;
