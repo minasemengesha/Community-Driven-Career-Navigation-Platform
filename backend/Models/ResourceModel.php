@@ -170,4 +170,272 @@ class ResourceModel
             throw $e;
         }
     }
+
+/**
+ * Save a resource vote from a guest.
+ */
+public function voteAsGuest(int $resourceId, string $guestToken): bool
+{
+    if ($resourceId <= 0 || !preg_match('/^[a-f0-9]{32}$/', $guestToken)) {
+        throw new \InvalidArgumentException('Invalid resource ID or guest token.');
+    }
+
+    $identifierHash = hash('sha256', $guestToken);
+
+    try {
+        $this->db->beginTransaction();
+
+        // Confirm that the resource is published.
+        $resourceStmt = $this->db->prepare(
+            "SELECT resourceId
+             FROM resources
+             WHERE resourceId = :resourceId
+               AND resourceStatus = 'published'
+             LIMIT 1"
+        );
+
+        $resourceStmt->execute(['resourceId' => $resourceId]);
+
+        if (!$resourceStmt->fetchColumn()) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        // Register or retrieve the guest identity.
+        $guestStmt = $this->db->prepare(
+            "INSERT INTO guestIdentifiers (identifierHash)
+             VALUES (:identifierHash)
+             ON DUPLICATE KEY UPDATE lastSeenAt = CURRENT_TIMESTAMP"
+        );
+
+        $guestStmt->execute(['identifierHash' => $identifierHash]);
+
+        $guestLookup = $this->db->prepare(
+            "SELECT guestId
+             FROM guestIdentifiers
+             WHERE identifierHash = :identifierHash
+             LIMIT 1"
+        );
+
+        $guestLookup->execute(['identifierHash' => $identifierHash]);
+        $guestId = (int) $guestLookup->fetchColumn();
+
+        // Record the vote. The database unique key prevents duplicates.
+        $voteStmt = $this->db->prepare(
+            "INSERT INTO votes (resourceId, guestId)
+             VALUES (:resourceId, :guestId)"
+        );
+
+        $voteStmt->execute([
+            'resourceId' => $resourceId,
+            'guestId' => $guestId
+        ]);
+
+        $this->db->commit();
+
+        return true;
+
+    } catch (\PDOException $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        // MySQL duplicate-key error.
+        if (isset($e->errorInfo[1]) && (int) $e->errorInfo[1] === 1062) {
+            return false;
+        }
+
+throw $e;
+
+    } catch (\Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
+
+/**
+ * Save a resource vote from a registered user.
+ */
+public function voteAsUser(int $resourceId, int $userId): bool
+{
+    if ($resourceId <= 0 || $userId <= 0) {
+        throw new \InvalidArgumentException(
+            'Invalid resource ID or user ID.'
+        );
+    }
+
+    try {
+        $this->db->beginTransaction();
+
+        // Confirm that the resource is published.
+        $resourceStmt = $this->db->prepare(
+            "SELECT resourceId
+             FROM resources
+             WHERE resourceId = :resourceId
+               AND resourceStatus = 'published'
+             LIMIT 1"
+        );
+
+        $resourceStmt->execute([
+            'resourceId' => $resourceId
+        ]);
+
+        if (!$resourceStmt->fetchColumn()) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        // Record the registered user's vote.
+        $voteStmt = $this->db->prepare(
+            "INSERT INTO votes (resourceId, userId)
+             VALUES (:resourceId, :userId)"
+        );
+
+        $voteStmt->execute([
+            'resourceId' => $resourceId,
+            'userId' => $userId
+        ]);
+
+        $this->db->commit();
+
+        return true;
+
+    } catch (PDOException $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        // Prevent duplicate votes.
+        if (
+            isset($e->errorInfo[1]) &&
+            (int) $e->errorInfo[1] === 1062
+        ) {
+            return false;
+        }
+
+        throw $e;
+
+    } catch (\Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
+/**
+ * Retrieve all resources for the admin Browse Directory Builder.
+ * Includes pending, published, rejected, and archived resources.
+ */
+public function getAdminResources(): array
+{
+    $sql = "
+        SELECT
+            r.resourceId,
+            r.categoryId,
+            r.topicId,
+            r.title,
+            r.description,
+            r.content,
+            r.resourceUrl,
+            r.resourceType,
+            r.sourceOrigin,
+            r.accessType,
+            r.accessDescription,
+            r.certificateStatus,
+            r.resourceStatus,
+            r.resourceRank,
+            r.isFeatured,
+            r.createdAt,
+            t.topicName,
+            c.categoryName
+        FROM resources AS r
+        INNER JOIN learningTopics AS t
+            ON r.topicId = t.topicId
+        INNER JOIN resourceCategories AS c
+            ON r.categoryId = c.categoryId
+        ORDER BY
+            r.createdAt DESC,
+            r.resourceId DESC
+    ";
+
+    try {
+        $stmt = $this->db->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $e) {
+        error_log('ResourceModel Admin Error: ' . $e->getMessage());
+        throw $e;
+    }
+}
+/**
+ * Create a resource directly from the administrator dashboard.
+ * Administrator-created resources are published immediately.
+ */
+public function createAdminResource(array $data): int
+{
+    $sql = "
+        INSERT INTO resources (
+            categoryId,
+            topicId,
+            title,
+            description,
+            resourceUrl,
+            resourceType,
+            sourceOrigin,
+            accessType,
+            accessDescription,
+            certificateStatus,
+            resourceStatus,
+            resourceRank,
+            isFeatured
+        ) VALUES (
+            :categoryId,
+            :topicId,
+            :title,
+            :description,
+            :resourceUrl,
+            :resourceType,
+            :sourceOrigin,
+            :accessType,
+            :accessDescription,
+            :certificateStatus,
+            'published',
+            :resourceRank,
+            0
+        )
+    ";
+
+    try {
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':categoryId' => $data['categoryId'],
+            ':topicId' => $data['topicId'],
+            ':title' => $data['title'],
+            ':description' => $data['description'],
+            ':resourceUrl' => $data['resourceUrl'],
+            ':resourceType' => $data['resourceType'],
+            ':sourceOrigin' => $data['sourceOrigin'],
+            ':accessType' => $data['accessType'],
+            ':accessDescription' => $data['accessDescription'] ?? null,
+            ':certificateStatus' => $data['certificateStatus'],
+            ':resourceRank' => $data['resourceRank'] ?? null
+        ]);
+
+        return (int) $this->db->lastInsertId();
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceModel Create Admin Resource Error: '
+            . $e->getMessage()
+        );
+
+        throw $e;
+    }
+}
 }

@@ -25,6 +25,9 @@
     const pendingVoteResource = document.getElementById("pendingVoteResource");
     const voteStatus = document.getElementById("voteStatus");
     const continueAsGuest = document.getElementById("continueAsGuest");
+    const voteAsRegistered = document.getElementById("voteAsRegistered");
+    const voteLoginLink = document.getElementById("voteLoginLink");
+    const voteRegisterLink = document.getElementById("voteRegisterLink");
     const languageSelector = document.getElementById("languageSelector");
     const translations = {
         "RightGuide | Find your next learning path": "RightGuide | ቀጣይ የመማሪያ መንገድዎን ያግኙ",
@@ -582,9 +585,8 @@ function createGuestToken() {
     }
 
     function getVoteCount(resource) {
-        const extraVotes = Number(voteState.counts[resource.id]);
-        return resource.votes + (Number.isFinite(extraVotes) && extraVotes > 0 ? extraVotes : 0);
-    }
+    return resource.votes;
+}
 
     function createTextElement(tagName, className, text) {
         const element = document.createElement(tagName);
@@ -940,7 +942,8 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
         });
     }
 
-if (resourceGrid) resourceGrid.addEventListener("click", function (event) {
+    
+if (resourceGrid) resourceGrid.addEventListener("click", async function (event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
@@ -956,77 +959,100 @@ if (resourceGrid) resourceGrid.addEventListener("click", function (event) {
     pendingResourceId = resource.id;
 
     pendingVoteResource.textContent =
-        resource.title + " · " +
-        translate(languageNames[resource.language]);
+        resource.title + " · " + translate(languageNames[resource.language]);
 
     voteStatus.textContent = "";
     voteStatus.className = "form-status";
 
+    // Check the real PHP authentication session.
+    try {
+        const response = await fetch("/api/auth/session", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to check login session.");
+        }
+
+        const session = await response.json();
+
+        if (session.authenticated) {
+            // Registered user: show registered voting only.
+            voteAsRegistered.hidden = false;
+            voteLoginLink.hidden = true;
+            voteRegisterLink.hidden = true;
+            continueAsGuest.hidden = true;
+
+        } else {
+            // Guest: preserve existing guest-voting behavior.
+            voteAsRegistered.hidden = true;
+            voteLoginLink.hidden = false;
+            voteRegisterLink.hidden = false;
+            continueAsGuest.hidden = false;
+
+            const voterKey = currentVoterKey();
+
+            if (hasVoted(resource.id, voterKey)) {
+                renderRecommendations();
+                return;
+            }
+        }
+
+    } catch (error) {
+        console.error("Session check failed:", error);
+
+        // If session checking fails, don't assume the user is logged in.
+        voteAsRegistered.hidden = true;
+        voteLoginLink.hidden = false;
+        voteRegisterLink.hidden = false;
+        continueAsGuest.hidden = false;
+    }
+
     voteDialog.showModal();
 });
 
-        if (!resource) return;
-        const voterKey = currentVoterKey();
-        if (hasVoted(resource.id, voterKey)) {
-            renderRecommendations();
-            return;
-        }
 
-        pendingResourceId = resource.id;
-        pendingVoteResource.textContent = resource.title + " · " + translate(languageNames[resource.language]);
-        voteStatus.textContent = "";
-        voteStatus.className = "form-status";
-        voteDialog.showModal();
-    });
-
-   
-if (continueAsGuest) continueAsGuest.addEventListener("click", async function () {
+    if (continueAsGuest) continueAsGuest.addEventListener("click", async function () {
     if (!pendingResourceId) return;
-
-    if (!storageAvailable) {
-        voteStatus.textContent = translate(
-            "Browser storage is unavailable. A guest identity cannot be created."
-        );
-        voteStatus.className = "form-status is-error";
-        return;
-    }
 
     const token = createGuestToken();
 
-    if (!token) {
-        voteStatus.textContent = translate(
-            "Could not create a guest identity. Please try again."
-        );
-        voteStatus.className = "form-status is-error";
-        return;
-    }
-
-    const resourceId = pendingResourceId;
+    if (!token || !storageAvailable) return;
 
     continueAsGuest.disabled = true;
-    voteStatus.textContent = translate("Submitting your vote...");
+    voteStatus.textContent = "Recording your vote...";
     voteStatus.className = "form-status";
 
     try {
-        const response = await fetch("/Community-Driven-Career-Navigation-Platform/public/api/votes", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            credentials: "same-origin",
-            body: JSON.stringify({
-                resourceId: resourceId,
-                guestToken: token
-            })
-        });
+        const response = await fetch(
+            "/api/resources/" + encodeURIComponent(pendingResourceId) + "/vote",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    guestToken: token
+                })
+            }
+        );
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
-            voteStatus.textContent = translate(
-                result.message || "Your vote could not be recorded."
-            );
+        if (!response.ok) {
+            if (response.status === 409) {
+                voteStatus.textContent =
+                    "You have already voted for this resource.";
+            } else {
+                voteStatus.textContent =
+                    result.message || "Your vote could not be recorded.";
+            }
+
             voteStatus.className = "form-status is-error";
             return;
         }
@@ -1041,46 +1067,91 @@ if (continueAsGuest) continueAsGuest.addEventListener("click", async function ()
             voters: Object.assign({}, voteState.voters)
         };
 
-        if (priorVotes.indexOf(resourceId) === -1) {
-            nextState.counts[resourceId] =
-                (Number(nextState.counts[resourceId]) || 0) + 1;
+        nextState.voters[voterKey] = priorVotes.concat(pendingResourceId);
 
-            nextState.voters[voterKey] = priorVotes.concat(resourceId);
-        }
+        localStorage.setItem(
+            "rightguide-resource-vote-state",
+            JSON.stringify(nextState)
+        );
 
         voteState = nextState;
 
-        try {
-            localStorage.setItem(
-                "rightguide-resource-vote-state",
-                JSON.stringify(nextState)
-            );
-        } catch (storageError) {
-            console.warn("Could not update local vote cache:", storageError);
-        }
-
         pendingResourceId = null;
         voteDialog.close();
-        renderRecommendations();
 
-        if (demoNote) {
-            demoNote.textContent = translate(
-                result.message || "Your vote was recorded successfully."
-            );
-        }
+        await loadResources();
+
+        demoNote.textContent = "Your vote was saved successfully.";
 
     } catch (error) {
         console.error("Voting error:", error);
 
-        voteStatus.textContent = translate(
-            "A connection error occurred. Please try again."
-        );
+        voteStatus.textContent =
+            "Unable to connect to the server. Please try again.";
+
         voteStatus.className = "form-status is-error";
 
     } finally {
         continueAsGuest.disabled = false;
     }
 });
+
+if (voteAsRegistered) {
+    voteAsRegistered.addEventListener("click", async function () {
+        if (!pendingResourceId) return;
+
+        voteAsRegistered.disabled = true;
+        voteStatus.textContent = "Recording your vote...";
+        voteStatus.className = "form-status";
+
+        try {
+            const response = await fetch(
+                "/api/resources/" +
+                encodeURIComponent(pendingResourceId) +
+                "/vote/user",
+                {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin"
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.status === 201 && result.success) {
+                voteStatus.textContent = "Your vote was recorded successfully.";
+                voteStatus.className = "form-status success";
+
+                await loadResources();
+
+                voteDialog.close();
+                return;
+            }
+
+            if (response.status === 401) {
+                voteStatus.textContent = "Your session has expired. Please log in again.";
+            } else {
+                voteStatus.textContent =
+                    result.message || "Unable to record your vote.";
+            }
+
+            voteStatus.className = "form-status error";
+
+        } catch (error) {
+            console.error("Registered voting failed:", error);
+
+            voteStatus.textContent =
+                "A connection error occurred. Please try again.";
+
+            voteStatus.className = "form-status error";
+
+        } finally {
+            voteAsRegistered.disabled = false;
+        }
+    });
+}
 
     if (voteDialogClose && voteDialog) voteDialogClose.addEventListener("click", function () {
         pendingResourceId = null;
