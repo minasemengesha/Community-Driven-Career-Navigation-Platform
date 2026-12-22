@@ -8,9 +8,25 @@ if (str_starts_with($uri, '/api/')) {
     exit;
 }
 
+// Payment proof files are served only through the authenticated API endpoint.
+$lowerUri = strtolower($uri);
+if (
+    $lowerUri === '/public/uploads/payment-evidence'
+    || strpos($lowerUri, '/public/uploads/payment-evidence/') === 0
+) {
+    http_response_code(404);
+    exit;
+}
+
 // Redirect legacy unprotected Owner HTML path to the protected PHP dashboard.
 if ($uri === '/frontend/pages/staff/owner-dashbord.html' || $uri === '/frontend/pages/staff/owner-dashboard.html') {
     header('Location: /frontend/pages/staff/owner-dashboard.php', true, 302);
+    exit;
+}
+
+// Redirect the legacy Customer Support Agent HTML path to its protected PHP dashboard.
+if ($uri === '/frontend/pages/staff/custemer-support-agent-dashboard.html') {
+    header('Location: /frontend/pages/staff/custemer-support-agent-dashboard.php', true, 302);
     exit;
 }
 

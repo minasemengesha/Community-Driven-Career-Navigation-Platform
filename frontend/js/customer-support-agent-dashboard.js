@@ -198,6 +198,8 @@
         if (!form || !tbody) return () => {};
 
         const applyFilter = () => {
+            if (tbody.dataset.queueState === "loading" || tbody.dataset.queueState === "error") return;
+
             const query = (searchInput?.value || "").trim().toLowerCase();
             const status = statusSelect?.value || "all";
             const date = dateInput?.value || "";
@@ -255,8 +257,8 @@
         searchInputId: "promo-search",
         statusSelectId: "promo-status",
         dateInputId: "promo-date",
-        colCount: 6,
-        emptyText: "No promotion records match the selected filters."
+        colCount: 7,
+        emptyText: "No promotion requests match the selected filters."
     });
 
     const filterPayments = setupTableFilter({
@@ -265,7 +267,7 @@
         searchInputId: "payment-search",
         statusSelectId: "payment-status",
         dateInputId: "payment-date",
-        colCount: 6,
+        colCount: 7,
         emptyText: "No payment records match the selected filters."
     });
 
@@ -399,6 +401,429 @@
         });
     }
 
+    function renderPromotionQueueState(message, isError = false) {
+        if (!promotionsBody) return;
+
+        const row = document.createElement("tr");
+        row.className = "support-empty-row";
+
+        const cell = document.createElement("td");
+        cell.colSpan = 7;
+        cell.setAttribute("role", isError ? "alert" : "status");
+        cell.appendChild(document.createTextNode(message));
+
+        if (isError) {
+            const retryButton = document.createElement("button");
+            retryButton.type = "button";
+            retryButton.className = "rg-btn rg-btn-secondary";
+            retryButton.textContent = "Retry";
+            retryButton.addEventListener("click", loadPromotionRequests);
+            cell.append(" ", retryButton);
+        }
+
+        row.appendChild(cell);
+        promotionsBody.replaceChildren(row);
+    }
+
+    function showPromotionMessage(message, isError = false) {
+        if (!supportNotice) return;
+        supportNotice.textContent = message;
+        supportNotice.hidden = false;
+        supportNotice.setAttribute("role", isError ? "alert" : "status");
+    }
+
+    async function submitPromotionDecision(row, action) {
+        if (row.dataset.decisionPending === "true") return;
+
+        const requestId = row.dataset.id || "";
+        const newStatus = action === "approve" ? "approved" : "rejected";
+        const actionButtons = Array.from(row.querySelectorAll("button[data-action]"));
+
+        row.dataset.decisionPending = "true";
+        row.setAttribute("aria-busy", "true");
+        actionButtons.forEach((button) => {
+            button.disabled = true;
+        });
+
+        const decisionButton = actionButtons.find(
+            (button) => button.dataset.action === `${action}-promotion`
+        );
+        if (decisionButton) {
+            decisionButton.textContent = action === "approve" ? "Approving..." : "Rejecting...";
+        }
+
+        try {
+            const response = await fetch(
+                `/api/staff/promotion-requests/${encodeURIComponent(requestId)}/${action}`,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { Accept: "application/json" }
+                }
+            );
+            const payload = await response.json();
+
+            if (!response.ok) {
+                throw new Error(payload?.message || "The promotion request could not be updated.");
+            }
+
+            if (
+                String(payload.requestId) !== requestId
+                || payload.promotionStatus !== newStatus
+            ) {
+                throw new Error("The server returned an unexpected promotion decision.");
+            }
+
+            row.dataset.status = newStatus;
+            setRowBadge(
+                row,
+                newStatus === "approved" ? "Approved" : "Rejected",
+                newStatus === "approved" ? "success" : "danger"
+            );
+            setRowActions(row, [
+                { label: "View", action: "view-promotion", primary: false }
+            ]);
+            updateOverviewStats();
+            filterPromotions();
+            showPromotionMessage(payload.message || `Promotion request ${requestId} ${newStatus}.`);
+        } catch (error) {
+            console.error("Unable to decide promotion request.", error);
+            actionButtons.forEach((button) => {
+                button.disabled = false;
+            });
+            showPromotionMessage(
+                error instanceof Error ? error.message : "The promotion request could not be updated.",
+                true
+            );
+        } finally {
+            delete row.dataset.decisionPending;
+            row.removeAttribute("aria-busy");
+        }
+    }
+
+    function createPromotionRequestRow(request) {
+        const row = document.createElement("tr");
+        const requestId = request.requestId;
+        const status = request.promotionStatus;
+        const requestedDate = request.requestedAt.slice(0, 10);
+        const statusLabels = {
+            pending: "Pending",
+            approved: "Approved",
+            rejected: "Rejected",
+            completed: "Completed",
+            cancelled: "Cancelled"
+        };
+        const statusVariants = {
+            pending: "warning",
+            approved: "success",
+            rejected: "danger",
+            completed: "success",
+            cancelled: "neutral"
+        };
+
+        row.dataset.id = requestId;
+        row.dataset.promoter = request.promoterName;
+        row.dataset.subject = request.packageName;
+        row.dataset.url = request.resourceUrl;
+        row.dataset.date = requestedDate;
+        row.dataset.status = status;
+
+        const idCell = document.createElement("td");
+        idCell.textContent = `PRM-${requestId}`;
+
+        const promoterCell = document.createElement("td");
+        const promoterName = document.createElement("strong");
+        promoterName.textContent = request.promoterName;
+        promoterCell.appendChild(promoterName);
+
+        const resourceCell = document.createElement("td");
+        const resourceName = document.createElement("strong");
+        resourceName.textContent = request.resourceName;
+        const resourceUrl = document.createElement("span");
+        resourceUrl.className = "support-table-sub";
+        resourceUrl.textContent = request.resourceUrl;
+        resourceCell.append(resourceName, resourceUrl);
+
+        const packageCell = document.createElement("td");
+        packageCell.textContent = request.packageName;
+
+        const dateCell = document.createElement("td");
+        const dateElement = document.createElement("time");
+        dateElement.dateTime = requestedDate;
+        dateElement.textContent = requestedDate;
+        dateCell.appendChild(dateElement);
+
+        const statusCell = document.createElement("td");
+        const statusBadge = document.createElement("span");
+        statusBadge.className = `rg-badge rg-badge--${statusVariants[status] || "info"}`;
+        statusBadge.textContent = statusLabels[status] || status;
+        statusCell.appendChild(statusBadge);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "table-actions";
+
+        row.append(
+            idCell,
+            promoterCell,
+            resourceCell,
+            packageCell,
+            dateCell,
+            statusCell,
+            actionsCell
+        );
+        const actions = [
+            { label: "View", action: "view-promotion", primary: false }
+        ];
+        if (status === "pending") {
+            actions.push(
+                { label: "Approve", action: "approve-promotion", primary: true },
+                { label: "Reject", action: "reject-promotion", primary: false }
+            );
+        }
+        setRowActions(row, actions);
+        return row;
+    }
+
+    async function loadPromotionRequests() {
+        if (!promotionsBody) return;
+
+        promotionsBody.dataset.queueState = "loading";
+        renderPromotionQueueState("Loading promotion requests...");
+        updateOverviewStats();
+
+        try {
+            const response = await fetch("/api/staff/promotion-requests", {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" }
+            });
+            const payload = await response.json();
+            const requests = payload?.requests;
+
+            if (!response.ok || !Array.isArray(requests)) {
+                throw new Error("The promotion queue response was invalid.");
+            }
+
+            const hasInvalidRequest = requests.some((request) => (
+                !request
+                || typeof request.requestId !== "string"
+                || !/^\d+$/.test(request.requestId)
+                || [
+                    "promoterName",
+                    "resourceName",
+                    "resourceUrl",
+                    "packageName",
+                    "requestedAt",
+                    "promotionStatus"
+                ].some((field) => typeof request[field] !== "string")
+            ));
+
+            if (hasInvalidRequest) {
+                throw new Error("The promotion queue contains invalid request data.");
+            }
+
+            promotionsBody.dataset.queueState = "ready";
+            if (requests.length === 0) {
+                renderPromotionQueueState("No promotion requests found.");
+                updateOverviewStats();
+                return;
+            }
+
+            promotionsBody.replaceChildren(...requests.map(createPromotionRequestRow));
+            updateOverviewStats();
+            filterPromotions();
+        } catch (error) {
+            console.error("Unable to load promotion requests.", error);
+            promotionsBody.dataset.queueState = "error";
+            renderPromotionQueueState("Unable to load promotion requests. Please retry.", true);
+            updateOverviewStats();
+        }
+    }
+
+    function renderPaymentQueueState(message, isError = false) {
+        if (!paymentsBody) return;
+
+        const row = document.createElement("tr");
+        row.className = "support-empty-row";
+
+        const cell = document.createElement("td");
+        cell.colSpan = 7;
+        cell.setAttribute("role", isError ? "alert" : "status");
+        cell.appendChild(document.createTextNode(message));
+
+        if (isError) {
+            const retryButton = document.createElement("button");
+            retryButton.type = "button";
+            retryButton.className = "rg-btn rg-btn-secondary";
+            retryButton.textContent = "Retry";
+            retryButton.addEventListener("click", loadPaymentEvidence);
+            cell.append(" ", retryButton);
+        }
+
+        row.appendChild(cell);
+        paymentsBody.replaceChildren(row);
+    }
+
+    function createPaymentEvidenceRow(evidence) {
+        const row = document.createElement("tr");
+        const evidenceId = evidence.evidenceId;
+        const requestId = evidence.requestId;
+        const status = evidence.verificationStatus;
+        const uploadedDate = evidence.uploadedAt.slice(0, 10);
+        const statusLabels = {
+            pending: "Pending",
+            verified: "Verified",
+            rejected: "Rejected"
+        };
+        const statusVariants = {
+            pending: "warning",
+            verified: "success",
+            rejected: "danger"
+        };
+
+        row.dataset.id = `PAY-${evidenceId}`;
+        row.dataset.evidenceId = evidenceId;
+        row.dataset.requestId = requestId;
+        row.dataset.promoter = evidence.promoterName;
+        row.dataset.resourceName = evidence.resourceName;
+        row.dataset.resourceUrl = evidence.resourceUrl;
+        row.dataset.packageName = evidence.packageName;
+        row.dataset.amount = evidence.amount;
+        row.dataset.promotionStatus = evidence.promotionStatus;
+        row.dataset.date = uploadedDate;
+        row.dataset.status = status;
+        row.dataset.verificationNote = evidence.verificationNote || "";
+        row.dataset.verifiedAt = evidence.verifiedAt || "";
+        row.dataset.agentId = evidence.agentId || "";
+
+        const idCell = document.createElement("td");
+        idCell.textContent = `PAY-${evidenceId}`;
+
+        const requestCell = document.createElement("td");
+        requestCell.textContent = `PRM-${requestId}`;
+
+        const promoterCell = document.createElement("td");
+        promoterCell.textContent = evidence.promoterName;
+
+        const amountCell = document.createElement("td");
+        amountCell.textContent = `${evidence.amount} ETB`;
+
+        const dateCell = document.createElement("td");
+        const dateElement = document.createElement("time");
+        dateElement.dateTime = evidence.uploadedAt.replace(" ", "T");
+        dateElement.textContent = uploadedDate;
+        dateCell.appendChild(dateElement);
+
+        const statusCell = document.createElement("td");
+        const statusBadge = document.createElement("span");
+        statusBadge.className = `rg-badge rg-badge--${statusVariants[status]}`;
+        statusBadge.textContent = statusLabels[status];
+        statusCell.appendChild(statusBadge);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "table-actions";
+        row.append(
+            idCell,
+            requestCell,
+            promoterCell,
+            amountCell,
+            dateCell,
+            statusCell,
+            actionsCell
+        );
+
+        const actions = [
+            { label: "View Proof", action: "view-proof", primary: false }
+        ];
+        if (status === "pending") {
+            actions.push(
+                { label: "Verify", action: "verify-payment", primary: true },
+                { label: "Reject", action: "reject-payment", primary: false }
+            );
+        }
+        setRowActions(row, actions);
+        return row;
+    }
+
+    async function loadPaymentEvidence() {
+        if (!paymentsBody) return;
+
+        paymentsBody.dataset.queueState = "loading";
+        renderPaymentQueueState("Loading payment evidence...");
+        updateOverviewStats();
+
+        try {
+            const response = await fetch("/api/staff/payment-evidence", {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" }
+            });
+            const payload = await response.json();
+            const evidenceList = payload?.evidence;
+
+            if (!response.ok || !Array.isArray(evidenceList)) {
+                throw new Error(
+                    payload?.message || "The payment evidence response was invalid."
+                );
+            }
+
+            const hasInvalidEvidence = evidenceList.some((evidence) => (
+                !evidence
+                || typeof evidence.evidenceId !== "string"
+                || !/^\d+$/.test(evidence.evidenceId)
+                || typeof evidence.requestId !== "string"
+                || !/^\d+$/.test(evidence.requestId)
+                || [
+                    "promoterName",
+                    "resourceName",
+                    "resourceUrl",
+                    "packageName",
+                    "amount",
+                    "promotionStatus",
+                    "uploadedAt"
+                ].some((field) => typeof evidence[field] !== "string")
+                || !["pending", "verified", "rejected"].includes(
+                    evidence.verificationStatus
+                )
+                || (
+                    evidence.verificationNote !== null
+                    && typeof evidence.verificationNote !== "string"
+                )
+                || (
+                    evidence.verifiedAt !== null
+                    && typeof evidence.verifiedAt !== "string"
+                )
+                || (
+                    evidence.agentId !== null
+                    && typeof evidence.agentId !== "string"
+                )
+            ));
+
+            if (hasInvalidEvidence) {
+                throw new Error("The payment evidence list contains invalid data.");
+            }
+
+            paymentsBody.dataset.queueState = "ready";
+            if (evidenceList.length === 0) {
+                renderPaymentQueueState("No payment evidence found.");
+                updateOverviewStats();
+                return;
+            }
+
+            paymentsBody.replaceChildren(
+                ...evidenceList.map(createPaymentEvidenceRow)
+            );
+            updateOverviewStats();
+            filterPayments();
+        } catch (error) {
+            console.error("Unable to load payment evidence.", error);
+            paymentsBody.dataset.queueState = "error";
+            renderPaymentQueueState(
+                "Unable to load payment evidence. Please retry.",
+                true
+            );
+            updateOverviewStats();
+        }
+    }
+
     // -------------------------------------------------------------------------
     // 7. Initialize Account Info & Prototype Data Maps
     // -------------------------------------------------------------------------
@@ -426,38 +851,12 @@
         const subject = row.dataset.subject || "";
         const action = btn.dataset.action;
 
-        if (action === "approve-promotion") {
-            row.dataset.status = "approved";
-            setRowBadge(row, "Approved", "success");
-            setRowActions(row, [{ label: "View", action: "view-promotion", primary: false }]);
-            updateOverviewStats();
-            addActivity(`Promotion ${id} (${subject}) was approved.`);
-            filterPromotions();
-            return;
-        }
-
-        if (action === "reject-promotion") {
-            openDialog({
-                kicker: "Promotion Request",
-                title: `Reject ${id}`,
-                render: (container) => {
-                    container.appendChild(createDialogTextareaForm({
-                        labelText: "Rejection reason",
-                        placeholder: "Enter rejection reason for the promoter...",
-                        submitLabel: "Confirm Rejection",
-                        onSubmit: (reason) => {
-                            promotionNotes.set(id, `Rejected: ${reason}`);
-                            row.dataset.status = "rejected";
-                            setRowBadge(row, "Rejected", "danger");
-                            setRowActions(row, [{ label: "View", action: "view-promotion", primary: false }]);
-                            updateOverviewStats();
-                            addActivity(`Promotion ${id} was rejected: ${reason}`);
-                            filterPromotions();
-                            closeDialog();
-                        }
-                    }));
-                }
-            });
+        if (action === "approve-promotion" || action === "reject-promotion") {
+            if (row.dataset.decisionPending === "true") return;
+            const decision = action === "approve-promotion" ? "approve" : "reject";
+            const decisionLabel = decision === "approve" ? "Approve" : "Reject";
+            if (!window.confirm(`${decisionLabel} promotion request PRM-${id}?`)) return;
+            void submitPromotionDecision(row, decision);
             return;
         }
 
@@ -511,62 +910,180 @@
     // -------------------------------------------------------------------------
     // 9. Payment Verification Actions
     // -------------------------------------------------------------------------
-    function verifyPaymentRow(row) {
-        const id = row.dataset.id || "";
-        const amount = row.dataset.amount || "";
-        row.dataset.status = "verified";
-        setRowBadge(row, "Verified", "success");
-        setRowActions(row, [{ label: "View Receipt", action: "view-proof", primary: false }]);
-        updateOverviewStats();
-        addActivity(`Payment verification completed for ${id} (${amount}).`);
-        filterPayments();
+    async function submitPaymentDecision(row, action, note, submitButton) {
+        if (row.dataset.verificationPending === "true") return;
+
+        const evidenceId = row.dataset.evidenceId || "";
+        const verificationStatus = action === "verify" ? "verified" : "rejected";
+        const actionButtons = Array.from(row.querySelectorAll("button[data-action]"));
+
+        row.dataset.verificationPending = "true";
+        row.setAttribute("aria-busy", "true");
+        actionButtons.forEach((button) => {
+            button.disabled = true;
+        });
+        submitButton.disabled = true;
+        submitButton.textContent = action === "verify" ? "Verifying..." : "Rejecting...";
+
+        try {
+            const response = await fetch(
+                `/api/staff/payment-evidence/${encodeURIComponent(evidenceId)}/${action}`,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ note })
+                }
+            );
+            const payload = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    payload?.message || "The payment decision could not be saved."
+                );
+            }
+
+            if (
+                String(payload.evidenceId) !== evidenceId
+                || payload.verificationStatus !== verificationStatus
+                || typeof payload.verifiedAt !== "string"
+            ) {
+                throw new Error("The server returned an unexpected payment decision.");
+            }
+
+            row.dataset.status = verificationStatus;
+            row.dataset.verificationNote = payload.verificationNote || "";
+            row.dataset.verifiedAt = payload.verifiedAt;
+            row.dataset.agentId = String(payload.agentId || "");
+            setRowBadge(
+                row,
+                verificationStatus === "verified" ? "Verified" : "Rejected",
+                verificationStatus === "verified" ? "success" : "danger"
+            );
+            setRowActions(row, [
+                { label: "View Proof", action: "view-proof", primary: false }
+            ]);
+            updateOverviewStats();
+            filterPayments();
+            addActivity(
+                `Payment evidence ${row.dataset.id} was ${verificationStatus}.`
+            );
+            closeDialog();
+        } catch (error) {
+            console.error("Unable to record payment decision.", error);
+            actionButtons.forEach((button) => {
+                button.disabled = false;
+            });
+            submitButton.disabled = false;
+            submitButton.textContent = action === "verify"
+                ? "Confirm Verification"
+                : "Confirm Rejection";
+            showPromotionMessage(
+                error instanceof Error
+                    ? error.message
+                    : "The payment decision could not be saved.",
+                true
+            );
+        } finally {
+            delete row.dataset.verificationPending;
+            row.removeAttribute("aria-busy");
+        }
     }
 
-    function openRejectPaymentDialog(row) {
-        const id = row.dataset.id || "";
+    function openPaymentEvidenceDialog(row, decision = null) {
+        const evidenceId = row.dataset.evidenceId || "";
+        const paymentId = row.dataset.id || `PAY-${evidenceId}`;
+        const isDecision = decision === "verify" || decision === "reject";
+        const decisionLabel = decision === "verify" ? "Verify" : "Reject";
+
         openDialog({
             kicker: "Payment Verification",
-            title: `Reject ${id}`,
+            title: isDecision ? `${decisionLabel} ${paymentId}` : `Proof for ${paymentId}`,
             render: (container) => {
-                container.appendChild(createDialogTextareaForm({
-                    labelText: "Rejection reason",
-                    placeholder: "Enter rejection reason (e.g., unreadable receipt or mismatched amount)...",
-                    submitLabel: "Confirm Rejection",
-                    onSubmit: (reason) => {
-                        row.dataset.status = "rejected";
-                        setRowBadge(row, "Rejected", "danger");
-                        setRowActions(row, [{ label: "View Receipt", action: "view-proof", primary: false }]);
-                        updateOverviewStats();
-                        addActivity(`Payment ${id} was rejected: ${reason}`);
-                        filterPayments();
-                        closeDialog();
-                    }
-                }));
+                const proofImage = document.createElement("img");
+                proofImage.alt = `Submitted payment proof for ${paymentId}`;
+                proofImage.style.display = "block";
+                proofImage.style.maxWidth = "100%";
+                proofImage.style.maxHeight = "60vh";
+                proofImage.style.objectFit = "contain";
+                proofImage.src = `/api/staff/payment-evidence/${encodeURIComponent(evidenceId)}/proof`;
+
+                const proofError = document.createElement("p");
+                proofError.className = "support-dialog-error";
+                proofError.textContent = "The submitted proof could not be loaded.";
+                proofError.hidden = true;
+                proofImage.addEventListener("error", () => {
+                    proofImage.hidden = true;
+                    proofError.hidden = false;
+                });
+
+                const details = [
+                    ["Request ID", `PRM-${row.dataset.requestId || ""}`],
+                    ["Promoter", row.dataset.promoter || ""],
+                    ["Resource", row.dataset.resourceName || ""],
+                    ["Package", row.dataset.packageName || ""],
+                    ["Amount", `${row.dataset.amount || ""} ETB`],
+                    ["Promotion status", row.dataset.promotionStatus || ""],
+                    ["Submitted", row.dataset.date || ""],
+                    ["Verification status", row.dataset.status || ""]
+                ];
+                if (row.dataset.verifiedAt) {
+                    details.push(["Decision time", row.dataset.verifiedAt]);
+                }
+                if (row.dataset.verificationNote) {
+                    details.push(["Verification note", row.dataset.verificationNote]);
+                }
+
+                container.append(
+                    proofImage,
+                    proofError,
+                    createMetaBox(details)
+                );
+
+                if (!isDecision) return;
+
+                const form = document.createElement("form");
+                form.className = "support-dialog-form";
+                const label = document.createElement("label");
+                label.className = "rg-label";
+                label.htmlFor = "paymentVerificationNote";
+                label.textContent = "Verification note (optional)";
+
+                const noteInput = document.createElement("textarea");
+                noteInput.id = "paymentVerificationNote";
+                noteInput.className = "rg-textarea";
+                noteInput.rows = 3;
+                noteInput.maxLength = 65535;
+                noteInput.placeholder = "Add a note about this payment decision...";
+
+                const submitButton = document.createElement("button");
+                submitButton.type = "submit";
+                submitButton.className = "rg-btn rg-btn-primary";
+                submitButton.textContent = decision === "verify"
+                    ? "Confirm Verification"
+                    : "Confirm Rejection";
+
+                form.append(label, noteInput, submitButton);
+                form.addEventListener("submit", (event) => {
+                    event.preventDefault();
+                    if (row.dataset.status !== "pending") return;
+                    const confirmation = decision === "verify"
+                        ? `Verify payment evidence ${paymentId}?`
+                        : `Reject payment evidence ${paymentId}?`;
+                    if (!window.confirm(confirmation)) return;
+                    void submitPaymentDecision(
+                        row,
+                        decision,
+                        noteInput.value.trim(),
+                        submitButton
+                    );
+                });
+                container.appendChild(form);
             }
         });
-    }
-
-    function createReceiptPreview({ bank, amount, ref, promoter, date, status }) {
-        const receipt = document.createElement("div");
-        receipt.className = "receipt-preview";
-
-        const header = document.createElement("div");
-        header.className = "receipt-preview-header";
-        const bankSpan = document.createElement("span");
-        bankSpan.textContent = bank;
-        const amountSpan = document.createElement("span");
-        amountSpan.textContent = amount;
-        header.append(bankSpan, amountSpan);
-
-        receipt.append(
-            header,
-            createMetaRow("Transaction Ref", ref),
-            createMetaRow("Sender", promoter),
-            createMetaRow("Recipient", "RightGuide Platform"),
-            createMetaRow("Date", date),
-            createMetaRow("Verification Status", status)
-        );
-        return receipt;
     }
 
     paymentsBody?.addEventListener("click", (event) => {
@@ -575,63 +1092,25 @@
         const row = btn.closest("tr[data-id]");
         if (!row) return;
 
-        const id = row.dataset.id || "";
-        const promoter = row.dataset.promoter || "";
-        const amount = row.dataset.amount || "";
-        const bank = row.dataset.bank || "Bank Transfer";
-        const ref = row.dataset.ref || "N/A";
         const action = btn.dataset.action;
 
         if (action === "view-proof") {
-            openDialog({
-                kicker: "Payment Evidence",
-                title: `Receipt for ${id}`,
-                render: (container) => {
-                    container.appendChild(createReceiptPreview({
-                        bank,
-                        amount,
-                        ref,
-                        promoter,
-                        date: row.dataset.date || "",
-                        status: row.dataset.status || ""
-                    }));
-
-                    if (row.dataset.status === "pending") {
-                        const actionRow = document.createElement("div");
-                        actionRow.className = "receipt-actions-row";
-
-                        const verifyBtn = document.createElement("button");
-                        verifyBtn.type = "button";
-                        verifyBtn.className = "rg-btn rg-btn-primary";
-                        verifyBtn.textContent = "Verify Payment";
-                        verifyBtn.addEventListener("click", () => {
-                            verifyPaymentRow(row);
-                            closeDialog();
-                        });
-
-                        const rejectBtn = document.createElement("button");
-                        rejectBtn.type = "button";
-                        rejectBtn.className = "rg-btn rg-btn-secondary";
-                        rejectBtn.textContent = "Reject Payment";
-                        rejectBtn.addEventListener("click", () => {
-                            openRejectPaymentDialog(row);
-                        });
-
-                        actionRow.append(verifyBtn, rejectBtn);
-                        container.appendChild(actionRow);
-                    }
-                }
-            });
+            openPaymentEvidenceDialog(row);
             return;
         }
 
-        if (action === "verify-payment") {
-            verifyPaymentRow(row);
+        if (action === "verify-payment" || action === "reject-payment") {
+            if (
+                row.dataset.status !== "pending"
+                || row.dataset.verificationPending === "true"
+            ) {
+                return;
+            }
+            openPaymentEvidenceDialog(
+                row,
+                action === "verify-payment" ? "verify" : "reject"
+            );
             return;
-        }
-
-        if (action === "reject-payment") {
-            openRejectPaymentDialog(row);
         }
     });
 
@@ -744,6 +1223,8 @@
     });
 
     updateOverviewStats();
+    loadPromotionRequests();
+    loadPaymentEvidence();
 }());
 
     (() => {
