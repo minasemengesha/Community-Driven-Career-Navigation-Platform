@@ -23,6 +23,7 @@ class PromoterProfileModel
             INNER JOIN roles r ON r.roleId = ur.roleId
             WHERE u.userId = :userId
               AND u.isActive = 1
+              AND r.isActive = 1
               AND LOWER(r.roleName) = 'promoter'
             LIMIT 1
         ";

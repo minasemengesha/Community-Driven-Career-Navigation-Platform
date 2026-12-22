@@ -72,6 +72,7 @@ $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
+$ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
 $ownerAnalyticsController = new OwnerAnalyticsController($ownerAnalyticsModel);
 
 $adminDashboardController = new AdminDashboardController($pdo);
@@ -102,7 +103,6 @@ $uriPath = parse_url(
     PHP_URL_PATH
 ) ?: '/';
 
-// Keep the complete API path.
 $path = rtrim($uriPath, '/');
 
 if ($path === '') {
@@ -190,6 +190,19 @@ if ($path === '/api/promoter/history') {
 // PROMOTION ROUTE
 // =====================================================
 
+// POST /api/promoter/payment-evidence
+if ($path === '/api/promoter/payment-evidence') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $promotionController->uploadPaymentEvidence();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// POST /api/promoter/promotions
 if ($path === '/api/promoter/promotions') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -199,6 +212,48 @@ if ($path === '/api/promoter/promotions') {
     Response::json(405, [
         'message' => 'Method not allowed.',
     ]);
+}
+
+// GET /api/staff/promotion-requests
+if ($path === '/api/staff/promotion-requests') {
+    $promotionController->listForSupportAgent();
+}
+
+// GET /api/staff/payment-evidence
+if ($path === '/api/staff/payment-evidence') {
+    $promotionController->listPaymentEvidenceForSupportAgent();
+}
+
+// GET /api/staff/payment-evidence/{id}/proof
+if (preg_match(
+    '#^/api/staff/payment-evidence/([^/]+)/proof$#',
+    $path,
+    $matches
+)) {
+    $promotionController->showPaymentEvidenceProofForSupportAgent(
+        $matches[1]
+    );
+}
+
+// POST /api/staff/payment-evidence/{id}/{verify|reject}
+if (preg_match(
+    '#^/api/staff/payment-evidence/([^/]+)/([^/]+)$#',
+    $path,
+    $matches
+)) {
+    $promotionController->decidePaymentEvidenceForSupportAgent(
+        $matches[1],
+        $matches[2]
+    );
+}
+
+// POST /api/staff/promotion-requests/{id}/{approve|reject}
+if (preg_match(
+    '#^/api/staff/promotion-requests/([^/]+)/([^/]+)$#',
+    $path,
+    $matches
+)) {
+    $promotionController->decideForSupportAgent($matches[1], $matches[2]);
 }
 
 // =====================================================
@@ -371,7 +426,7 @@ switch ($path) {
 
         break;
 
-    
+
     // =================================================
     // ADMIN DASHBOARD ROUTES
     // =================================================

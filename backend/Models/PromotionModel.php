@@ -16,6 +16,527 @@ class PromotionModel
     }
 
     /**
+     * List promotion requests for the Support Agent review queue.
+     */
+    public function listPromotionRequests(): array
+    {
+        $stmt = $this->db->query("
+            SELECT
+                pr.promotionRequestId AS requestId,
+                u.name AS promoterName,
+                r.title AS resourceName,
+                r.resourceUrl,
+                pp.packageName,
+                pr.requestedAt,
+                pr.promotionStatus
+            FROM promotionRequests pr
+            INNER JOIN users u
+                ON u.userId = pr.userId
+            INNER JOIN resources r
+                ON r.resourceId = pr.resourceId
+            INNER JOIN promotionPackages pp
+                ON pp.packageId = pr.packageId
+            ORDER BY pr.requestedAt DESC, pr.promotionRequestId DESC
+        ");
+
+        return array_map(
+            static fn(array $row): array => [
+                'requestId' => (string) $row['requestId'],
+                'promoterName' => (string) $row['promoterName'],
+                'resourceName' => (string) $row['resourceName'],
+                'resourceUrl' => (string) $row['resourceUrl'],
+                'packageName' => (string) $row['packageName'],
+                'requestedAt' => (string) $row['requestedAt'],
+                'promotionStatus' => (string) $row['promotionStatus'],
+            ],
+            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    /**
+     * List payment evidence and its most recent verification state.
+     */
+    public function listPaymentEvidence(): array
+    {
+        $stmt = $this->db->query("
+            SELECT
+                pe.evidenceId,
+                pe.promotionRequestId AS requestId,
+                pe.uploadedAt,
+                u.name AS promoterName,
+                r.title AS resourceName,
+                r.resourceUrl,
+                pp.packageName,
+                pr.feeAmount,
+                pr.promotionStatus,
+                COALESCE(pv.verificationStatus, 'pending')
+                    AS verificationStatus,
+                pv.verificationNote,
+                pv.verifiedAt,
+                pv.agentId
+            FROM paymentEvidence pe
+            INNER JOIN promotionRequests pr
+                ON pr.promotionRequestId = pe.promotionRequestId
+            INNER JOIN users u
+                ON u.userId = pr.userId
+            INNER JOIN resources r
+                ON r.resourceId = pr.resourceId
+            INNER JOIN promotionPackages pp
+                ON pp.packageId = pr.packageId
+            LEFT JOIN (
+                SELECT
+                    latest.evidenceId,
+                    verification.agentId,
+                    verification.verificationStatus,
+                    verification.verificationNote,
+                    verification.verifiedAt
+                FROM paymentVerifications verification
+                INNER JOIN (
+                    SELECT
+                        evidenceId,
+                        MAX(verificationId) AS verificationId
+                    FROM paymentVerifications
+                    GROUP BY evidenceId
+                ) latest
+                    ON latest.verificationId = verification.verificationId
+            ) pv
+                ON pv.evidenceId = pe.evidenceId
+            ORDER BY pe.uploadedAt DESC, pe.evidenceId DESC
+        ");
+
+        return array_map(
+            static fn(array $row): array => [
+                'evidenceId' => (string) $row['evidenceId'],
+                'requestId' => (string) $row['requestId'],
+                'promoterName' => (string) $row['promoterName'],
+                'resourceName' => (string) $row['resourceName'],
+                'resourceUrl' => (string) $row['resourceUrl'],
+                'packageName' => (string) $row['packageName'],
+                'amount' => (string) $row['feeAmount'],
+                'promotionStatus' => (string) $row['promotionStatus'],
+                'uploadedAt' => (string) $row['uploadedAt'],
+                'verificationStatus' => (string) $row['verificationStatus'],
+                'verificationNote' => $row['verificationNote'] === null
+                    ? null
+                    : (string) $row['verificationNote'],
+                'verifiedAt' => $row['verifiedAt'] === null
+                    ? null
+                    : (string) $row['verifiedAt'],
+                'agentId' => $row['agentId'] === null
+                    ? null
+                    : (string) $row['agentId'],
+            ],
+            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    /**
+     * Save payment evidence for an approved paid request owned by the promoter.
+     *
+     * @return array{created: bool, reason?: string, evidenceId?: int, uploadedAt?: string}
+     */
+    public function createPaymentEvidence(
+        int $requestId,
+        int $userId,
+        string $filePath
+    ): array {
+        try {
+            $this->db->beginTransaction();
+
+            $requestStmt = $this->db->prepare("
+                SELECT promotionType, promotionStatus
+                FROM promotionRequests
+                WHERE promotionRequestId = :requestId
+                  AND userId = :userId
+                FOR UPDATE
+            ");
+            $requestStmt->execute([
+                'requestId' => $requestId,
+                'userId' => $userId,
+            ]);
+            $request = $requestStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($request === false) {
+                $this->db->rollBack();
+
+                return [
+                    'created' => false,
+                    'reason' => 'not_found',
+                ];
+            }
+
+            if (
+                $request['promotionType'] !== 'paid'
+                || $request['promotionStatus'] !== 'approved'
+            ) {
+                $this->db->rollBack();
+
+                return [
+                    'created' => false,
+                    'reason' => 'not_eligible',
+                ];
+            }
+
+            $latestEvidenceStmt = $this->db->prepare("
+                SELECT COALESCE(
+                    (
+                        SELECT pv.verificationStatus
+                        FROM paymentVerifications pv
+                        WHERE pv.evidenceId = pe.evidenceId
+                        ORDER BY pv.verificationId DESC
+                        LIMIT 1
+                    ),
+                    'pending'
+                ) AS verificationStatus
+                FROM paymentEvidence pe
+                WHERE pe.promotionRequestId = :requestId
+                ORDER BY pe.evidenceId DESC
+                LIMIT 1
+                FOR UPDATE
+            ");
+            $latestEvidenceStmt->execute([
+                'requestId' => $requestId,
+            ]);
+            $latestStatus = $latestEvidenceStmt->fetchColumn();
+
+            if (
+                $latestStatus === 'pending'
+                || $latestStatus === 'verified'
+            ) {
+                $this->db->rollBack();
+
+                return [
+                    'created' => false,
+                    'reason' => 'already_submitted',
+                ];
+            }
+
+            $evidenceStmt = $this->db->prepare("
+                INSERT INTO paymentEvidence (
+                    promotionRequestId,
+                    filePath
+                ) VALUES (
+                    :requestId,
+                    :filePath
+                )
+            ");
+            $evidenceStmt->execute([
+                'requestId' => $requestId,
+                'filePath' => $filePath,
+            ]);
+
+            $evidenceId = (int) $this->db->lastInsertId();
+
+            $verificationStmt = $this->db->prepare("
+                INSERT INTO paymentVerifications (
+                    evidenceId,
+                    agentId,
+                    verificationStatus,
+                    verificationNote,
+                    verifiedAt
+                ) VALUES (
+                    :evidenceId,
+                    NULL,
+                    'pending',
+                    NULL,
+                    NULL
+                )
+            ");
+            $verificationStmt->execute([
+                'evidenceId' => $evidenceId,
+            ]);
+
+            $uploadedAtStmt = $this->db->prepare("
+                SELECT uploadedAt
+                FROM paymentEvidence
+                WHERE evidenceId = :evidenceId
+            ");
+            $uploadedAtStmt->execute([
+                'evidenceId' => $evidenceId,
+            ]);
+            $uploadedAt = $uploadedAtStmt->fetchColumn();
+
+            if ($uploadedAt === false) {
+                throw new RuntimeException(
+                    'Payment evidence upload timestamp could not be read.'
+                );
+            }
+
+            $this->db->commit();
+
+            return [
+                'created' => true,
+                'evidenceId' => $evidenceId,
+                'uploadedAt' => (string) $uploadedAt,
+            ];
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Record a payment evidence decision atomically.
+     *
+     * @return array{recorded: bool, reason?: string, verificationId?: string, verifiedAt?: string}
+     */
+    public function recordPaymentVerification(
+        int $evidenceId,
+        int $agentId,
+        string $status,
+        ?string $note
+    ): array {
+        if (!\in_array($status, ['verified', 'rejected'], true)) {
+            throw new \InvalidArgumentException(
+                'Payment verification status must be verified or rejected.'
+            );
+        }
+
+        try {
+            $this->db->beginTransaction();
+
+            $evidenceStmt = $this->db->prepare("
+                SELECT evidenceId
+                FROM paymentEvidence
+                WHERE evidenceId = :evidenceId
+                FOR UPDATE
+            ");
+            $evidenceStmt->execute([
+                'evidenceId' => $evidenceId,
+            ]);
+
+            if ($evidenceStmt->fetchColumn() === false) {
+                $this->db->rollBack();
+
+                return [
+                    'recorded' => false,
+                    'reason' => 'not_found',
+                ];
+            }
+
+            $decisionStmt = $this->db->prepare("
+                SELECT verificationId
+                FROM paymentVerifications
+                WHERE evidenceId = :evidenceId
+                  AND verificationStatus IN ('verified', 'rejected')
+                LIMIT 1
+                FOR UPDATE
+            ");
+            $decisionStmt->execute([
+                'evidenceId' => $evidenceId,
+            ]);
+
+            if ($decisionStmt->fetchColumn() !== false) {
+                $this->db->rollBack();
+
+                return [
+                    'recorded' => false,
+                    'reason' => 'already_decided',
+                ];
+            }
+
+            $pendingStmt = $this->db->prepare("
+                SELECT verificationId
+                FROM paymentVerifications
+                WHERE evidenceId = :evidenceId
+                ORDER BY verificationId DESC
+                LIMIT 1
+                FOR UPDATE
+            ");
+            $pendingStmt->execute([
+                'evidenceId' => $evidenceId,
+            ]);
+            $pendingVerificationId = $pendingStmt->fetchColumn();
+
+            if ($pendingVerificationId !== false) {
+                $updateStmt = $this->db->prepare("
+                    UPDATE paymentVerifications
+                    SET
+                        agentId = :agentId,
+                        verificationStatus = :status,
+                        verificationNote = :note,
+                        verifiedAt = CURRENT_TIMESTAMP
+                    WHERE verificationId = :verificationId
+                      AND verificationStatus = 'pending'
+                ");
+                $updateStmt->execute([
+                    'agentId' => $agentId,
+                    'status' => $status,
+                    'note' => $note,
+                    'verificationId' => $pendingVerificationId,
+                ]);
+
+                if ($updateStmt->rowCount() !== 1) {
+                    throw new RuntimeException(
+                        'Pending payment verification was not updated.'
+                    );
+                }
+
+                $verificationId = (string) $pendingVerificationId;
+            } else {
+                $insertStmt = $this->db->prepare("
+                    INSERT INTO paymentVerifications (
+                        evidenceId,
+                        agentId,
+                        verificationStatus,
+                        verificationNote,
+                        verifiedAt
+                    ) VALUES (
+                        :evidenceId,
+                        :agentId,
+                        :status,
+                        :note,
+                        CURRENT_TIMESTAMP
+                    )
+                ");
+                $insertStmt->execute([
+                    'evidenceId' => $evidenceId,
+                    'agentId' => $agentId,
+                    'status' => $status,
+                    'note' => $note,
+                ]);
+
+                $verificationId = (string) $this->db->lastInsertId();
+            }
+
+            $timeStmt = $this->db->prepare("
+                SELECT verifiedAt
+                FROM paymentVerifications
+                WHERE verificationId = :verificationId
+            ");
+            $timeStmt->execute([
+                'verificationId' => $verificationId,
+            ]);
+            $verifiedAt = $timeStmt->fetchColumn();
+
+            if ($verifiedAt === false) {
+                throw new RuntimeException(
+                    'Payment verification timestamp could not be read.'
+                );
+            }
+
+            $this->db->commit();
+
+            return [
+                'recorded' => true,
+                'verificationId' => $verificationId,
+                'verifiedAt' => (string) $verifiedAt,
+            ];
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            error_log(
+                'Payment verification write error: '
+                . $e->getMessage()
+            );
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Return the stored path for an evidence file without exposing it in the API list.
+     */
+    public function getPaymentEvidenceFilePath(int $evidenceId): ?string
+    {
+        $stmt = $this->db->prepare("
+            SELECT filePath
+            FROM paymentEvidence
+            WHERE evidenceId = :evidenceId
+        ");
+        $stmt->execute([
+            'evidenceId' => $evidenceId,
+        ]);
+        $filePath = $stmt->fetchColumn();
+
+        return $filePath === false ? null : (string) $filePath;
+    }
+
+    /**
+     * Decide a pending promotion request without changing related records.
+     *
+     * @return array{updated: bool, currentStatus: string|null}
+     */
+    public function decidePromotionRequest(
+        int $requestId,
+        string $newStatus
+    ): array {
+        try {
+            $this->db->beginTransaction();
+
+            $statusStmt = $this->db->prepare("
+                SELECT promotionStatus
+                FROM promotionRequests
+                WHERE promotionRequestId = :requestId
+                FOR UPDATE
+            ");
+            $statusStmt->execute([
+                'requestId' => $requestId,
+            ]);
+
+            $currentStatus = $statusStmt->fetchColumn();
+
+            if ($currentStatus === false) {
+                $this->db->rollBack();
+
+                return [
+                    'updated' => false,
+                    'currentStatus' => null,
+                ];
+            }
+
+            if ($currentStatus !== 'pending') {
+                $this->db->rollBack();
+
+                return [
+                    'updated' => false,
+                    'currentStatus' => (string) $currentStatus,
+                ];
+            }
+
+            $updateStmt = $this->db->prepare("
+                UPDATE promotionRequests
+                SET promotionStatus = :newStatus
+                WHERE promotionRequestId = :requestId
+                  AND promotionStatus = 'pending'
+            ");
+            $updateStmt->execute([
+                'newStatus' => $newStatus,
+                'requestId' => $requestId,
+            ]);
+
+            if ($updateStmt->rowCount() !== 1) {
+                throw new RuntimeException(
+                    'Promotion request status was not updated.'
+                );
+            }
+
+            $this->db->commit();
+
+            return [
+                'updated' => true,
+                'currentStatus' => $newStatus,
+            ];
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            error_log(
+                'PromotionModel decision error: '
+                . $e->getMessage()
+            );
+
+            throw $e;
+        }
+    }
+
+    /**
      * Create a resource and its promotion request.
      * Both records are saved in one transaction.
      */

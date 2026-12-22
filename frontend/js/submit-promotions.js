@@ -5,10 +5,12 @@
     const siteMenu = document.getElementById("siteMenu");
     const setupForm = document.getElementById("promotionSetupForm");
     const setupFormStatus = document.getElementById("setupFormStatus");
+    const promotionRequestSelect = document.getElementById("promotionRequestId");
     const accountNumber = document.getElementById("accountNumber");
     const confirmAccountNumber = document.getElementById("confirmAccountNumber");
     const proofInput = document.getElementById("proofFileInput");
     const proofStatus = document.getElementById("proofStatus");
+    const verificationConsent = document.getElementById("verificationConsent");
     const proofPreview = document.getElementById("proofPreview");
     const proofImage = document.getElementById("proofImage");
     const proofFileName = document.getElementById("proofFileName");
@@ -17,6 +19,9 @@
     const maxFileSize = 5 * 1024 * 1024;
     const acceptedFileTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
     let proofObjectUrl = null;
+    let requestListLoaded = false;
+    let loadingRequests = false;
+    let submitting = false;
 
     function setMenuOpen(isOpen) {
         siteMenu.classList.toggle("is-open", isOpen);
@@ -73,6 +78,10 @@
         return (bytes / (1024 * 1024)).toFixed(1) + " MB";
     }
 
+    function localizedText(english, amharic) {
+        return document.documentElement.lang === "am" ? amharic : english;
+    }
+
     function clearProofPreview() {
         if (proofObjectUrl) {
             URL.revokeObjectURL(proofObjectUrl);
@@ -91,6 +100,103 @@
         proofStatus.textContent = message;
         proofStatus.classList.add("is-error");
         clearProofPreview();
+    }
+
+    async function loadEligibleRequests() {
+        if (loadingRequests || requestListLoaded) return requestListLoaded;
+        loadingRequests = true;
+        promotionRequestSelect.disabled = true;
+        promotionRequestSelect.replaceChildren(
+            new Option(
+                localizedText(
+                    "Loading approved promotion requests...",
+                    "የተፈቀዱ ጥያቄዎች በመጫን ላይ..."
+                ),
+                ""
+            )
+        );
+
+        try {
+            const response = await fetch("/api/promoter/history", {
+                headers: { Accept: "application/json" },
+                credentials: "same-origin"
+            });
+            const payload = await response.json().catch(function () {
+                return {};
+            });
+
+            if (!response.ok) {
+                setupFormStatus.textContent = payload.message || "Log in with an active promoter account to load approved requests.";
+                setupFormStatus.classList.add("is-error");
+                promotionRequestSelect.replaceChildren(
+                    new Option(
+                        localizedText(
+                            "Approved requests are unavailable.",
+                            "የተፈቀዱ ጥያቄዎች አይገኙም።"
+                        ),
+                        ""
+                    )
+                );
+                return false;
+            }
+
+            const eligibleRequests = (Array.isArray(payload.history) ? payload.history : [])
+                .filter(function (request) {
+                    const requestId = String(request.promotionRequestId || "");
+                    const verificationStatus = String(request.verificationStatus || "").toLowerCase();
+                    return /^[1-9]\d*$/.test(requestId)
+                        && String(request.promotionType).toLowerCase() === "paid"
+                        && String(request.promotionStatus).toLowerCase() === "approved"
+                        && (verificationStatus === "" || verificationStatus === "rejected");
+                });
+
+            promotionRequestSelect.replaceChildren(
+                new Option(
+                    localizedText(
+                        "Choose an approved promotion request",
+                        "የተፈቀደ የማስታወቂያ ጥያቄ ይምረጡ"
+                    ),
+                    ""
+                )
+            );
+            eligibleRequests.forEach(function (request) {
+                const option = new Option();
+                const fee = request.feeAmount === null || request.feeAmount === undefined
+                    ? ""
+                    : " · " + String(request.feeAmount) + " ETB";
+                option.value = String(request.promotionRequestId);
+                option.textContent = "#" + option.value
+                    + " · "
+                    + String(request.resourceTitle || "Promotion")
+                    + fee;
+                promotionRequestSelect.add(option);
+            });
+
+            requestListLoaded = true;
+            promotionRequestSelect.disabled = eligibleRequests.length === 0;
+            setupFormStatus.classList.remove("is-error");
+
+            if (eligibleRequests.length === 0) {
+                setupFormStatus.textContent = "No approved paid promotion requests are ready for a receipt.";
+            }
+
+            return true;
+        } catch (error) {
+            setupFormStatus.textContent = "Could not load approved requests. Please try again.";
+            setupFormStatus.classList.add("is-error");
+            promotionRequestSelect.replaceChildren(
+                new Option(
+                    localizedText(
+                        "Approved requests could not be loaded.",
+                        "የተፈቀዱ ጥያቄዎች መጫን አልተቻለም።"
+                    ),
+                    ""
+                )
+            );
+            return false;
+        } finally {
+            loadingRequests = false;
+        }
     }
 
     proofImage.addEventListener("error", function () {
@@ -125,7 +231,7 @@
         proofFileSize.textContent = formatFileSize(file.size);
         proofPreview.hidden = false;
         removeProofButton.hidden = false;
-        proofStatus.textContent = "Local preview only. This screenshot has not been uploaded.";
+        proofStatus.textContent = "Receipt preview ready. Submit to upload it for verification.";
     });
 
     removeProofButton.addEventListener("click", function () {
@@ -141,6 +247,25 @@
 
         if (!setupForm.reportValidity()) return;
 
+        if (!requestListLoaded) {
+            loadEligibleRequests().then(function (loaded) {
+                if (loaded) {
+                    setupFormStatus.textContent = "Select an approved promotion request before uploading its receipt.";
+                    setupFormStatus.classList.remove("is-error");
+                }
+            });
+            return;
+        }
+
+        if (!promotionRequestSelect.value) {
+            setupFormStatus.textContent = promotionRequestSelect.disabled
+                ? "No approved paid promotion requests are ready for a receipt."
+                : "Select an approved promotion request before uploading its receipt.";
+            setupFormStatus.classList.add("is-error");
+            promotionRequestSelect.focus();
+            return;
+        }
+
         if (!proofInput.files || proofInput.files.length === 0) {
             proofStatus.textContent = "Choose a bank transfer receipt before submitting.";
             proofStatus.classList.add("is-error");
@@ -148,12 +273,68 @@
             return;
         }
 
-        setupFormStatus.textContent = "Preview only: nothing was sent or saved. Payment verification must be connected to a secure service before real details can be submitted.";
-        setupForm.reset();
-        clearProofPreview();
-        proofStatus.textContent = "";
-        proofStatus.classList.remove("is-error");
+        const file = proofInput.files[0];
+        if (
+            !acceptedFileTypes.has(file.type)
+            || file.size === 0
+            || file.size > maxFileSize
+        ) {
+            showProofError("Choose a valid PNG, JPG, or WebP receipt no larger than 5 MB.");
+            return;
+        }
+
+        if (submitting) return;
+        submitting = true;
+
+        const submitButton = setupForm.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.disabled = true;
+        setupFormStatus.classList.remove("is-error");
+        setupFormStatus.textContent = "Uploading receipt...";
+
+        const formData = new FormData();
+        formData.append("promotionRequestId", promotionRequestSelect.value);
+        formData.append("receipt", file);
+        formData.append("verificationConsent", verificationConsent.checked ? "true" : "false");
+
+        fetch("/api/promoter/payment-evidence", {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            credentials: "same-origin",
+            body: formData
+        })
+            .then(async function (response) {
+                const payload = await response.json().catch(function () {
+                    return {};
+                });
+
+                if (!response.ok) {
+                    throw new Error(payload.message || "The receipt could not be uploaded.");
+                }
+
+                proofInput.value = "";
+                clearProofPreview();
+                proofStatus.textContent = payload.message || "Receipt uploaded and awaiting verification.";
+                proofStatus.classList.remove("is-error");
+                promotionRequestSelect.value = "";
+                requestListLoaded = false;
+                setupFormStatus.textContent = "";
+                setupFormStatus.classList.remove("is-error");
+                await loadEligibleRequests();
+            })
+            .catch(function (error) {
+                const errorMessage = error.message || "The receipt could not be uploaded. Please try again.";
+                setupFormStatus.textContent = errorMessage;
+                setupFormStatus.classList.add("is-error");
+                proofStatus.textContent = errorMessage;
+                proofStatus.classList.add("is-error");
+            })
+            .finally(function () {
+                submitting = false;
+                if (submitButton) submitButton.disabled = false;
+            });
     });
+
+    loadEligibleRequests();
 
     window.addEventListener("pagehide", function () {
         if (proofObjectUrl) URL.revokeObjectURL(proofObjectUrl);

@@ -292,20 +292,22 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
 
         <div class="setup-layout">
             <form class="setup-form" id="promotionSetupForm" autocomplete="off">
-                <!-- Step 1: 12-digit first approval verification number -->
+                <!-- Step 1: select the approved request for this receipt -->
                 <section class="setup-panel" aria-labelledby="requestTitle">
                     <div class="setup-section-heading">
                         <span class="step-number" aria-hidden="true">1</span>
                         <div>
-                            <p class="page-eyebrow" data-i18n="step1Eyebrow">From your approval notification</p>
-                            <h2 id="requestTitle" data-i18n="step1Title">First approval verification number</h2>
-                            <p data-i18n="step1Text">Enter the 12-digit verification number sent to you in your first approval notification so payment verification is attached to the right promotion request.</p>
+                            <p class="page-eyebrow" data-i18n="step1Eyebrow">Your approved promotion</p>
+                            <h2 id="requestTitle" data-i18n="step1Title">Choose an approved promotion</h2>
+                            <p data-i18n="step1Text">Select the approved paid promotion request this receipt belongs to. Only your own approved requests are listed.</p>
                         </div>
                     </div>
                     <div class="setup-field">
-                        <label for="approvalReference" data-i18n="refLabel">First approval verification number (12 digits)</label>
-                        <input class="rg-input" id="approvalReference" name="approvalReference" type="text" inputmode="numeric" minlength="12" maxlength="12" pattern="\d{12}" placeholder="Enter the 12-digit verification number" data-i18n-placeholder="refPh" required>
-                        <p class="field-help" data-i18n="refHelp">Check your first approval notification for this 12-digit verification number.</p>
+                        <label for="promotionRequestId" data-i18n="requestLabel">Approved promotion request</label>
+                        <select class="rg-input" id="promotionRequestId" name="promotionRequestId" aria-describedby="promotionRequestHelp">
+                            <option value="" data-i18n="requestLoading">Loading approved requests...</option>
+                        </select>
+                        <p class="field-help" id="promotionRequestHelp" data-i18n="requestHelp">Only approved paid requests without a pending or verified receipt can be selected.</p>
                     </div>
                 </section>
 
@@ -394,12 +396,12 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                     </div>
 
                     <div class="proof-upload">
-                        <input class="proof-file-input" id="proofFileInput" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="proofHelp proofStatus">
+                        <input class="proof-file-input" id="proofFileInput" name="receipt" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="proofHelp proofStatus">
                         <label class="proof-upload-label" for="proofFileInput">
                             <span class="upload-mark" aria-hidden="true">+</span>
                             <span><strong data-i18n="chooseReceipt">Choose a transfer receipt</strong><small data-i18n="receiptTypes">PNG, JPG, or WebP · up to 5 MB</small></span>
                         </label>
-                        <p class="field-help" id="proofHelp" data-i18n="proofHelp">The image is previewed on this device only. It will not be uploaded.</p>
+                        <p class="field-help" id="proofHelp" data-i18n="proofHelp">The receipt preview is local. Submit the form to upload it securely for verification.</p>
                         <p class="proof-status" id="proofStatus" role="status" aria-live="polite"></p>
                     </div>
 
@@ -422,7 +424,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                     <div class="submit-summary">
                         <p class="page-eyebrow" data-i18n="submitEyebrow">Awaiting the second approval</p>
                         <h2 id="submitTitle" data-i18n="submitTitle">Payment verification is required before activation</h2>
-                        <p data-i18n="submitText">This preview does not load approval dates or request status. The promotion becomes active only after an agent verifies the transfer proof.</p>
+                        <p data-i18n="submitText">Upload a receipt for an approved paid request. The promotion becomes active only after an agent verifies the transfer proof.</p>
                     </div>
                     <div class="setup-form-actions">
                         <p class="setup-form-status" id="setupFormStatus" role="status" aria-live="polite"></p>
@@ -436,7 +438,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                     <span class="side-card-icon" aria-hidden="true">i</span>
                     <h2 id="safetyTitle" data-i18n="sideTitle">What this form will need</h2>
                     <ul>
-                        <li data-i18n="sideItem1">12-digit first approval verification number</li>
+                        <li data-i18n="sideItem1">Your approved promotion request</li>
                         <li data-i18n="sideItem2">Sending bank and 3-word account name</li>
                         <li data-i18n="sideItem3">Bank-sized account number confirmation</li>
                         <li data-i18n="sideItem4">One clear transfer receipt</li>
@@ -525,9 +527,8 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
       exploreRes:"Explore resources",addRec:"Add a recommendation",addLang:"Add new language",promotedCh:"Promoted channels",infoSupport:"Information & support",about:"About us",contact:"Contact",help:"Help Center",promoterSupport:"Promoter Support",terms:"Terms & Conditions",privacy:"Privacy",
       drawerNote:"Submit a transfer receipt only after your promotion request is approved. Never provide a PIN, password, or one-time code.",
       heroEyebrow:"After the first approval",heroTitle:"Submit bank transfer proof",heroText:"After your channel and placement are approved, make the transfer described in your approval notice and submit its receipt for payment verification.",
-      step1Eyebrow:"From your approval notification",step1Title:"First approval verification number",step1Text:"Enter the 12-digit verification number sent to you in your first approval notification so payment verification is attached to the right promotion request.",
-      refLabel:"First approval verification number (12 digits)",refPh:"Enter the 12-digit verification number",refHelp:"Check your first approval notification for this 12-digit verification number.",
-      refInvalid:"Please enter a 12-digit verification number.",
+      step1Eyebrow:"Your approved promotion",step1Title:"Choose an approved promotion",step1Text:"Select the approved paid promotion request this receipt belongs to. Only your own approved requests are listed.",
+      requestLabel:"Approved promotion request",requestLoading:"Loading approved requests...",requestHelp:"Only approved paid requests without a pending or verified receipt can be selected.",
       step2NewEyebrow:"Where to send payment",step2NewTitle:"Choose an Ethiopian bank to view our account",step2NewText:"Select one of the five Ethiopian banks below to open a pop-up with our account name and account number for your transfer.",
       bankCbe:"Commercial Bank of Ethiopia",bankAwash:"Awash Bank",bankDashen:"Dashen Bank",bankBoa:"Bank of Abyssinia",bankCoop:"Cooperative Bank of Oromia",viewAccPopup:"View account details →",showDetailsAgain:"Show account details",
       bankModalEyebrow:"RightGuide receiving account",bankModalSub:"Transfer your approved promotion fee to the account below, then attach your transfer screenshot in Step 4.",
@@ -543,10 +544,10 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
       accMismatch:"Account numbers do not match.",proofMissing:"Please attach a transfer receipt screenshot before submitting.",
       step3Eyebrow:"Second approval step",step3Title:"Transfer receipt screenshot",step3Text:"Choose a clear screenshot of the successful transfer. The support agent will compare it with the approved promotion and payment amount.",
       privacyTitle:"Protect your financial privacy",privacyText:"Keep the transfer amount, date, recipient, and transaction reference visible if shown. Do not include login details, PINs, passwords, one-time codes, card numbers, or unrelated balance and transactions.",
-      chooseReceipt:"Choose a transfer receipt",receiptTypes:"PNG, JPG, or WebP · up to 5 MB",proofHelp:"The image is previewed on this device only. It will not be uploaded.",removeProof:"Remove screenshot",
+      chooseReceipt:"Choose a transfer receipt",receiptTypes:"PNG, JPG, or WebP · up to 5 MB",proofHelp:"The receipt preview is local. Submit the form to upload it securely for verification.",removeProof:"Remove screenshot",
       consentText:"I confirm this receipt is for the approved promotion and does not expose a PIN, password, or one-time code.",
-      submitEyebrow:"Awaiting the second approval",submitTitle:"Payment verification is required before activation",submitText:"This preview does not load approval dates or request status. The promotion becomes active only after an agent verifies the transfer proof.",submitBtn:"Submit payment proof",
-      sideTitle:"What this form will need",sideItem1:"12-digit first approval verification number",sideItem2:"Sending bank and 3-word account name",sideItem3:"Bank-sized account number confirmation",sideItem4:"One clear transfer receipt",
+      submitEyebrow:"Awaiting the second approval",submitTitle:"Payment verification is required before activation",submitText:"Upload a receipt for an approved paid request. The promotion becomes active only after an agent verifies the transfer proof.",submitBtn:"Submit payment proof",
+      sideTitle:"What this form will need",sideItem1:"Your approved promotion request",sideItem2:"Sending bank and 3-word account name",sideItem3:"Bank-sized account number confirmation",sideItem4:"One clear transfer receipt",
       sideNote:"After submission, an agent must verify the payment before the promotion can go live. Never share bank login credentials or one-time codes.",
       copyright:"© 2026 RightGuide · Learn together, grow together.",fAbout:"About",fHelp:"Help"
     },
@@ -559,9 +560,8 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
       exploreRes:"ግብዓቶችን ያስሱ",addRec:"ምክር ያክሉ",addLang:"አዲስ ቋንቋ ያክሉ",promotedCh:"የተዋወቁ ቻናሎች",infoSupport:"መረጃና ድጋፍ",about:"ስለ እኛ",contact:"አግኙን",help:"የእገዛ ማዕከል",promoterSupport:"የአስተዋዋቂ ድጋፍ",terms:"ውሎችና ሁኔታዎች",privacy:"ግላዊነት",
       drawerNote:"የዝውውር ደረሰኝ የሚያስገቡት የማስታወቂያ ጥያቄዎ ከተፈቀደ በኋላ ብቻ ነው። ፒን፣ የይለፍ ቃል ወይም የአንድ ጊዜ ኮድ አያስገቡ።",
       heroEyebrow:"ከመጀመሪያው ፈቃድ በኋላ",heroTitle:"የባንክ ዝውውር ማረጋገጫ ያስገቡ",heroText:"ቻናልዎና የማስታወቂያ ቦታዎ ከተፈቀዱ በኋላ በፈቃድ ማሳወቂያው ላይ የተገለጸውን ዝውውር ያድርጉና ደረሰኙን ለክፍያ ማረጋገጫ ያስገቡ።",
-      step1Eyebrow:"ከፈቃድ ማሳወቂያዎ የተላከ",step1Title:"የመጀመሪያ ፈቃድ ማረጋገጫ ቁጥር",step1Text:"የክፍያ ማረጋገጫው ከትክክለኛው የማስታወቂያ ጥያቄ ጋር እንዲያያዝ በመጀመሪያው የፈቃድ ማሳወቂያ የተላከልዎትን ባለ 12 አሃዝ የማረጋገጫ ቁጥር ያስገቡ።",
-      refLabel:"የመጀመሪያ ፈቃድ ማረጋገጫ ቁጥር (12 አሃዞች)",refPh:"ባለ 12 አሃዝ የማረጋገጫ ቁጥሩን ያስገቡ",refHelp:"ለዚህ ባለ 12 አሃዝ የማረጋገጫ ቁጥር የመጀመሪያውን የፈቃድ ማሳወቂያዎን ይመልከቱ።",
-      refInvalid:"እባክዎ ባለ 12 አሃዝ የማረጋገጫ ቁጥር ያስገቡ።",
+      step1Eyebrow:"የተፈቀደ ማስታወቂያዎ",step1Title:"የተፈቀደ ማስታወቂያ ይምረጡ",step1Text:"ደረሰኙ የሚመለከተውን የተፈቀደ የክፍያ ማስታወቂያ ጥያቄ ይምረጡ። የእርስዎ የተፈቀዱ ጥያቄዎች ብቻ ይታያሉ።",
+      requestLabel:"የተፈቀደ የማስታወቂያ ጥያቄ",requestLoading:"የተፈቀዱ ጥያቄዎች በመጫን ላይ...",requestHelp:"በመጠባበቅ ላይ ወይም የተረጋገጠ ደረሰኝ የሌላቸው የተፈቀዱ የክፍያ ጥያቄዎች ብቻ ይታያሉ።",
       step2NewEyebrow:"ክፍያ የሚላክበት ቦታ",step2NewTitle:"መለያችንን ለማየት አንድ የኢትዮጵያ ባንክ ይምረጡ",step2NewText:"ለዝውውርዎ የመለያ ስማችንንና የመለያ ቁጥራችንን በብቅ-ባይ ለማየት ከታች ካሉት አምስት የኢትዮጵያ ባንኮች አንዱን ይምረጡ።",
       bankCbe:"የኢትዮጵያ ንግድ ባንክ",bankAwash:"አዋሽ ባንክ",bankDashen:"ዳሽን ባንክ",bankBoa:"አቢሲኒያ ባንክ",bankCoop:"የኦሮሚያ ኅብረት ሥራ ባንክ",viewAccPopup:"የመለያ ዝርዝር ይመልከቱ →",showDetailsAgain:"የመለያ ዝርዝር አሳይ",
       bankModalEyebrow:"የRightGuide መቀበያ መለያ",bankModalSub:"የተፈቀደውን የማስታወቂያ ክፍያ ከታች ወዳለው መለያ ያስተላልፉ፣ ከዚያም በደረጃ 4 የዝውውር ስክሪንሾትዎን ያያይዙ።",
@@ -577,10 +577,10 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
       accMismatch:"የመለያ ቁጥሮቹ አይመሳሰሉም።",proofMissing:"ከማስገባትዎ በፊት እባክዎ የዝውውር ደረሰኝ ስክሪንሾት ያያይዙ።",
       step3Eyebrow:"ሁለተኛው የማጽደቅ ደረጃ",step3Title:"የዝውውር ደረሰኝ ስክሪንሾት",step3Text:"የተሳካውን ዝውውር ግልጽ ስክሪንሾት ይምረጡ። የድጋፍ ባለሙያው ከተፈቀደው ማስታወቂያና የክፍያ መጠን ጋር ያነጻጽረዋል።",
       privacyTitle:"የፋይናንስ ግላዊነትዎን ይጠብቁ",privacyText:"የዝውውሩ መጠን፣ ቀን፣ ተቀባይ እና የግብይት ማጣቀሻ ከታዩ በግልጽ እንዲታዩ ያድርጉ። የመግቢያ ዝርዝሮችን፣ ፒን፣ የይለፍ ቃል፣ የአንድ ጊዜ ኮድ፣ የካርድ ቁጥር ወይም ያልተገናኘ ቀሪ ሒሳብ አያካትቱ።",
-      chooseReceipt:"የዝውውር ደረሰኝ ይምረጡ",receiptTypes:"PNG, JPG, ወይም WebP · እስከ 5 MB",proofHelp:"ምስሉ በዚህ መሣሪያ ላይ ብቻ ይታያል። ወደ ሰርቨር አይጫንም።",removeProof:"ስክሪንሾቱን አስወግድ",
+      chooseReceipt:"የዝውውር ደረሰኝ ይምረጡ",receiptTypes:"PNG, JPG, ወይም WebP · እስከ 5 MB",proofHelp:"ቅድመ እይታው በዚህ መሣሪያ ላይ ብቻ ይታያል። ለማረጋገጫ በደህና ለመላክ ቅጹን ያስገቡ።",removeProof:"ስክሪንሾቱን አስወግድ",
       consentText:"ይህ ደረሰኝ ለተፈቀደው ማስታወቂያ መሆኑን እና ፒን፣ የይለፍ ቃል ወይም የአንድ ጊዜ ኮድ እንደማያጋልጥ አረጋግጣለሁ።",
-      submitEyebrow:"ሁለተኛውን ፈቃድ በመጠባበቅ ላይ",submitTitle:"ከመንቃቱ በፊት የክፍያ ማረጋገጫ ያስፈልጋል",submitText:"ይህ ቅድመ እይታ የፈቃድ ቀናትን ወይም የጥያቄ ሁኔታን አይጭንም። ማስታወቂያው የሚነቃው ባለሙያ የዝውውር ማረጋገጫውን ካረጋገጠ በኋላ ብቻ ነው።",submitBtn:"የክፍያ ማረጋገጫ ያስገቡ",
-      sideTitle:"ይህ ቅጽ የሚፈልገው",sideItem1:"ባለ 12 አሃዝ የመጀመሪያ ፈቃድ ማረጋገጫ ቁጥር",sideItem2:"የላኪ ባንክ እና ባለ 3 ቃላት የመለያ ስም",sideItem3:"በባንኩ ልክ የመለያ ቁጥር ማረጋገጫ",sideItem4:"አንድ ግልጽ የዝውውር ደረሰኝ",
+      submitEyebrow:"ሁለተኛውን ፈቃድ በመጠባበቅ ላይ",submitTitle:"ከመንቃቱ በፊት የክፍያ ማረጋገጫ ያስፈልጋል",submitText:"ለተፈቀደ የክፍያ ጥያቄ ደረሰኝ ያስገቡ። ማስታወቂያው የሚነቃው ባለሙያ ዝውውሩን ካረጋገጠ በኋላ ብቻ ነው።",submitBtn:"የክፍያ ማረጋገጫ ያስገቡ",
+      sideTitle:"ይህ ቅጽ የሚፈልገው",sideItem1:"የእርስዎ የተፈቀደ የማስታወቂያ ጥያቄ",sideItem2:"የላኪ ባንክ እና ባለ 3 ቃላት የመለያ ስም",sideItem3:"በባንኩ ልክ የመለያ ቁጥር ማረጋገጫ",sideItem4:"አንድ ግልጽ የዝውውር ደረሰኝ",
       sideNote:"ካስገቡ በኋላ ማስታወቂያው ከመታየቱ በፊት ባለሙያ ክፍያውን ማረጋገጥ አለበት። የባንክ መግቢያ መረጃ ወይም የአንድ ጊዜ ኮድ አያጋሩ።",
       copyright:"© 2026 RightGuide · አብረን እንማር፣ አብረን እናድግ።",fAbout:"ስለ እኛ",fHelp:"እገዛ"
     }
@@ -858,13 +858,6 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
   function stored(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (error) { return fallback; } }
 
   document.addEventListener("DOMContentLoaded", () => {
-    /* Step 1: enforce 12-digit verification number only */
-    const refInput = document.getElementById("approvalReference");
-    refInput?.addEventListener("input", () => {
-      refInput.value = refInput.value.replace(/\D+/g, "").slice(0, 12);
-      refInput.setCustomValidity("");
-    });
-
     /* Step 2: 5 Ethiopian receiving banks -> pop-up modal */
     document.querySelectorAll(".bank-option-btn").forEach(btn => {
       btn.addEventListener("click", () => openBankModal(btn.dataset.bankKey));
@@ -945,30 +938,12 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
       if (event.target === authModal) closeAuthModal();
     });
 
-    /* form submit: validate 12-digit ref + Step 3 popup fields + screenshot -> prompt login/register */
+    /* form submit: validate sender details and receipt -> prompt login/register */
     const form = document.getElementById("promotionSetupForm");
     const proofInput = document.getElementById("proofFileInput");
     const proofStatus = document.getElementById("proofStatus");
 
-    proofInput?.addEventListener("change", () => {
-      if (proofInput.files && proofInput.files.length > 0 && proofStatus) {
-        proofStatus.textContent = "";
-      }
-    });
-
     form?.addEventListener("submit", event => {
-      if (refInput) {
-        const refVal = refInput.value.trim();
-        if (!/^\d{12}$/.test(refVal)) {
-          refInput.setCustomValidity(t("refInvalid"));
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          refInput.reportValidity();
-          return;
-        }
-        refInput.setCustomValidity("");
-      }
-
       if (!validateSenderFields(false) || !senderDetailsSaved) {
         event.preventDefault();
         event.stopImmediatePropagation();
