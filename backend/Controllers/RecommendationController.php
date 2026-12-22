@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Controllers;
+
+use Core\Response;
+use Models\RecommendationModel;
+use Throwable;
+use InvalidArgumentException;
+use RuntimeException;
+
+class RecommendationController
+{
+    public function __construct(
+        private RecommendationModel $recommendations
+    ) {
+    }
+
+    /**
+     * Verify that the current user is an administrator.
+     */
+    private function requireAdmin(): void
+    {
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        $roles = is_array($authUser)
+            ? ($authUser['roles'] ?? [$authUser['role'] ?? ''])
+            : [];
+
+        if (
+            !is_array($authUser) ||
+            ($authUser['verified'] ?? false) !== true ||
+            !in_array('admin', $roles, true)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Administrator access is required.'
+            ]);
+        }
+    }
+
+    /**
+     * GET /api/admin/recommendations
+     */
+    public function index(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            header('Allow: GET');
+
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        try {
+            $data = $this->recommendations
+                ->getPendingRecommendations();
+
+            Response::json(200, [
+                'success' => true,
+                'message' => 'Recommendations retrieved successfully.',
+                'total' => count($data),
+                'data' => $data
+            ]);
+
+        } catch (Throwable $e) {
+            error_log(
+                'Admin recommendations retrieval error: ' .
+                $e->getMessage()
+            );
+
+            Response::json(500, [
+                'success' => false,
+                'message' => 'Unable to retrieve recommendations.'
+            ]);
+        }
+    }
+
+    /**
+     * PUT /api/admin/recommendations/{id}/review
+     */
+    public function review(int $recommendationId): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            header('Allow: PUT');
+
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $input = json_decode(
+            file_get_contents('php://input'),
+            true
+        );
+
+        if (!is_array($input)) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'Invalid JSON request body.'
+            ]);
+        }
+
+        $decision = $input['decision'] ?? '';
+
+        if (!is_string($decision)) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'A valid decision is required.'
+            ]);
+        }
+
+        try {
+            $result = $this->recommendations->reviewRecommendation(
+                $recommendationId,
+                $decision
+            );
+
+            Response::json(200, [
+                'success' => true,
+                'message' => $decision === 'approved'
+                    ? 'Recommendation approved successfully.'
+                    : 'Recommendation rejected successfully.',
+                'data' => $result
+            ]);
+
+        } catch (InvalidArgumentException $e) {
+            Response::json(400, [
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+
+        } catch (RuntimeException $e) {
+            Response::json(409, [
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+
+        } catch (Throwable $e) {
+            error_log(
+                'Admin recommendation review error: ' .
+                $e->getMessage()
+            );
+
+            Response::json(500, [
+                'success' => false,
+                'message' => 'Unable to review recommendation.'
+            ]);
+        }
+    }
+}

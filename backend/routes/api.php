@@ -10,6 +10,7 @@ use Controllers\ResourceController;
 use Controllers\PromotionController;
 use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
+use Controllers\RecommendationController;
 
 
 use Core\Database;
@@ -21,6 +22,7 @@ use Models\UserModel;
 use Models\ResourceModel;
 use Models\PromotionModel;
 use Models\PromoterProfileModel;
+use Models\RecommendationModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -61,7 +63,7 @@ $userModel = new UserModel($pdo);
 $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
 $promotionModel = new PromotionModel($pdo);
-$ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
+$voteModel = new VoteModel($pdo);
 
 // Initialize controllers.
 $authController = new AuthController($userModel);
@@ -76,9 +78,20 @@ $promoterProfileController = new PromoterProfileController(
     $promoterProfileModel
 );
 
+$recommendationModel = new RecommendationModel($pdo);
+
+$recommendationController = new RecommendationController(
+    $recommendationModel
+);
+
 $promotionController = new PromotionController(
     $promotionModel,
     $promoterProfileModel
+);
+
+$voteController = new VoteController(
+    $voteModel,
+    $pdo
 );
 
 // Resolve requested API path.
@@ -87,6 +100,21 @@ $uriPath = parse_url(
     PHP_URL_PATH
 ) ?: '/';
 
+// Get the public application directory.
+$publicBasePath = rtrim(
+    str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')),
+    '/'
+);
+
+// Remove the project directory from the requested URL.
+if (
+    $publicBasePath !== '' &&
+    $publicBasePath !== '.' &&
+    strpos($uriPath, $publicBasePath . '/') === 0
+) {
+    $uriPath = substr($uriPath, strlen($publicBasePath));
+}
+
 $path = rtrim($uriPath, '/');
 
 if ($path === '') {
@@ -94,10 +122,26 @@ if ($path === '') {
 }
 
 // =====================================================
+// VOTING ROUTE
+// =====================================================
+
+if ($path === '/api/votes') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $voteController->store();
+    }
+
+    header('Allow: POST');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// =====================================================
 // PROMOTER PROFILE ROUTES
 // =====================================================
 
-// GET, PUT, POST, DELETE /api/promoter/profile
 if ($path === '/api/promoter/profile') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -121,7 +165,6 @@ if ($path === '/api/promoter/profile') {
     ]);
 }
 
-// PUT /api/promoter/change-password
 if ($path === '/api/promoter/change-password') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -133,7 +176,6 @@ if ($path === '/api/promoter/change-password') {
     ]);
 }
 
-// GET /api/promoter/overview
 if ($path === '/api/promoter/overview') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -145,7 +187,6 @@ if ($path === '/api/promoter/overview') {
     ]);
 }
 
-// GET /api/promoter/history
 if ($path === '/api/promoter/history') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -158,10 +199,9 @@ if ($path === '/api/promoter/history') {
 }
 
 // =====================================================
-// PROMOTION ROUTES
+// PROMOTION ROUTE
 // =====================================================
 
-// POST /api/promoter/promotions
 if ($path === '/api/promoter/promotions') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -177,12 +217,10 @@ if ($path === '/api/promoter/promotions') {
 // RESOURCE ROUTES
 // =====================================================
 
-// GET /api/resources
 if ($path === '/api/resources') {
     $resourceController->index();
 }
 
-// GET /api/resources/{id}
 if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
     $resourceController->show((int) $matches[1]);
 }
@@ -252,7 +290,6 @@ if ($path === '/api/analytics/owner-reports' || $path === '/api/analytics/owner-
 
 switch ($path) {
 
-    // Authentication routes.
     case '/api/auth/login.php':
     case '/api/auth/login':
         $authController->login();
@@ -268,7 +305,6 @@ switch ($path) {
         $authController->verifyOtp();
         break;
 
-    // Password recovery routes.
     case '/api/auth/forgot-password.php':
     case '/api/auth/forgot-password':
         $authController->forgotPassword();
@@ -347,8 +383,7 @@ switch ($path) {
 
         break;
 
-        break;
-
+    
     // =================================================
     // ADMIN DASHBOARD ROUTES
     // =================================================
@@ -365,6 +400,80 @@ switch ($path) {
             'message' => 'Method not allowed.'
         ]);
 
+        break;
+
+    // GET /api/admin/resources
+    // POST /api/admin/resources
+    case '/api/admin/resources':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $resourceController->adminIndex();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $resourceController->adminCreate();
+        }
+
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+
+        break;
+
+    // PUT /api/admin/resources/{id}
+   // PATCH /api/admin/resources/{id}/status
+case (preg_match(
+    '#^/api/admin/resources/([0-9]+)/status$#',
+    $path,
+    $matches
+) ? $path : ''):
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'PATCH') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+    }
+
+    $resourceController->adminUpdateStatus((int) $matches[1]);
+    break;
+case (preg_match(
+    '#^/api/admin/resources/([0-9]+)$#',
+    $path,
+    $matches
+) ? $path : ''):
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+    }
+
+    $resourceController->adminUpdate((int) $matches[1]);
+    break;
+
+    // =================================================
+    // ADMIN RECOMMENDATION ROUTES
+    // =================================================
+
+    // GET /api/admin/recommendations
+    case '/api/admin/recommendations':
+
+        $recommendationController->index();
+        break;
+
+    // PUT /api/admin/recommendations/{id}/review
+    case (preg_match(
+        '#^/api/admin/recommendations/([0-9]+)/review$#',
+        $path,
+        $matches
+    ) ? $path : ''):
+
+        $recommendationController->review((int) $matches[1]);
         break;
 
     default:
