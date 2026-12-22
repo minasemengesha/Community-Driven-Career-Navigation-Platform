@@ -902,47 +902,108 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
         voteDialog.showModal();
     });
 
-    if (continueAsGuest) continueAsGuest.addEventListener("click", function () {
-        if (!pendingResourceId) return;
-        if (!storageAvailable) {
-            voteStatus.textContent = translate("Browser storage is unavailable, so we can’t safely record this demo vote.");
+   
+if (continueAsGuest) continueAsGuest.addEventListener("click", async function () {
+    if (!pendingResourceId) return;
+
+    if (!storageAvailable) {
+        voteStatus.textContent = translate(
+            "Browser storage is unavailable. A guest identity cannot be created."
+        );
+        voteStatus.className = "form-status is-error";
+        return;
+    }
+
+    const token = createGuestToken();
+
+    if (!token) {
+        voteStatus.textContent = translate(
+            "Could not create a guest identity. Please try again."
+        );
+        voteStatus.className = "form-status is-error";
+        return;
+    }
+
+    const resourceId = pendingResourceId;
+
+    continueAsGuest.disabled = true;
+    voteStatus.textContent = translate("Submitting your vote...");
+    voteStatus.className = "form-status";
+
+    try {
+        const response = await fetch("/api/votes", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                resourceId: resourceId,
+                guestToken: token
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            voteStatus.textContent = translate(
+                result.message || "Your vote could not be recorded."
+            );
             voteStatus.className = "form-status is-error";
             return;
         }
 
-        const token = createGuestToken();
-        if (!token || !storageAvailable) return;
         const voterKey = "guest:" + token;
         const priorVotes = Array.isArray(voteState.voters[voterKey])
             ? voteState.voters[voterKey]
             : [];
-        if (priorVotes.indexOf(pendingResourceId) !== -1) {
-            voteStatus.textContent = translate("This browser has already voted for this resource.");
-            voteStatus.className = "form-status is-error";
-            renderRecommendations();
-            return;
-        }
 
         const nextState = {
             counts: Object.assign({}, voteState.counts),
             voters: Object.assign({}, voteState.voters)
         };
-        nextState.counts[pendingResourceId] = (Number(nextState.counts[pendingResourceId]) || 0) + 1;
-        nextState.voters[voterKey] = priorVotes.concat(pendingResourceId);
-        try {
-            localStorage.setItem("rightguide-resource-vote-state", JSON.stringify(nextState));
-        } catch (error) {
-            showStorageError("This browser could not save the vote. No vote was recorded.");
-            renderRecommendations();
-            return;
+
+        if (priorVotes.indexOf(resourceId) === -1) {
+            nextState.counts[resourceId] =
+                (Number(nextState.counts[resourceId]) || 0) + 1;
+
+            nextState.voters[voterKey] = priorVotes.concat(resourceId);
         }
 
         voteState = nextState;
+
+        try {
+            localStorage.setItem(
+                "rightguide-resource-vote-state",
+                JSON.stringify(nextState)
+            );
+        } catch (storageError) {
+            console.warn("Could not update local vote cache:", storageError);
+        }
+
         pendingResourceId = null;
         voteDialog.close();
         renderRecommendations();
-        demoNote.textContent = translate("Your demo vote was saved in this browser. Production voting must be verified by the server.");
-    });
+
+        if (demoNote) {
+            demoNote.textContent = translate(
+                result.message || "Your vote was recorded successfully."
+            );
+        }
+
+    } catch (error) {
+        console.error("Voting error:", error);
+
+        voteStatus.textContent = translate(
+            "A connection error occurred. Please try again."
+        );
+        voteStatus.className = "form-status is-error";
+
+    } finally {
+        continueAsGuest.disabled = false;
+    }
+});
 
     if (voteDialogClose && voteDialog) voteDialogClose.addEventListener("click", function () {
         pendingResourceId = null;
