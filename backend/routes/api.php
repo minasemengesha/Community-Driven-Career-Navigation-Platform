@@ -103,27 +103,11 @@ $uriPath = parse_url(
     PHP_URL_PATH
 ) ?: '/';
 
-// Get the public application directory.
-$publicBasePath = rtrim(
-    str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')),
-    '/'
-);
-
-// Remove the project directory from the requested URL.
-if (
-    $publicBasePath !== '' &&
-    $publicBasePath !== '.' &&
-    strpos($uriPath, $publicBasePath . '/') === 0
-) {
-    $uriPath = substr($uriPath, strlen($publicBasePath));
-}
-
 $path = rtrim($uriPath, '/');
 
 if ($path === '') {
     $path = '/';
 }
-
 // =====================================================
 // VOTING ROUTE
 // =====================================================
