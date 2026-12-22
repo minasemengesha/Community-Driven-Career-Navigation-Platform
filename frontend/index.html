@@ -362,22 +362,64 @@
         </div>
     </dialog>
 
-    <dialog id="voteDialog" aria-labelledby="voteDialogTitle">
-        <div class="dialog-content vote-dialog-content">
-            <div class="dialog-close-row"><button class="dialog-close" id="voteDialogClose" type="button" aria-label="Close voting options">&times;</button></div>
-            <p class="section-kicker">Community vote</p>
-            <h2 id="voteDialogTitle">Before you vote</h2>
-            <p id="pendingVoteResource" class="pending-vote-resource"></p>
-            <p>Choose how you want to continue. Guest voting creates a browser-only ID to prevent repeat votes in this preview.</p>
-            <div class="vote-auth-options">
-                <a class="rg-btn rg-btn-secondary" href="pages/auth/login.html">Log in</a>
-                <a class="rg-btn rg-btn-secondary" href="pages/auth/register.html">Register</a>
-                <button class="rg-btn rg-btn-primary" id="continueAsGuest" type="button">Continue as guest</button>
-            </div>
-            <p class="resource-note">Votes are stored locally for this frontend preview.</p>
-            <p class="form-status" id="voteStatus" role="status" aria-live="polite"></p>
+ 
+<dialog id="voteDialog" aria-labelledby="voteDialogTitle">
+    <div class="dialog-content vote-dialog-content">
+
+        <div class="dialog-close-row">
+            <button
+                class="dialog-close"
+                id="voteDialogClose"
+                type="button"
+                aria-label="Close voting options">
+                &times;
+            </button>
         </div>
-    </dialog>
+
+        <p class="section-kicker">Community vote</p>
+
+        <h2 id="voteDialogTitle">Before you vote</h2>
+
+        <p id="pendingVoteResource" class="pending-vote-resource"></p>
+
+        <p>
+            If you are logged in, continue to vote using your account.
+            Otherwise, you can continue as a guest.
+        </p>
+
+        <div class="vote-auth-options">
+            <a class="rg-btn rg-btn-secondary"
+               href="pages/auth/login.html">
+                Log in
+            </a>
+
+            <a class="rg-btn rg-btn-secondary"
+               href="pages/auth/register.html">
+                Register
+            </a>
+
+            <button
+                class="rg-btn rg-btn-primary"
+                id="continueAsGuest"
+                type="button">
+                Continue to vote
+            </button>
+        </div>
+
+        <p class="resource-note">
+            Votes are submitted to the server and duplicate votes are not allowed.
+        </p>
+
+        <p
+            class="form-status"
+            id="voteStatus"
+            role="status"
+            aria-live="polite">
+        </p>
+
+    </div>
+</dialog>
+
 
     <footer class="page-wrap rg-footer site-footer">
         <span>© 2026 RightGuide · Learn together, grow together.</span>
