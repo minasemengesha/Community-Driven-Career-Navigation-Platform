@@ -603,4 +603,290 @@ public function adminCreate(): void
         ]);
     }
 }
+/**
+ * PUT /api/admin/resources/{id}
+ *
+ * Update an existing resource from the admin dashboard.
+ */
+public function adminUpdate(int $resourceId): void
+{
+    try {
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            header('Allow: PUT');
+
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        if ($resourceId <= 0) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'Invalid resource ID.'
+            ]);
+        }
+
+        // Verify administrator access.
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        if (
+            !is_array($authUser) ||
+            ($authUser['verified'] ?? false) !== true ||
+            !in_array('admin', $authUser['roles'] ?? [], true)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Administrator access is required.'
+            ]);
+        }
+
+        // Read JSON request data.
+        $data = json_decode(
+            file_get_contents('php://input'),
+            true
+        );
+
+        if (!is_array($data)) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'Invalid request data.'
+            ]);
+        }
+
+        $requiredFields = [
+            'categoryId',
+            'topicId',
+            'title',
+            'description',
+            'resourceUrl',
+            'resourceType',
+            'sourceOrigin',
+            'accessType',
+            'certificateStatus'
+        ];
+
+        foreach ($requiredFields as $field) {
+            if (
+                !isset($data[$field]) ||
+                trim((string) $data[$field]) === ''
+            ) {
+                Response::json(422, [
+                    'success' => false,
+                    'message' => "The {$field} field is required."
+                ]);
+            }
+        }
+
+        // Normalize submitted values.
+        $data['categoryId'] = (int) $data['categoryId'];
+        $data['topicId'] = (int) $data['topicId'];
+        $data['title'] = trim($data['title']);
+        $data['description'] = trim($data['description']);
+        $data['resourceUrl'] = trim($data['resourceUrl']);
+
+        $data['resourceType'] = strtolower($data['resourceType']);
+        $data['sourceOrigin'] = strtolower($data['sourceOrigin']);
+        $data['accessType'] = strtolower($data['accessType']);
+        $data['certificateStatus'] = strtolower(
+            $data['certificateStatus']
+        );
+
+        // Validate submitted values.
+        if (
+            $data['categoryId'] < 1 ||
+            $data['topicId'] < 1 ||
+            !filter_var($data['resourceUrl'], FILTER_VALIDATE_URL) ||
+            !in_array(
+                $data['resourceType'],
+                ['website', 'youtube_channel', 'other'],
+                true
+            ) ||
+            !in_array(
+                $data['sourceOrigin'],
+                ['recommended', 'promoted'],
+                true
+            ) ||
+            !in_array(
+                $data['accessType'],
+                ['free', 'paid'],
+                true
+            ) ||
+            !in_array(
+                $data['certificateStatus'],
+                ['available', 'unavailable'],
+                true
+            )
+        ) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'One or more resource fields are invalid.'
+            ]);
+        }
+
+        $data['resourceRank'] = isset($data['resourceRank'])
+            && $data['resourceRank'] !== ''
+            ? (int) $data['resourceRank']
+            : null;
+
+        if (
+            $data['resourceRank'] !== null &&
+            $data['resourceRank'] < 1
+        ) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'Display rank must be at least 1.'
+            ]);
+        }
+
+        // Update the database record.
+        $updated = $this->resources->updateAdminResource(
+            $resourceId,
+            $data
+        );
+
+        if (!$updated) {
+            Response::json(404, [
+                'success' => false,
+                'message' => 'Resource not found.'
+            ]);
+        }
+
+        Response::json(200, [
+            'success' => true,
+            'message' => 'Browse resource updated successfully.'
+        ]);
+
+    } catch (PDOException $e) {
+        error_log('ResourceController Admin Update Error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'A database error occurred while updating the resource.'
+        ]);
+
+    } catch (\Throwable $e) {
+        error_log('ResourceController Admin Update Error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'An unexpected server error occurred.'
+        ]);
+    }
+}
+/**
+ * PATCH /api/admin/resources/{id}/status
+ *
+ * Change a resource's publication status.
+ */
+public function adminUpdateStatus(int $resourceId): void
+{
+    try {
+        if ($_SERVER['REQUEST_METHOD'] !== 'PATCH') {
+            header('Allow: PATCH');
+
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+            return;
+        }
+
+        if ($resourceId <= 0) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'Invalid resource ID.'
+            ]);
+            return;
+        }
+
+        // Verify administrator access.
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        if (
+            !is_array($authUser) ||
+            ($authUser['verified'] ?? false) !== true ||
+            !in_array('admin', $authUser['roles'] ?? [], true)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Administrator access is required.'
+            ]);
+            return;
+        }
+
+        // Read JSON request data.
+        $data = json_decode(
+            file_get_contents('php://input'),
+            true
+        );
+
+        if (
+            !is_array($data) ||
+            !isset($data['status']) ||
+            !is_string($data['status'])
+        ) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'A valid resource status is required.'
+            ]);
+            return;
+        }
+
+        $status = strtolower(trim($data['status']));
+
+        if (!in_array(
+            $status,
+            ['published', 'archived', 'rejected', 'pending'],
+            true
+        )) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'Invalid resource status.'
+            ]);
+            return;
+        }
+
+        $updated = $this->resources->updateAdminResourceStatus(
+            $resourceId,
+            $status
+        );
+
+        if (!$updated) {
+            Response::json(404, [
+                'success' => false,
+                'message' => 'Resource not found or status unchanged.'
+            ]);
+            return;
+        }
+
+        Response::json(200, [
+            'success' => true,
+            'message' => 'Browse Box status updated successfully.',
+            'status' => $status
+        ]);
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceController Admin Status Error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'A database error occurred while updating resource status.'
+        ]);
+
+    } catch (\Throwable $e) {
+        error_log(
+            'ResourceController Admin Status Error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'An unexpected server error occurred.'
+        ]);
+    }
+}
 }

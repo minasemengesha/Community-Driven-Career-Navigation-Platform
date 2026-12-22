@@ -981,18 +981,14 @@ loadBrowseResources();
         });
 
         /* Browse Box Preparation Form */
+/* Browse Box Preparation Form */
 const browseForm = document.getElementById("browse-box-form");
 
 browseForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const editId = document.getElementById("browse-edit-id").value;
-
-    // Editing is not yet connected to the database.
-    if (editId) {
-        showToast("Editing Browse Boxes will be available after the update API is implemented.");
-        return;
-    }
+    const editId = document.getElementById("browse-edit-id").value.trim();
+    const isEditing = Boolean(editId);
 
     const title = document.getElementById("browse-title").value.trim();
     const url = document.getElementById("browse-url").value.trim();
@@ -1002,7 +998,10 @@ browseForm?.addEventListener("submit", async (event) => {
     const categoryId = document.getElementById("browse-category").value;
     const access = document.getElementById("browse-access").value;
     const certificate = document.getElementById("browse-certificate").value;
-    const rank = parseInt(document.getElementById("browse-rank").value, 10);
+
+    const rankValue = document.getElementById("browse-rank").value.trim();
+    const rank = rankValue === "" ? null : Number(rankValue);
+
     const description = document.getElementById("browse-description").value.trim();
 
     const resourceData = {
@@ -1026,10 +1025,16 @@ browseForm?.addEventListener("submit", async (event) => {
 
     try {
         submitButton.disabled = true;
-        submitButton.textContent = "Publishing...";
+        submitButton.textContent = isEditing
+            ? "Updating..."
+            : "Publishing...";
 
-        const response = await fetch("/api/admin/resources", {
-            method: "POST",
+        const endpoint = isEditing
+            ? `/api/admin/resources/${encodeURIComponent(editId)}`
+            : "/api/admin/resources";
+
+        const response = await fetch(endpoint, {
+            method: isEditing ? "PUT" : "POST",
             headers: {
                 "Content-Type": "application/json",
                 "Accept": "application/json"
@@ -1041,117 +1046,49 @@ browseForm?.addEventListener("submit", async (event) => {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "Failed to publish Browse Box.");
+            throw new Error(
+                result.message || (
+                    isEditing
+                        ? "Failed to update Browse Box."
+                        : "Failed to publish Browse Box."
+                )
+            );
         }
 
-        // Create the table row only after successful database insertion.
-        const shortUrl = url
-            .replace(/^https?:\/\/(www\.)?/i, "")
-            .replace(/\/$/, "");
+        // Reload the table using the latest database records.
+        await loadBrowseResources();
 
-        const certBadgeClass = certificate === "Certificate Available"
-            ? "rg-badge--info"
-            : "rg-badge--warning";
-
-        const accessBadgeClass = access === "Free"
-            ? "rg-badge--success"
-            : "rg-badge--warning";
-
-        const targetRow = document.createElement("tr");
-
-        targetRow.dataset.channelId = String(result.resourceId);
-        targetRow.dataset.channel = "active";
-        targetRow.dataset.title = title;
-        targetRow.dataset.url = url;
-        targetRow.dataset.source = source;
-        targetRow.dataset.type = type;
-        targetRow.dataset.language = topicId;
-        targetRow.dataset.category = categoryId;
-        targetRow.dataset.access = access;
-        targetRow.dataset.certificate = certificate;
-        targetRow.dataset.rank = String(rank);
-        targetRow.dataset.description = description;
-
-        targetRow.innerHTML = `
-            <td data-role="rank">#${rank}</td>
-            <td>
-                <strong></strong>
-                <span class="admin-inline-note"></span>
-            </td>
-            <td>
-                <div class="admin-badge-stack">
-                    <span class="rg-badge rg-badge--info"></span>
-                    <span class="rg-badge ${accessBadgeClass}"></span>
-                    <span class="rg-badge ${certBadgeClass}"></span>
-                </div>
-            </td>
-            <td></td>
-            <td>
-                <span class="rg-badge rg-badge--success" data-role="status">
-                    ${translate("Published", document.documentElement.lang)}
-                </span>
-            </td>
-            <td>
-                <div class="admin-table-actions">
-                    <button class="rg-btn rg-btn-secondary" type="button"
-                        data-action="move-channel-up" aria-label="Move up">↑</button>
-                    <button class="rg-btn rg-btn-secondary" type="button"
-                        data-action="move-channel-down" aria-label="Move down">↓</button>
-                    <button class="rg-btn rg-btn-secondary" type="button"
-                        data-action="edit-channel">
-                        ${translate("Edit", document.documentElement.lang)}
-                    </button>
-                    <button class="rg-btn rg-btn-secondary" type="button"
-                        data-action="toggle-channel">
-                        ${translate("Pause channel", document.documentElement.lang)}
-                    </button>
-                    <button class="rg-btn rg-btn-secondary" type="button"
-                        data-action="delete-channel">
-                        ${translate("Delete", document.documentElement.lang)}
-                    </button>
-                </div>
-            </td>
-        `;
-
-        targetRow.children[1].querySelector("strong").textContent = title;
-        targetRow.children[1].querySelector(".admin-inline-note").textContent = shortUrl;
-
-        const badges = targetRow.children[2].querySelectorAll(".rg-badge");
-
-        badges[0].textContent = translate(type, document.documentElement.lang);
-        badges[1].textContent = translate(access, document.documentElement.lang);
-        badges[2].textContent = translate(certificate, document.documentElement.lang);
-
-        targetRow.children[3].textContent =
-            document.getElementById("browse-language")
-                .selectedOptions[0].textContent;
-
-        document.getElementById("channel-rows").append(targetRow);
-
-        renumberChannelRanks();
-
+        // Reset the form after successful database operation.
         browseForm.reset();
         document.getElementById("browse-edit-id").value = "";
 
-        addAuditLog(
-            "Browse Box Published",
-            "rg-badge--success",
-            title,
-            `${source} · ${type} · ${access} · ${certificate}`
-        );
+        if (isEditing) {
+            addAuditLog(
+                "Browse Box Updated",
+                "rg-badge--info",
+                title,
+                `${source} · ${type} · ${access} · ${certificate}`
+            );
+        } else {
+            addAuditLog(
+                "Browse Box Published",
+                "rg-badge--success",
+                title,
+                `${source} · ${type} · ${access} · ${certificate}`
+            );
+        }
 
         showToast(result.message);
 
     } catch (error) {
-        console.error("Browse Box Publishing Error:", error);
-        showToast(error.message || "Could not publish Browse Box.");
+        console.error("Browse Box Save Error:", error);
+        showToast(error.message || "Could not save Browse Box.");
 
     } finally {
         submitButton.disabled = false;
-        submitButton.textContent = translate(
-            "Publish Browse Box",
-            document.documentElement.lang
-        );
+        submitButton.textContent = document.getElementById("browse-edit-id").value
+            ? translate("Update Browse Box", document.documentElement.lang)
+            : translate("Publish Browse Box", document.documentElement.lang);
     }
 });
 
@@ -1202,7 +1139,7 @@ document.getElementById("browse-reset-btn")?.addEventListener("click", () => {
         });
 
         /* Global Button Action Delegator */
-        document.addEventListener("click", (event) => {
+       document.addEventListener("click", async (event) => {
             const button = event.target.closest("[data-action]");
             if (!button || button.disabled) return;
 
@@ -1361,19 +1298,89 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
                 showToast(`Updated rank for "${row.dataset.title}" to #${row.dataset.rank}.`);
             }
 
-            if (action === "toggle-channel") {
-                const channel = button.closest("[data-channel]");
-                const active = channel.dataset.channel !== "active";
-                channel.dataset.channel = active ? "active" : "paused";
-                const badge = channel.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${active ? "rg-badge--success" : "rg-badge--warning"}`;
-                badge.textContent = translate(active ? "Published" : "Paused", document.documentElement.lang);
-                button.className = `rg-btn ${active ? "rg-btn-secondary" : "rg-btn-primary"}`;
-                button.textContent = translate(active ? "Pause channel" : "Publish channel", document.documentElement.lang);
-                addAuditLog(active ? "Channel Published" : "Channel Paused", active ? "rg-badge--success" : "rg-badge--warning", channel.dataset.title || "Channel", `Channel status changed.`);
-                showToast(active ? "Channel published in this view." : "Channel paused in this view.");
-            }
+           if (action === "toggle-channel") {
+    const row = button.closest("tr");
 
+    if (!row) return;
+
+    const resourceId = row.dataset.channelId;
+    const title = row.dataset.title || "Browse Box";
+
+    if (!resourceId) {
+        showToast("Resource ID is missing.");
+        return;
+    }
+
+    const isCurrentlyPublished =
+        row.dataset.channel === "active";
+
+    const newStatus = isCurrentlyPublished
+        ? "archived"
+        : "published";
+
+    const actionButtons = row.querySelectorAll(
+        ".admin-table-actions button"
+    );
+
+    try {
+        actionButtons.forEach((item) => {
+            item.disabled = true;
+        });
+
+        button.textContent = isCurrentlyPublished
+            ? "Pausing..."
+            : "Publishing...";
+
+        const response = await fetch(
+            `/api/admin/resources/${encodeURIComponent(resourceId)}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Could not update Browse Box status."
+            );
+        }
+
+        await loadBrowseResources();
+
+        addAuditLog(
+            isCurrentlyPublished
+                ? "Browse Box Paused"
+                : "Browse Box Published",
+            isCurrentlyPublished
+                ? "rg-badge--warning"
+                : "rg-badge--success",
+            title,
+            `Resource status changed to ${newStatus}.`
+        );
+
+        showToast(result.message);
+
+    } catch (error) {
+        console.error("Browse Box Status Error:", error);
+
+        actionButtons.forEach((item) => {
+            item.disabled = false;
+        });
+
+        showToast(
+            error.message || "Could not update Browse Box status."
+        );
+    }
+}
             if (action === "delete-channel") {
                 const row = button.closest("tr");
                 const title = row.dataset.title || "Channel";

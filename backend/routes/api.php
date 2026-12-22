@@ -323,6 +323,7 @@ switch ($path) {
 
         break;
 
+    
     // =================================================
     // ADMIN DASHBOARD ROUTES
     // =================================================
@@ -333,50 +334,87 @@ switch ($path) {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $adminDashboardController->overview();
         }
-        
+
         Response::json(405, [
             'success' => false,
             'message' => 'Method not allowed.'
         ]);
 
         break;
-        // GET /api/admin/resources
-// POST /api/admin/resources
-case '/api/admin/resources':
 
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $resourceController->adminIndex();
-    }
+    // GET /api/admin/resources
+    // POST /api/admin/resources
+    case '/api/admin/resources':
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $resourceController->adminCreate();
-    }
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $resourceController->adminIndex();
+        }
 
-    Response::json(405, [
-        'success' => false,
-        'message' => 'Method not allowed.'
-    ]);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $resourceController->adminCreate();
+        }
 
-    break;
-        // =================================================
-// ADMIN RECOMMENDATION ROUTES
-// =================================================
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
 
-// GET /api/admin/recommendations
-case '/api/admin/recommendations':
+        break;
 
-    $recommendationController->index();
-    break;
-
-// PUT /api/admin/recommendations/{id}/review
+    // PUT /api/admin/resources/{id}
+   // PATCH /api/admin/resources/{id}/status
 case (preg_match(
-    '#^/api/admin/recommendations/([0-9]+)/review$#',
+    '#^/api/admin/resources/([0-9]+)/status$#',
     $path,
     $matches
 ) ? $path : ''):
 
-    $recommendationController->review((int) $matches[1]);
+    if ($_SERVER['REQUEST_METHOD'] !== 'PATCH') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+    }
+
+    $resourceController->adminUpdateStatus((int) $matches[1]);
     break;
+case (preg_match(
+    '#^/api/admin/resources/([0-9]+)$#',
+    $path,
+    $matches
+) ? $path : ''):
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+        break;
+    }
+
+    $resourceController->adminUpdate((int) $matches[1]);
+    break;
+
+    // =================================================
+    // ADMIN RECOMMENDATION ROUTES
+    // =================================================
+
+    // GET /api/admin/recommendations
+    case '/api/admin/recommendations':
+
+        $recommendationController->index();
+        break;
+
+    // PUT /api/admin/recommendations/{id}/review
+    case (preg_match(
+        '#^/api/admin/recommendations/([0-9]+)/review$#',
+        $path,
+        $matches
+    ) ? $path : ''):
+
+        $recommendationController->review((int) $matches[1]);
+        break;
 
     default:
 
