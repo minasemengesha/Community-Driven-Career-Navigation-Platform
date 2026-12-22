@@ -11,6 +11,8 @@ use Controllers\PromotionController;
 use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
 use Controllers\RecommendationController;
+use Controllers\VoteController;
+
 
 
 use Core\Database;
@@ -23,6 +25,7 @@ use Models\ResourceModel;
 use Models\PromotionModel;
 use Models\PromoterProfileModel;
 use Models\RecommendationModel;
+use Models\VoteModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -120,6 +123,14 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+
+Response::json(200, [
+    'requested_uri' => $_SERVER['REQUEST_URI'] ?? '',
+    'script_name' => $_SERVER['SCRIPT_NAME'] ?? '',
+    'uri_path' => $uriPath,
+    'public_base_path' => $publicBasePath,
+    'resolved_path' => $path
+]);
 
 // =====================================================
 // VOTING ROUTE
