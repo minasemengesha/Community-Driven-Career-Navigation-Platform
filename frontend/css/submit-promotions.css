@@ -371,6 +371,10 @@
   line-height: var(--leading-relaxed);
 }
 
+.setup-form-status.is-error {
+  color: var(--color-danger-text);
+}
+
 .setup-side-card {
   position: sticky;
   top: calc(82px + var(--space-4));
