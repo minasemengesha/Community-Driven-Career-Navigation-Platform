@@ -328,7 +328,7 @@ async function loadResources() {
     resourceGrid.textContent = "Loading resources...";
 
     try {
-        const response = await fetch("/Community-Driven-Career-Navigation-Platform/public/api/resources", {
+        const response = await fetch("/api/resources", {
             method: "GET",
             headers: {
                 "Accept": "application/json"
