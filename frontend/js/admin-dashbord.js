@@ -591,6 +591,172 @@
             });
         }
 
+        async function loadBrowseResources() {
+    const tbody = document.getElementById("channel-rows");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6">Loading Browse resources...</td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch("/api/admin/resources", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load resources.");
+        }
+
+        tbody.replaceChildren();
+
+        if (!result.data || result.data.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6">No Browse resources found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        result.data.forEach((resource, index) => {
+            const row = document.createElement("tr");
+
+            const type = resource.resourceType === "youtube_channel"
+                ? "YouTube Channel"
+                : "Website";
+
+            const source = resource.sourceOrigin === "promoted"
+                ? "Promoted"
+                : "Recommended";
+
+            const access = resource.accessType === "paid"
+                ? "Paid"
+                : "Free";
+
+            const certificate = resource.certificateStatus === "available"
+                ? "Certificate Available"
+                : "No Certificate";
+
+            const status = resource.resourceStatus;
+
+            const statusLabels = {
+                published: "Published",
+                pending: "Pending",
+                rejected: "Rejected",
+                archived: "Archived"
+            };
+
+            const isPublished = status === "published";
+
+            const rank = resource.resourceRank || index + 1;
+
+            row.dataset.channelId = String(resource.resourceId);
+            row.dataset.channel = isPublished ? "active" : "paused";
+            row.dataset.title = resource.title;
+            row.dataset.url = resource.resourceUrl;
+            row.dataset.source = source;
+            row.dataset.type = type;
+            row.dataset.language = String(resource.topicId);
+            row.dataset.category = String(resource.categoryId);
+            row.dataset.access = access;
+            row.dataset.certificate = certificate;
+            row.dataset.rank = String(rank);
+            row.dataset.description = resource.description || "";
+
+            const shortUrl = resource.resourceUrl
+                .replace(/^https?:\/\/(www\.)?/i, "")
+                .replace(/\/$/, "");
+
+            row.innerHTML = `
+                <td data-role="rank">#${rank}</td>
+                <td>
+                    <strong></strong>
+                    <span class="admin-inline-note"></span>
+                </td>
+                <td>
+                    <div class="admin-badge-stack">
+                        <span class="rg-badge rg-badge--info"></span>
+                        <span class="rg-badge ${access === "Free"
+                            ? "rg-badge--success"
+                            : "rg-badge--warning"}"></span>
+                        <span class="rg-badge ${certificate === "Certificate Available"
+                            ? "rg-badge--info"
+                            : "rg-badge--warning"}"></span>
+                    </div>
+                </td>
+                <td></td>
+                <td>
+                    <span class="rg-badge ${
+                        isPublished
+                            ? "rg-badge--success"
+                            : "rg-badge--warning"
+                    }" data-role="status"></span>
+                </td>
+                <td>
+                    <div class="admin-table-actions">
+                        <button class="rg-btn rg-btn-secondary" type="button"
+                            data-action="move-channel-up" aria-label="Move up">↑</button>
+                        <button class="rg-btn rg-btn-secondary" type="button"
+                            data-action="move-channel-down" aria-label="Move down">↓</button>
+                        <button class="rg-btn rg-btn-secondary" type="button"
+                            data-action="edit-channel">
+                            ${translate("Edit", document.documentElement.lang)}
+                        </button>
+                        <button class="rg-btn rg-btn-secondary" type="button"
+                            data-action="toggle-channel">
+                            ${translate(
+                                isPublished ? "Pause channel" : "Publish channel",
+                                document.documentElement.lang
+                            )}
+                        </button>
+                        <button class="rg-btn rg-btn-secondary" type="button"
+                            data-action="delete-channel">
+                            ${translate("Delete", document.documentElement.lang)}
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            row.children[1].querySelector("strong").textContent = resource.title;
+            row.children[1].querySelector(".admin-inline-note").textContent = shortUrl;
+
+            const badges = row.children[2].querySelectorAll(".rg-badge");
+
+            badges[0].textContent = translate(type, document.documentElement.lang);
+            badges[1].textContent = translate(access, document.documentElement.lang);
+            badges[2].textContent = translate(certificate, document.documentElement.lang);
+
+            row.children[3].textContent = resource.topicName || "";
+
+            row.querySelector('[data-role="status"]').textContent =
+                translate(statusLabels[status] || status, document.documentElement.lang);
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Browse Resources Loading Error:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6">Could not load Browse resources. Please refresh.</td>
+            </tr>
+        `;
+    }
+}
+
+loadBrowseResources();
+
         function filterRecommendations() {
             const query = document.getElementById("recommendation-search").value.trim().toLowerCase();
             const status = document.getElementById("recommendation-filter").value;
@@ -606,6 +772,150 @@
 
             document.getElementById("recommendation-empty").hidden = visible > 0;
         }
+
+        async function loadRecommendations() {
+    const rowsContainer = document.getElementById("recommendation-rows");
+    const emptyMessage = document.getElementById("recommendation-empty");
+
+    if (!rowsContainer || !emptyMessage) return;
+
+    rowsContainer.innerHTML = `
+        <tr>
+            <td colspan="6" class="admin-empty">Loading recommendations...</td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch("/api/admin/recommendations", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to load recommendations."
+            );
+        }
+
+        rowsContainer.innerHTML = "";
+
+        const recommendations = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        if (recommendations.length === 0) {
+            emptyMessage.textContent = "No pending recommendations found.";
+            emptyMessage.hidden = false;
+            updateRecommendationCounts();
+            return;
+        }
+
+        emptyMessage.hidden = true;
+
+        recommendations.forEach(function (item) {
+            const row = document.createElement("tr");
+
+            const title = item.submittedTitle || "Untitled resource";
+            const url = item.submittedUrl || "";
+            const language = item.topicName || "Not specified";
+            const submitter = item.submitterName || "Unknown user";
+            const submittedDate = item.submittedAt
+                ? new Date(item.submittedAt.replace(" ", "T")).toLocaleDateString()
+                : "Unknown";
+
+            row.dataset.recommendationId = item.recommendationId;
+            row.dataset.status = item.recommendationStatus;
+            row.dataset.title = title;
+            row.dataset.url = url;
+            row.dataset.language = language;
+
+            const titleCell = document.createElement("td");
+            const titleElement = document.createElement("strong");
+            titleElement.textContent = title;
+
+            const linkNote = document.createElement("span");
+            linkNote.className = "admin-inline-note";
+
+            const link = document.createElement("a");
+            link.textContent = url || "No URL provided";
+
+            if (url) {
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+            }
+
+            linkNote.appendChild(link);
+            titleCell.append(titleElement, linkNote);
+
+            const submitterCell = document.createElement("td");
+            submitterCell.textContent = submitter;
+
+            const languageCell = document.createElement("td");
+            languageCell.textContent = language;
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = submittedDate;
+
+            const statusCell = document.createElement("td");
+            const statusBadge = document.createElement("span");
+            statusBadge.dataset.role = "status";
+            statusBadge.className = "rg-badge rg-badge--warning";
+            statusBadge.textContent = item.recommendationStatus;
+            statusCell.appendChild(statusBadge);
+
+            const actionCell = document.createElement("td");
+            const actions = document.createElement("div");
+            actions.className = "admin-table-actions";
+
+            if (item.recommendationStatus === "pending") {
+                actions.innerHTML = `
+                    <button class="rg-btn rg-btn-primary"
+                            type="button"
+                            data-action="approve-recommendation"
+                            data-points="25">
+                        Verify &amp; Award +25 pts
+                    </button>
+                    <button class="rg-btn rg-btn-secondary"
+                            type="button"
+                            data-action="reject-recommendation">
+                        Deny
+                    </button>
+                `;
+            } else {
+                actions.textContent = "Already reviewed";
+            }
+
+            actionCell.appendChild(actions);
+
+            row.append(
+                titleCell,
+                submitterCell,
+                languageCell,
+                dateCell,
+                statusCell,
+                actionCell
+            );
+
+            rowsContainer.appendChild(row);
+        });
+
+        updateRecommendationCounts();
+        filterRecommendations();
+
+    } catch (error) {
+        console.error("Recommendation loading error:", error);
+
+        rowsContainer.innerHTML = "";
+        emptyMessage.textContent = "Unable to load recommendations. Please refresh the page.";
+        emptyMessage.hidden = false;
+    }
+}
 
         let initialLanguage = "en";
         try {
@@ -671,92 +981,125 @@
         });
 
         /* Browse Box Preparation Form */
-        const browseForm = document.getElementById("browse-box-form");
-        browseForm?.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const editId = document.getElementById("browse-edit-id").value;
-            const title = document.getElementById("browse-title").value.trim();
-            const url = document.getElementById("browse-url").value.trim();
-            const source = document.getElementById("browse-source").value;
-            const type = document.getElementById("browse-type").value;
-            const language = document.getElementById("browse-language").value;
-            const access = document.getElementById("browse-access").value;
-            const certificate = document.getElementById("browse-certificate").value;
-            const rank = parseInt(document.getElementById("browse-rank").value, 10) || 1;
-            const description = document.getElementById("browse-description").value.trim();
+/* Browse Box Preparation Form */
+const browseForm = document.getElementById("browse-box-form");
 
-            const shortUrl = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
-            const certBadgeClass = certificate === "Certificate Available" ? "rg-badge--info" : "rg-badge--warning";
-            const accessBadgeClass = access === "Free" ? "rg-badge--success" : "rg-badge--warning";
+browseForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-            const rowHtml = `
-                <td data-role="rank">#${rank}</td>
-                <td><strong></strong><span class="admin-inline-note"></span></td>
-                <td>
-                    <div class="admin-badge-stack">
-                        <span class="rg-badge rg-badge--info"></span>
-                        <span class="rg-badge ${accessBadgeClass}"></span>
-                        <span class="rg-badge ${certBadgeClass}"></span>
-                    </div>
-                </td>
-                <td></td>
-                <td><span class="rg-badge rg-badge--success" data-role="status">${translate("Published", document.documentElement.lang)}</span></td>
-                <td>
-                    <div class="admin-table-actions">
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">${translate("Edit", document.documentElement.lang)}</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">${translate("Pause channel", document.documentElement.lang)}</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">${translate("Delete", document.documentElement.lang)}</button>
-                    </div>
-                </td>
-            `;
+    const editId = document.getElementById("browse-edit-id").value.trim();
+    const isEditing = Boolean(editId);
 
-            let targetRow = editId ? document.querySelector(`#channel-rows tr[data-channel-id="${editId}"]`) : null;
-            const isEdit = Boolean(targetRow);
-            if (!targetRow) {
-                targetRow = document.createElement("tr");
-                targetRow.dataset.channelId = `CH-${Date.now().toString().slice(-4)}`;
-                document.getElementById("channel-rows").append(targetRow);
-            }
-            targetRow.dataset.channel = "active";
-            targetRow.dataset.title = title;
-            targetRow.dataset.url = url;
-            targetRow.dataset.source = source;
-            targetRow.dataset.type = type;
-            targetRow.dataset.language = language;
-            targetRow.dataset.access = access;
-            targetRow.dataset.certificate = certificate;
-            targetRow.dataset.rank = String(rank);
-            targetRow.dataset.description = description;
-            targetRow.innerHTML = rowHtml;
+    const title = document.getElementById("browse-title").value.trim();
+    const url = document.getElementById("browse-url").value.trim();
+    const source = document.getElementById("browse-source").value;
+    const type = document.getElementById("browse-type").value;
+    const topicId = document.getElementById("browse-language").value;
+    const categoryId = document.getElementById("browse-category").value;
+    const access = document.getElementById("browse-access").value;
+    const certificate = document.getElementById("browse-certificate").value;
 
-            targetRow.children[1].querySelector("strong").textContent = title;
-            targetRow.children[1].querySelector(".admin-inline-note").textContent = shortUrl;
-            const badges = targetRow.children[2].querySelectorAll(".rg-badge");
-            badges[0].textContent = translate(type, document.documentElement.lang);
-            badges[1].textContent = translate(access, document.documentElement.lang);
-            badges[2].textContent = translate(certificate, document.documentElement.lang);
-            targetRow.children[3].textContent = language;
+    const rankValue = document.getElementById("browse-rank").value.trim();
+    const rank = rankValue === "" ? null : Number(rankValue);
 
-            renumberChannelRanks();
-            browseForm.reset();
-            document.getElementById("browse-edit-id").value = "";
-            document.getElementById("browse-submit-btn").textContent = translate("Publish Browse Box", document.documentElement.lang);
+    const description = document.getElementById("browse-description").value.trim();
 
+    const resourceData = {
+        title: title,
+        resourceUrl: url,
+        sourceOrigin: source.toLowerCase(),
+        resourceType: type === "YouTube Channel"
+            ? "youtube_channel"
+            : "website",
+        topicId: Number(topicId),
+        categoryId: Number(categoryId),
+        accessType: access.toLowerCase(),
+        certificateStatus: certificate === "Certificate Available"
+            ? "available"
+            : "unavailable",
+        resourceRank: rank,
+        description: description
+    };
+
+    const submitButton = document.getElementById("browse-submit-btn");
+
+    try {
+        submitButton.disabled = true;
+        submitButton.textContent = isEditing
+            ? "Updating..."
+            : "Publishing...";
+
+        const endpoint = isEditing
+            ? `/api/admin/resources/${encodeURIComponent(editId)}`
+            : "/api/admin/resources";
+
+        const response = await fetch(endpoint, {
+            method: isEditing ? "PUT" : "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(resourceData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || (
+                    isEditing
+                        ? "Failed to update Browse Box."
+                        : "Failed to publish Browse Box."
+                )
+            );
+        }
+
+        // Reload the table using the latest database records.
+        await loadBrowseResources();
+
+        // Reset the form after successful database operation.
+        browseForm.reset();
+        document.getElementById("browse-edit-id").value = "";
+
+        if (isEditing) {
             addAuditLog(
-                isEdit ? "Channel Updated" : "Browse Box Published",
+                "Browse Box Updated",
+                "rg-badge--info",
+                title,
+                `${source} · ${type} · ${access} · ${certificate}`
+            );
+        } else {
+            addAuditLog(
+                "Browse Box Published",
                 "rg-badge--success",
                 title,
-                `${source} · ${type} · ${access} · ${certificate} (${language})`
+                `${source} · ${type} · ${access} · ${certificate}`
             );
-            showToast(isEdit ? `Updated Browse box for "${title}".` : `Published Browse box for "${title}".`);
-        });
+        }
 
-        document.getElementById("browse-reset-btn")?.addEventListener("click", () => {
-            document.getElementById("browse-edit-id").value = "";
-            document.getElementById("browse-submit-btn").textContent = translate("Publish Browse Box", document.documentElement.lang);
-        });
+        showToast(result.message);
+
+    } catch (error) {
+        console.error("Browse Box Save Error:", error);
+        showToast(error.message || "Could not save Browse Box.");
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = document.getElementById("browse-edit-id").value
+            ? translate("Update Browse Box", document.documentElement.lang)
+            : translate("Publish Browse Box", document.documentElement.lang);
+    }
+});
+
+document.getElementById("browse-reset-btn")?.addEventListener("click", () => {
+    document.getElementById("browse-edit-id").value = "";
+
+    document.getElementById("browse-submit-btn").textContent = translate(
+        "Publish Browse Box",
+        document.documentElement.lang
+    );
+});
 
         /* Announcement Creation Form */
         document.getElementById("announcement-form")?.addEventListener("submit", (event) => {
@@ -796,39 +1139,118 @@
         });
 
         /* Global Button Action Delegator */
-        document.addEventListener("click", (event) => {
+       document.addEventListener("click", async (event) => {
             const button = event.target.closest("[data-action]");
             if (!button || button.disabled) return;
 
             const action = button.dataset.action;
 
-            if (action === "approve-recommendation" || action === "reject-recommendation") {
-                const row = button.closest("tr");
-                if (row.dataset.status !== "pending") return;
+if (action === "approve-recommendation" || action === "reject-recommendation") {
+    const row = button.closest("tr");
 
-                const approved = action === "approve-recommendation";
-                const title = row.dataset.title || "Resource";
-                row.dataset.status = approved ? "approved" : "rejected";
-                const badge = row.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${approved ? "rg-badge--success" : "rg-badge--danger"}`;
-                badge.textContent = translate(approved ? "Approved" : "Rejected", document.documentElement.lang);
-                row.querySelectorAll('button[data-action="approve-recommendation"], button[data-action="reject-recommendation"]').forEach((actionButton) => {
-                    actionButton.disabled = true;
-                });
-                updateRecommendationCounts();
-                filterRecommendations();
-                addAuditLog(
-                    approved ? "Points Awarded" : "Recommendation Denied",
-                    approved ? "rg-badge--success" : "rg-badge--danger",
-                    title,
-                    approved ? `Verified course & awarded +${button.dataset.points} pts; user notified.` : "Denied recommendation; no points awarded."
-                );
-                showToast(
-                    approved
-                        ? `Recommendation verified. User receives ${button.dataset.points} points and notification.`
-                        : "Recommendation denied."
+    if (!row || row.dataset.status !== "pending") return;
+
+    const approved = action === "approve-recommendation";
+    const title = row.dataset.title || "Resource";
+    const recommendationId = row.dataset.recommendationId;
+
+    if (!recommendationId) {
+        showToast("Recommendation ID is missing.");
+        return;
+    }
+
+    const actionButtons = row.querySelectorAll(
+        'button[data-action="approve-recommendation"], button[data-action="reject-recommendation"]'
+    );
+
+    actionButtons.forEach((actionButton) => {
+        actionButton.disabled = true;
+    });
+
+    showToast(approved
+        ? "Approving recommendation..."
+        : "Rejecting recommendation..."
+    );
+
+    (async function () {
+        try {
+            const response = await fetch(
+                `/api/admin/recommendations/${encodeURIComponent(recommendationId)}/review`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        decision: approved ? "approved" : "rejected"
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to review recommendation."
                 );
             }
+
+            const finalStatus = approved ? "approved" : "rejected";
+            row.dataset.status = finalStatus;
+
+            const badge = row.querySelector('[data-role="status"]');
+
+            if (badge) {
+                badge.className = `rg-badge ${
+                    approved ? "rg-badge--success" : "rg-badge--danger"
+                }`;
+                badge.textContent = translate(
+                    approved ? "Approved" : "Rejected",
+                    document.documentElement.lang
+                );
+            }
+
+            actionButtons.forEach((actionButton) => {
+                actionButton.disabled = true;
+            });
+
+            updateRecommendationCounts();
+            filterRecommendations();
+
+            const rewarded = Boolean(result.data && result.data.rewarded);
+
+            addAuditLog(
+                approved ? "Points Awarded" : "Recommendation Denied",
+                approved ? "rg-badge--success" : "rg-badge--danger",
+                title,
+                approved
+                    ? (rewarded
+                        ? "Verified recommendation; awarded 25 points and sent notification."
+                        : "Verified recommendation; no registered-user points awarded.")
+                    : "Denied recommendation; no points awarded."
+            );
+
+            showToast(
+                approved
+                    ? (rewarded
+                        ? "Recommendation approved. 25 points awarded and notification sent."
+                        : "Recommendation approved successfully.")
+                    : "Recommendation rejected successfully."
+            );
+
+        } catch (error) {
+            console.error("Recommendation review error:", error);
+
+            actionButtons.forEach((actionButton) => {
+                actionButton.disabled = false;
+            });
+
+            showToast(error.message || "Review failed. Please try again.");
+        }
+    })();
+}
 
             if (action === "prefill-browse") {
                 const holder = button.closest("[data-title]");
@@ -853,6 +1275,7 @@
                 document.getElementById("browse-source").value = row.dataset.source || "Recommended";
                 document.getElementById("browse-type").value = row.dataset.type || "Website";
                 document.getElementById("browse-language").value = row.dataset.language || "JavaScript";
+                document.getElementById("browse-category").value = row.dataset.category || "1";
                 document.getElementById("browse-access").value = row.dataset.access || "Free";
                 document.getElementById("browse-certificate").value = row.dataset.certificate || "Certificate Available";
                 document.getElementById("browse-rank").value = row.dataset.rank || "1";
@@ -875,19 +1298,89 @@
                 showToast(`Updated rank for "${row.dataset.title}" to #${row.dataset.rank}.`);
             }
 
-            if (action === "toggle-channel") {
-                const channel = button.closest("[data-channel]");
-                const active = channel.dataset.channel !== "active";
-                channel.dataset.channel = active ? "active" : "paused";
-                const badge = channel.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${active ? "rg-badge--success" : "rg-badge--warning"}`;
-                badge.textContent = translate(active ? "Published" : "Paused", document.documentElement.lang);
-                button.className = `rg-btn ${active ? "rg-btn-secondary" : "rg-btn-primary"}`;
-                button.textContent = translate(active ? "Pause channel" : "Publish channel", document.documentElement.lang);
-                addAuditLog(active ? "Channel Published" : "Channel Paused", active ? "rg-badge--success" : "rg-badge--warning", channel.dataset.title || "Channel", `Channel status changed.`);
-                showToast(active ? "Channel published in this view." : "Channel paused in this view.");
-            }
+           if (action === "toggle-channel") {
+    const row = button.closest("tr");
 
+    if (!row) return;
+
+    const resourceId = row.dataset.channelId;
+    const title = row.dataset.title || "Browse Box";
+
+    if (!resourceId) {
+        showToast("Resource ID is missing.");
+        return;
+    }
+
+    const isCurrentlyPublished =
+        row.dataset.channel === "active";
+
+    const newStatus = isCurrentlyPublished
+        ? "archived"
+        : "published";
+
+    const actionButtons = row.querySelectorAll(
+        ".admin-table-actions button"
+    );
+
+    try {
+        actionButtons.forEach((item) => {
+            item.disabled = true;
+        });
+
+        button.textContent = isCurrentlyPublished
+            ? "Pausing..."
+            : "Publishing...";
+
+        const response = await fetch(
+            `/api/admin/resources/${encodeURIComponent(resourceId)}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Could not update Browse Box status."
+            );
+        }
+
+        await loadBrowseResources();
+
+        addAuditLog(
+            isCurrentlyPublished
+                ? "Browse Box Paused"
+                : "Browse Box Published",
+            isCurrentlyPublished
+                ? "rg-badge--warning"
+                : "rg-badge--success",
+            title,
+            `Resource status changed to ${newStatus}.`
+        );
+
+        showToast(result.message);
+
+    } catch (error) {
+        console.error("Browse Box Status Error:", error);
+
+        actionButtons.forEach((item) => {
+            item.disabled = false;
+        });
+
+        showToast(
+            error.message || "Could not update Browse Box status."
+        );
+    }
+}
             if (action === "delete-channel") {
                 const row = button.closest("tr");
                 const title = row.dataset.title || "Channel";
@@ -1016,3 +1509,4 @@
         document.getElementById("language-name").addEventListener("input", (event) => {
             event.currentTarget.setCustomValidity("");
         });
+        loadRecommendations();
