@@ -187,3 +187,24 @@ Stack trace:
 [22-Dec-2026 02:58:53 UTC] RightGuide SMTP configuration is incomplete.
 [22-Dec-2026 02:59:00 UTC] RightGuide SMTP configuration is incomplete.
 [22-Dec-2026 03:00:45 UTC] RightGuide SMTP configuration is incomplete.
+[22-Dec-2026 07:44:34 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require()
+#1 {main}
+[22-Dec-2026 07:45:34 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require()
+#1 {main}
+[22-Dec-2026 07:49:30 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require()
+#1 {main}
+[22-Dec-2026 07:49:54 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require()
+#1 {main}
+[22-Dec-2026 07:50:09 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require()
+#1 {main}
+[22-Dec-2026 08:00:17 UTC] RightGuide SMTP configuration is incomplete.
