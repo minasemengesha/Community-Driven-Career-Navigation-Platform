@@ -8,6 +8,12 @@ if (str_starts_with($uri, '/api/')) {
     exit;
 }
 
+// Redirect legacy unprotected Owner HTML path to the protected PHP dashboard.
+if ($uri === '/frontend/pages/staff/owner-dashbord.html' || $uri === '/frontend/pages/staff/owner-dashboard.html') {
+    header('Location: /frontend/pages/staff/owner-dashboard.php', true, 302);
+    exit;
+}
+
 // Redirect the root URL to the login page.
 if ($uri === '/') {
     header('Location: /frontend/pages/auth/login.html');

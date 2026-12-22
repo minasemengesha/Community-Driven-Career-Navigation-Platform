@@ -6,6 +6,7 @@ namespace Models;
 use PDO;
 use InvalidArgumentException;
 use RuntimeException;
+use Services\OtpService;
 use Throwable;
 
 class UserModel
@@ -310,6 +311,28 @@ public function findActiveUserByEmail(string $email): ?array
 }
 
 /**
+ * Retrieve the password hash of an active user.
+ */
+public function getPasswordHashById(int $userId): ?string
+{
+    $stmt = $this->db->prepare(
+        'SELECT passwordHash
+         FROM users
+         WHERE userId = :userId
+           AND isActive = 1
+         LIMIT 1'
+    );
+
+    $stmt->execute([
+        'userId' => $userId,
+    ]);
+
+    $passwordHash = $stmt->fetchColumn();
+
+    return $passwordHash !== false ? (string) $passwordHash : null;
+}
+
+/**
  * Update a user's password using their database ID.
  * The password must already be securely hashed.
  */
@@ -408,6 +431,196 @@ public function updateProfilePhoto(int $userId, string $photoPath): bool
     ]);
 
     return true;
+}
+
+/**
+ * Retrieve the System Owner's profile without sensitive fields.
+ */
+public function getOwnerProfileById(int $userId): ?array
+{
+    $stmt = $this->db->prepare(
+        'SELECT
+            userId,
+            name,
+            email,
+            username,
+            profilePhoto,
+            createdAt
+         FROM users
+         WHERE userId = :userId
+           AND isActive = 1
+         LIMIT 1'
+    );
+
+    $stmt->execute(['userId' => $userId]);
+
+    $profile = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $profile ?: null;
+}
+
+/**
+ * Check whether a username is already used by a different user.
+ */
+public function usernameIsUsedByAnotherUser(string $username, int $excludeUserId): bool
+{
+    $stmt = $this->db->prepare(
+        'SELECT 1
+         FROM users
+         WHERE LOWER(username) = LOWER(:username)
+           AND userId <> :excludeUserId
+         LIMIT 1'
+    );
+
+    $stmt->execute([
+        'username' => $username,
+        'excludeUserId' => $excludeUserId,
+    ]);
+
+    return $stmt->fetchColumn() !== false;
+}
+
+/**
+ * Update the authenticated Owner's name and optional username.
+ */
+public function updateOwnerProfile(
+    int $userId,
+    string $name,
+    ?string $username
+): bool {
+    $stmt = $this->db->prepare(
+        'UPDATE users
+         SET name = :name,
+             username = :username
+         WHERE userId = :userId
+           AND isActive = 1'
+    );
+
+    $stmt->execute([
+        'name' => $name,
+        'username' => $username,
+        'userId' => $userId,
+    ]);
+
+    return true;
+}
+
+/**
+ * Activate or deactivate an eligible staff account (admin or customer_support_agent)
+ * and record the action in audit_logs inside a single transaction.
+ *
+ * @throws RuntimeException if target user does not exist, is an owner, or is not eligible staff.
+ */
+public function updateStaffStatus(
+    int $targetUserId,
+    bool $isActive,
+    int $actorOwnerId
+): array {
+    $this->db->beginTransaction();
+
+    try {
+        $userStmt = $this->db->prepare(
+            'SELECT userId, name, email, isActive
+             FROM users
+             WHERE userId = :userId
+             LIMIT 1
+             FOR UPDATE'
+        );
+
+        $userStmt->execute(['userId' => $targetUserId]);
+        $targetUser = $userStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$targetUser) {
+            throw new RuntimeException('Staff account not found.', 404);
+        }
+
+        $roleStmt = $this->db->prepare(
+            'SELECT r.roleName
+             FROM userRoles ur
+             INNER JOIN roles r
+                ON r.roleId = ur.roleId
+             WHERE ur.userId = :userId
+             ORDER BY r.roleName
+             FOR UPDATE'
+        );
+        $roleStmt->execute(['userId' => $targetUserId]);
+        $roles = array_map(
+            static fn($role) => OtpService::normalizeRole((string) $role),
+            $roleStmt->fetchAll(PDO::FETCH_COLUMN)
+        );
+
+        if (in_array('owner', $roles, true) || in_array('system_owner', $roles, true)) {
+            throw new RuntimeException('Owner accounts cannot be deactivated or modified here.', 403);
+        }
+
+        $eligibleStaffRoles = ['admin', 'customer_support_agent'];
+        $isEligibleStaff = array_intersect($eligibleStaffRoles, $roles) !== [];
+
+        if (
+            !$isEligibleStaff ||
+            array_diff($roles, $eligibleStaffRoles) !== []
+        ) {
+            throw new RuntimeException('Only Administrator and Customer Support Agent accounts can be updated.', 403);
+        }
+
+        $previousActive = (bool) $targetUser['isActive'];
+        $previousStatus = $previousActive ? 'active' : 'inactive';
+        $newStatus = $isActive ? 'active' : 'inactive';
+
+        $updateStmt = $this->db->prepare(
+            'UPDATE users
+             SET isActive = :isActive
+             WHERE userId = :userId'
+        );
+
+        $updateStmt->execute([
+            'isActive' => $isActive ? 1 : 0,
+            'userId' => $targetUserId,
+        ]);
+
+        $action = $isActive ? 'staff_activated' : 'staff_deactivated';
+        $details = sprintf(
+            'Changed staff status from %s to %s for user #%d.',
+            $previousStatus,
+            $newStatus,
+            $targetUserId
+        );
+
+        $auditStmt = $this->db->prepare(
+            'INSERT INTO audit_logs
+                (actorUserId, targetUserId, action, previousStatus, newStatus, details)
+             VALUES
+                (:actorUserId, :targetUserId, :action, :previousStatus, :newStatus, :details)'
+        );
+
+        $auditStmt->execute([
+            'actorUserId' => $actorOwnerId,
+            'targetUserId' => $targetUserId,
+            'action' => $action,
+            'previousStatus' => $previousStatus,
+            'newStatus' => $newStatus,
+            'details' => $details,
+        ]);
+
+        $this->db->commit();
+
+        return [
+            'userId' => (int) $targetUser['userId'],
+            'name' => (string) $targetUser['name'],
+            'email' => (string) $targetUser['email'],
+            'roles' => $roles,
+            'previousStatus' => $previousStatus,
+            'newStatus' => $newStatus,
+            'isActive' => $isActive,
+            'changed' => ($previousActive !== $isActive),
+        ];
+    } catch (Throwable $exception) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $exception;
+    }
 }
 
 }

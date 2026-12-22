@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Controllers\AuthController;
 use Controllers\ProfileController;
+use Controllers\OwnerAnalyticsController;
 use Controllers\StaffController;
 use Controllers\ResourceController;
 use Controllers\PromotionController;
@@ -11,11 +12,12 @@ use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
 use Controllers\RecommendationController;
 
+
 use Core\Database;
 use Core\Response;
 
 use Middleware\SessionMiddleware;
-
+use Models\OwnerAnalyticsModel;
 use Models\UserModel;
 use Models\ResourceModel;
 use Models\PromotionModel;
@@ -46,7 +48,15 @@ SessionMiddleware::start();
 
 // Connect to the database.
 $dbConfig = require $baseDir . '/config/database.php';
-$pdo = Database::connect($dbConfig);
+try {
+    $pdo = Database::connect($dbConfig);
+} catch (\PDOException $exception) {
+    error_log('API database connection failed: ' . $exception->getMessage());
+
+    Response::json(503, [
+        'message' => 'The service is temporarily unavailable. Please try again later.'
+    ]);
+}
 
 // Initialize models.
 $userModel = new UserModel($pdo);
@@ -60,6 +70,7 @@ $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
+$ownerAnalyticsController = new OwnerAnalyticsController($ownerAnalyticsModel);
 
 $adminDashboardController = new AdminDashboardController($pdo);
 
@@ -222,6 +233,55 @@ if (preg_match('#^/api/resources/([0-9]+)/vote$#', $path, $matches)) {
 // POST /api/resources/{id}/vote/user
 if (preg_match('#^/api/resources/([0-9]+)/vote/user$#', $path, $matches)) {
     $resourceController->voteAsUser((int) $matches[1]);
+}
+
+// =====================================================
+// SYSTEM OWNER ROUTES
+// =====================================================
+
+// PUT /api/owner/staff/{userId}/status
+if (preg_match('#^/api/owner/staff/([0-9]+)/status$#', $path, $matches)) {
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $staffController->updateStatus((int) $matches[1]);
+    }
+
+    $staffController->methodNotAllowed();
+}
+
+// GET, PUT, POST /api/owner/profile
+if ($path === '/api/owner/profile') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $staffController->showOwnerProfile();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $staffController->updateOwnerProfile();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $staffController->uploadOwnerPhoto();
+    }
+
+    $staffController->methodNotAllowed();
+}
+
+// POST /api/owner/profile/photo
+if ($path === '/api/owner/profile/photo') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $staffController->uploadOwnerPhoto();
+    }
+
+    $staffController->methodNotAllowed();
+}
+
+// PUT /api/owner/change-password
+if ($path === '/api/owner/change-password') {
+    $staffController->changeOwnerPassword();
+}
+
+// GET /api/analytics/owner-reports
+if ($path === '/api/analytics/owner-reports' || $path === '/api/analytics/owner-reports.php') {
+    $ownerAnalyticsController->reports();
 }
 
 // =====================================================
