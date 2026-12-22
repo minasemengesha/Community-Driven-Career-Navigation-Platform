@@ -8,9 +8,13 @@ use Controllers\StaffController;
 use Controllers\ResourceController;
 use Controllers\PromotionController;
 use Controllers\PromoterProfileController;
+use Controllers\AdminDashboardController;
+
 use Core\Database;
 use Core\Response;
+
 use Middleware\SessionMiddleware;
+
 use Models\UserModel;
 use Models\ResourceModel;
 use Models\PromotionModel;
@@ -21,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
+
 $baseDir = dirname(__DIR__);
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -52,6 +57,8 @@ $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
+
+$adminDashboardController = new AdminDashboardController($pdo);
 
 $promoterProfileController = new PromoterProfileController(
     $promoterProfileModel
@@ -167,17 +174,21 @@ if ($path === '/api/resources') {
 if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
     $resourceController->show((int) $matches[1]);
 }
+
 // POST /api/resources/{id}/vote
 if (preg_match('#^/api/resources/([0-9]+)/vote$#', $path, $matches)) {
     $resourceController->voteAsGuest((int) $matches[1]);
 }
+
 // POST /api/resources/{id}/vote/user
 if (preg_match('#^/api/resources/([0-9]+)/vote/user$#', $path, $matches)) {
     $resourceController->voteAsUser((int) $matches[1]);
 }
+
 // =====================================================
 // AUTHENTICATION AND STAFF ROUTES
 // =====================================================
+
 switch ($path) {
 
     // Authentication routes.
@@ -212,7 +223,7 @@ switch ($path) {
         $authController->resetPassword();
         break;
 
-        // Check current authentication session.
+    // Check current authentication session.
     case '/api/auth/session':
 
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -234,7 +245,8 @@ switch ($path) {
             ] : null
         ]);
 
-        break;    
+        break;
+
     // Owner staff-management routes.
     case '/api/owner/staff.php':
     case '/api/owner/staff':
@@ -250,26 +262,51 @@ switch ($path) {
         Response::json(405, [
             'message' => 'Method not allowed.',
         ]);
-        break;
-     case '/api/profile':
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $profileController->show();
-    }
 
-    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
-        $profileController->update();
-    }
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $profileController->uploadPhoto();
-   }
-    Response::json(405, [
-        'message' => 'Method not allowed.'
-    ]);
-    break;
+        break;
+
+    // User profile routes.
+    case '/api/profile':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $profileController->show();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+            $profileController->update();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $profileController->uploadPhoto();
+        }
+
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+
+        break;
+
+    // =================================================
+    // ADMIN DASHBOARD ROUTES
+    // =================================================
+
+    // GET /api/admin/overview
+    case '/api/admin/overview':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $adminDashboardController->overview();
+        }
+
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+
+        break;
+
     default:
+
         Response::json(404, [
             'message' => 'Endpoint not found.',
         ]);
-
-
 }

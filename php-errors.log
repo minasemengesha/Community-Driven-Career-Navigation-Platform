@@ -135,3 +135,27 @@ Stack trace:
 [21-Dec-2026 22:27:11 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'
 [21-Dec-2026 22:27:28 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'
 [21-Dec-2026 22:27:38 UTC] Registration error: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'forsocialcontenttwo@gmail.com' for key 'users.uqUsersEmail'
+[21-Dec-2026 23:21:49 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Models\PromotionModel.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(48): {closure:C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php:29}('Models\\Promotio...')
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#3 {main}
+[22-Dec-2026 00:36:31 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Models\PromotionModel.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(53): {closure:C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php:34}('Models\\Promotio...')
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#3 {main}
+[22-Dec-2026 02:16:27 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Models\PromotionModel.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(53): {closure:C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php:34}('Models\\Promotio...')
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#3 {main}
+[22-Dec-2026 02:23:57 UTC] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\Models\PromotionModel.php on line 4
+Stack trace:
+#0 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php(53): {closure:C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\backend\routes\api.php:34}('Models\\Promotio...')
+#1 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\public\index.php(7): require('C:\\Users\\Minase...')
+#2 C:\Users\Minase\Desktop\File\A Class\C WEB\Projects\Community-Driven_Career_Navigation_Platform\router.php(7): require('C:\\Users\\Minase...')
+#3 {main}
