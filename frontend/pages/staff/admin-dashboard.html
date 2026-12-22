@@ -299,15 +299,25 @@
                     </div>
                     <div class="rg-field">
                         <label class="rg-label" for="browse-language">Programming language</label>
-                        <select class="rg-select" id="browse-language">
-                            <option value="JavaScript">JavaScript</option>
-                            <option value="Python">Python</option>
-                            <option value="Java">Java</option>
-                            <option value="TypeScript">TypeScript</option>
-                            <option value="Web design">Web design</option>
-                            <option value="Data">Data</option>
-                        </select>
+                        <select class="rg-select" id="browse-language" required>
+    <option value="1">JavaScript</option>
+    <option value="2">Python</option>
+    <option value="3">Java</option>
+    <option value="4">HTML &amp; CSS</option>
+    <option value="5">PHP</option>
+    <option value="6">SQL</option>
+</select>
                     </div>
+                    <div class="rg-field">
+    <label class="rg-label" for="browse-category">Resource category</label>
+    <select class="rg-select" id="browse-category" required>
+        <option value="1">Official Documentation</option>
+        <option value="2">Interactive Learning</option>
+        <option value="3">YouTube Channel</option>
+        <option value="4">Online Course</option>
+        <option value="5">Tutorial Website</option>
+    </select>
+</div>
                     <div class="rg-field">
                         <label class="rg-label" for="browse-access">Access cost</label>
                         <select class="rg-select" id="browse-access">
@@ -361,73 +371,10 @@
                             </tr>
                         </thead>
                         <tbody id="channel-rows">
-                            <tr data-channel-id="CH-101" data-channel="active" data-title="freeCodeCamp" data-url="https://www.freecodecamp.org" data-source="Recommended" data-type="Website" data-language="JavaScript" data-access="Free" data-certificate="Certificate Available" data-rank="1" data-description="Free interactive web development curriculum and certifications.">
-                                <td data-role="rank">#1</td>
-                                <td><strong>freeCodeCamp</strong><span class="admin-inline-note">freecodecamp.org</span></td>
-                                <td>
-                                    <div class="admin-badge-stack">
-                                        <span class="rg-badge rg-badge--info">Website</span>
-                                        <span class="rg-badge rg-badge--success">Free</span>
-                                        <span class="rg-badge rg-badge--info">Certificate Available</span>
-                                    </div>
-                                </td>
-                                <td>JavaScript</td>
-                                <td><span class="rg-badge rg-badge--success" data-role="status">Published</span></td>
-                                <td>
-                                    <div class="admin-table-actions">
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">Edit</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr data-channel-id="CH-102" data-channel="active" data-title="CS50" data-url="https://cs50.harvard.edu" data-source="Recommended" data-type="YouTube Channel" data-language="Python" data-access="Free" data-certificate="Certificate Available" data-rank="2" data-description="Harvard introductory computer science and Python video lectures.">
-                                <td data-role="rank">#2</td>
-                                <td><strong>CS50</strong><span class="admin-inline-note">cs50.harvard.edu</span></td>
-                                <td>
-                                    <div class="admin-badge-stack">
-                                        <span class="rg-badge rg-badge--info">YouTube Channel</span>
-                                        <span class="rg-badge rg-badge--success">Free</span>
-                                        <span class="rg-badge rg-badge--info">Certificate Available</span>
-                                    </div>
-                                </td>
-                                <td>Python</td>
-                                <td><span class="rg-badge rg-badge--success" data-role="status">Published</span></td>
-                                <td>
-                                    <div class="admin-table-actions">
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">Edit</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="toggle-channel">Pause channel</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr data-channel-id="CH-103" data-channel="paused" data-title="MDN Web Docs" data-url="https://developer.mozilla.org" data-source="Recommended" data-type="Website" data-language="JavaScript" data-access="Free" data-certificate="No Certificate" data-rank="3" data-description="Comprehensive web standards and JavaScript documentation.">
-                                <td data-role="rank">#3</td>
-                                <td><strong>MDN Web Docs</strong><span class="admin-inline-note">developer.mozilla.org</span></td>
-                                <td>
-                                    <div class="admin-badge-stack">
-                                        <span class="rg-badge rg-badge--info">Website</span>
-                                        <span class="rg-badge rg-badge--success">Free</span>
-                                        <span class="rg-badge rg-badge--warning">No Certificate</span>
-                                    </div>
-                                </td>
-                                <td>JavaScript</td>
-                                <td><span class="rg-badge rg-badge--warning" data-role="status">Paused</span></td>
-                                <td>
-                                    <div class="admin-table-actions">
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-up" aria-label="Move up">↑</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="move-channel-down" aria-label="Move down">↓</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="edit-channel">Edit</button>
-                                        <button class="rg-btn rg-btn-primary" type="button" data-action="toggle-channel">Publish channel</button>
-                                        <button class="rg-btn rg-btn-secondary" type="button" data-action="delete-channel">Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
+    <tr>
+        <td colspan="6">Loading Browse resources...</td>
+    </tr>
+</tbody>
                     </table>
                 </div>
             </div>

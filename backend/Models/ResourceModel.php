@@ -326,4 +326,116 @@ public function voteAsUser(int $resourceId, int $userId): bool
         throw $e;
     }
 }
+/**
+ * Retrieve all resources for the admin Browse Directory Builder.
+ * Includes pending, published, rejected, and archived resources.
+ */
+public function getAdminResources(): array
+{
+    $sql = "
+        SELECT
+            r.resourceId,
+            r.categoryId,
+            r.topicId,
+            r.title,
+            r.description,
+            r.content,
+            r.resourceUrl,
+            r.resourceType,
+            r.sourceOrigin,
+            r.accessType,
+            r.accessDescription,
+            r.certificateStatus,
+            r.resourceStatus,
+            r.resourceRank,
+            r.isFeatured,
+            r.createdAt,
+            t.topicName,
+            c.categoryName
+        FROM resources AS r
+        INNER JOIN learningTopics AS t
+            ON r.topicId = t.topicId
+        INNER JOIN resourceCategories AS c
+            ON r.categoryId = c.categoryId
+        ORDER BY
+            r.createdAt DESC,
+            r.resourceId DESC
+    ";
+
+    try {
+        $stmt = $this->db->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $e) {
+        error_log('ResourceModel Admin Error: ' . $e->getMessage());
+        throw $e;
+    }
+}
+/**
+ * Create a resource directly from the administrator dashboard.
+ * Administrator-created resources are published immediately.
+ */
+public function createAdminResource(array $data): int
+{
+    $sql = "
+        INSERT INTO resources (
+            categoryId,
+            topicId,
+            title,
+            description,
+            resourceUrl,
+            resourceType,
+            sourceOrigin,
+            accessType,
+            accessDescription,
+            certificateStatus,
+            resourceStatus,
+            resourceRank,
+            isFeatured
+        ) VALUES (
+            :categoryId,
+            :topicId,
+            :title,
+            :description,
+            :resourceUrl,
+            :resourceType,
+            :sourceOrigin,
+            :accessType,
+            :accessDescription,
+            :certificateStatus,
+            'published',
+            :resourceRank,
+            0
+        )
+    ";
+
+    try {
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':categoryId' => $data['categoryId'],
+            ':topicId' => $data['topicId'],
+            ':title' => $data['title'],
+            ':description' => $data['description'],
+            ':resourceUrl' => $data['resourceUrl'],
+            ':resourceType' => $data['resourceType'],
+            ':sourceOrigin' => $data['sourceOrigin'],
+            ':accessType' => $data['accessType'],
+            ':accessDescription' => $data['accessDescription'] ?? null,
+            ':certificateStatus' => $data['certificateStatus'],
+            ':resourceRank' => $data['resourceRank'] ?? null
+        ]);
+
+        return (int) $this->db->lastInsertId();
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceModel Create Admin Resource Error: '
+            . $e->getMessage()
+        );
+
+        throw $e;
+    }
+}
 }

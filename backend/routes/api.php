@@ -304,13 +304,31 @@ switch ($path) {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $adminDashboardController->overview();
         }
-
+        
         Response::json(405, [
             'success' => false,
             'message' => 'Method not allowed.'
         ]);
 
         break;
+        // GET /api/admin/resources
+// POST /api/admin/resources
+case '/api/admin/resources':
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $resourceController->adminIndex();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $resourceController->adminCreate();
+    }
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.'
+    ]);
+
+    break;
         // =================================================
 // ADMIN RECOMMENDATION ROUTES
 // =================================================
