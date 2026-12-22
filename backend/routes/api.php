@@ -54,6 +54,7 @@ $userModel = new UserModel($pdo);
 $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
 $promotionModel = new PromotionModel($pdo);
+$voteModel = new VoteModel($pdo);
 
 // Initialize controllers.
 $authController = new AuthController($userModel);
@@ -78,11 +79,31 @@ $promotionController = new PromotionController(
     $promoterProfileModel
 );
 
+$voteController = new VoteController(
+    $voteModel,
+    $pdo
+);
+
 // Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
     PHP_URL_PATH
 ) ?: '/';
+
+// Get the public application directory.
+$publicBasePath = rtrim(
+    str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')),
+    '/'
+);
+
+// Remove the project directory from the requested URL.
+if (
+    $publicBasePath !== '' &&
+    $publicBasePath !== '.' &&
+    strpos($uriPath, $publicBasePath . '/') === 0
+) {
+    $uriPath = substr($uriPath, strlen($publicBasePath));
+}
 
 $path = rtrim($uriPath, '/');
 
@@ -91,10 +112,26 @@ if ($path === '') {
 }
 
 // =====================================================
+// VOTING ROUTE
+// =====================================================
+
+if ($path === '/api/votes') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $voteController->store();
+    }
+
+    header('Allow: POST');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// =====================================================
 // PROMOTER PROFILE ROUTES
 // =====================================================
 
-// GET, PUT, POST, DELETE /api/promoter/profile
 if ($path === '/api/promoter/profile') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -118,7 +155,6 @@ if ($path === '/api/promoter/profile') {
     ]);
 }
 
-// PUT /api/promoter/change-password
 if ($path === '/api/promoter/change-password') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
@@ -130,7 +166,6 @@ if ($path === '/api/promoter/change-password') {
     ]);
 }
 
-// GET /api/promoter/overview
 if ($path === '/api/promoter/overview') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -142,7 +177,6 @@ if ($path === '/api/promoter/overview') {
     ]);
 }
 
-// GET /api/promoter/history
 if ($path === '/api/promoter/history') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -155,10 +189,9 @@ if ($path === '/api/promoter/history') {
 }
 
 // =====================================================
-// PROMOTION ROUTES
+// PROMOTION ROUTE
 // =====================================================
 
-// POST /api/promoter/promotions
 if ($path === '/api/promoter/promotions') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -174,12 +207,10 @@ if ($path === '/api/promoter/promotions') {
 // RESOURCE ROUTES
 // =====================================================
 
-// GET /api/resources
 if ($path === '/api/resources') {
     $resourceController->index();
 }
 
-// GET /api/resources/{id}
 if (preg_match('#^/api/resources/([0-9]+)$#', $path, $matches)) {
     $resourceController->show((int) $matches[1]);
 }
@@ -200,7 +231,6 @@ if (preg_match('#^/api/resources/([0-9]+)/vote/user$#', $path, $matches)) {
 
 switch ($path) {
 
-    // Authentication routes.
     case '/api/auth/login.php':
     case '/api/auth/login':
         $authController->login();
@@ -216,7 +246,6 @@ switch ($path) {
         $authController->verifyOtp();
         break;
 
-    // Password recovery routes.
     case '/api/auth/forgot-password.php':
     case '/api/auth/forgot-password':
         $authController->forgotPassword();

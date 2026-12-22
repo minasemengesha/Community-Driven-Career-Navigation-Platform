@@ -328,7 +328,7 @@ async function loadResources() {
     resourceGrid.textContent = "Loading resources...";
 
     try {
-        const response = await fetch("/api/resources", {
+        const response = await fetch("/Community-Driven-Career-Navigation-Platform/public/api/resources", {
             method: "GET",
             headers: {
                 "Accept": "application/json"
@@ -473,15 +473,76 @@ async function loadResources() {
         }
     }
 
-    function readGuestToken() {
-        try {
-            const storedToken = localStorage.getItem("rightguide-guest-token");
-            return storedToken && storedToken.length <= 128 ? storedToken : null;
-        } catch (error) {
-            showStorageError("This browser cannot store a guest ID, so voting is disabled.");
+   function readGuestToken() {
+    try {
+        const storedToken = localStorage.getItem(
+            "rightguide-guest-token"
+        );
+
+        // Accept only a valid 64-character token.
+        if (storedToken && /^[a-f0-9]{64}$/.test(storedToken)) {
+            return storedToken;
+        }
+
+        // Remove an old token with the wrong length.
+        localStorage.removeItem("rightguide-guest-token");
+
+        return null;
+
+    } catch (error) {
+        showStorageError(
+            "This browser cannot store a guest ID, so voting is disabled."
+        );
+        return null;
+    }
+}
+
+function createGuestToken() {
+    try {
+        if (guestToken && /^[a-f0-9]{64}$/.test(guestToken)) {
+            return guestToken;
+        }
+
+        const existing = readGuestToken();
+
+        if (existing) {
+            guestToken = existing;
+            return guestToken;
+        }
+
+        if (
+            !window.crypto ||
+            typeof window.crypto.getRandomValues !== "function"
+        ) {
+            showStorageError(
+                "A secure guest ID cannot be created in this browser, so voting is disabled."
+            );
             return null;
         }
+
+        // 32 bytes produce 64 hexadecimal characters.
+        const bytes = new Uint8Array(32);
+
+        window.crypto.getRandomValues(bytes);
+
+        guestToken = Array.from(bytes, function (byte) {
+            return byte.toString(16).padStart(2, "0");
+        }).join("");
+
+        localStorage.setItem(
+            "rightguide-guest-token",
+            guestToken
+        );
+
+        return guestToken;
+
+    } catch (error) {
+        showStorageError(
+            "This browser could not save a guest ID, so voting is disabled."
+        );
+        return null;
     }
+}
 
     function createGuestToken() {
         try {
@@ -1244,4 +1305,3 @@ if (voteAsRegistered) {
         if (languageSuggestionList) renderLanguageSuggestions();
         updateRecommendationFormLabels();
     });
-}());
