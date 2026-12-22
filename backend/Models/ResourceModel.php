@@ -438,4 +438,54 @@ public function createAdminResource(array $data): int
         throw $e;
     }
 }
+
+public function updateAdminResource(int $resourceId, array $data): bool
+{
+    $sql = "
+        UPDATE resources
+        SET
+            categoryId = :categoryId,
+            topicId = :topicId,
+            title = :title,
+            description = :description,
+            resourceUrl = :resourceUrl,
+            resourceType = :resourceType,
+            sourceOrigin = :sourceOrigin,
+            accessType = :accessType,
+            accessDescription = :accessDescription,
+            certificateStatus = :certificateStatus,
+            resourceRank = :resourceRank
+        WHERE resourceId = :resourceId
+    ";
+
+    try {
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':categoryId' => $data['categoryId'],
+            ':topicId' => $data['topicId'],
+            ':title' => $data['title'],
+            ':description' => $data['description'],
+            ':resourceUrl' => $data['resourceUrl'],
+            ':resourceType' => $data['resourceType'],
+            ':sourceOrigin' => $data['sourceOrigin'],
+            ':accessType' => $data['accessType'],
+            ':accessDescription' => $data['accessDescription'] ?? null,
+            ':certificateStatus' => $data['certificateStatus'],
+            ':resourceRank' => $data['resourceRank'] ?? null,
+            ':resourceId' => $resourceId
+        ]);
+
+        return $stmt->rowCount() > 0;
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceModel Update Admin Resource Error: '
+            . $e->getMessage()
+        );
+
+        throw $e;
+    }
+}
+
 }
