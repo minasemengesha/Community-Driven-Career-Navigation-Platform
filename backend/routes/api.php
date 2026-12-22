@@ -10,6 +10,7 @@ use Controllers\ResourceController;
 use Controllers\PromotionController;
 use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
+use Controllers\RecommendationController;
 
 use Core\Database;
 use Core\Response;
@@ -20,6 +21,7 @@ use Models\UserModel;
 use Models\ResourceModel;
 use Models\PromotionModel;
 use Models\PromoterProfileModel;
+use Models\RecommendationModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -63,6 +65,12 @@ $adminDashboardController = new AdminDashboardController($pdo);
 
 $promoterProfileController = new PromoterProfileController(
     $promoterProfileModel
+);
+
+$recommendationModel = new RecommendationModel($pdo);
+
+$recommendationController = new RecommendationController(
+    $recommendationModel
 );
 
 $promotionController = new PromotionController(
@@ -297,13 +305,50 @@ switch ($path) {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $adminDashboardController->overview();
         }
-
+        
         Response::json(405, [
             'success' => false,
             'message' => 'Method not allowed.'
         ]);
 
         break;
+        // GET /api/admin/resources
+// POST /api/admin/resources
+case '/api/admin/resources':
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $resourceController->adminIndex();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $resourceController->adminCreate();
+    }
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.'
+    ]);
+
+    break;
+        // =================================================
+// ADMIN RECOMMENDATION ROUTES
+// =================================================
+
+// GET /api/admin/recommendations
+case '/api/admin/recommendations':
+
+    $recommendationController->index();
+    break;
+
+// PUT /api/admin/recommendations/{id}/review
+case (preg_match(
+    '#^/api/admin/recommendations/([0-9]+)/review$#',
+    $path,
+    $matches
+) ? $path : ''):
+
+    $recommendationController->review((int) $matches[1]);
+    break;
 
     default:
 
