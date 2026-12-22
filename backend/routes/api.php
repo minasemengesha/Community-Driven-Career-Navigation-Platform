@@ -23,6 +23,7 @@ use Models\ResourceModel;
 use Models\PromotionModel;
 use Models\PromoterProfileModel;
 use Models\RecommendationModel;
+use Models\VoteModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -70,6 +71,7 @@ $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
+$ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
 $ownerAnalyticsController = new OwnerAnalyticsController($ownerAnalyticsModel);
 
 $adminDashboardController = new AdminDashboardController($pdo);
