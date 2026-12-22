@@ -1,4 +1,3 @@
-
 <?php
 
 declare(strict_types=1);
@@ -21,44 +20,44 @@ class PromotionService
     /**
      * Submit a validated promotion request.
      */
-    public function submitPromotion(
-        int $userId,
-        array $input
-    ): array {
+public function submitPromotion(
+    int $userId,
+    array $input
+): int {
 
-        if ($userId <= 0) {
-            throw new RuntimeException(
-                'You must log in before submitting a promotion.'
-            );
-        }
-
-        // Validate the confirmation checkbox.
-        if (
-            !isset($input['confirmRequirements']) ||
-            !in_array(
-                $input['confirmRequirements'],
-                [true, 1, '1', 'on', 'true'],
-                true
-            )
-        ) {
-            throw new InvalidArgumentException(
-                'Please confirm the promotion requirements.'
-            );
-        }
-
-        // Validate resource information.
-        $resource = $this->validateResource($input);
-
-        // Resolve the selected promotion package.
-        $package = $this->resolvePackage($input);
-
-        // Save using the database Model.
-        return $this->promotionModel->createPromotionRequest(
-            $userId,
-            (int) $package['packageId'],
-            $resource
+    if ($userId <= 0) {
+        throw new RuntimeException(
+            'You must log in before submitting a promotion.'
         );
     }
+
+    if (
+        !isset($input['confirmRequirements']) ||
+        !in_array(
+            $input['confirmRequirements'],
+            [true, 1, '1', 'on', 'true'],
+            true
+        )
+    ) {
+        throw new InvalidArgumentException(
+            'Please confirm the promotion requirements.'
+        );
+    }
+
+    $resource = $this->validateResource($input);
+
+    $data = array_merge($resource, [
+        'resourceName' => $resource['title'],
+        'topic' => $resource['topicName'],
+        'promotionOption' => $input['promotionOption'] ?? '',
+        'customLevel' => $input['customBrowseLevel'] ?? null
+    ]);
+
+    return $this->promotionModel->createPromotionRequest(
+        $userId,
+        $data
+    );
+}
 
     /**
      * Validate and normalize resource information.
@@ -166,73 +165,5 @@ class PromotionService
                 ? $description
                 : null
         ];
-    }
-
-    /**
-     * Resolve the selected plan using server-controlled
-     * package records. Never trust frontend prices.
-     */
-    private function resolvePackage(array $input): array
-    {
-        $option = trim(
-            (string) ($input['promotionOption'] ?? '')
-        );
-
-        $packages = [
-            'browse-level-1' => 'Browse Page - Level 1',
-            'browse-level-2' => 'Browse Page - Level 2',
-            'browse-level-3' => 'Browse Page - Level 3',
-
-            'home-1-week' => 'Home Page - 1 week',
-            'home-1-month' => 'Home Page - 1 month',
-            'home-3-months' => 'Home Page - 3 months',
-            'home-6-months' => 'Home Page - 6 months',
-            'home-1-year' => 'Home Page - 1 year',
-
-            'popup-1-week' => 'Popup - 1 week',
-            'popup-1-month' => 'Popup - 1 month',
-            'popup-3-months' => 'Popup - 3 months',
-            'popup-6-months' => 'Popup - 6 months',
-            'popup-1-year' => 'Popup - 1 year'
-        ];
-
-        // Handle custom Browse Page levels.
-        if ($option === 'browse-custom') {
-
-            $level = filter_var(
-                $input['customBrowseLevel'] ?? null,
-                FILTER_VALIDATE_INT
-            );
-
-            if ($level === false || $level < 4 || $level > 24) {
-                throw new InvalidArgumentException(
-                    'Browse Page custom level must be between 4 and 24.'
-                );
-            }
-
-            $packageName = 'Browse Page - Level ' . $level;
-
-        } elseif (isset($packages[$option])) {
-
-            $packageName = $packages[$option];
-
-        } else {
-
-            throw new InvalidArgumentException(
-                'Please select a valid promotion option.'
-            );
-        }
-
-        // Get the active package and its actual database price.
-        $package = $this->promotionModel
-            ->getActivePackageByName($packageName);
-
-        if (!$package) {
-            throw new RuntimeException(
-                'The selected promotion package is not configured or is currently unavailable. Please contact the administrator.'
-            );
-        }
-
-        return $package;
     }
 }

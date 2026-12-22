@@ -14,7 +14,6 @@ use Controllers\RecommendationController;
 use Controllers\VoteController;
 
 
-
 use Core\Database;
 use Core\Response;
 
@@ -67,7 +66,7 @@ $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
 $promotionModel = new PromotionModel($pdo);
 $voteModel = new VoteModel($pdo);
-
+$ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
 // Initialize controllers.
 $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
@@ -109,14 +108,6 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
-
-Response::json(200, [
-    'requested_uri' => $_SERVER['REQUEST_URI'] ?? '',
-    'script_name' => $_SERVER['SCRIPT_NAME'] ?? '',
-    'uri_path' => $uriPath,
-    'public_base_path' => $publicBasePath,
-    'resolved_path' => $path
-]);
 
 // =====================================================
 // VOTING ROUTE

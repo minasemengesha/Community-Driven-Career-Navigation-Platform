@@ -744,7 +744,7 @@ class PromotionModel
             'browse-level-2' => ['Browse Page - Level 2', 'Browse Page', 30, 115000],
             'browse-level-3' => ['Browse Page - Level 3', 'Browse Page', 30, 110000],
 
-            'home-1-week' => ['Home Page - 1 Week', 'Home Page', 7, 3000],
+            'home-1-week' => ['Home Page - 1 week', 'Home Page', 7, 3000],
             'home-1-month' => ['Home Page - 1 Month', 'Home Page', 30, 10000],
             'home-3-months' => ['Home Page - 3 Months', 'Home Page', 90, 28000],
             'home-6-months' => ['Home Page - 6 Months', 'Home Page', 180, 50000],
