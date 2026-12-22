@@ -29,6 +29,7 @@
     // 2. MOBILE MENU
     // ==========================================
 
+    // Mobile menu
     function setMenuOpen(isOpen) {
         if (!siteMenu || !menuBackdrop || !menuToggle) return;
 

@@ -474,6 +474,11 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                         <input type="checkbox" name="confirmRequirements" required>
                         <span data-i18n="confirmText">I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
                     </label>
+                    <p id="promotionModalStatus"
+   role="status"
+   aria-live="polite"
+   style="margin: 12px 0; font-size: 14px;">
+</p>
 
                     <div class="rg-proposal-actions">
                         <button class="rg-auth-btn rg-auth-btn-secondary" id="proposalCancelBtn" type="button" data-i18n="cancelBtn">Cancel</button>
@@ -851,7 +856,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         openAuthModal("proposal");
         return;
       }
-      closeProposalModal();
+      // Keep the proposal modal open while the backend processes the request.
     }, true);
 
     /* header controls */
