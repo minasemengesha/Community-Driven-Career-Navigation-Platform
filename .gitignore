@@ -1,19 +1,35 @@
-# Build folders
-build/
-bin/
-vendor/
-# Build files
-php-errors.log
-start-project.bat
-composer.json
-composer.lock
-# VS Code
-.vscode/
-.vscode/launch.json
-# OS files
+# Composer dependencies
+/vendor/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime logs
+/php-errors.log
+
+# User-uploaded files
+/public/uploads/*
+!/public/uploads/profile-photos/
+!/public/uploads/promoter-profiles/
+
+/public/uploads/profile-photos/*
+!/public/uploads/profile-photos/.gitkeep
+
+/public/uploads/promoter-profiles/*
+!/public/uploads/promoter-profiles/.gitkeep
+
+# Build output
+/build/
+/bin/
+
+# IDE settings
+/.vscode/
+
+# Operating system files
 .DS_Store
 Thumbs.db
-/vendor/
-/.env
-# Backup files
-database/schema_backup.sql
+
+# Database backups
+/database/schema_backup.sql
