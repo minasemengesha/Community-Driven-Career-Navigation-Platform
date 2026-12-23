@@ -34,6 +34,7 @@ class ProfileController
         $userId = (int) $_SESSION['auth_user']['id'];
 
         $profile = $this->users->getProfileById($userId);
+        $stats = $this->users->getProfileStats($userId);
 
         if (!$profile) {
             Response::json(404, [
@@ -49,6 +50,7 @@ class ProfileController
         Response::json(200, [
             'message' => 'Profile retrieved successfully.',
             'data' => $profile,
+            'stats' => $stats,
             'csrf_token' => $_SESSION['csrf_token']
         ]);
     }

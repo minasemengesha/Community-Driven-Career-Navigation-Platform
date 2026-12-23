@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -98,7 +98,7 @@
                 aria-label="Choose language">
 
                 <span id="selectedLanguageCode">EN</span>
-                <span aria-hidden="true">⌄</span>
+                <span aria-hidden="true">âŒ„</span>
             </button>
 
             <div class="rg-language-menu" id="languageSwitcherMenu" hidden>
@@ -108,7 +108,7 @@
                 </button>
 
                 <button type="button" class="rg-language-option" data-language="am">
-                    አማርኛ
+                    áŠ áˆ›áˆ­áŠ›
                 </button>
 
             </div>
@@ -217,34 +217,34 @@
         aria-controls="profileDetailsModal"
         aria-label="Open and edit your profile details">
 
-        <div class="member-avatar" aria-hidden="true">AM</div>
+        <div class="member-avatar" id="memberAvatar" aria-hidden="true"></div>
 
         <div class="member-details">
 
             <p class="page-eyebrow">Learner profile</p>
 
-            <h2 id="memberName">Alex Morgan</h2>
+            <h2 id="memberName">Loading profile...</h2>
 
             <p class="member-handle">
-                @alexmorgan
-                <span aria-hidden="true">·</span>
+                <span id="memberUsername"></span>
+                <span aria-hidden="true">Â·</span>
                 Community member
             </p>
 
-            <p class="member-bio">
+            <p class="member-bio" id="memberBio">
                 Aspiring web developer learning JavaScript, accessible design,
                 and the fundamentals of building for the web.
             </p>
 
             <div class="member-meta">
                 <span>
-                    <span aria-hidden="true">⌖</span>
-                    Addis Ababa, Ethiopia
+                    <span aria-hidden="true">âŒ–</span>
+                    <span id="memberLocation">Loading location...</span>
                 </span>
 
                 <span>
-                    <span aria-hidden="true">◷</span>
-                    Learning since 2024
+                    <span aria-hidden="true">â—·</span>
+                    Member since <span id="memberSince">...</span>
                 </span>
             </div>
 
@@ -252,7 +252,7 @@
 
         <button class="member-edit-link rg-profile-edit-button"
             id="openProfileDetails" type="button">
-            Edit profile <span aria-hidden="true">→</span>
+            Edit profile <span aria-hidden="true">â†’</span>
         </button>
 
     </section>
@@ -278,23 +278,23 @@
                 <div class="user-stats-grid">
 
                     <a class="user-stat-card" href="#points">
-                        <span class="user-stat-icon points-icon" aria-hidden="true">✦</span>
+                        <span class="user-stat-icon points-icon" aria-hidden="true">âœ¦</span>
                         <span class="user-stat-label">Points earned</span>
-                        <strong class="user-stat-value">120</strong>
+                        <strong class="user-stat-value" id="memberPoints">0</strong>
                         <span class="user-stat-detail">Keep sharing knowledge</span>
                     </a>
 
                     <a class="user-stat-card" href="#votes">
-                        <span class="user-stat-icon votes-icon" aria-hidden="true">↑</span>
+                        <span class="user-stat-icon votes-icon" aria-hidden="true">â†‘</span>
                         <span class="user-stat-label">Resources voted</span>
-                        <strong class="user-stat-value">15</strong>
+                        <strong class="user-stat-value" id="memberVotes">0</strong>
                         <span class="user-stat-detail">Your voice helps surface quality</span>
                     </a>
 
                     <a class="user-stat-card" href="#recommendations">
                         <span class="user-stat-icon recommendations-icon" aria-hidden="true">+</span>
                         <span class="user-stat-label">Recommendations</span>
-                        <strong class="user-stat-value">8</strong>
+                        <strong class="user-stat-value" id="memberRecommendations">0</strong>
                         <span class="user-stat-detail">Resources shared with learners</span>
                     </a>
 
@@ -357,7 +357,7 @@
                         type="button"
                         aria-haspopup="dialog"
                         aria-controls="passwordModal">
-                        Change password <span aria-hidden="true">→</span>
+                        Change password <span aria-hidden="true">â†’</span>
                     </button>
 
                 </div>
@@ -371,7 +371,7 @@
 
             <section class="account-status-card">
 
-                <span class="account-status-icon" aria-hidden="true">✓</span>
+                <span class="account-status-icon" aria-hidden="true">âœ“</span>
 
                 <p class="page-eyebrow">Your community</p>
 
@@ -383,7 +383,7 @@
                 </p>
 
                 <a class="text-action" href="../../index.html#recommendations">
-                    Explore recommendations <span aria-hidden="true">→</span>
+                    Explore recommendations <span aria-hidden="true">â†’</span>
                 </a>
 
             </section>
@@ -400,7 +400,7 @@
                 </p>
 
                 <a class="text-action" href="../static/privacy.html">
-                    Read our privacy policy <span aria-hidden="true">→</span>
+                    Read our privacy policy <span aria-hidden="true">â†’</span>
                 </a>
 
             </section>
@@ -585,6 +585,7 @@
 
                             </div>
 
+                            <button class="rg-btn rg-btn-primary"                                 id="uploadPhotoButton"                                 type="button"                                 hidden>                                 Upload Photo                             </button> 
                             <button class="photo-remove-button"
                                 id="removePhotoButton"
                                 type="button"
@@ -620,7 +621,7 @@
                                 name="fullName"
                                 type="text"
                                 autocomplete="name"
-                                value="Alex Morgan"
+                                value=""
                                 required>
 
                         </div>
@@ -635,7 +636,7 @@
                                 name="username"
                                 type="text"
                                 autocomplete="nickname"
-                                value="alexmorgan"
+                                value=""
                                 required>
 
                         </div>
@@ -650,7 +651,7 @@
                                 name="email"
                                 type="email"
                                 autocomplete="email"
-                                value="alex.morgan@example.com"
+                                value="" readonly
                                 required>
 
                         </div>
@@ -667,7 +668,7 @@
                                 name="location"
                                 type="text"
                                 autocomplete="address-level2"
-                                value="Addis Ababa, Ethiopia">
+                                value="">
 
                         </div>
 
@@ -680,7 +681,7 @@
                                 id="bio"
                                 name="bio"
                                 rows="4"
-                                maxlength="300">Aspiring web developer learning JavaScript, accessible design, and the fundamentals of building for the web.</textarea>
+                                maxlength="300"></textarea>
 
                             <p class="field-help">
                                 A short introduction helps other learners connect
@@ -802,7 +803,7 @@
 <!-- Footer -->
 <footer class="page-wrap rg-footer site-footer">
 
-    <span>© 2026 RightGuide · Learn together, grow together.</span>
+    <span>Â© 2026 RightGuide Â· Learn together, grow together.</span>
 
     <nav class="footer-links" aria-label="Footer navigation">
         <a href="../static/about.html">About</a>
@@ -819,3 +820,6 @@
 <script src="../../js/auth-exit.js" defer></script>
 </body>
 </html>
+
+
+
