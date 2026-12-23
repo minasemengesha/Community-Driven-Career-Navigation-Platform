@@ -246,7 +246,7 @@ header('Pragma: no-cache');
                 </svg>
             </a>
         </div>
-        <a class="join-link" href="../../index.html">Exit</a>
+        <a class="join-link" href="../../index.html" data-auth-exit>Exit</a>
     </div>
 </header>
 
@@ -876,6 +876,6 @@ header('Pragma: no-cache');
     });
 })();
 </script>
-
+<script src="../../js/auth-exit.js" defer></script>
 </body>
 </html>

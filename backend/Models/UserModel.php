@@ -51,7 +51,41 @@ class UserModel
 
         return $user;
     }
+/**
+ * Check whether an email address is already registered.
+ */
+public function emailExists(string $email): bool
+{
+    $stmt = $this->db->prepare(
+        'SELECT 1 FROM users
+         WHERE LOWER(email) = LOWER(:email)
+         LIMIT 1'
+    );
 
+    $stmt->execute(['email' => $email]);
+
+    return (bool) $stmt->fetchColumn();
+}
+
+/**
+ * Check whether a username is already registered.
+ */
+public function usernameExists(string $username): bool
+{
+    if (trim($username) === '') {
+        return false;
+    }
+
+    $stmt = $this->db->prepare(
+        'SELECT 1 FROM users
+         WHERE LOWER(username) = LOWER(:username)
+         LIMIT 1'
+    );
+
+    $stmt->execute(['username' => $username]);
+
+    return (bool) $stmt->fetchColumn();
+}
     /**
      * Retrieve all roles assigned to a user.
      */

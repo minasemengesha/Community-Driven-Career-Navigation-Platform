@@ -49,7 +49,6 @@ class AuthController
         );
 
         $password = (string)($_POST['password'] ?? '');
-        $remember = !empty($_POST['remember']);
 
         if ($identifier === '' || $password === '') {
             Response::json(400, [
@@ -126,7 +125,6 @@ class AuthController
                     'otp_hash' => password_hash($otpCode, PASSWORD_DEFAULT),
                     'expires_at' => time() + 600,
                     'attempts' => 0,
-                    'remember' => $remember,
                 ];
 
                 if (!OtpService::sendEmail($email, $otpCode, $primaryRole)) {
@@ -187,106 +185,146 @@ $_SESSION['auth_user'] = [
     /**
      * Register a new public user account.
      */
-    public function register(): never
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            Response::json(405, [
-                'message' => 'Method not allowed.'
+
+/**
+ * Start public user registration with email verification.
+ * The account is created only after the OTP is verified.
+ */
+public function register(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+    }
+
+    $name = trim((string)($_POST['full_name'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
+    $username = trim((string)($_POST['username'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+    $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+    $role = trim((string)($_POST['intended_role'] ?? ''));
+    $termsAccepted = (string)($_POST['terms'] ?? '') === '1';
+
+    if (
+        $name === '' ||
+        $email === '' ||
+        $password === '' ||
+        $confirmPassword === '' ||
+        $role === ''
+    ) {
+        Response::json(400, [
+            'message' => 'Please complete all required fields.'
+        ]);
+    }
+
+    if (!$termsAccepted) {
+        Response::json(400, [
+            'message' => 'You must accept the Terms and Conditions.'
+        ]);
+    }
+
+    if (mb_strlen($name) > 100) {
+        Response::json(400, [
+            'message' => 'Full name must not exceed 100 characters.'
+        ]);
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        Response::json(400, [
+            'message' => 'Please enter a valid email address.'
+        ]);
+    }
+
+    if (
+        $username !== '' &&
+        !preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)
+    ) {
+        Response::json(400, [
+            'message' => 'Username must contain 3-30 letters, numbers, or underscores.'
+        ]);
+    }
+
+    if (strlen($password) < 8) {
+        Response::json(400, [
+            'message' => 'Password must contain at least 8 characters.'
+        ]);
+    }
+
+    if ($password !== $confirmPassword) {
+        Response::json(400, [
+            'message' => 'Passwords do not match.'
+        ]);
+    }
+
+    $allowedRoles = [
+        'registered_user',
+        'promoter'
+    ];
+
+    if (!in_array($role, $allowedRoles, true)) {
+        Response::json(400, [
+            'message' => 'Invalid account type selected.'
+        ]);
+    }
+
+    try {
+        if ($this->users->emailExists($email)) {
+            Response::json(409, [
+                'message' => 'This email address is already registered.'
             ]);
         }
 
-        // Collect form data.
-        $name = trim((string)($_POST['full_name'] ?? ''));
-        $email = trim((string)($_POST['email'] ?? ''));
-        $username = trim((string)($_POST['username'] ?? ''));
-        $password = (string)($_POST['password'] ?? '');
-        $confirmPassword = (string)($_POST['confirm_password'] ?? '');
-        $role = trim((string)($_POST['intended_role'] ?? ''));
-
-        // Validate required fields.
         if (
-            $name === '' ||
-            $email === '' ||
-            $password === '' ||
-            $confirmPassword === '' ||
-            $role === ''
+            $username !== '' &&
+            $this->users->usernameExists($username)
         ) {
-            Response::json(400, [
-                'message' => 'Please complete all required fields.'
+            Response::json(409, [
+                'message' => 'This username is already taken.'
             ]);
         }
 
-        // Validate name.
-        if (mb_strlen($name) > 100) {
-            Response::json(400, [
-                'message' => 'Full name must not exceed 100 characters.'
-            ]);
-        }
+        $otpCode = (string)random_int(100000, 999999);
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
-        // Validate email.
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            Response::json(400, [
-                'message' => 'Please enter a valid email address.'
-            ]);
-        }
-
-        // Validate optional username.
-        if ($username !== '' && !preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
-            Response::json(400, [
-                'message' => 'Username must contain 3–30 letters, numbers, or underscores.'
-            ]);
-        }
-
-        // Validate password.
-        if (strlen($password) < 8) {
-            Response::json(400, [
-                'message' => 'Password must contain at least 8 characters.'
-            ]);
-        }
-
-        if ($password !== $confirmPassword) {
-            Response::json(400, [
-                'message' => 'Passwords do not match.'
-            ]);
-        }
-
-        // Public registration must never create staff accounts.
-        $allowedRoles = [
-            'registered_user',
-            'promoter'
+        $_SESSION['pending_registration_otp'] = [
+            'name' => $name,
+            'email' => $email,
+            'username' => $username !== '' ? $username : null,
+            'password_hash' => $passwordHash,
+            'role' => $role,
+            'otp_hash' => password_hash($otpCode, PASSWORD_DEFAULT),
+            'expires_at' => time() + 600,
+            'attempts' => 0
         ];
 
-        if (!in_array($role, $allowedRoles, true)) {
-            Response::json(400, [
-                'message' => 'Invalid account type selected.'
-            ]);
-        }
+        $otpService = new OtpService();
 
-        try {
-            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-
-            $userId = $this->users->createRegisteredUser(
-                $name,
-                $email,
-                $username !== '' ? $username : null,
-                $passwordHash,
-                $role
-            );
-
-            Response::json(201, [
-                'message' => 'Your account has been created successfully.',
-                'userId' => $userId,
-                'role' => $role
-            ]);
-
-        } catch (Throwable $e) {
-            error_log('Registration error: ' . $e->getMessage());
+        if (!$otpService->sendRegistrationEmail($email, $otpCode)) {
+            unset($_SESSION['pending_registration_otp']);
 
             Response::json(500, [
-                'message' => 'Unable to create your account. Please try again.'
+                'message' => 'Unable to send the verification email. Please try again.'
             ]);
         }
+
+        Response::json(200, [
+            'success' => true,
+            'requiresOtp' => true,
+            'message' => 'A six-digit verification code has been sent to your email address.'
+        ]);
+
+    } catch (Throwable $e) {
+        unset($_SESSION['pending_registration_otp']);
+
+        error_log('Registration OTP error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'message' => 'Unable to start registration. Please try again.'
+        ]);
     }
+}
+
     
     public function verifyOtp(): never
     {
@@ -375,6 +413,109 @@ $_SESSION['auth_user'] = [
             'name' => (string)$_SESSION['auth_user']['name'],
         ]);
     }
+
+
+/**
+ * Verify registration OTP and create the new account.
+ */
+public function verifyRegistrationOtp(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+    }
+
+    $submittedOtp = trim((string)($_POST['otp'] ?? ''));
+
+    if (!preg_match('/^\d{6}$/', $submittedOtp)) {
+        Response::json(400, [
+            'message' => 'Enter a valid 6-digit verification code.'
+        ]);
+    }
+
+    $pending = $_SESSION['pending_registration_otp'] ?? null;
+
+    if (!is_array($pending)) {
+        Response::json(400, [
+            'message' => 'No pending registration found. Please register again.'
+        ]);
+    }
+
+    if (time() > (int)$pending['expires_at']) {
+        unset($_SESSION['pending_registration_otp']);
+
+        Response::json(401, [
+            'message' => 'Verification code has expired. Please register again.'
+        ]);
+    }
+
+    if ((int)$pending['attempts'] >= 5) {
+        unset($_SESSION['pending_registration_otp']);
+
+        Response::json(429, [
+            'message' => 'Too many invalid attempts. Please register again.'
+        ]);
+    }
+
+    if (!password_verify(
+        $submittedOtp,
+        (string)$pending['otp_hash']
+    )) {
+        $_SESSION['pending_registration_otp']['attempts'] =
+            (int)$pending['attempts'] + 1;
+
+        Response::json(401, [
+            'message' => 'Invalid verification code.'
+        ]);
+    }
+
+    try {
+        // Recheck uniqueness before creating the account.
+        if ($this->users->emailExists((string)$pending['email'])) {
+            unset($_SESSION['pending_registration_otp']);
+
+            Response::json(409, [
+                'message' => 'This email address is already registered.'
+            ]);
+        }
+
+        if (
+            !empty($pending['username']) &&
+            $this->users->usernameExists((string)$pending['username'])
+        ) {
+            unset($_SESSION['pending_registration_otp']);
+
+            Response::json(409, [
+                'message' => 'This username is already taken.'
+            ]);
+        }
+
+        $userId = $this->users->createRegisteredUser(
+            (string)$pending['name'],
+            (string)$pending['email'],
+            $pending['username'] ?? null,
+            (string)$pending['password_hash'],
+            (string)$pending['role']
+        );
+
+        unset($_SESSION['pending_registration_otp']);
+
+        Response::json(201, [
+            'success' => true,
+            'message' => 'Your email has been verified and your account has been created successfully.',
+            'userId' => $userId,
+            'role' => (string)$pending['role']
+        ]);
+
+    } catch (Throwable $e) {
+        error_log('Registration verification error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'message' => 'Unable to complete registration. Please try again.'
+        ]);
+    }
+}
 
 /**
  * Request a password recovery OTP.
@@ -583,5 +724,36 @@ public function resetPassword(): never
             'message' => 'Unable to reset your password. Please try again.'
         ]);
     }
+}
+public function logout(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+    }
+
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'],
+            'domain' => $params['domain'],
+            'secure' => $params['secure'],
+            'httponly' => $params['httponly'],
+            'samesite' => $params['samesite'] ?? 'Lax'
+        ]);
+    }
+
+    session_destroy();
+
+    Response::json(200, [
+        'success' => true,
+        'message' => 'You have been logged out successfully.'
+    ]);
 }
 }

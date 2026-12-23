@@ -434,4 +434,22 @@
             submitButton.disabled = false;
         }
     });
+
+    // ==========================================
+    // RETURN TO LOGIN FROM OTP PANEL
+    // ==========================================
+
+    backToLogin?.addEventListener("click", () => {
+        clearNonStaffState();
+
+        showPanel(loginForm);
+
+        loginForm.querySelector("#password").value = "";
+        document.getElementById("staffOtp").value = "";
+
+        setStatus(loginStatus, "", false);
+        setStatus(otpStatus, "", false);
+
+        document.getElementById("username")?.focus();
+    });
 })();

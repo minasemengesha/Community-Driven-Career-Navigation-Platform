@@ -363,6 +363,27 @@
                             </span>
                         </label>
                     </div>
+<!-- Email verification OTP -->
+<div class="rg-field" id="registration-otp-section" hidden>
+    <label class="rg-label" for="registration-otp">
+        Email verification code *
+    </label>
+
+    <input class="rg-input"
+           type="text"
+           id="registration-otp"
+           name="registration_otp"
+           placeholder="Enter your 6-digit code"
+           inputmode="numeric"
+           autocomplete="one-time-code"
+           pattern="[0-9]{6}"
+           maxlength="6">
+
+    <small>
+        We sent a six-digit verification code to your email.
+        The code expires in 10 minutes.
+    </small>
+</div>
 
                     <!-- Submit -->
                     <button class="rg-btn rg-btn-primary auth-submit" id="register-btn"
@@ -437,65 +458,134 @@
             "input",
             validatePasswordConfirmation
         );
-        const form = document.querySelector('.auth-form');
-        const submitBtn = document.getElementById('register-btn');
-        const messageBox = document.getElementById('register-message');
 
-        // Submit registration data to the PHP backend.
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
+const form = document.querySelector('.auth-form');
+const submitBtn = document.getElementById('register-btn');
+const messageBox = document.getElementById('register-message');
+const otpSection = document.getElementById('registration-otp-section');
+const otpInput = document.getElementById('registration-otp');
 
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
+let registrationOtpStage = false;
 
-            submitBtn.disabled = true;
-            submitBtn.textContent = window.RightGuideRegisterI18n
-                ? window.RightGuideRegisterI18n('Creating account...')
-                : 'Creating account...';
+function setRegistrationMessage(message, color) {
+    messageBox.textContent = message;
+    messageBox.style.color = color;
+}
 
-            messageBox.textContent = '';
-            messageBox.style.color = '';
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
-            try {
-                const response = await fetch('/api/auth/register.php', {
-                    method: 'POST',
-                    body: new FormData(form)
-                });
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
 
-                const result = await response.json();
+    submitBtn.disabled = true;
+    messageBox.textContent = '';
+    messageBox.style.color = '';
 
-                if (!response.ok) {
-                    throw new Error(result.message || (window.RightGuideRegisterI18n
-                        ? window.RightGuideRegisterI18n('Registration failed.')
-                        : 'Registration failed.'));
+    const originalButtonText = registrationOtpStage
+        ? 'Verify code'
+        : 'Create account';
+
+    submitBtn.textContent = registrationOtpStage
+        ? 'Verifying...'
+        : 'Sending verification code...';
+
+    try {
+        let response;
+
+        if (!registrationOtpStage) {
+            response = await fetch('/api/auth/register.php', {
+                method: 'POST',
+                body: new FormData(form)
+            });
+        } else {
+const otpData = new FormData();
+otpData.append('otp', otpInput.value.trim());
+
+response = await fetch('/api/auth/verify-registration-otp.php', {
+    method: 'POST',
+    body: otpData
+});
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Request failed.');
+        }
+
+        if (!registrationOtpStage && result.requiresOtp) {
+            registrationOtpStage = true;
+
+            // Hide and disable the original registration fields.
+            Array.from(form.elements).forEach((element) => {
+                if (element !== otpInput && element !== submitBtn &&
+                    element !== messageBox) {
+                    element.disabled = true;
                 }
+            });
 
-                messageBox.textContent = result.message;
-                messageBox.style.color = 'green';
+            otpSection.hidden = false;
+            otpInput.disabled = false;
+            otpInput.required = true;
+            otpInput.value = '';
 
-                form.reset();
+            submitBtn.textContent = 'Verify code';
+            setRegistrationMessage(result.message, 'green');
 
-            } catch (error) {
-                messageBox.textContent = error.message;
-                messageBox.style.color = 'red';
+            otpInput.focus();
+        } else if (registrationOtpStage && result.success) {
+            setRegistrationMessage(
+                result.message || 'Your account has been created successfully. You can now log in.',
+                'green'
+            );
 
-            } finally {
-                submitBtn.textContent = window.RightGuideRegisterI18n
-                    ? window.RightGuideRegisterI18n('Create account')
-                    : 'Create account';
-                submitBtn.disabled = !form.checkValidity();
+            otpSection.hidden = true;
+            otpInput.disabled = true;
+            otpInput.required = false;
+
+            submitBtn.hidden = true;
+
+            const loginLink = form.querySelector('.auth-signup a');
+            if (loginLink) {
+                loginLink.focus();
             }
-        });
+        } else {
+            throw new Error(result.message || 'Unexpected server response.');
+        }
 
-        form.addEventListener('input', () => {
-            submitBtn.disabled = !form.checkValidity();
-        });
+    } catch (error) {
+        setRegistrationMessage(error.message, 'red');
 
-        form.addEventListener('change', () => {
-            submitBtn.disabled = !form.checkValidity();
-        });
+    } finally {
+        if (!submitBtn.hidden) {
+            submitBtn.textContent = registrationOtpStage
+                ? 'Verify code'
+                : 'Create account';
+
+            submitBtn.disabled = registrationOtpStage
+                ? !/^\d{6}$/.test(otpInput.value.trim())
+                : !form.checkValidity();
+        }
+    }
+});
+
+form.addEventListener('input', () => {
+    if (registrationOtpStage) {
+        submitBtn.disabled = !/^\d{6}$/.test(otpInput.value.trim());
+    } else {
+        submitBtn.disabled = !form.checkValidity();
+    }
+});
+
+form.addEventListener('change', () => {
+    if (!registrationOtpStage) {
+        submitBtn.disabled = !form.checkValidity();
+    }
+});
+
     </script>
     <script src="../../js/homepage.js" defer></script>
     <script src="../../js/register.js" defer></script>

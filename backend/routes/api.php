@@ -348,6 +348,11 @@ switch ($path) {
         $authController->verifyOtp();
         break;
 
+    case '/api/auth/verify-registration-otp.php':
+    case '/api/auth/verify-registration-otp':
+        $authController->verifyRegistrationOtp();
+        break;
+
     case '/api/auth/forgot-password.php':
     case '/api/auth/forgot-password':
         $authController->forgotPassword();
@@ -385,6 +390,12 @@ switch ($path) {
             ] : null
         ]);
 
+        break;
+
+        // Log out and destroy the current authentication session.
+    case '/api/auth/logout.php':
+    case '/api/auth/logout':
+        $authController->logout();
         break;
 
     // Owner staff-management routes.
