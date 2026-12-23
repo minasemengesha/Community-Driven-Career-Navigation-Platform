@@ -348,6 +348,11 @@ switch ($path) {
         $authController->verifyOtp();
         break;
 
+    case '/api/auth/verify-registration-otp.php':
+    case '/api/auth/verify-registration-otp':
+        $authController->verifyRegistrationOtp();
+        break;
+
     case '/api/auth/forgot-password.php':
     case '/api/auth/forgot-password':
         $authController->forgotPassword();
