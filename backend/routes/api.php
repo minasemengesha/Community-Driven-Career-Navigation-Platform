@@ -190,6 +190,11 @@ if ($path === '/api/promoter/history') {
 // PROMOTION ROUTE
 // =====================================================
 
+// GET /api/promotions/homepage (Public)
+if ($path === '/api/promotions/homepage') {
+    $promotionController->listActiveHomePagePromotions();
+}
+
 // POST /api/promoter/payment-evidence
 if ($path === '/api/promoter/payment-evidence') {
 

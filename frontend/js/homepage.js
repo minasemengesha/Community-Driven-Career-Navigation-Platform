@@ -4,6 +4,7 @@
     const menuBackdrop = document.getElementById("menuBackdrop");
     const siteMenu = document.getElementById("siteMenu");
     const resourceGrid = document.getElementById("recommendationGrid");
+    const spotlightGrid = document.getElementById("spotlightGrid");
     const languageFilter = document.getElementById("languageFilter");
     const resourceSearch = document.getElementById("resourceSearch");
     const emptyState = document.getElementById("emptyState");
@@ -55,7 +56,7 @@
         "Close voting options": "የድምፅ መስጫ አማራጮችን ይዝጉ",
         "Discover": "ያግኙ",
         "Add New Title": "አዲስ ርዕስ ያክሉ",
-        "Promoted channels": "የተደገፉ ቻናሎች",
+        "Promoted resources": "የተደገፉ ቻናሎች",
         "Add a recommendation": "ምክር ያክሉ",
         "Your community": "ማህበረሰብዎ",
         "Promote a channel": "ቻናል ያስተዋውቁ",
@@ -119,7 +120,7 @@
         "Programming language title": "የፕሮግራሚንግ ቋንቋ ርዕስ",
         "Suggest language": "ቋንቋ ያቅርቡ",
         "Community spotlight": "የማህበረሰብ ትኩረት",
-        "Promoted learning channels": "የተደገፉ የመማሪያ ቻናሎች",
+        "Promoted learning resources": "የተደገፉ የመማሪያ ቻናሎች",
         "Explore featured creators and keep your learning momentum going.": "የተለዩ ፈጣሪዎችን ያስሱ እና የመማር ፍጥነትዎን ይቀጥሉ።",
         "Promote your channel": "ቻናልዎን ያስተዋውቁ",
         "Promoted": "የተደገፈ",
@@ -370,6 +371,140 @@ async function loadResources() {
         }
     }
 }
+
+async function loadHomePagePromotions() {
+    if (!spotlightGrid) return;
+
+    spotlightGrid.textContent = "Loading promoted resources...";
+
+    try {
+        const response = await fetch("/api/promotions/homepage", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Homepage promotions API failed: " + response.status);
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.data)) {
+            throw new Error("Invalid homepage promotions response.");
+        }
+
+        spotlightGrid.replaceChildren();
+
+        if (result.data.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "spotlight-empty";
+            emptyMessage.textContent = "No promoted resources are available right now.";
+            spotlightGrid.appendChild(emptyMessage);
+            return;
+        }
+
+        result.data.forEach(function (promotion) {
+            const title = String(promotion.title || "").trim();
+            const description = String(promotion.description || "").trim();
+            const resourceType = String(promotion.resourceType || "");
+
+            let safeUrl;
+
+            try {
+                safeUrl = new URL(promotion.resourceUrl);
+            } catch (error) {
+                return;
+            }
+
+            if (
+                !title ||
+                !["http:", "https:"].includes(safeUrl.protocol)
+            ) {
+                return;
+            }
+
+            const card = document.createElement("article");
+            card.className = "spotlight-card";
+
+            const icon = document.createElement("span");
+            icon.className = "spotlight-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = title
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(function (word) {
+                    return word.charAt(0).toUpperCase();
+                })
+                .join("");
+
+            const content = document.createElement("span");
+            content.className = "spotlight-content";
+
+            const titleRow = document.createElement("span");
+            titleRow.className = "spotlight-title-row";
+
+            const titleElement = document.createElement("strong");
+            titleElement.textContent = title;
+
+            const promotedTag = document.createElement("span");
+            promotedTag.className = "promoted-tag";
+            promotedTag.textContent = "Promoted";
+
+            titleRow.append(titleElement, promotedTag);
+
+            const summary = document.createElement("p");
+            summary.className = "spotlight-summary";
+            summary.textContent = description || "Explore this promoted learning resource.";
+
+            const details = document.createElement("p");
+            details.className = "spotlight-description";
+            details.hidden = true;
+            details.textContent = description || "No additional description available.";
+
+            const detailsButton = document.createElement("button");
+            detailsButton.className = "spotlight-details";
+            detailsButton.type = "button";
+            detailsButton.setAttribute("aria-expanded", "false");
+            detailsButton.textContent = translate("Details");
+
+            const visitLink = document.createElement("a");
+            visitLink.className = "spotlight-visit";
+            visitLink.href = safeUrl.href;
+            visitLink.target = "_blank";
+            visitLink.rel = "noopener noreferrer";
+            visitLink.textContent = resourceType === "youtube_channel"
+                ? "Visit channel →"
+                : "Visit website →";
+
+            content.append(
+                titleRow,
+                summary,
+                details,
+                detailsButton,
+                visitLink
+            );
+
+            card.append(icon, content);
+            spotlightGrid.appendChild(card);
+        });
+
+        if (spotlightGrid.children.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "spotlight-empty";
+            emptyMessage.textContent = "No valid promoted resources are available.";
+            spotlightGrid.appendChild(emptyMessage);
+        }
+
+    } catch (error) {
+        console.error("Failed to load homepage promotions:", error);
+
+        spotlightGrid.textContent =
+            "Promoted resources could not be loaded. Please refresh the page.";
+    }
+}
+
     const languageSuggestions = [
         { id: "language-rust", title: "Rust", votes: 34 },
         { id: "language-go", title: "Go", votes: 28 },
@@ -1236,17 +1371,32 @@ if (voteAsRegistered) {
         languageTitleStatus.className = "form-status is-preview";
     });
 
-    document.querySelectorAll(".spotlight-details").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const card = button.closest(".spotlight-card");
-            const description = card ? card.querySelector(".spotlight-description") : null;
-            if (!description) return;
-            const isExpanded = button.getAttribute("aria-expanded") === "true";
-            button.setAttribute("aria-expanded", String(!isExpanded));
-            button.textContent = translate(isExpanded ? "Details" : "Hide Details");
-            description.hidden = isExpanded;
-        });
+if (spotlightGrid) {
+    spotlightGrid.addEventListener("click", function (event) {
+        if (!(event.target instanceof Element)) return;
+
+        const button = event.target.closest(".spotlight-details");
+
+        if (!button || !spotlightGrid.contains(button)) return;
+
+        const card = button.closest(".spotlight-card");
+        const description = card
+            ? card.querySelector(".spotlight-description")
+            : null;
+
+        if (!description) return;
+
+        const isExpanded =
+            button.getAttribute("aria-expanded") === "true";
+
+        button.setAttribute("aria-expanded", String(!isExpanded));
+        button.textContent = translate(
+            isExpanded ? "Details" : "Hide Details"
+        );
+
+        description.hidden = isExpanded;
     });
+}
 
     applyLanguage(activeLanguage);
     if (!languagePreferenceAvailable && demoNote) {
@@ -1258,6 +1408,11 @@ if (voteAsRegistered) {
     voteState = readVoteState();
     loadResources();
 }
+
+if (spotlightGrid) {
+    loadHomePagePromotions();
+}
+
     if (languageSuggestionList) {
         languageSuggestionVoteState = readLanguageSuggestionVoteState();
         renderLanguageSuggestions();

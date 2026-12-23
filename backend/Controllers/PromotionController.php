@@ -19,6 +19,43 @@ class PromotionController
     ) {
     }
 
+        /**
+     * GET /api/promotions/homepage
+     * Public endpoint for currently active Home Page promotions.
+     */
+    public function listActiveHomePagePromotions(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.',
+            ]);
+            return;
+        }
+
+        try {
+            $promotions = $this->promotionModel
+                ->listActiveHomePagePromotions();
+
+            Response::json(200, [
+                'success' => true,
+                'message' => 'Homepage promotions retrieved successfully.',
+                'total' => count($promotions),
+                'data' => $promotions,
+            ]);
+        } catch (Throwable $e) {
+            error_log(
+                'Homepage promotions retrieval error: '
+                . $e->getMessage()
+            );
+
+            Response::json(500, [
+                'success' => false,
+                'message' => 'Unable to retrieve homepage promotions.',
+            ]);
+        }
+    }
+
     /**
      * Verify that the current user is an active promoter.
      */

@@ -53,6 +53,61 @@ class PromotionModel
         );
     }
 
+        /**
+     * List currently active, verified Home Page promotions.
+     */
+    public function listActiveHomePagePromotions(): array
+    {
+        $stmt = $this->db->query("
+            SELECT
+                r.resourceId,
+                r.title,
+                r.description,
+                r.resourceUrl,
+                r.resourceType,
+                t.topicName
+            FROM promotionPlacements pl
+            INNER JOIN promotionRequests pr
+                ON pr.promotionRequestId = pl.promotionRequestId
+            INNER JOIN promotionPackages pp
+                ON pp.packageId = pr.packageId
+            INNER JOIN resources r
+                ON r.resourceId = pr.resourceId
+            LEFT JOIN learningTopics t
+                ON t.topicId = r.topicId
+            WHERE pl.placementLocation = 'Home Page'
+              AND pl.placementStatus = 'active'
+              AND pl.startDate <= CURRENT_TIMESTAMP
+              AND pl.endDate > CURRENT_TIMESTAMP
+              AND pr.promotionType = 'paid'
+              AND pr.promotionStatus = 'approved'
+              AND pp.advertisementFormat = 'Home Page'
+              AND r.resourceStatus = 'published'
+              AND r.sourceOrigin = 'promoted'
+              AND EXISTS (
+                  SELECT 1
+                  FROM paymentEvidence pe
+                  INNER JOIN paymentVerifications pv
+                      ON pv.evidenceId = pe.evidenceId
+                  WHERE pe.promotionRequestId = pr.promotionRequestId
+                    AND pv.verificationStatus = 'verified'
+              )
+            ORDER BY pl.startDate DESC, pl.placementId DESC
+        ");
+
+        return array_map(
+            static fn(array $row): array => [
+                'resourceId' => (string) $row['resourceId'],
+                'title' => (string) $row['title'],
+                'description' => (string) ($row['description'] ?? ''),
+                'resourceUrl' => (string) $row['resourceUrl'],
+                'resourceType' => (string) $row['resourceType'],
+                'topicName' => (string) ($row['topicName'] ?? ''),
+            ],
+            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
     /**
      * List payment evidence and its most recent verification state.
      */
@@ -417,6 +472,121 @@ class PromotionModel
                     'Payment verification timestamp could not be read.'
                 );
             }
+
+// Activate approved Home Page promotions only after payment verification.
+if ($status === 'verified') {
+    $promotionStmt = $this->db->prepare("
+        SELECT
+            pr.promotionRequestId,
+            pr.resourceId,
+            pr.promotionType,
+            pr.promotionStatus,
+            pp.advertisementFormat,
+            pp.durationDays
+        FROM paymentEvidence pe
+        INNER JOIN promotionRequests pr
+            ON pr.promotionRequestId = pe.promotionRequestId
+        INNER JOIN promotionPackages pp
+            ON pp.packageId = pr.packageId
+        WHERE pe.evidenceId = :evidenceId
+        FOR UPDATE
+    ");
+
+    $promotionStmt->execute([
+        'evidenceId' => $evidenceId,
+    ]);
+
+    $promotion = $promotionStmt->fetch(PDO::FETCH_ASSOC);
+
+    if (
+        $promotion
+        && $promotion['promotionType'] === 'paid'
+        && $promotion['promotionStatus'] === 'approved'
+        && $promotion['advertisementFormat'] === 'Home Page'
+    ) {
+        $durationDays = filter_var(
+            $promotion['durationDays'],
+            FILTER_VALIDATE_INT
+        );
+
+        if ($durationDays === false || $durationDays < 1) {
+            throw new RuntimeException(
+                'Promotion package duration is invalid.'
+            );
+        }
+
+        $placementCheck = $this->db->prepare("
+            SELECT placementId
+            FROM promotionPlacements
+            WHERE promotionRequestId = :requestId
+            LIMIT 1
+            FOR UPDATE
+        ");
+
+        $placementCheck->execute([
+            'requestId' => $promotion['promotionRequestId'],
+        ]);
+
+        if ($placementCheck->fetchColumn() === false) {
+            $publishStmt = $this->db->prepare("
+                UPDATE resources
+                SET
+                    resourceStatus = 'published',
+                    sourceOrigin = 'promoted'
+                WHERE resourceId = :resourceId
+            ");
+
+            $publishStmt->execute([
+                'resourceId' => $promotion['resourceId'],
+            ]);
+
+            $resourceCheck = $this->db->prepare("
+                SELECT resourceStatus, sourceOrigin
+                FROM resources
+                WHERE resourceId = :resourceId
+            ");
+
+            $resourceCheck->execute([
+                'resourceId' => $promotion['resourceId'],
+            ]);
+
+            $resource = $resourceCheck->fetch(PDO::FETCH_ASSOC);
+
+            if (
+                !$resource
+                || $resource['resourceStatus'] !== 'published'
+                || $resource['sourceOrigin'] !== 'promoted'
+            ) {
+                throw new RuntimeException(
+                    'Promoted resource could not be published.'
+                );
+            }
+
+            $placementStmt = $this->db->prepare("
+                INSERT INTO promotionPlacements (
+                    promotionRequestId,
+                    placementLocation,
+                    startDate,
+                    endDate,
+                    placementStatus
+                ) VALUES (
+                    :requestId,
+                    'Home Page',
+                    CURRENT_TIMESTAMP,
+                    DATE_ADD(
+                        CURRENT_TIMESTAMP,
+                        INTERVAL {$durationDays} DAY
+                    ),
+                    'active'
+                )
+            ");
+
+            $placementStmt->execute([
+                'requestId' => $promotion['promotionRequestId'],
+            ]);
+        }
+    }
+}
 
             $this->db->commit();
 
