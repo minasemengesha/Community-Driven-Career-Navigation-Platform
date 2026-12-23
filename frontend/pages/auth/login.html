@@ -250,10 +250,6 @@
                     </div>
 
                     <div class="auth-options">
-                        <label>
-                            <input type="checkbox" name="remember">
-                            <span data-i18n="rememberMe">Remember me</span>
-                        </label>
                         <a href="recover-password.html" data-i18n="forgotPwd">Forgot password?</a>
                     </div>
 
@@ -322,23 +318,6 @@
             </div>
         </section>
     </main>
-
-    <script>
-    // ==========================================
-    // RETURN TO LOGIN FROM OTP PANEL
-    // ==========================================
-  document.getElementById("backToLogin")?.addEventListener("click", () => {
-        if (typeof clearNonStaffState === "function") clearNonStaffState();
-        if (typeof showPanel === "function") showPanel(loginForm);
-
-        loginForm.querySelector("#password").value = "";
-        document.getElementById("staffOtp").value = "";
-
-        if (typeof setStatus === "function") setStatus(loginStatus, "", false);
-
-        document.getElementById("username").focus();
-    });
-    </script>
     <script src="../../js/login.js" defer></script>
     <script src="../../js/homepage.js" defer></script>
     <script defer>
@@ -443,7 +422,6 @@
                 hidePwd: "Hide",
                 showPwdAria: "Show password",
                 hidePwdAria: "Hide password",
-                rememberMe: "Remember me",
                 forgotPwd: "Forgot password?",
                 newToRg: "New to RightGuide?",
                 createAccText: "Create an account to start discovering resources.",
@@ -516,7 +494,6 @@
                 hidePwd: "ደብቅ",
                 showPwdAria: "የይለፍ ቃል አሳይ",
                 hidePwdAria: "የይለፍ ቃል ደብቅ",
-                rememberMe: "አስታውሰኝ",
                 forgotPwd: "የይለፍ ቃል ረሱ?",
                 newToRg: "ለRightGuide አዲስ ነዎት?",
                 createAccText: "ግብዓቶችን ማሰስ ለመጀመር መለያ ይፍጠሩ።",

@@ -49,7 +49,6 @@ class AuthController
         );
 
         $password = (string)($_POST['password'] ?? '');
-        $remember = !empty($_POST['remember']);
 
         if ($identifier === '' || $password === '') {
             Response::json(400, [
@@ -126,7 +125,6 @@ class AuthController
                     'otp_hash' => password_hash($otpCode, PASSWORD_DEFAULT),
                     'expires_at' => time() + 600,
                     'attempts' => 0,
-                    'remember' => $remember,
                 ];
 
                 if (!OtpService::sendEmail($email, $otpCode, $primaryRole)) {
@@ -726,5 +724,36 @@ public function resetPassword(): never
             'message' => 'Unable to reset your password. Please try again.'
         ]);
     }
+}
+public function logout(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.'
+        ]);
+    }
+
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'],
+            'domain' => $params['domain'],
+            'secure' => $params['secure'],
+            'httponly' => $params['httponly'],
+            'samesite' => $params['samesite'] ?? 'Lax'
+        ]);
+    }
+
+    session_destroy();
+
+    Response::json(200, [
+        'success' => true,
+        'message' => 'You have been logged out successfully.'
+    ]);
 }
 }

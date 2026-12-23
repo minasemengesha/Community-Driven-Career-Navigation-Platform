@@ -392,6 +392,12 @@ switch ($path) {
 
         break;
 
+        // Log out and destroy the current authentication session.
+    case '/api/auth/logout.php':
+    case '/api/auth/logout':
+        $authController->logout();
+        break;
+
     // Owner staff-management routes.
     case '/api/owner/staff.php':
     case '/api/owner/staff':
