@@ -418,6 +418,56 @@ public function getProfileById(int $userId): ?array
 }
 
 /**
+ * Retrieve contribution statistics for one registered user.
+ */
+public function getProfileStats(int $userId): array
+{
+    $stmt = $this->db->prepare(
+        'SELECT
+            (
+                SELECT COALESCE(
+                    SUM(
+                        CASE
+                            WHEN transactionType = \'award\' THEN points
+                            WHEN transactionType = \'deduction\' THEN -points
+                            ELSE 0
+                        END
+                    ),
+                    0
+                )
+                FROM pointTransactions
+                WHERE userId = :pointsUserId
+            ) AS points,
+
+            (
+                SELECT COUNT(*)
+                FROM votes
+                WHERE userId = :votesUserId
+            ) AS votes,
+
+            (
+                SELECT COUNT(*)
+                FROM recommendations
+                WHERE userId = :recommendationsUserId
+            ) AS recommendations'
+    );
+
+    $stmt->execute([
+        'pointsUserId' => $userId,
+        'votesUserId' => $userId,
+        'recommendationsUserId' => $userId,
+    ]);
+
+    $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return [
+        'points' => (int) ($stats['points'] ?? 0),
+        'votes' => (int) ($stats['votes'] ?? 0),
+        'recommendations' => (int) ($stats['recommendations'] ?? 0),
+    ];
+}
+
+/**
  * Update a user's editable profile information.
  */
 public function updateProfile(
