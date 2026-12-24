@@ -385,13 +385,14 @@ switch ($path) {
 
         $authUser = $_SESSION['auth_user'] ?? null;
 
-        Response::json(200, [
+            Response::json(200, [
             'success' => true,
             'authenticated' => is_array($authUser),
             'user' => is_array($authUser) ? [
                 'id' => $authUser['id'] ?? null,
                 'name' => $authUser['name'] ?? '',
-                'role' => $authUser['role'] ?? ''
+                'role' => $authUser['role'] ?? '',
+                'roles' => $authUser['roles'] ?? [$authUser['role'] ?? '']
             ] : null
         ]);
 

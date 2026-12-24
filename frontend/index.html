@@ -69,7 +69,7 @@
             }
         }
 
-        /* ===== Auth prompt modal (for User Profile & Promoter Profile) ===== */
+        /* ===== Auth / Non-staff role prompt modal (for My Profile & post-login routing) ===== */
         .rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
         .rg-auth-modal[hidden]{display:none}
         .rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--surface,#fff);color:var(--text,#111827);border:1px solid var(--border-color,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
@@ -78,6 +78,7 @@
         .rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--text,#111827)}
         .rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:#6b7280}
         .rg-auth-actions{display:grid;gap:10px}
+        .rg-auth-actions[hidden]{display:none}
         .rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
         .rg-auth-btn-primary{background:#1e3a8a;color:#fff !important;border:1px solid #1e3a8a}
         .rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff !important}
@@ -120,15 +121,16 @@
                     <label class="settings-option" for="motionSetting"><span>Reduce animations</span><input id="motionSetting" type="checkbox"></label>
                 </section>
             </div>
-            <a class="login-link" href="pages/auth/login.html">Log in</a>
-            <a class="join-link" href="pages/auth/register.html">Sign up</a>
+            <a class="login-link" id="headerLoginLink" href="pages/auth/login.html?source=header&next=home">Log in</a>
+            <a class="join-link" id="headerSignupLink" href="pages/auth/register.html?source=header&next=home">Sign up</a>
         </div>
     </header>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
-        <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>        <div class="drawer-top">
+    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
+        <div class="drawer-top">
             <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
         </div>
@@ -142,28 +144,35 @@
         <a class="drawer-link" href="pages/promotions/new-promotion.html">New promotion details</a>
         <a class="drawer-link" href="pages/promotions/submit-promotions.html">Submit promotion proof</a>
         <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" href="pages/profiles/user-profile.html" data-requires-auth="user">User Profile</a>
-        <a class="drawer-link" href="pages/profiles/promoter-profile.html" data-requires-auth="promoter">Promoter Profile</a>
+        <a class="drawer-link" id="myProfileLink" href="pages/profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
         <span class="drawer-label">Information &amp; support</span>
         <a class="drawer-link" href="pages/static/contact.html">Contact</a>
-        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>        
+        <a class="drawer-link" href="pages/static/privacy.html">Privacy</a>
         <a class="drawer-link" href="pages/static/about.html">About Us</a>
         <a class="drawer-link" href="pages/static/help.html">Help Center</a>
         <a class="drawer-link" href="pages/static/promoter-support.html">Promoter Support</a>
         <a class="drawer-link" href="pages/static/terms.html">Terms &amp; Conditions</a>
-        
+
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
-    <!-- Auth prompt modal (for User Profile & Promoter Profile) -->
+    <!-- Auth / Non-staff role prompt modal (for My Profile & post-login non-staff routing) -->
     <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
         <div class="rg-auth-dialog">
             <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close">&times;</button>
-            <h2 id="authPromptTitle">Log in to open your user profile</h2>
-            <p id="authPromptDesc">You need to log in or create an account before you can open this profile page.</p>
-            <div class="rg-auth-actions">
-                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="pages/auth/login.html">Log in</a>
-                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="pages/auth/register.html">Sign up</a>
+            <h2 id="authPromptTitle">Log in to open your profile</h2>
+            <p id="authPromptDesc">You need to log in or create an account before you can open your profile page.</p>
+
+            <!-- Shown when logged out (inside hamburger My Profile -> always routes to profile after auth) -->
+            <div class="rg-auth-actions" id="authLoginActions">
+                <a class="rg-auth-btn rg-auth-btn-primary" id="authPromptLogin" href="pages/auth/login.html?source=my-profile&next=profile">Log in</a>
+                <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="pages/auth/register.html?source=my-profile&next=profile">Sign up</a>
+            </div>
+
+            <!-- Shown ONLY to non-staff users after login when differentiating Promoter vs Registered User -->
+            <div class="rg-auth-actions" id="authPromoterQuestionActions" hidden>
+                <button class="rg-auth-btn rg-auth-btn-primary" id="choosePromoterBtn" type="button">Yes, I am a promoter</button>
+                <button class="rg-auth-btn rg-auth-btn-secondary" id="chooseUserBtn" type="button">No, I am a registered user</button>
             </div>
         </div>
     </div>
@@ -204,7 +213,7 @@
                     <p class="section-subtitle">Explore websites and YouTube channels recommended by learners.</p>
                 </div>
             </div>
-            <div class="recommendation-landing-card"  id="expoyre">
+            <div class="recommendation-landing-card" id="expoyre">
                 <div>
                     <p class="section-kicker">Choose your learning format</p>
                     <h3>Find a resource that fits your goals</h3>
@@ -334,78 +343,32 @@
     </dialog>
 
     <dialog id="voteDialog" aria-labelledby="voteDialogTitle">
-    <div class="dialog-content vote-dialog-content">
-
-        <div class="dialog-close-row">
-            <button
-                class="dialog-close"
-                id="voteDialogClose"
-                type="button"
-                aria-label="Close voting options"
-            >&times;</button>
+        <div class="dialog-content vote-dialog-content">
+            <div class="dialog-close-row">
+                <button
+                    class="dialog-close"
+                    id="voteDialogClose"
+                    type="button"
+                    aria-label="Close voting options"
+                >&times;</button>
+            </div>
+            <p class="section-kicker">Community vote</p>
+            <h2 id="voteDialogTitle">Before you vote</h2>
+            <p id="pendingVoteResource" class="pending-vote-resource"></p>
+            <p>
+                Choose how you want to continue. Guest voting uses a browser-generated
+                ID to help prevent repeat votes.
+            </p>
+            <div class="vote-auth-options">
+                <a class="rg-btn rg-btn-secondary" href="pages/auth/login.html" id="voteLoginLink">Log in</a>
+                <a class="rg-btn rg-btn-secondary" href="pages/auth/register.html" id="voteRegisterLink">Register</a>
+                <button class="rg-btn rg-btn-primary" id="voteAsRegistered" type="button" hidden>Vote</button>
+                <button class="rg-btn rg-btn-primary" id="continueAsGuest" type="button">Continue as guest</button>
+            </div>
+            <p class="resource-note">Votes are recorded in the RightGuide database.</p>
+            <p class="form-status" id="voteStatus" role="status" aria-live="polite"></p>
         </div>
-
-        <p class="section-kicker">Community vote</p>
-
-        <h2 id="voteDialogTitle">Before you vote</h2>
-
-        <p id="pendingVoteResource" class="pending-vote-resource"></p>
-
-        <p>
-            Choose how you want to continue. Guest voting uses a browser-generated
-            ID to help prevent repeat votes.
-        </p>
-
-        <div class="vote-auth-options">
-
-            <a
-                class="rg-btn rg-btn-secondary"
-                href="pages/auth/login.html"
-                id="voteLoginLink"
-            >
-                Log in
-            </a>
-
-            <a
-                class="rg-btn rg-btn-secondary"
-                href="pages/auth/register.html"
-                id="voteRegisterLink"
-            >
-                Register
-            </a>
-
-            <button
-                class="rg-btn rg-btn-primary"
-                id="voteAsRegistered"
-                type="button"
-                hidden
-            >
-                Vote
-            </button>
-
-            <button
-                class="rg-btn rg-btn-primary"
-                id="continueAsGuest"
-                type="button"
-            >
-                Continue as guest
-            </button>
-
-        </div>
-
-        <p class="resource-note">
-            Votes are recorded in the RightGuide database.
-        </p>
-
-        <p
-            class="form-status"
-            id="voteStatus"
-            role="status"
-            aria-live="polite"
-        ></p>
-
-    </div>
-</dialog>
+    </dialog>
 
     <footer class="page-wrap rg-footer site-footer">
         <span>© 2026 RightGuide · Learn together, grow together.</span>
@@ -462,12 +425,11 @@
             localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
         });
 
-        // Translation fallback for static homepage text. This also covers text nodes
-        // inserted later by homepage.js, without replacing elements or event handlers.
+        // Translation fallback for static homepage text.
         const translations = {
             'Explore':'ይመልከቱ','Recommend':'ይመክሩ','Add Language':'ቋንቋ ያክሉ','Promotion Center':'የማስተዋወቂያ ማዕከል',
             'Log in':'ግባ','Sign up':'ይመዝገቡ','Settings':'ቅንብሮች','Page settings':'የገጽ ቅንብሮች','Dark mode':'ጨለማ ሁነታ','Text size':'የጽሑፍ መጠን','Default':'መደበኛ','Small':'ትንሽ','Large':'ትልቅ','Reduce animations':'እንቅስቃሴዎችን ቀንስ',
-            'Discover':'ያግኙ','Add a recommendation':'ምክረ ሃሳብ ያክሉ','Add new language':'አዲስ ቋንቋ ያክሉ','Promoted channels':'የተደገፉ ቻናሎች','Promotions':'ማስተዋወቂያዎች','Accounts':'መለያዎች','Information & support':'መረጃ እና ድጋፍ','About us':'ስለ እኛ','Contact':'ያግኙን','Help Center':'የእገዛ ማዕከል','Promoter Support':'ለአስተዋዋቂ ድጋፍ','Terms & Conditions':'ውሎች እና ሁኔታዎች','Privacy':'ግላዊነት',
+            'Discover':'ያግኙ','Add a recommendation':'ምክረ ሃሳብ ያክሉ','Add new language':'አዲስ ቋንቋ ያክሉ','Promoted channels':'የተደገፉ ቻናሎች','Promotions':'ማስተዋወቂያዎች','Accounts':'መለያዎች','My Profile':'የእኔ መገለጫ','Information & support':'መረጃ እና ድጋፍ','About us':'ስለ እኛ','Contact':'ያግኙን','Help Center':'የእገዛ ማዕከል','Promoter Support':'ለአስተዋዋቂ ድጋፍ','Terms & Conditions':'ውሎች እና ሁኔታዎች','Privacy':'ግላዊነት',
             'Your next skill starts here':'ቀጣዩ ክህሎትዎ እዚህ ይጀምራል','Find your path.':'መንገድዎን ያግኙ።','Build what’s next.':'ቀጣዩን ነገር ይገንቡ።','Add New Language':'አዲስ ቋንቋ ያክሉ','Add Your Recommendation':'የእርስዎን ምክረ ሃሳብ ያክሉ',
             'Learner-picked resources':'በተማሪዎች የተመረጡ ምንጮች','Recommendations':'ምክረ ሃሳቦች','Explore websites and YouTube channels recommended by learners.':'በተማሪዎች የተመከሩ ድረገጾችን እና የYouTube ቻናሎችን ያስሱ።','Choose your learning format':'የመማሪያ ዘዴዎን ይምረጡ','Find a resource that fits your goals':'ከግቦችዎ ጋር የሚስማማ ምንጭ ያግኙ','What are you looking for?':'ምን እየፈለጉ ነው?','YouTube channel':'የYouTube ቻናል','Website':'ድረገጽ','Programming language':'የፕሮግራሚንግ ቋንቋ','All languages':'ሁሉም ቋንቋዎች','Search channels or websites...':'ቻናሎችን ወይም ድረገጾችን ይፈልጉ...','No recommendations match these filters. Try another language or search term.':'ከእነዚህ ማጣሪያዎች ጋር የሚስማሙ ምክረ ሃሳቦች የሉም። ሌላ ቋንቋ ወይም የፍለጋ ቃል ይሞክሩ።',
             'Share with the community':'ከማህበረሰቡ ጋር ያጋሩ','Recommend a New Channel':'አዲስ ቻናል ይመክሩ','Resource name':'የምንጭ ስም','Resource URL':'የምንጭ URL','Short description':'አጭር መግለጫ','Suggest language':'ቋንቋ ይጠቁሙ','Add a New Programming Language':'አዲስ የፕሮግራሚንግ ቋንቋ ያክሉ','Programming language title':'የፕሮግራሚንግ ቋንቋ ርዕስ',
@@ -505,55 +467,177 @@
         translationObserver.observe(document.body, { childList: true, subtree: true });
         if (languageSelector?.value === 'am') applySupplementalTranslations();
 
-        // Auth prompt modal for User Profile & Promoter Profile inside hamburger menu.
+        // ===== Role-based routing: Public Header vs Hamburger My Profile =====
+        // Public header login/register -> Home, Promotion Center, or Staff Dashboards.
+        // Hamburger My Profile login/register -> ALWAYS the user's own Profile page.
+        const ROUTES = {
+            home: 'index.html',
+            promotionCenter: 'pages/promotions/promotion-center.html',
+            dashboards: {
+                admin: 'pages/admin/admin-dashboard.html',
+                owner: 'pages/owner/owner-dashboard.html',
+                support: 'pages/support/support-dashboard.html'
+            },
+            profiles: {
+                admin: 'pages/profiles/admin-profile.html',
+                owner: 'pages/profiles/owner-profile.html',
+                support: 'pages/profiles/support-profile.html',
+                promoter: 'pages/profiles/promoter-profile.html',
+                user: 'pages/profiles/user-profile.html'
+            }
+        };
+
         const authStrings = {
             en: {
-                userTitle: 'Log in to open your user profile',
-                promoterTitle: 'Log in to open your promoter profile',
-                desc: 'You need to log in or create an account before you can open this profile page.',
-                login: 'Log in',
-                signup: 'Sign up',
+                loginTitle: 'Log in to open your profile',
+                loginDesc: 'You need to log in or create an account before you can open your profile page.',
+                loginBtn: 'Log in',
+                signupBtn: 'Sign up',
+                promoterTitle: 'Are you a promoter?',
+                promoterDescProfile: 'Tell us whether you are a promoter or a registered user so we can open your profile.',
+                promoterDescHeader: 'Tell us whether you are a promoter or a registered user so we can open the right page.',
+                promoterYes: 'Yes, I am a promoter',
+                promoterNo: 'No, I am a registered user',
                 close: 'Close'
             },
             am: {
-                userTitle: 'የተጠቃሚ መገለጫዎን ለመክፈት ይግቡ',
-                promoterTitle: 'የአስተዋዋቂ መገለጫዎን ለመክፈት ይግቡ',
-                desc: 'ይህን የመገለጫ ገጽ ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።',
-                login: 'ግባ',
-                signup: 'ይመዝገቡ',
+                loginTitle: 'መገለጫዎን ለመክፈት ይግቡ',
+                loginDesc: 'የመገለጫ ገጽዎን ከመክፈትዎ በፊት መግባት ወይም መለያ መፍጠር ያስፈልግዎታል።',
+                loginBtn: 'ግባ',
+                signupBtn: 'ይመዝገቡ',
+                promoterTitle: 'አስተዋዋቂ ነዎት?',
+                promoterDescProfile: 'መገለጫዎን እንድንከፍትልዎ አስተዋዋቂ ወይም መደበኛ ተመዝጋቢ ተጠቃሚ መሆንዎን ይምረጡ።',
+                promoterDescHeader: 'ወደ ትክክለኛው ገጽ እንድንወስድዎ አስተዋዋቂ ወይም መደበኛ ተመዝጋቢ ተጠቃሚ መሆንዎን ይምረጡ።',
+                promoterYes: 'አዎ፣ አስተዋዋቂ ነኝ',
+                promoterNo: 'አይ፣ መደበኛ ተመዝጋቢ ነኝ',
                 close: 'ዝጋ'
             }
         };
 
-        let currentAuthMode = 'user';
+        let modalMode = 'login';
+        let activeOrigin = 'my-profile'; // 'header' | 'my-profile'
+
         const authModal = $('authPromptModal');
         const authTitle = $('authPromptTitle');
         const authDesc = $('authPromptDesc');
         const authCloseBtn = $('authPromptClose');
-        const authLoginBtn = $('authPromptLogin');
-        const authSignupBtn = $('authPromptSignup');
+        const authLoginActions = $('authLoginActions');
+        const authPromptLogin = $('authPromptLogin');
+        const authPromptSignup = $('authPromptSignup');
+        const authPromoterQuestionActions = $('authPromoterQuestionActions');
+        const choosePromoterBtn = $('choosePromoterBtn');
+        const chooseUserBtn = $('chooseUserBtn');
+        const myProfileLink = $('myProfileLink');
+        const headerLoginLink = $('headerLoginLink');
+        const headerSignupLink = $('headerSignupLink');
 
-        const isLoggedIn = () => {
+        const readStorage = (key) => {
             try {
-                return Boolean(
-                    localStorage.getItem('rightguide-user') ||
-                    localStorage.getItem('rightguide-token') ||
-                    localStorage.getItem('rg-user') ||
-                    localStorage.getItem('rg_user') ||
-                    localStorage.getItem('authToken')
-                );
+                return localStorage.getItem(key) || sessionStorage.getItem(key);
             } catch (error) {
-                return false;
+                return null;
             }
+        };
+
+        const getAuthSession = async () => {
+            const response = await fetch('/api/auth/session', {
+                method: 'GET',
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to check authentication session.');
+            }
+
+            const data = await response.json();
+
+            return {
+                authenticated: data.authenticated === true,
+                user: data.user || null
+            };
+        };
+
+        const normalizeRole = (role) => {
+            const value = String(role || '').trim().toLowerCase();
+
+            if (['owner', 'system_owner'].includes(value)) return 'owner';
+            if (['admin', 'administrator'].includes(value)) return 'admin';
+
+            if ([
+                'customer_support_agent',
+                'support_agent',
+                'customer_support',
+                'customer-support',
+                'customer support',
+                'support',
+                'agent'
+            ].includes(value)) return 'support';
+
+            if (value === 'promoter') return 'promoter';
+
+            if ([
+                'registered_user',
+                'registered',
+                'user',
+                'learner'
+            ].includes(value)) return 'user';
+
+            return null;
+        };
+
+        const getPrimaryRole = (user) => {
+            const roles = Array.isArray(user?.roles)
+                ? user.roles
+                : [user?.role || ''];
+
+            const priority = [
+                'owner',
+                'admin',
+                'support',
+                'promoter',
+                'user'
+            ];
+
+            const normalizedRoles = roles
+                .map(normalizeRole)
+                .filter(Boolean);
+
+            return priority.find(role => normalizedRoles.includes(role)) || 'user';
+        };
+
+        const resolveDestination = (origin, user) => {
+            const role = getPrimaryRole(user);
+
+            if (origin === 'my-profile') {
+                if (role === 'owner') return ROUTES.profiles.owner;
+                if (role === 'admin') return ROUTES.profiles.admin;
+                if (role === 'support') return ROUTES.profiles.support;
+                if (role === 'promoter') return ROUTES.profiles.promoter;
+
+                return ROUTES.profiles.user;
+            }
+
+            if (role === 'owner') return ROUTES.dashboards.owner;
+            if (role === 'admin') return ROUTES.dashboards.admin;
+            if (role === 'support') return ROUTES.dashboards.support;
+            if (role === 'promoter') return ROUTES.promotionCenter;
+
+            return ROUTES.home;
         };
 
         const updateAuthModalText = () => {
             const lang = languageSelector?.value === 'am' ? 'am' : 'en';
             const copy = authStrings[lang];
-            if (authTitle) authTitle.textContent = currentAuthMode === 'promoter' ? copy.promoterTitle : copy.userTitle;
-            if (authDesc) authDesc.textContent = copy.desc;
-            if (authLoginBtn) authLoginBtn.textContent = copy.login;
-            if (authSignupBtn) authSignupBtn.textContent = copy.signup;
+
+            if (authTitle) authTitle.textContent = copy.loginTitle;
+            if (authDesc) authDesc.textContent = copy.loginDesc;
+
+            if (authLoginActions) authLoginActions.hidden = false;
+            if (authPromoterQuestionActions) authPromoterQuestionActions.hidden = true;
+
+            if (authPromptLogin) authPromptLogin.textContent = copy.loginBtn;
+            if (authPromptSignup) authPromptSignup.textContent = copy.signupBtn;
             if (authCloseBtn) authCloseBtn.setAttribute('aria-label', copy.close);
         };
 
@@ -561,8 +645,14 @@
             const drawer = $('siteMenu');
             const backdrop = $('menuBackdrop');
             const toggle = $('menuToggle');
+
             if (!drawer) return;
-            const isOpen = drawer.getAttribute('aria-hidden') === 'false' || drawer.classList.contains('is-open') || drawer.classList.contains('open');
+
+            const isOpen =
+                drawer.getAttribute('aria-hidden') === 'false' ||
+                drawer.classList.contains('is-open') ||
+                drawer.classList.contains('open');
+
             if (isOpen) {
                 $('menuClose')?.click();
                 drawer.classList.remove('is-open', 'open');
@@ -572,10 +662,11 @@
             }
         };
 
-        const openAuthModal = (mode) => {
-            currentAuthMode = mode === 'promoter' ? 'promoter' : 'user';
+        const openAuthModal = (mode, origin = 'my-profile') => {
+            activeOrigin = origin;
             updateAuthModalText();
             closeDrawerIfOpen();
+
             if (authModal) {
                 authModal.hidden = false;
                 authCloseBtn?.focus();
@@ -586,26 +677,121 @@
             if (authModal) authModal.hidden = true;
         };
 
-        document.querySelectorAll('[data-requires-auth]').forEach((link) => {
-            link.addEventListener('click', (event) => {
-                if (!isLoggedIn()) {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                    openAuthModal(link.dataset.requiresAuth);
-                }
-            }, true);
+        const markAuthPending = (origin) => {
+            try {
+                localStorage.setItem('rightguide-auth-origin', origin);
+                localStorage.setItem('rightguide-pending-auth', '1');
+            } catch (error) {
+                // Ignore storage errors.
+            }
+        };
+
+        const consumeAuthPending = () => {
+            try {
+                const pending =
+                    localStorage.getItem('rightguide-pending-auth') === '1';
+
+                const origin =
+                    localStorage.getItem('rightguide-auth-origin') || 'header';
+
+                localStorage.removeItem('rightguide-pending-auth');
+
+                return { pending, origin };
+            } catch (error) {
+                return { pending: false, origin: 'header' };
+            }
+        };
+
+        // Track login/signup origin from the public header.
+        headerLoginLink?.addEventListener('click', () => {
+            markAuthPending('header');
         });
 
-        authCloseBtn?.addEventListener('click', closeAuthModal);
-        authModal?.addEventListener('click', (event) => {
-            if (event.target === authModal) closeAuthModal();
+        headerSignupLink?.addEventListener('click', () => {
+            markAuthPending('header');
         });
+
+        // Track login/signup origin from the My Profile modal.
+        authPromptLogin?.addEventListener('click', () => {
+            markAuthPending('my-profile');
+        });
+
+        authPromptSignup?.addEventListener('click', () => {
+            markAuthPending('my-profile');
+        });
+
+        // My Profile always uses the authenticated backend session.
+        myProfileLink?.addEventListener('click', async (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            closeDrawerIfOpen();
+
+            try {
+                const session = await getAuthSession();
+
+                if (!session.authenticated) {
+                    openAuthModal('login', 'my-profile');
+                    return;
+                }
+
+                const destination = resolveDestination(
+                    'my-profile',
+                    session.user
+                );
+
+                window.location.href = destination;
+            } catch (error) {
+                console.error('My Profile authentication check failed:', error);
+                alert('Unable to verify your login session. Please try again.');
+            }
+        }, true);
+
+        // Handle returning to the homepage after login or registration.
+        const params = new URLSearchParams(window.location.search);
+        const pendingState = consumeAuthPending();
+
+        if (pendingState.pending || params.get('postLogin') === '1') {
+            const origin =
+                params.get('source') ||
+                (params.get('next') === 'profile'
+                    ? 'my-profile'
+                    : pendingState.origin);
+
+            getAuthSession()
+                .then((session) => {
+                    if (!session.authenticated) return;
+
+                    const destination = resolveDestination(
+                        origin,
+                        session.user
+                    );
+
+                    if (destination !== ROUTES.home) {
+                        window.location.replace(destination);
+                    }
+                })
+                .catch((error) => {
+                    console.error('Post-login session check failed:', error);
+                });
+        }
+
+        authCloseBtn?.addEventListener('click', closeAuthModal);
+
+        authModal?.addEventListener('click', (event) => {
+            if (event.target === authModal) {
+                closeAuthModal();
+            }
+        });
+
         languageSelector?.addEventListener('change', updateAuthModalText);
+
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && authModal && !authModal.hidden) {
                 closeAuthModal();
             }
         });
+
         updateAuthModalText();
     })();
     </script>
