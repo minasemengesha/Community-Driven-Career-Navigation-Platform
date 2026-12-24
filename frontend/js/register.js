@@ -68,7 +68,15 @@
                 "Create account": "መለያ ይፍጠሩ",
                 "Already have an account?": "አስቀድመው መለያ አለዎት?",
                 "Return to": "ወደ",
-                "Passwords do not match": "የይለፍ ቃሎቹ አይዛመዱም።"
+                "Passwords do not match": "የይለፍ ቃሎቹ አይዛመዱም።",
+                "Email verification code *": "የኢሜይል ማረጋገጫ ኮድ *",
+"Enter your 6-digit code": "ባለ 6 አሃዝ ኮድዎን ያስገቡ",
+"We sent a six-digit verification code to your email.": "ባለ 6 አሃዝ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ልከናል።",
+"The code expires in 10 minutes.": "ኮዱ በ10 ደቂቃ ውስጥ ጊዜው ያበቃል።",
+"Resend code": "ኮዱን እንደገና ላክ",
+"Resend available in": "እንደገና ለመላክ የሚቀረው",
+"Sending new code...": "አዲስ ኮድ በመላክ ላይ...",
+"Maximum resend requests reached.": "ከፍተኛው የድጋሚ መላኪያ ጥያቄ ገደብ ደርሷል።"
             };
 
             const englishTranslations = Object.keys(translations).reduce(function (result, english) {

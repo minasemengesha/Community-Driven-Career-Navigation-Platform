@@ -353,3 +353,259 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
         }
+
+/* =========================================================
+   RightGuide Homepage — Complete Dark Mode
+   ========================================================= */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --page-bg: #101827;
+    --ink: #edf2ff;
+    --muted: #aab6cc;
+    --line: #3b465d;
+    --blue: #a9c4ff;
+
+    --color-bg-page: #101827;
+    --color-bg-surface: #172033;
+    --color-bg-subtle: #202c40;
+    --color-text-primary: #edf2ff;
+    --color-text-secondary: #c5d1eb;
+    --color-text-muted: #aab6cc;
+    --color-border: #3b465d;
+    --color-border-strong: #536078;
+}
+
+/* Navigation drawer */
+html[data-theme="dark"] .menu-toggle,
+html[data-theme="dark"] .menu-drawer,
+html[data-theme="dark"] .drawer-close {
+    background: #172033 !important;
+    color: #edf2ff !important;
+    border-color: #3b465d !important;
+}
+
+html[data-theme="dark"] .menu-toggle span {
+    background: #edf2ff !important;
+}
+
+html[data-theme="dark"] .drawer-link {
+    color: #c5d1eb !important;
+}
+
+html[data-theme="dark"] .drawer-link:hover {
+    background: #263349 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .drawer-note {
+    background: #202c40 !important;
+    color: #c5d1eb !important;
+}
+
+html[data-theme="dark"] .drawer-label {
+    color: #aab6cc !important;
+}
+
+/* Header and settings */
+html[data-theme="dark"] .language-select,
+html[data-theme="dark"] .settings-toggle {
+    background: #172033 !important;
+    color: #edf2ff !important;
+    border-color: #3b465d !important;
+}
+
+html[data-theme="dark"] .settings-panel {
+    background: #172033 !important;
+    color: #edf2ff !important;
+    border-color: #3b465d !important;
+}
+
+/* General homepage text */
+html[data-theme="dark"] .trust-row,
+html[data-theme="dark"] .trust-row strong,
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .recommendation-card h3,
+html[data-theme="dark"] .spotlight-title-row strong,
+html[data-theme="dark"] .pending-vote-resource {
+    color: #edf2ff !important;
+}
+
+html[data-theme="dark"] .section-subtitle,
+html[data-theme="dark"] .recommendation-intro,
+html[data-theme="dark"] .resource-language,
+html[data-theme="dark"] .resource-card-description,
+html[data-theme="dark"] .resource-card-content,
+html[data-theme="dark"] .vote-count,
+html[data-theme="dark"] .dialog-content > p,
+html[data-theme="dark"] .resource-note,
+html[data-theme="dark"] .spotlight-card p,
+html[data-theme="dark"] .site-footer {
+    color: #aab6cc !important;
+}
+
+/* Recommendation filters and controls */
+html[data-theme="dark"] .recommendation-controls,
+html[data-theme="dark"] .recommendation-card,
+html[data-theme="dark"] .spotlight-section,
+html[data-theme="dark"] .spotlight-card {
+    background: #172033 !important;
+    color: #edf2ff !important;
+    border-color: #3b465d !important;
+}
+
+html[data-theme="dark"] .resource-kind-select legend,
+html[data-theme="dark"] .control-field {
+    color: #c5d1eb !important;
+}
+
+html[data-theme="dark"] .type-choice {
+    background: #202c40 !important;
+    color: #edf2ff !important;
+    border-color: #536078 !important;
+}
+
+html[data-theme="dark"] .type-choice:has(input:checked) {
+    border-color: #829cff !important;
+}
+
+html[data-theme="dark"] .control-field input,
+html[data-theme="dark"] .control-field select,
+html[data-theme="dark"] .control-field textarea,
+html[data-theme="dark"] .search-box input {
+    background: #202c40 !important;
+    color: #edf2ff !important;
+    border-color: #536078 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #9aa9c1 !important;
+}
+
+/* Resource cards and voting */
+html[data-theme="dark"] .resource-kind-badge,
+html[data-theme="dark"] .resource-fact,
+html[data-theme="dark"] .resource-fact--certificate {
+    background: #28364e !important;
+    color: #c5d1eb !important;
+}
+
+html[data-theme="dark"] .resource-fact--free {
+    background: #173d36 !important;
+    color: #8fe0c1 !important;
+}
+
+html[data-theme="dark"] .resource-fact--paid {
+    background: #49391d !important;
+    color: #f5d18a !important;
+}
+
+html[data-theme="dark"] .vote-button {
+    background: #28364e !important;
+    color: #b9caff !important;
+    border-color: #536078 !important;
+}
+
+html[data-theme="dark"] .vote-button:disabled {
+    background: #173d36 !important;
+    color: #8fe0c1 !important;
+    border-color: #285c4e !important;
+}
+
+html[data-theme="dark"] .empty-state {
+    background: #172033 !important;
+    color: #c5d1eb !important;
+    border-color: #536078 !important;
+}
+
+/* Recommendation submission */
+html[data-theme="dark"] .recommend-submit {
+    background: #172033 !important;
+    color: #edf2ff !important;
+    border-color: #3b465d !important;
+}
+
+html[data-theme="dark"] .recommend-submit h3 {
+    color: #edf2ff !important;
+}
+
+html[data-theme="dark"] .recommend-submit-heading p:last-child,
+html[data-theme="dark"] .form-status {
+    color: #c5d1eb !important;
+}
+
+html[data-theme="dark"] .form-status.is-error {
+    color: #ff9b9b !important;
+}
+
+html[data-theme="dark"] .form-status.is-success {
+    color: #8fe0c1 !important;
+}
+
+/* Promoted channels */
+html[data-theme="dark"] .spotlight-icon {
+    background: #493126 !important;
+    color: #ffc29e !important;
+}
+
+html[data-theme="dark"] .spotlight-card:nth-child(2) .spotlight-icon {
+    background: #203c5c !important;
+    color: #a9d4ff !important;
+}
+
+html[data-theme="dark"] .spotlight-card:nth-child(3) .spotlight-icon {
+    background: #1d4435 !important;
+    color: #a4e5bc !important;
+}
+
+html[data-theme="dark"] .promoted-tag {
+    background: #49391d !important;
+    color: #f5d18a !important;
+}
+
+/* Dialogs */
+html[data-theme="dark"] dialog {
+    background: #172033 !important;
+    color: #edf2ff !important;
+    border: 1px solid #3b465d !important;
+}
+
+html[data-theme="dark"] .dialog-close {
+    background: #202c40 !important;
+    color: #edf2ff !important;
+    border-color: #536078 !important;
+}
+
+/* Footer and links */
+html[data-theme="dark"] .footer-links a,
+html[data-theme="dark"] .text-link,
+html[data-theme="dark"] .spotlight-details,
+html[data-theme="dark"] .spotlight-visit {
+    color: #a9c4ff !important;
+}
+
+html[data-theme="dark"] .site-footer {
+    border-color: #3b465d !important;
+}
+/* =========================================================
+   Homepage Settings — Text Size and Reduced Motion
+   ========================================================= */
+
+html[data-font-size="small"] body {
+    font-size: 14px;
+}
+
+html[data-font-size="large"] body {
+    font-size: 18px;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}

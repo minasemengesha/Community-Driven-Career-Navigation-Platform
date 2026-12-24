@@ -16,11 +16,340 @@
     const photoInput = document.getElementById("profilePhotoInput");
     const uploadPhotoButton = document.getElementById("uploadPhotoButton");
     const photoPreview = document.getElementById("photoPreview");
+    const memberAvatar = document.getElementById("memberAvatar");
     const photoInitials = document.getElementById("photoInitials");
     const photoStatus = document.getElementById("photoStatus");
     const removePhotoButton = document.getElementById("removePhotoButton");
     let photoObjectUrl = null;
-    if (!isPromoterPage) {
+if (!isPromoterPage) {
+
+    function getProfileInitials(name) {
+        return String(name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part.charAt(0).toUpperCase())
+            .join("") || "U";
+    }
+
+function displaySavedProfilePhoto(photoPath, profileName) {
+    const initials = getProfileInitials(profileName);
+
+    // Keep the initials updated in both avatar locations.
+    photoInitials.textContent = initials;
+
+    if (!photoPath) {
+        clearPhotoPreview();
+        memberAvatar.textContent = initials;
+        return;
+    }
+
+    const savedPhotoPath = String(photoPath)
+        .replace(/^\/+/, "")
+        .replace(/^public\//, "");
+
+    const imageUrl = "/public/" + savedPhotoPath;
+
+    // Display the saved image in the edit modal.
+    photoPreview.src = imageUrl;
+    photoPreview.hidden = false;
+    photoInitials.hidden = true;
+    removePhotoButton.hidden = false;
+    uploadPhotoButton.hidden = true;
+
+    // Display the same image in the main profile card.
+    const avatarImage = document.createElement("img");
+    avatarImage.src = imageUrl;
+    avatarImage.alt = "Profile photo";
+
+    memberAvatar.replaceChildren(avatarImage);
+}
+
+    async function loadUserProfile() {
+        try {
+            const response = await fetch(API_URL, {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Could not load your profile."
+                );
+            }
+
+            const profile = result.data || {};
+            const stats = result.stats || {};
+            displaySavedProfilePhoto(profile.profilePhoto, profile.name);
+
+            // Store the CSRF token for profile updates and photo uploads.
+            window.profileCsrfToken = result.csrf_token || "";
+
+            // Load notifications after the profile security token is available.
+            loadNotifications();
+
+            // Update the profile summary.
+            document.getElementById("memberName").textContent =
+                profile.name || "User";
+
+const initials = getProfileInitials(profile.name);
+photoInitials.textContent = initials;
+
+// Update the main avatar only when no photo is displayed.
+if (!memberAvatar.querySelector("img")) {
+    memberAvatar.textContent = initials;
+}
+
+            document.getElementById("memberUsername").textContent =
+                profile.username ? "@" + profile.username : "";
+
+            document.getElementById("memberBio").textContent =
+                profile.bio || "No introduction added yet.";
+
+            document.getElementById("memberLocation").textContent =
+                profile.location || "Location not added";
+
+            // Format the registration date.
+            const memberSince = document.getElementById("memberSince");
+
+            if (profile.createdAt) {
+                const date = new Date(
+                    String(profile.createdAt).replace(" ", "T")
+                );
+
+                memberSince.textContent = Number.isNaN(date.getTime())
+                    ? "Unknown"
+                    : date.toLocaleDateString(undefined, {
+                        year: "numeric",
+                        month: "short"
+                    });
+            } else {
+                memberSince.textContent = "Unknown";
+            }
+
+            // Populate the profile-edit form.
+            document.getElementById("fullName").value =
+                profile.name || "";
+
+            document.getElementById("username").value =
+                profile.username || "";
+
+            document.getElementById("emailAddress").value =
+                profile.email || "";
+
+            document.getElementById("location").value =
+                profile.location || "";
+
+            document.getElementById("bio").value =
+                profile.bio || "";
+
+            // Populate contribution statistics.
+            document.getElementById("memberPoints").textContent =
+                Number(stats.points || 0).toLocaleString();
+
+            document.getElementById("memberVotes").textContent =
+                Number(stats.votes || 0).toLocaleString();
+
+            document.getElementById("memberRecommendations").textContent =
+                Number(stats.recommendations || 0).toLocaleString();
+
+        } catch (error) {
+            console.error("Profile loading error:", error);
+
+            document.getElementById("memberName").textContent =
+                "Unable to load profile";
+
+            if (profileFormStatus) {
+                profileFormStatus.textContent = error.message;
+            }
+        }
+    }
+
+    loadUserProfile();
+    // ==========================================
+    // USER NOTIFICATIONS
+    // ==========================================
+
+    async function loadNotifications() {
+        const notificationList =
+            document.getElementById("notificationsList");
+
+        const notificationCount =
+            document.getElementById("notificationCount");
+
+        if (!notificationList || !notificationCount) {
+            return;
+        }
+
+        notificationList.setAttribute("aria-busy", "true");
+
+        try {
+            const response = await fetch("/api/notifications", {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Could not load notifications."
+                );
+            }
+
+            const notifications = Array.isArray(result.notifications)
+                ? result.notifications
+                : [];
+
+            const unreadCount = Number(result.unreadCount || 0);
+
+            notificationCount.textContent = unreadCount + " new";
+
+            notificationList.replaceChildren();
+
+            if (notifications.length === 0) {
+                const emptyMessage = document.createElement("p");
+
+                emptyMessage.className = "notification-empty";
+                emptyMessage.textContent =
+                    "You're all caught up. New updates will appear here.";
+
+                notificationList.appendChild(emptyMessage);
+                return;
+            }
+
+            notifications.forEach(notification => {
+                const isRead = Number(notification.isRead) === 1;
+
+                const article = document.createElement("article");
+                article.className = "notification-item";
+
+                if (isRead) {
+                    article.classList.add("is-read");
+                }
+
+                const dot = document.createElement("span");
+                dot.className = "notification-dot";
+                dot.setAttribute("aria-hidden", "true");
+
+                if (isRead) {
+                    dot.hidden = true;
+                }
+
+                const content = document.createElement("div");
+
+                const title = document.createElement("h3");
+                title.textContent = notification.title || "Notification";
+
+                const message = document.createElement("p");
+                message.textContent = notification.message || "";
+
+                const time = document.createElement("time");
+
+                if (notification.createdAt) {
+                    const date = new Date(
+                        String(notification.createdAt).replace(" ", "T")
+                    );
+
+                    if (!Number.isNaN(date.getTime())) {
+                        time.dateTime = date.toISOString();
+                        time.textContent = date.toLocaleString();
+                    } else {
+                        time.textContent = notification.createdAt;
+                    }
+                }
+
+                content.append(title, message, time);
+
+                article.append(dot, content);
+
+                if (!isRead) {
+                    const readButton = document.createElement("button");
+
+                    readButton.type = "button";
+                    readButton.className = "member-edit-link";
+                    readButton.textContent = "Mark as read";
+
+                    readButton.addEventListener("click", async () => {
+                        await markNotificationAsRead(
+                            notification.notificationId,
+                            readButton
+                        );
+                    });
+
+                    article.appendChild(readButton);
+                }
+
+                notificationList.appendChild(article);
+            });
+
+        } catch (error) {
+            console.error("Notification loading error:", error);
+
+            notificationList.replaceChildren();
+
+            const errorMessage = document.createElement("p");
+            errorMessage.className = "notification-error";
+            errorMessage.textContent = error.message;
+
+            notificationList.appendChild(errorMessage);
+
+        } finally {
+            notificationList.setAttribute("aria-busy", "false");
+        }
+    }
+
+    async function markNotificationAsRead(notificationId, button) {
+        if (!window.profileCsrfToken) {
+            alert("Your security session is unavailable. Reload the page.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try {
+            const response = await fetch(
+                "/api/notifications/" +
+                    encodeURIComponent(notificationId) +
+                    "/read",
+                {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Accept": "application/json",
+                        "X-CSRF-Token": window.profileCsrfToken
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Could not update notification."
+                );
+            }
+
+            await loadNotifications();
+
+        } catch (error) {
+            console.error("Notification update error:", error);
+            alert(error.message);
+
+            button.disabled = false;
+            button.textContent = "Mark as read";
+        }
+    }
     function setMenuOpen(isOpen) {
         siteMenu.classList.toggle("is-open", isOpen);
         menuBackdrop.classList.toggle("is-open", isOpen);
@@ -53,7 +382,8 @@
         }
     });
 
-   profileForm.addEventListener("submit", async function (event) {
+
+profileForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     profileFormStatus.textContent = "Saving your profile...";
@@ -66,6 +396,10 @@
     };
 
     try {
+        if (!window.profileCsrfToken) {
+            throw new Error("Your security session is unavailable. Reload the page and try again.");
+        }
+
         const response = await fetch(API_URL, {
             method: "PUT",
             credentials: "include",
@@ -83,19 +417,31 @@
             throw new Error(result.message || "Could not update profile.");
         }
 
-       document.getElementById("memberName").textContent =
-    result.data.name || "";
+const profile = result.data;
 
-document.querySelector(".member-handle").firstChild.textContent =
-    result.data.username ? "@" + result.data.username + " " : "";
+// Update the profile summary.
+document.getElementById("memberName").textContent =
+    profile.name || "User";
 
-document.getElementById("memberLocation").textContent =
-    result.data.location || "Location not added";
+const initials = getProfileInitials(profile.name);
+photoInitials.textContent = initials;
 
-document.querySelector(".member-bio").textContent =
-    result.data.bio || "No introduction added yet.";
+// Update the main avatar only when no photo is displayed.
+if (!memberAvatar.querySelector("img")) {
+    memberAvatar.textContent = initials;
+}
 
-        profileFormStatus.textContent = "Profile updated successfully!";
+document.getElementById("memberUsername").textContent =
+    profile.username ? "@" + profile.username : "";
+
+        document.getElementById("memberLocation").textContent =
+            profile.location || "Location not added";
+
+        document.getElementById("memberBio").textContent =
+            profile.bio || "No introduction added yet.";
+
+        profileFormStatus.textContent =
+            "Profile updated successfully!";
 
     } catch (error) {
         profileFormStatus.textContent = error.message;
@@ -103,28 +449,86 @@ document.querySelector(".member-bio").textContent =
     }
 });
 
+
+
     function validatePasswordConfirmation() {
-        if (confirmPassword.value && confirmPassword.value !== newPassword.value) {
-            confirmPassword.setCustomValidity("The new passwords do not match.");
+        if (
+            confirmPassword.value &&
+            confirmPassword.value !== newPassword.value
+        ) {
+            confirmPassword.setCustomValidity(
+                "The new passwords do not match."
+            );
         } else {
             confirmPassword.setCustomValidity("");
         }
     }
 
-    confirmPassword.addEventListener("input", validatePasswordConfirmation);
-    newPassword.addEventListener("input", validatePasswordConfirmation);
+    confirmPassword.addEventListener(
+        "input",
+        validatePasswordConfirmation
+    );
 
-    passwordForm.addEventListener("submit", function (event) {
+    newPassword.addEventListener(
+        "input",
+        validatePasswordConfirmation
+    );
+
+    passwordForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+
         validatePasswordConfirmation();
 
-        if (!passwordForm.reportValidity()) return;
+        if (!passwordForm.reportValidity()) {
+            return;
+        }
 
-        currentPassword.value = "";
-        newPassword.value = "";
-        confirmPassword.value = "";
-        passwordFormStatus.textContent = "Preview only: no password was changed or sent to a server.";
+        passwordFormStatus.textContent = "Updating your password...";
+
+        try {
+            if (!window.profileCsrfToken) {
+                throw new Error(
+                    "Your security session is unavailable. Reload the page and try again."
+                );
+            }
+
+            const response = await fetch(
+                API_URL + "/change-password",
+                {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-CSRF-Token": window.profileCsrfToken
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword.value,
+                        newPassword: newPassword.value,
+                        confirmPassword: confirmPassword.value
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Could not update your password."
+                );
+            }
+
+            passwordForm.reset();
+
+            passwordFormStatus.textContent =
+                result.message || "Password changed successfully!";
+
+        } catch (error) {
+            passwordFormStatus.textContent = error.message;
+            console.error("Password update error:", error);
+        }
     });
+
 
     function clearPhotoPreview() {
         if (photoObjectUrl) {
@@ -226,6 +630,13 @@ photoPreview.src = "/public/" + savedPhotoPath.replace(/^public\//, "");
 photoPreview.hidden = false;
 photoInitials.hidden = true;
 removePhotoButton.hidden = false;
+photoInput.value = "";
+uploadPhotoButton.hidden = true;
+const avatarImage = document.createElement("img");
+avatarImage.src = photoPreview.src;
+avatarImage.alt = "Profile photo";
+
+memberAvatar.replaceChildren(avatarImage);
 
 photoStatus.textContent = "Profile photo uploaded successfully!";
 
@@ -239,12 +650,75 @@ photoStatus.textContent = "Profile photo uploaded successfully!";
     }
 });
 
-    removePhotoButton.addEventListener("click", function () {
+removePhotoButton.addEventListener("click", async function () {
+
+    // If a new image is selected but not uploaded,
+    // simply cancel its local preview.
+    if (photoInput.files && photoInput.files.length > 0) {
         clearPhotoPreview();
         photoInput.value = "";
+
         photoStatus.textContent = "Image preview removed.";
         photoStatus.classList.remove("is-error");
-    });
+        return;
+    }
+
+    if (!window.profileCsrfToken) {
+        photoStatus.textContent =
+            "Your security session is unavailable. Reload the page.";
+        return;
+    }
+
+    if (!confirm("Are you sure you want to remove your profile photo?")) {
+        return;
+    }
+
+    removePhotoButton.disabled = true;
+    photoStatus.textContent = "Removing your profile photo...";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+                "Accept": "application/json",
+                "X-CSRF-Token": window.profileCsrfToken
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Could not remove your profile photo."
+            );
+        }
+
+        clearPhotoPreview();
+photoInput.value = "";
+
+const initials = getProfileInitials(
+    document.getElementById("memberName").textContent
+);
+
+memberAvatar.textContent = initials;
+photoInitials.textContent = initials;
+
+        photoStatus.textContent =
+            result.message || "Profile photo removed successfully.";
+
+        photoStatus.classList.remove("is-error");
+
+    } catch (error) {
+        photoStatus.textContent = error.message;
+        photoStatus.classList.add("is-error");
+
+        console.error("Photo removal error:", error);
+
+    } finally {
+        removePhotoButton.disabled = false;
+    }
+});
 
     window.addEventListener("pagehide", function () {
         if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
@@ -621,44 +1095,6 @@ photoStatus.textContent = "Profile photo uploaded successfully!";
         }
 
     });
-
-       /* Password validation */
-
-    if (!isPromoterPage) {
-
-        $("passwordForm")?.addEventListener("submit", e => {
-
-            e.preventDefault();
-
-            const current = $("currentPassword").value;
-            const next = $("newPassword").value;
-            const confirm = $("confirmPassword").value;
-
-            const status = $("passwordFormStatus");
-
-            if (!current || !next || !confirm) {
-
-                status.textContent = "Please complete all password fields.";
-
-            } else if (next.length < 8) {
-
-                status.textContent =
-                    "Your new password must contain at least 8 characters.";
-
-            } else if (next !== confirm) {
-
-                status.textContent = "The new passwords do not match.";
-
-            } else {
-
-                status.textContent =
-                    "The form is ready, but password updates are not connected to the server yet.";
-
-            }
-
-        });
-
-    }
 
     /* Persistent appearance preferences */
 

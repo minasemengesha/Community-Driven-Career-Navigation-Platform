@@ -150,6 +150,172 @@ class ProfileController
         }
     }
 
+    // Change the logged-in user's password
+    public function changePassword(): never
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            Response::json(405, [
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        if (!isset($_SESSION['auth_user']['id'])) {
+            Response::json(401, [
+                'message' => 'Please log in first.'
+            ]);
+        }
+
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+        if (
+            !isset($_SESSION['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'], $token)
+        ) {
+            Response::json(403, [
+                'message' => 'Invalid security token.'
+            ]);
+        }
+
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        if (!is_array($data)) {
+            Response::json(400, [
+                'message' => 'Invalid request data.'
+            ]);
+        }
+
+        $currentPassword = $data['currentPassword'] ?? '';
+        $newPassword = $data['newPassword'] ?? '';
+        $confirmPassword = $data['confirmPassword'] ?? '';
+
+        if (
+            !is_string($currentPassword) ||
+            !is_string($newPassword) ||
+            !is_string($confirmPassword) ||
+            $currentPassword === '' ||
+            $newPassword === '' ||
+            $confirmPassword === ''
+        ) {
+            Response::json(422, [
+                'message' => 'Please complete all password fields.'
+            ]);
+        }
+
+        if (strlen($newPassword) < 8) {
+            Response::json(422, [
+                'message' => 'Your new password must contain at least 8 characters.'
+            ]);
+        }
+
+        if (strlen($newPassword) > 4096) {
+            Response::json(422, [
+                'message' => 'The new password is too long.'
+            ]);
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            Response::json(422, [
+                'message' => 'The new passwords do not match.'
+            ]);
+        }
+
+        $userId = (int) $_SESSION['auth_user']['id'];
+
+        $currentHash = $this->users->getPasswordHashById($userId);
+
+        if (
+            !$currentHash ||
+            !password_verify($currentPassword, $currentHash)
+        ) {
+            Response::json(422, [
+                'message' => 'Your current password is incorrect.'
+            ]);
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+        if ($newHash === false) {
+            Response::json(500, [
+                'message' => 'Could not securely process the new password.'
+            ]);
+        }
+
+        if (!$this->users->updatePasswordById($userId, $newHash)) {
+            Response::json(500, [
+                'message' => 'Could not update your password.'
+            ]);
+        }
+
+        Response::json(200, [
+            'message' => 'Your password has been changed successfully.'
+        ]);
+    }
+/**
+ * Remove the logged-in user's saved profile photo.
+ */
+public function removePhoto(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+    }
+
+    if (!isset($_SESSION['auth_user']['id'])) {
+        Response::json(401, [
+            'message' => 'Please log in first.'
+        ]);
+    }
+
+    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+    if (
+        !isset($_SESSION['csrf_token']) ||
+        !hash_equals($_SESSION['csrf_token'], $token)
+    ) {
+        Response::json(403, [
+            'message' => 'Invalid security token.'
+        ]);
+    }
+
+    $userId = (int) $_SESSION['auth_user']['id'];
+
+    $profile = $this->users->getProfileById($userId);
+
+    if (!$profile) {
+        Response::json(404, [
+            'message' => 'Profile not found.'
+        ]);
+    }
+
+    $photoPath = $profile['profilePhoto'] ?? null;
+
+    if (!$this->users->clearProfilePhoto($userId)) {
+        Response::json(500, [
+            'message' => 'Could not remove your profile photo.'
+        ]);
+    }
+
+    // Delete only files inside the regular user's photo directory.
+    if (
+        is_string($photoPath) &&
+        str_starts_with($photoPath, 'uploads/profile-photos/')
+    ) {
+        $fileName = basename($photoPath);
+
+        $filePath = dirname(__DIR__, 2)
+            . '/public/uploads/profile-photos/'
+            . $fileName;
+
+        if (is_file($filePath)) {
+            unlink($filePath);
+        }
+    }
+
+    Response::json(200, [
+        'message' => 'Profile photo removed successfully.'
+    ]);
+}
     // Upload the logged-in user's profile photo
 public function uploadPhoto(): never
 {

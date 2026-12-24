@@ -524,11 +524,17 @@ public function adminCreate(): void
         $data['title'] = trim($data['title']);
         $data['description'] = trim($data['description']);
         $data['resourceUrl'] = trim($data['resourceUrl']);
+        $resourceUrlScheme = strtolower(
+    (string) parse_url($data['resourceUrl'], PHP_URL_SCHEME)
+);
 
         if (
             $data['categoryId'] < 1 ||
             $data['topicId'] < 1 ||
-            !filter_var($data['resourceUrl'], FILTER_VALIDATE_URL) ||
+            (
+    !filter_var($data['resourceUrl'], FILTER_VALIDATE_URL) ||
+    !in_array($resourceUrlScheme, ['http', 'https'], true)
+) ||
             !in_array(
                 strtolower($data['resourceType']),
                 ['website', 'youtube_channel', 'other'],
@@ -684,6 +690,9 @@ public function adminUpdate(int $resourceId): void
         $data['title'] = trim($data['title']);
         $data['description'] = trim($data['description']);
         $data['resourceUrl'] = trim($data['resourceUrl']);
+        $resourceUrlScheme = strtolower(
+    (string) parse_url($data['resourceUrl'], PHP_URL_SCHEME)
+);
 
         $data['resourceType'] = strtolower($data['resourceType']);
         $data['sourceOrigin'] = strtolower($data['sourceOrigin']);
@@ -696,7 +705,10 @@ public function adminUpdate(int $resourceId): void
         if (
             $data['categoryId'] < 1 ||
             $data['topicId'] < 1 ||
-            !filter_var($data['resourceUrl'], FILTER_VALIDATE_URL) ||
+            (
+    !filter_var($data['resourceUrl'], FILTER_VALIDATE_URL) ||
+    !in_array($resourceUrlScheme, ['http', 'https'], true)
+) ||
             !in_array(
                 $data['resourceType'],
                 ['website', 'youtube_channel', 'other'],

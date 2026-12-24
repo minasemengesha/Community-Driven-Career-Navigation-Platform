@@ -289,7 +289,8 @@
     
     let resources = [];
     window.RightGuideResources = resources;
-    function mapResource(item) {
+
+function mapResource(item) {
     const languageMap = {
         "javascript": "javascript",
         "python": "python",
@@ -304,12 +305,15 @@
         .trim()
         .toLowerCase();
 
+    const resourceType = String(item.resourceType || "").toLowerCase();
+
     return {
         id: String(item.resourceId),
         language: languageMap[topic] || "",
-        kind: item.resourceType === "youtube_channel"
+        kind: resourceType === "youtube_channel"
             ? "youtube"
             : "website",
+        resourceType: resourceType,
         title: item.title || "",
         url: item.resourceUrl || "",
         description: item.description || "",
@@ -322,6 +326,7 @@
         votes: Number(item.votes) || 0
     };
 }
+
 
 async function loadResources() {
     if (!resourceGrid) return;
@@ -505,85 +510,146 @@ async function loadHomePagePromotions() {
     }
 }
 
-    const languageSuggestions = [
-        { id: "language-rust", title: "Rust", votes: 34 },
-        { id: "language-go", title: "Go", votes: 28 },
-        { id: "language-typescript", title: "TypeScript", votes: 19 }
-    ];
-    let languageSuggestionVoteState = { counts: {}, voted: [] };
-    let languageSuggestionStorageAvailable = true;
-    let storageAvailable = true;
-    let pendingResourceId = null;
-    let pendingRecommendation = null;
-    let guestToken = null;
-    let voteState = { counts: {}, voters: {} };
 
-    function normalizeLanguageTitle(value) {
-        return value.trim().replace(/\s+/g, " ").toLowerCase();
+const languageSuggestions = [];
+
+let storageAvailable = true;
+let pendingResourceId = null;
+let pendingRecommendation = null;
+let guestToken = null;
+let voteState = { counts: {}, voters: {} };
+
+function normalizeLanguageTitle(value) {
+    return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function createLanguageSuggestionCard(suggestion) {
+    const card = document.createElement("article");
+    card.className = "recommendation-card";
+    card.dataset.languageSuggestionId = String(suggestion.id);
+
+    const header = document.createElement("div");
+    header.className = "resource-card-top";
+    header.appendChild(createTextElement("h3", "", suggestion.title));
+    header.appendChild(
+        createTextElement("span", "resource-kind-badge", "Unpublished")
+    );
+    card.appendChild(header);
+
+    card.appendChild(
+        createTextElement(
+            "p",
+            "resource-language",
+            "Community suggestion · awaiting review"
+        )
+    );
+
+    const footer = document.createElement("div");
+    footer.className = "resource-card-footer";
+
+    const count = document.createElement("span");
+    count.className = "vote-count";
+
+    const countValue = document.createElement("strong");
+    countValue.textContent = Number(suggestion.votes || 0).toLocaleString();
+
+    count.appendChild(countValue);
+    count.appendChild(document.createTextNode(" " + translate("votes")));
+    footer.appendChild(count);
+
+    const voted = Boolean(suggestion.hasVoted);
+
+    const voteButton = document.createElement("button");
+    voteButton.className = "vote-button";
+    voteButton.type = "button";
+    voteButton.dataset.languageVote = String(suggestion.id);
+    voteButton.disabled = voted;
+    voteButton.setAttribute("aria-pressed", String(voted));
+    voteButton.textContent = translate(voted ? "✓ Voted" : "↑ Vote");
+
+    footer.appendChild(voteButton);
+    card.appendChild(footer);
+
+    return card;
+}
+
+function renderLanguageSuggestions() {
+    if (!languageSuggestionList) return;
+
+    languageSuggestionList.replaceChildren();
+
+    if (languageSuggestions.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "spotlight-empty";
+        emptyMessage.textContent =
+            "No pending language suggestions yet. Be the first to suggest one.";
+
+        languageSuggestionList.appendChild(emptyMessage);
+        return;
     }
 
-    function readLanguageSuggestionVoteState() {
-        try {
-            const raw = localStorage.getItem("rightguide-language-suggestion-votes");
-            if (!raw) return { counts: {}, voted: [] };
-            const parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== "object" || !parsed.counts ||
-                typeof parsed.counts !== "object" || !Array.isArray(parsed.voted)) {
-                throw new Error("Saved language votes have an invalid format.");
-            }
-            return parsed;
-        } catch (error) {
-            languageSuggestionStorageAvailable = false;
-            languageTitleStatus.textContent = translate("Saved language votes could not be read. Voting is disabled in this browser.");
-            languageTitleStatus.className = "form-status is-error";
-            return { counts: {}, voted: [] };
+    languageSuggestions.forEach(function (suggestion) {
+        languageSuggestionList.appendChild(
+            createLanguageSuggestionCard(suggestion)
+        );
+    });
+}
+
+async function loadLanguageSuggestions() {
+    if (!languageSuggestionList) return;
+
+    languageSuggestionList.textContent = "Loading language suggestions...";
+
+    try {
+        const headers = {
+            "Accept": "application/json"
+        };
+
+        const token = readGuestToken();
+
+        if (token) {
+            headers["X-GUEST-TOKEN"] = token;
         }
-    }
 
-    function createLanguageSuggestionCard(suggestion) {
-        const card = document.createElement("article");
-        card.className = "recommendation-card";
-        card.dataset.languageSuggestionId = suggestion.id;
-
-        const header = document.createElement("div");
-        header.className = "resource-card-top";
-        header.appendChild(createTextElement("h3", "", suggestion.title));
-        header.appendChild(createTextElement("span", "resource-kind-badge", "Unpublished"));
-        card.appendChild(header);
-        card.appendChild(createTextElement("p", "resource-language", "Community suggestion · awaiting review"));
-
-        const footer = document.createElement("div");
-        footer.className = "resource-card-footer";
-        const count = document.createElement("span");
-        count.className = "vote-count";
-        const countValue = document.createElement("strong");
-        const storedVotes = Number(languageSuggestionVoteState.counts[suggestion.id]);
-        const addedVotes = Number.isFinite(storedVotes) && storedVotes > 0 ? storedVotes : 0;
-        countValue.textContent = (suggestion.votes + addedVotes).toLocaleString();
-        count.appendChild(countValue);
-        count.appendChild(document.createTextNode(" " + translate("votes")));
-        footer.appendChild(count);
-
-        const voted = languageSuggestionVoteState.voted.indexOf(suggestion.id) !== -1;
-        const voteButton = document.createElement("button");
-        voteButton.className = "vote-button";
-        voteButton.type = "button";
-        voteButton.dataset.languageVote = suggestion.id;
-        voteButton.disabled = voted || !languageSuggestionStorageAvailable;
-        voteButton.setAttribute("aria-pressed", String(voted));
-        voteButton.textContent = translate(voted ? "✓ Voted" : languageSuggestionStorageAvailable ? "↑ Vote" : "Unavailable");
-        footer.appendChild(voteButton);
-        card.appendChild(footer);
-        return card;
-    }
-
-    function renderLanguageSuggestions() {
-        if (!languageSuggestionList) return;
-        languageSuggestionList.replaceChildren();
-        languageSuggestions.forEach(function (suggestion) {
-            languageSuggestionList.appendChild(createLanguageSuggestionCard(suggestion));
+        const response = await fetch("/api/language-suggestions", {
+            method: "GET",
+            headers: headers,
+            credentials: "same-origin"
         });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to load language suggestions."
+            );
+        }
+
+        languageSuggestions.length = 0;
+
+        (Array.isArray(result.suggestions) ? result.suggestions : [])
+            .forEach(function (suggestion) {
+                languageSuggestions.push({
+                    id: String(suggestion.id),
+                    title: suggestion.title,
+                    description: suggestion.description || "",
+                    votes: Number(suggestion.votes) || 0,
+                    hasVoted: Boolean(
+                        suggestion.hasVoted === true ||
+                        Number(suggestion.hasVoted) === 1
+                    )
+                });
+            });
+
+        renderLanguageSuggestions();
+
+    } catch (error) {
+        console.error("Loading language suggestions failed:", error);
+
+        languageSuggestionList.textContent =
+            "Language suggestions could not be loaded. Please refresh the page.";
     }
+}
 
     function showStorageError(message) {
         storageAvailable = false;
@@ -608,18 +674,19 @@ async function loadHomePagePromotions() {
         }
     }
 
-   function readGuestToken() {
+
+function readGuestToken() {
     try {
         const storedToken = localStorage.getItem(
             "rightguide-guest-token"
         );
 
-        // Accept only a valid 64-character token.
-        if (storedToken && /^[a-f0-9]{64}$/.test(storedToken)) {
+        // Backend expects exactly 32 hexadecimal characters.
+        if (storedToken && /^[a-f0-9]{32}$/.test(storedToken)) {
             return storedToken;
         }
 
-        // Remove an old token with the wrong length.
+        // Remove any previously stored token with an invalid length.
         localStorage.removeItem("rightguide-guest-token");
 
         return null;
@@ -634,7 +701,7 @@ async function loadHomePagePromotions() {
 
 function createGuestToken() {
     try {
-        if (guestToken && /^[a-f0-9]{64}$/.test(guestToken)) {
+        if (guestToken && /^[a-f0-9]{32}$/.test(guestToken)) {
             return guestToken;
         }
 
@@ -655,8 +722,8 @@ function createGuestToken() {
             return null;
         }
 
-        // 32 bytes produce 64 hexadecimal characters.
-        const bytes = new Uint8Array(32);
+        // 16 bytes produce exactly 32 hexadecimal characters.
+        const bytes = new Uint8Array(16);
 
         window.crypto.getRandomValues(bytes);
 
@@ -678,6 +745,7 @@ function createGuestToken() {
         return null;
     }
 }
+
     function selectedResourceKind() {
         const selected = resourceTypeInputs.find(function (input) { return input.checked; });
         return selected ? selected.value : "youtube";
@@ -713,11 +781,18 @@ function createGuestToken() {
         const header = document.createElement("div");
         header.className = "resource-card-top";
         header.appendChild(createTextElement("h3", "", resource.title));
-        header.appendChild(createTextElement(
-            "span",
-            "resource-kind-badge",
-            resource.kind === "youtube" ? "YouTube channel" : "Website"
-        ));
+const resourceTypeLabel =
+    resource.resourceType === "youtube_channel"
+        ? "YouTube channel"
+        : resource.resourceType === "other"
+            ? "Other"
+            : "Website";
+
+header.appendChild(createTextElement(
+    "span",
+    "resource-kind-badge",
+    translate(resourceTypeLabel)
+));
         card.appendChild(header);
         card.appendChild(createTextElement("p", "resource-language", languageNames[resource.language]));
         const details = document.createElement("div");
@@ -757,13 +832,30 @@ function createGuestToken() {
         });
         card.appendChild(facts);
 
-        const visitLink = document.createElement("a");
-        visitLink.className = "resource-visit";
-        visitLink.href = resource.url;
-        visitLink.target = "_blank";
-        visitLink.rel = "noopener noreferrer";
-        visitLink.textContent = translate("Visit resource →");
-        card.appendChild(visitLink);
+let safeResourceUrl = null;
+
+try {
+    const parsedUrl = new URL(resource.url);
+
+    if (
+        parsedUrl.hostname &&
+        ["http:", "https:"].includes(parsedUrl.protocol)
+    ) {
+        safeResourceUrl = parsedUrl.href;
+    }
+} catch (error) {
+    safeResourceUrl = null;
+}
+
+if (safeResourceUrl) {
+    const visitLink = document.createElement("a");
+    visitLink.className = "resource-visit";
+    visitLink.href = safeResourceUrl;
+    visitLink.target = "_blank";
+    visitLink.rel = "noopener noreferrer";
+    visitLink.textContent = translate("Visit resource →");
+    card.appendChild(visitLink);
+}
 
         const footer = document.createElement("div");
         footer.className = "resource-card-footer";
@@ -780,9 +872,9 @@ function createGuestToken() {
         voteButton.className = "vote-button";
         voteButton.type = "button";
         voteButton.dataset.voteResource = resource.id;
-        voteButton.disabled = voted || !storageAvailable;
+        voteButton.disabled = voted;
         voteButton.setAttribute("aria-pressed", String(voted));
-        voteButton.textContent = translate(voted ? "✓ Voted" : storageAvailable ? "↑ Vote" : "Unavailable");
+        voteButton.textContent = translate(voted ? "✓ Voted" : "↑ Vote");
         footer.appendChild(voteButton);
         card.appendChild(footer);
         return card;
@@ -793,18 +885,24 @@ function createGuestToken() {
         const language = languageFilter.value;
         const query = resourceSearch.value.trim().toLowerCase();
         const voterKey = currentVoterKey();
-        const visibleResources = resources
-            .filter(function (resource) {
-                const matchesKind = resource.kind === kind;
-                const matchesLanguage = language === "all" || resource.language === language;
-                const searchText = (resource.title + " " + resource.description + " " +
-                    translate(resource.description) + " " + resource.content + " " +
-                    translate(resource.content) + " " + languageNames[resource.language]).toLowerCase();
-                return matchesKind && matchesLanguage && searchText.indexOf(query) !== -1;
-            })
-            .sort(function (first, second) {
-                return getVoteCount(second) - getVoteCount(first);
-            });
+const visibleResources = resources.filter(function (resource) {
+    const matchesKind = resource.kind === kind;
+    const matchesLanguage =
+        language === "all" || resource.language === language;
+
+    const searchText = (
+        resource.title + " " +
+        resource.description + " " +
+        translate(resource.description) + " " +
+        resource.content + " " +
+        translate(resource.content) + " " +
+        languageNames[resource.language]
+    ).toLowerCase();
+
+    return matchesKind &&
+        matchesLanguage &&
+        searchText.indexOf(query) !== -1;
+});
 
         resourceGrid.replaceChildren();
         visibleResources.forEach(function (resource) {
@@ -983,74 +1081,281 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
         );
     }
 
-    if (recommendationForm) recommendationForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-        recommendationStatus.className = "form-status";
-
-        let normalizedUrl;
-        try {
-            normalizedUrl = normalizeUrl(document.getElementById("resourceUrl").value.trim());
-        } catch (error) {
-            setFormStatus("Enter a valid http:// or https:// link.", "is-error");
-            return;
-        }
-
-        const duplicate = findDuplicate(normalizedUrl);
-        if (duplicate) {
-            showDuplicate(duplicate);
-            return;
-        }
-
-        const url = new URL(document.getElementById("resourceUrl").value.trim());
-        const isYouTube = url.hostname.toLowerCase().replace(/^www\./, "") === "youtube.com" ||
-            url.hostname.toLowerCase().endsWith(".youtube.com");
-        if (selectedResourceKind() === "youtube" && !isYouTube) {
-            setFormStatus("That link is not a YouTube channel. Choose Website or enter a YouTube channel URL.", "is-error");
-            return;
-        }
-        if (selectedResourceKind() === "website" && isYouTube) {
-            setFormStatus("That is a YouTube link. Choose YouTube channel to recommend it.", "is-error");
-            return;
-        }
-
-        if (!recommendationAuthDialog) {
-            setFormStatus("This preview cannot submit recommendations because the sign-in options are unavailable.", "is-error");
-            return;
-        }
-
-        pendingRecommendation = {
-            title: document.getElementById("resourceName").value.trim(),
-            kind: selectedResourceKind(),
-            language: languageNames[document.getElementById("recommendLanguage").value]
-        };
-        pendingRecommendationSummary.textContent =
-            pendingRecommendation.title + " · " + translate(pendingRecommendation.language);
-        recommendationAuthDialog.showModal();
-    });
-
-    if (continueRecommendationAsGuest) continueRecommendationAsGuest.addEventListener("click", function () {
+    async function submitRecommendation(asGuest) {
         if (!pendingRecommendation) return;
-        const title = pendingRecommendation.title;
-        pendingRecommendation = null;
-        recommendationAuthDialog.close();
-        setFormStatus(
-            title + " " + translate("is ready, but this preview is not connected to a submission service, so it was not sent."),
-            "is-preview"
+
+        const submitButton = asGuest
+            ? continueRecommendationAsGuest
+            : recommendSubmit;
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+        }
+
+        setFormStatus("Submitting your recommendation...", "");
+
+        try {
+            const payload = {
+                submittedTitle: pendingRecommendation.title,
+                submittedUrl: pendingRecommendation.url,
+                description: pendingRecommendation.description
+            };
+
+            if (asGuest) {
+                const token = createGuestToken();
+
+                if (!token) {
+                    throw new Error(
+                        "A guest ID could not be created. Please try again."
+                    );
+                }
+
+                payload.guestToken = token;
+            }
+
+            const response = await fetch("/api/recommendations", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Your recommendation could not be submitted."
+                );
+            }
+
+            const submittedTitle = pendingRecommendation.title;
+
+            pendingRecommendation = null;
+
+            if (recommendationAuthDialog.open) {
+                recommendationAuthDialog.close();
+            }
+
+            recommendationForm.reset();
+
+            setFormStatus(
+                submittedTitle +
+                " was submitted successfully and is awaiting administrator review.",
+                "is-success"
+            );
+
+        } catch (error) {
+            console.error("Recommendation submission failed:", error);
+
+            setFormStatus(
+                error.message || "Unable to submit your recommendation. Please try again.",
+                "is-error"
+            );
+
+            if (recommendationAuthDialog.open) {
+                const authStatus = document.getElementById(
+                    "recommendationAuthStatus"
+                );
+
+                if (authStatus) {
+                    authStatus.textContent = error.message;
+                    authStatus.className = "form-status is-error";
+                }
+            }
+
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+
+                submitButton.textContent = asGuest
+                    ? "Continue as guest"
+                    : "Check and recommend channel";
+            }
+        }
+    }
+
+    if (recommendationForm) {
+        recommendationForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            recommendationStatus.textContent = "";
+            recommendationStatus.className = "form-status";
+
+            const title = document.getElementById("resourceName")
+                .value.trim();
+
+            const rawUrl = document.getElementById("resourceUrl")
+                .value.trim();
+
+            const languageSelect = document.getElementById(
+                "recommendLanguage"
+            );
+
+            const description = document.getElementById(
+                "resourceDescription"
+            ).value.trim();
+
+            if (!title || !rawUrl) {
+                setFormStatus(
+                    "Enter both the resource name and URL.",
+                    "is-error"
+                );
+                return;
+            }
+
+            let normalizedUrl;
+
+            try {
+                normalizedUrl = normalizeUrl(rawUrl);
+            } catch (error) {
+                setFormStatus(
+                    "Enter a valid http:// or https:// link.",
+                    "is-error"
+                );
+                return;
+            }
+
+            const duplicate = findDuplicate(normalizedUrl);
+
+            if (duplicate) {
+                showDuplicate(duplicate);
+                return;
+            }
+
+            const url = new URL(normalizedUrl);
+
+            const hostname = url.hostname
+                .toLowerCase()
+                .replace(/^www\./, "");
+
+            const isYouTube =
+                hostname === "youtube.com" ||
+                hostname.endsWith(".youtube.com");
+
+            if (
+                selectedResourceKind() === "youtube" &&
+                !isYouTube
+            ) {
+                setFormStatus(
+                    "That link is not a YouTube channel. Choose Website or enter a YouTube channel URL.",
+                    "is-error"
+                );
+                return;
+            }
+
+            if (
+                selectedResourceKind() === "website" &&
+                isYouTube
+            ) {
+                setFormStatus(
+                    "That is a YouTube link. Choose YouTube channel to recommend it.",
+                    "is-error"
+                );
+                return;
+            }
+
+            const languageName =
+                languageNames[languageSelect.value] ||
+                languageSelect.options[languageSelect.selectedIndex].text;
+
+            const descriptionWithLanguage =
+                "Programming language: " + languageName +
+                (description ? "\n\n" + description : "");
+
+            pendingRecommendation = {
+                title: title,
+                url: normalizedUrl,
+                description: descriptionWithLanguage,
+                kind: selectedResourceKind(),
+                language: languageName
+            };
+
+            if (pendingRecommendationSummary) {
+                pendingRecommendationSummary.textContent =
+                    title + " · " + translate(languageName);
+            }
+
+            // Check the real PHP authentication session.
+            try {
+                const response = await fetch("/api/auth/session", {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unable to check your login session.");
+                }
+
+                const session = await response.json();
+
+                if (session.authenticated) {
+                    await submitRecommendation(false);
+                    return;
+                }
+
+                if (!recommendationAuthDialog) {
+                    throw new Error(
+                        "The sign-in options are unavailable."
+                    );
+                }
+
+                recommendationAuthDialog.showModal();
+
+            } catch (error) {
+                console.error("Recommendation session check failed:", error);
+
+                pendingRecommendation = null;
+
+                setFormStatus(
+                    error.message ||
+                    "Unable to check your login session. Please try again.",
+                    "is-error"
+                );
+            }
+        });
+    }
+
+    if (continueRecommendationAsGuest) {
+        continueRecommendationAsGuest.addEventListener(
+            "click",
+            async function () {
+                await submitRecommendation(true);
+            }
         );
-    });
+    }
 
     if (recommendationAuthClose && recommendationAuthDialog) {
         recommendationAuthClose.addEventListener("click", function () {
             recommendationAuthDialog.close();
         });
+
         recommendationAuthDialog.addEventListener("click", function (event) {
-            if (event.target === recommendationAuthDialog) recommendationAuthDialog.close();
+            if (event.target === recommendationAuthDialog) {
+                recommendationAuthDialog.close();
+            }
         });
+
         recommendationAuthDialog.addEventListener("close", function () {
-            pendingRecommendation = null;
+            const authStatus = document.getElementById(
+                "recommendationAuthStatus"
+            );
+
+            if (authStatus) {
+                authStatus.textContent = "";
+                authStatus.className = "form-status";
+            }
+
+            // Keep pendingRecommendation when the user closes the dialog,
+            // so they can reopen the form and submit again.
         });
     }
-
     
 if (resourceGrid) resourceGrid.addEventListener("click", async function (event) {
     const target = event.target;
@@ -1125,85 +1430,117 @@ if (resourceGrid) resourceGrid.addEventListener("click", async function (event) 
 });
 
 
-    if (continueAsGuest) continueAsGuest.addEventListener("click", async function () {
-    if (!pendingResourceId) return;
 
-    const token = createGuestToken();
+if (continueAsGuest) {
+    continueAsGuest.addEventListener("click", async function () {
+        if (!pendingResourceId) return;
 
-    if (!token || !storageAvailable) return;
+        const token = createGuestToken();
 
-    continueAsGuest.disabled = true;
-    voteStatus.textContent = "Recording your vote...";
-    voteStatus.className = "form-status";
-
-    try {
-        const response = await fetch(
-            "/api/resources/" + encodeURIComponent(pendingResourceId) + "/vote",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({
-                    guestToken: token
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            if (response.status === 409) {
-                voteStatus.textContent =
-                    "You have already voted for this resource.";
-            } else {
-                voteStatus.textContent =
-                    result.message || "Your vote could not be recorded.";
-            }
-
+        if (!token || !storageAvailable) {
+            voteStatus.textContent =
+                "Guest voting requires browser storage. Please sign in to vote.";
             voteStatus.className = "form-status is-error";
             return;
         }
 
-        const voterKey = "guest:" + token;
-        const priorVotes = Array.isArray(voteState.voters[voterKey])
-            ? voteState.voters[voterKey]
-            : [];
+        continueAsGuest.disabled = true;
+        voteStatus.textContent = "Recording your vote...";
+        voteStatus.className = "form-status";
 
-        const nextState = {
-            counts: Object.assign({}, voteState.counts),
-            voters: Object.assign({}, voteState.voters)
-        };
+        try {
+            const resourceId = pendingResourceId;
 
-        nextState.voters[voterKey] = priorVotes.concat(pendingResourceId);
+            const response = await fetch(
+                "/api/resources/" + encodeURIComponent(resourceId) + "/vote",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        guestToken: token
+                    })
+                }
+            );
 
-        localStorage.setItem(
-            "rightguide-resource-vote-state",
-            JSON.stringify(nextState)
-        );
+            const result = await response.json();
 
-        voteState = nextState;
+            if (!response.ok) {
+                if (response.status === 409) {
+                    voteStatus.textContent =
+                        "You have already voted for this resource.";
+                } else {
+                    voteStatus.textContent =
+                        result.message || "Your vote could not be recorded.";
+                }
 
-        pendingResourceId = null;
-        voteDialog.close();
+                voteStatus.className = "form-status is-error";
+                return;
+            }
 
-        await loadResources();
+            // The server has successfully recorded the vote.
+            // Update in-memory state before attempting localStorage.
+            const voterKey = "guest:" + token;
 
-        demoNote.textContent = "Your vote was saved successfully.";
+            const priorVotes = Array.isArray(voteState.voters[voterKey])
+                ? voteState.voters[voterKey]
+                : [];
 
-    } catch (error) {
-        console.error("Voting error:", error);
+            const nextState = {
+                counts: Object.assign({}, voteState.counts),
+                voters: Object.assign({}, voteState.voters)
+            };
 
-        voteStatus.textContent =
-            "Unable to connect to the server. Please try again.";
+            if (priorVotes.indexOf(resourceId) === -1) {
+                nextState.voters[voterKey] = priorVotes.concat(resourceId);
+            }
 
-        voteStatus.className = "form-status is-error";
+            voteState = nextState;
 
-    } finally {
-        continueAsGuest.disabled = false;
-    }
-});
+            let historySaved = true;
+
+            try {
+                localStorage.setItem(
+                    "rightguide-resource-vote-state",
+                    JSON.stringify(nextState)
+                );
+            } catch (storageError) {
+                historySaved = false;
+                showStorageError(
+                    "Your vote was recorded, but this browser could not save local voting history."
+                );
+                console.error("Vote history storage failed:", storageError);
+            }
+
+            pendingResourceId = null;
+voteDialog.close();
+
+try {
+    await loadResources();
+} catch (refreshError) {
+    console.error("Resource refresh failed after voting:", refreshError);
+}
+
+demoNote.textContent = historySaved
+    ? "Your vote was recorded successfully."
+    : "Your vote was recorded successfully on the server. Local voting history could not be saved.";
+
+        } catch (error) {
+            console.error("Voting error:", error);
+
+            voteStatus.textContent =
+                "Unable to confirm the voting result. Please refresh and check before trying again.";
+
+            voteStatus.className = "form-status is-error";
+
+        } finally {
+            continueAsGuest.disabled = false;
+        }
+    });
+}
+
 
 if (voteAsRegistered) {
     voteAsRegistered.addEventListener("click", async function () {
@@ -1282,94 +1619,188 @@ if (voteAsRegistered) {
         }
     });
 
-    if (languageTitleForm) languageTitleForm.addEventListener("submit", function (event) {
+
+if (languageTitleForm) {
+    languageTitleForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+
         const titleInput = document.getElementById("languageTitle");
+
+        if (!titleInput || !languageTitleStatus) return;
+
         const title = titleInput.value.trim().replace(/\s+/g, " ");
         const normalizedTitle = normalizeLanguageTitle(title);
+
         languageTitleStatus.className = "form-status";
 
         if (!normalizedTitle) {
-            languageTitleStatus.textContent = translate("Enter a programming language title.");
+            languageTitleStatus.textContent =
+                translate("Enter a programming language title.");
             languageTitleStatus.classList.add("is-error");
             return;
         }
 
         const publishedTitle = Object.keys(languageNames)
-            .map(function (language) { return languageNames[language]; })
+            .map(function (language) {
+                return languageNames[language];
+            })
             .find(function (language) {
                 return normalizeLanguageTitle(language) === normalizedTitle;
             });
+
         if (publishedTitle) {
-            languageTitleStatus.textContent = translate(publishedTitle) + " " + translate("is already published. It cannot be added again.");
+            languageTitleStatus.textContent =
+                translate(publishedTitle) + " " +
+                translate("is already published. It cannot be added again.");
+
             languageTitleStatus.classList.add("is-error");
             return;
         }
 
-        const existingSuggestion = languageSuggestions.find(function (suggestion) {
-            return normalizeLanguageTitle(suggestion.title) === normalizedTitle;
-        });
-        if (existingSuggestion) {
-            languageTitleStatus.textContent = title + " " + translate("is already suggested. Vote for the existing unpublished title below.");
-            languageTitleStatus.classList.add("is-preview");
-            const existingCard = Array.from(languageSuggestionList.children).find(function (card) {
-                return card.dataset.languageSuggestionId === existingSuggestion.id;
-            });
-            if (existingCard) {
-                existingCard.scrollIntoView({ behavior: "smooth", block: "center" });
-                const voteButton = existingCard.querySelector("[data-language-vote]");
-                if (voteButton && !voteButton.disabled) voteButton.focus({ preventScroll: true });
+        const submitButton = languageTitleForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton) submitButton.disabled = true;
+
+        languageTitleStatus.textContent = "Submitting suggestion...";
+
+        try {
+            const token = createGuestToken();
+
+            if (!token) {
+                throw new Error(
+                    "A guest ID could not be created. Please try again."
+                );
             }
-            return;
+
+            const response = await fetch("/api/language-suggestions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    languageName: title,
+                    guestToken: token
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                if (response.status === 409) {
+                    await loadLanguageSuggestions();
+                }
+
+                throw new Error(
+                    result.message || "Unable to submit this suggestion."
+                );
+            }
+
+            titleInput.value = "";
+
+            languageTitleStatus.textContent =
+                result.message || "Your suggestion was submitted for review.";
+
+            languageTitleStatus.className = "form-status success";
+
+            await loadLanguageSuggestions();
+
+        } catch (error) {
+            console.error("Language suggestion submission failed:", error);
+
+            languageTitleStatus.textContent =
+                error.message || "A connection error occurred. Please try again.";
+
+            languageTitleStatus.className = "form-status is-error";
+
+        } finally {
+            if (submitButton) submitButton.disabled = false;
         }
-
-        const suggestion = {
-            id: "language-suggestion-" + Date.now().toString(36),
-            title: title,
-            votes: 0
-        };
-        languageSuggestions.push(suggestion);
-        renderLanguageSuggestions();
-        titleInput.value = "";
-        languageTitleStatus.textContent = title + " " + translate("was added to this preview's unpublished suggestions. It has not been saved or published.");
-        languageTitleStatus.className = "form-status is-preview";
     });
+}
 
-    if (languageSuggestionList) languageSuggestionList.addEventListener("click", function (event) {
+if (languageSuggestionList) {
+    languageSuggestionList.addEventListener("click", async function (event) {
         const target = event.target;
+
         if (!(target instanceof Element)) return;
+
         const button = target.closest("[data-language-vote]");
+
         if (!button || button.disabled) return;
 
         const suggestionId = button.dataset.languageVote;
-        if (languageSuggestionVoteState.voted.indexOf(suggestionId) !== -1) {
-            renderLanguageSuggestions();
-            return;
+
+        if (!/^[0-9]+$/.test(suggestionId)) return;
+
+        button.disabled = true;
+
+        if (languageTitleStatus) {
+            languageTitleStatus.textContent = "Recording your vote...";
+            languageTitleStatus.className = "form-status";
         }
 
-        const nextState = {
-            counts: Object.assign({}, languageSuggestionVoteState.counts),
-            voted: languageSuggestionVoteState.voted.concat(suggestionId)
-        };
-        nextState.counts[suggestionId] = (Number(nextState.counts[suggestionId]) || 0) + 1;
         try {
-            localStorage.setItem("rightguide-language-suggestion-votes", JSON.stringify(nextState));
-        } catch (error) {
-            languageSuggestionStorageAvailable = false;
-            languageTitleStatus.textContent = translate("This browser could not save your vote. No vote was recorded.");
-            languageTitleStatus.className = "form-status is-error";
-            renderLanguageSuggestions();
-            return;
-        }
+            const token = createGuestToken();
 
-        languageSuggestionVoteState = nextState;
-        renderLanguageSuggestions();
-        const suggestion = languageSuggestions.find(function (item) { return item.id === suggestionId; });
-        languageTitleStatus.textContent = suggestion
-            ? translate("Your vote for") + suggestion.title + translate(" was saved in this browser preview.")
-            : translate("Your vote was saved in this browser preview.");
-        languageTitleStatus.className = "form-status is-preview";
+            if (!token) {
+                throw new Error(
+                    "A guest ID could not be created. Please try again."
+                );
+            }
+
+            const response = await fetch(
+                "/api/language-suggestions/" +
+                encodeURIComponent(suggestionId) +
+                "/vote",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        guestToken: token
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to record your vote."
+                );
+            }
+
+            if (languageTitleStatus) {
+                languageTitleStatus.textContent =
+                    result.message || "Your vote was recorded successfully.";
+
+                languageTitleStatus.className = "form-status success";
+            }
+
+            await loadLanguageSuggestions();
+
+        } catch (error) {
+            console.error("Language suggestion voting failed:", error);
+
+            if (languageTitleStatus) {
+                languageTitleStatus.textContent =
+                    error.message || "A connection error occurred. Please try again.";
+
+                languageTitleStatus.className = "form-status is-error";
+            }
+
+            await loadLanguageSuggestions();
+        }
     });
+}
+
 
 if (spotlightGrid) {
     spotlightGrid.addEventListener("click", function (event) {
@@ -1413,10 +1844,9 @@ if (spotlightGrid) {
     loadHomePagePromotions();
 }
 
-    if (languageSuggestionList) {
-        languageSuggestionVoteState = readLanguageSuggestionVoteState();
-        renderLanguageSuggestions();
-    }
+if (languageSuggestionList) {
+    loadLanguageSuggestions();
+}
     if (recommendationForm) updateRecommendationFormLabels();
 
     if (languageSelector) languageSelector.addEventListener("change", function () {

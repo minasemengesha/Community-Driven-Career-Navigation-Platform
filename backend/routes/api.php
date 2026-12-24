@@ -12,7 +12,8 @@ use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
 use Controllers\RecommendationController;
 use Controllers\VoteController;
-
+use Controllers\LanguageSuggestionController;
+use Controllers\NotificationController;
 
 use Core\Database;
 use Core\Response;
@@ -25,6 +26,8 @@ use Models\PromotionModel;
 use Models\PromoterProfileModel;
 use Models\RecommendationModel;
 use Models\VoteModel;
+use Models\LanguageSuggestionModel;
+use Models\NotificationModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -66,6 +69,8 @@ $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
 $promotionModel = new PromotionModel($pdo);
 $voteModel = new VoteModel($pdo);
+$languageSuggestionModel = new LanguageSuggestionModel($pdo);
+$notificationModel = new NotificationModel($pdo);
 $ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
 // Initialize controllers.
 $authController = new AuthController($userModel);
@@ -96,7 +101,13 @@ $voteController = new VoteController(
     $voteModel,
     $pdo
 );
-
+$languageSuggestionController = new LanguageSuggestionController(
+    $languageSuggestionModel,
+    $pdo
+);
+$notificationController = new NotificationController(
+    $notificationModel
+);
 // Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
@@ -108,7 +119,55 @@ $path = rtrim($uriPath, '/');
 if ($path === '') {
     $path = '/';
 }
+// =====================================================
+// NOTIFICATION ROUTES
+// =====================================================
 
+// GET /api/notifications
+if ($path === '/api/notifications') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $notificationController->index();
+    }
+
+    header('Allow: GET');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// PUT /api/notifications/read-all
+if ($path === '/api/notifications/read-all') {
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $notificationController->markAllAsRead();
+    }
+
+    header('Allow: PUT');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
+
+// PUT /api/notifications/{id}/read
+if (preg_match(
+    '#^/api/notifications/([0-9]+)/read$#',
+    $path,
+    $matches
+)) {
+    if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+        $notificationController->markAsRead((int) $matches[1]);
+    }
+
+    header('Allow: PUT');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.',
+    ]);
+}
 // =====================================================
 // VOTING ROUTE
 // =====================================================
@@ -260,7 +319,36 @@ if (preg_match(
 )) {
     $promotionController->decideForSupportAgent($matches[1], $matches[2]);
 }
+// =====================================================
+// LANGUAGE SUGGESTION ROUTES
+// =====================================================
 
+// GET /api/language-suggestions
+if ($path === '/api/language-suggestions') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $languageSuggestionController->index();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $languageSuggestionController->store();
+    }
+
+    header('Allow: GET, POST');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.'
+    ]);
+}
+
+// POST /api/language-suggestions/{id}/vote
+if (preg_match(
+    '#^/api/language-suggestions/([0-9]+)/vote$#',
+    $path,
+    $matches
+)) {
+    $languageSuggestionController->vote((int) $matches[1]);
+}
 // =====================================================
 // RESOURCE ROUTES
 // =====================================================
@@ -347,6 +435,10 @@ switch ($path) {
     case '/api/auth/register':
         $authController->register();
         break;
+    case '/api/auth/resend-registration-otp.php':
+    case '/api/auth/resend-registration-otp':
+        $authController->resendRegistrationOtp();
+        break;
 
     case '/api/auth/verify-otp.php':
     case '/api/auth/verify-otp':
@@ -421,7 +513,18 @@ switch ($path) {
         ]);
 
         break;
+    // Change regular user's password.
+    case '/api/profile/change-password':
 
+        if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+            $profileController->changePassword();
+        }
+
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+
+        break;
     // User profile routes.
     case '/api/profile':
 
@@ -437,6 +540,9 @@ switch ($path) {
             $profileController->uploadPhoto();
         }
 
+        if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+            $profileController->removePhoto();
+        }
         Response::json(405, [
             'message' => 'Method not allowed.'
         ]);
@@ -515,7 +621,11 @@ case (preg_match(
 
     $resourceController->adminUpdate((int) $matches[1]);
     break;
+// POST /api/recommendations
+case '/api/recommendations':
 
+    $recommendationController->submit();
+    break;
     // =================================================
     // ADMIN RECOMMENDATION ROUTES
     // =================================================

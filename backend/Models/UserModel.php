@@ -516,7 +516,22 @@ public function updateProfilePhoto(int $userId, string $photoPath): bool
 
     return true;
 }
+/**
+ * Remove a user's saved profile photo path.
+ */
+public function clearProfilePhoto(int $userId): bool
+{
+    $stmt = $this->db->prepare(
+        'UPDATE users
+         SET profilePhoto = NULL
+         WHERE userId = :userId
+           AND isActive = 1'
+    );
 
+    return $stmt->execute([
+        'userId' => $userId
+    ]);
+}
 /**
  * Retrieve the System Owner's profile without sensitive fields.
  */

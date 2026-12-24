@@ -302,40 +302,35 @@
 
             </section>
 
-            <!-- Notifications -->
-            <section class="profile-panel notifications-panel"
-                id="notifications" aria-labelledby="notificationsTitle">
+<!-- Notifications -->
+<section class="profile-panel notifications-panel"
+    id="notifications" aria-labelledby="notificationsTitle">
 
-                <div class="profile-panel-heading">
+    <div class="profile-panel-heading">
 
-                    <div>
-                        <p class="page-eyebrow">Stay in the loop</p>
-                        <h2 id="notificationsTitle">Notifications</h2>
-                        <p>Updates about your profile and community activity.</p>
-                    </div>
+        <div>
+            <p class="page-eyebrow">Stay in the loop</p>
+            <h2 id="notificationsTitle">Notifications</h2>
+            <p>Updates about your profile and community activity.</p>
+        </div>
 
-                    <span class="notification-count">1 new</span>
+        <span class="notification-count" id="notificationCount">
+            0 new
+        </span>
 
-                </div>
+    </div>
 
-                <article class="notification-item">
+    <div
+        class="notifications-list"
+        id="notificationsList"
+        aria-live="polite"
+        aria-busy="true">
 
-                    <span class="notification-dot" aria-hidden="true"></span>
+        <p>Loading notifications...</p>
 
-                    <div>
-                        <h3>Welcome to RightGuide</h3>
-                        <p>
-                            Thanks for helping learners find their next learning
-                            resource. Complete your profile to get started.
-                        </p>
-                        <time datetime="2026-12-11">Recently</time>
-                    </div>
+    </div>
 
-                    <span class="rg-badge rg-badge--info">Welcome</span>
-
-                </article>
-
-            </section>
+</section>
 
             <!-- Account settings: updated structure -->
             <section class="profile-panel security-panel"
