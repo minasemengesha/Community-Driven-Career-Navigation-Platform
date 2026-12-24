@@ -364,6 +364,7 @@
                         </label>
                     </div>
 <!-- Email verification OTP -->
+<!-- Email verification OTP -->
 <div class="rg-field" id="registration-otp-section" hidden>
     <label class="rg-label" for="registration-otp">
         Email verification code *
@@ -379,10 +380,24 @@
            pattern="[0-9]{6}"
            maxlength="6">
 
-    <small>
+    <small id="registration-otp-help">
         We sent a six-digit verification code to your email.
         The code expires in 10 minutes.
     </small>
+
+    <div class="registration-resend">
+        <button type="button"
+                class="rg-btn rg-btn-secondary"
+                id="resend-registration-otp"
+                hidden
+                disabled>
+            Resend code
+        </button>
+
+        <small id="registration-resend-status"
+               role="status"
+               aria-live="polite"></small>
+    </div>
 </div>
 
                     <!-- Submit -->
@@ -466,7 +481,99 @@ const otpSection = document.getElementById('registration-otp-section');
 const otpInput = document.getElementById('registration-otp');
 
 let registrationOtpStage = false;
+const resendOtpBtn = document.getElementById('resend-registration-otp');
+const resendStatus = document.getElementById('registration-resend-status');
 
+let resendCountdown = null;
+let resendCount = 0;
+
+function startResendCountdown(seconds = 60) {
+    clearInterval(resendCountdown);
+
+    let remaining = Math.max(0, seconds);
+
+    resendOtpBtn.disabled = true;
+    resendOtpBtn.hidden = false;
+
+    const updateCountdown = () => {
+        if (remaining <= 0) {
+            clearInterval(resendCountdown);
+            resendCountdown = null;
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent =
+                window.RightGuideRegisterI18n?.('Resend code') || 'Resend code';
+            resendStatus.textContent = '';
+            return;
+        }
+
+        resendStatus.textContent =
+            (window.RightGuideRegisterI18n?.('Resend available in') ||
+                'Resend available in') + ' ' + remaining + 's';
+
+        remaining--;
+    };
+
+    updateCountdown();
+    resendCountdown = setInterval(updateCountdown, 1000);
+}
+
+resendOtpBtn.addEventListener('click', async () => {
+    if (resendOtpBtn.disabled || resendCount >= 3) return;
+
+    resendOtpBtn.disabled = true;
+    resendStatus.textContent =
+        window.RightGuideRegisterI18n?.('Sending new code...') ||
+        'Sending new code...';
+
+    try {
+        const response = await fetch(
+            '/api/auth/resend-registration-otp.php',
+            {
+                method: 'POST',
+                credentials: 'same-origin'
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            if (result.retryAfter) {
+                startResendCountdown(result.retryAfter);
+            } else if (response.status === 429) {
+                resendOtpBtn.hidden = true;
+            } else {
+                resendOtpBtn.disabled = false;
+            }
+
+            throw new Error(result.message || 'Unable to resend code.');
+        }
+
+        resendCount++;
+
+        setRegistrationMessage(
+            result.message || 'A new verification code has been sent.',
+            'green'
+        );
+
+        startResendCountdown(60);
+
+        if (resendCount >= 3) {
+    clearInterval(resendCountdown);
+    resendCountdown = null;
+    resendOtpBtn.hidden = true;
+    resendStatus.textContent =
+        window.RightGuideRegisterI18n?.('Maximum resend requests reached.') ||
+        'Maximum resend requests reached.';
+}
+
+    } catch (error) {
+        setRegistrationMessage(error.message, 'red');
+
+        if (!resendCountdown && !resendOtpBtn.hidden) {
+            resendOtpBtn.disabled = false;
+        }
+    }
+});
 function setRegistrationMessage(message, color) {
     messageBox.textContent = message;
     messageBox.style.color = color;
@@ -536,6 +643,7 @@ response = await fetch('/api/auth/verify-registration-otp.php', {
             setRegistrationMessage(result.message, 'green');
 
             otpInput.focus();
+            startResendCountdown(60);
         } else if (registrationOtpStage && result.success) {
             setRegistrationMessage(
                 result.message || 'Your account has been created successfully. You can now log in.',
@@ -804,11 +912,7 @@ form.addEventListener('change', () => {
         const authDesc = $('authPromptDesc');
         const authCloseBtn = $('authPromptClose');
 
-        window.RightGuideRegisterI18n = (text) => {
-            return (dynamicStrings[currentLang] && dynamicStrings[currentLang][text]) || text;
-        };
-
-        const isLoggedIn = () => {
+       const isLoggedIn = () => {
             try {
                 return Boolean(
                     localStorage.getItem('rightguide-user') ||
@@ -859,19 +963,32 @@ form.addEventListener('change', () => {
             if (authModal) authModal.hidden = true;
         };
 
-        const syncPasswordToggleLabels = () => {
-            document.querySelectorAll('.password-toggle').forEach((toggle) => {
-                const target = document.getElementById(toggle.dataset.passwordTarget);
-                if (!target) return;
-                const isHidden = target.type === 'password';
-                const isConfirm = toggle.dataset.passwordTarget === 'confirm-password';
-                toggle.textContent = window.RightGuideRegisterI18n(isHidden ? 'Show' : 'Hide');
-                const ariaKey = isConfirm
-                    ? (isHidden ? 'Show confirmation password' : 'Hide confirmation password')
-                    : (isHidden ? 'Show password' : 'Hide password');
-                toggle.setAttribute('aria-label', window.RightGuideRegisterI18n(ariaKey));
-            });
-        };
+const syncPasswordToggleLabels = () => {
+    if (typeof window.RightGuideRegisterI18n !== 'function') {
+        return;
+    }
+
+    document.querySelectorAll('.password-toggle').forEach((toggle) => {
+        const target = document.getElementById(toggle.dataset.passwordTarget);
+        if (!target) return;
+
+        const isHidden = target.type === 'password';
+        const isConfirm = toggle.dataset.passwordTarget === 'confirm-password';
+
+        toggle.textContent = window.RightGuideRegisterI18n(
+            isHidden ? 'Show' : 'Hide'
+        );
+
+        const ariaKey = isConfirm
+            ? (isHidden ? 'Show confirmation password' : 'Hide confirmation password')
+            : (isHidden ? 'Show password' : 'Hide password');
+
+        toggle.setAttribute(
+            'aria-label',
+            window.RightGuideRegisterI18n(ariaKey)
+        );
+    });
+};
 
         const applyLanguage = (next) => {
             currentLang = dictionary[next] ? next : 'en';

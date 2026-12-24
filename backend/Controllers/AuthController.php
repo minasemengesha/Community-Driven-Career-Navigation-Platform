@@ -292,7 +292,9 @@ public function register(): never
             'role' => $role,
             'otp_hash' => password_hash($otpCode, PASSWORD_DEFAULT),
             'expires_at' => time() + 600,
-            'attempts' => 0
+            'attempts' => 0,
+            'last_sent_at' => time(),
+            'resend_count' => 0
         ];
 
         $otpService = new OtpService();
@@ -322,6 +324,97 @@ public function register(): never
     }
 }
 
+
+/**
+ * Resend the email verification code for a pending registration.
+ */
+public function resendRegistrationOtp(): never
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, [
+            'message' => 'Method not allowed.'
+        ]);
+    }
+
+    $pending = $_SESSION['pending_registration_otp'] ?? null;
+
+    if (!is_array($pending)) {
+        Response::json(400, [
+            'message' => 'No pending registration found. Please register again.'
+        ]);
+    }
+
+    if (time() > (int)$pending['expires_at']) {
+        unset($_SESSION['pending_registration_otp']);
+
+        Response::json(401, [
+            'message' => 'Your registration session has expired. Please register again.'
+        ]);
+    }
+
+    if ((int)$pending['attempts'] >= 5) {
+        unset($_SESSION['pending_registration_otp']);
+
+        Response::json(429, [
+            'message' => 'Too many invalid attempts. Please register again.'
+        ]);
+    }
+
+    $lastSentAt = (int)($pending['last_sent_at'] ?? 0);
+    $remaining = 60 - (time() - $lastSentAt);
+
+    if ($remaining > 0) {
+        Response::json(429, [
+            'message' => 'Please wait before requesting another code.',
+            'retryAfter' => $remaining
+        ]);
+    }
+
+    if ((int)($pending['resend_count'] ?? 0) >= 3) {
+        Response::json(429, [
+            'message' => 'You have reached the maximum number of resend requests. Please register again.'
+        ]);
+    }
+
+    try {
+        $otpCode = OtpService::generateCode();
+
+        $otpService = new OtpService();
+
+        if (!$otpService->sendRegistrationEmail(
+            (string)$pending['email'],
+            $otpCode
+        )) {
+            Response::json(500, [
+                'message' => 'Unable to send a new verification email. Please try again.'
+            ]);
+        }
+
+        $_SESSION['pending_registration_otp']['otp_hash'] =
+            password_hash($otpCode, PASSWORD_DEFAULT);
+
+        $_SESSION['pending_registration_otp']['expires_at'] =
+            time() + 600;
+
+        $_SESSION['pending_registration_otp']['last_sent_at'] =
+            time();
+
+        $_SESSION['pending_registration_otp']['resend_count'] =
+            (int)($pending['resend_count'] ?? 0) + 1;
+
+        Response::json(200, [
+            'success' => true,
+            'message' => 'A new verification code has been sent to your email address.'
+        ]);
+
+    } catch (Throwable $e) {
+        error_log('Registration OTP resend error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'message' => 'Unable to resend the verification code. Please try again.'
+        ]);
+    }
+}
     
     public function verifyOtp(): never
     {

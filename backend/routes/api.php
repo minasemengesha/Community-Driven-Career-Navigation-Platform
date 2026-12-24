@@ -347,6 +347,10 @@ switch ($path) {
     case '/api/auth/register':
         $authController->register();
         break;
+    case '/api/auth/resend-registration-otp.php':
+    case '/api/auth/resend-registration-otp':
+        $authController->resendRegistrationOtp();
+        break;
 
     case '/api/auth/verify-otp.php':
     case '/api/auth/verify-otp':
