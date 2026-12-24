@@ -159,8 +159,6 @@ $_SESSION['auth_user'] = [
     'verified' => true,
 ];
 
-            $askPromoterPrompt = in_array('registered_user', $roles, true);
-
             $redirectUrl = in_array('promoter', $roles, true)
                 ? '../promotions/promotion-center.html'
                 : '../../index.html';
@@ -170,7 +168,6 @@ $_SESSION['auth_user'] = [
                 'role' => $primaryRole,
                 'roles' => $roles,
                 'requiresOtp' => false,
-                'askPromoterPrompt' => $askPromoterPrompt,
                 'redirectUrl' => $redirectUrl,
             ]);
 

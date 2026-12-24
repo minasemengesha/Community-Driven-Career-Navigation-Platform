@@ -306,21 +306,6 @@
                 return;
             }
 
-            // Promoter selection for non-staff accounts.
-            if (
-                !isStaffRole(role) &&
-                (data.askPromoterPrompt ||
-                    (!role && !data.redirectUrl))
-            ) {
-                showPanel(rolePromptPanel);
-
-                setStatus(rolePromptStatus, "", false);
-
-                promoterYesBtn?.focus();
-
-                return;
-            }
-
             if (data.redirectUrl && !isStaffRole(role)) {
                 window.location.assign(data.redirectUrl);
                 return;
