@@ -78,7 +78,7 @@ class VoteController
 
             if (
                 !is_string($token) ||
-                !preg_match('/^[a-f0-9]{64}$/', $token)
+                !preg_match('/^[a-f0-9]{32}$/', $token)
             ) {
                 Response::json(401, [
                     'success' => false,

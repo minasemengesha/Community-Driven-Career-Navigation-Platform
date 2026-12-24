@@ -7,6 +7,7 @@ namespace Models;
 use PDO;
 use Throwable;
 use RuntimeException;
+use InvalidArgumentException;
 
 class RecommendationModel
 {
@@ -194,6 +195,116 @@ class RecommendationModel
                 'status' => $decision,
                 'rewarded' => $rewarded
             ];
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Create a pending recommendation from a registered user or guest.
+     */
+    public function createRecommendation(
+        string $title,
+        string $url,
+        ?string $description,
+        ?int $userId,
+        ?string $guestToken
+    ): int {
+        if (($userId !== null) === ($guestToken !== null)) {
+            throw new InvalidArgumentException(
+                'A recommendation must have exactly one submitter.'
+            );
+        }
+
+        if ($this->db->inTransaction()) {
+            throw new RuntimeException(
+                'Cannot create a recommendation during another transaction.'
+            );
+        }
+
+        try {
+            $this->db->beginTransaction();
+
+            $guestId = null;
+
+            if ($guestToken !== null) {
+                if (!preg_match('/^[a-f0-9]{32}$/', $guestToken)) {
+                    throw new InvalidArgumentException(
+                        'Invalid guest identity token.'
+                    );
+                }
+
+                $identifierHash = hash('sha256', $guestToken);
+
+                $guestStmt = $this->db->prepare("
+                    INSERT INTO guestIdentifiers (identifierHash)
+                    VALUES (:identifierHash)
+                    ON DUPLICATE KEY UPDATE
+                        lastSeenAt = CURRENT_TIMESTAMP
+                ");
+
+                $guestStmt->execute([
+                    ':identifierHash' => $identifierHash
+                ]);
+
+                $findGuest = $this->db->prepare("
+                    SELECT guestId
+                    FROM guestIdentifiers
+                    WHERE identifierHash = :identifierHash
+                    LIMIT 1
+                ");
+
+                $findGuest->execute([
+                    ':identifierHash' => $identifierHash
+                ]);
+
+                $guestId = (int) $findGuest->fetchColumn();
+
+                if ($guestId <= 0) {
+                    throw new RuntimeException(
+                        'Unable to identify the guest submitter.'
+                    );
+                }
+            }
+
+            $stmt = $this->db->prepare("
+                INSERT INTO recommendations (
+                    resourceId,
+                    userId,
+                    guestId,
+                    submittedTitle,
+                    submittedUrl,
+                    description,
+                    recommendationStatus
+                ) VALUES (
+                    NULL,
+                    :userId,
+                    :guestId,
+                    :submittedTitle,
+                    :submittedUrl,
+                    :description,
+                    'pending'
+                )
+            ");
+
+            $stmt->execute([
+                ':userId' => $userId,
+                ':guestId' => $guestId,
+                ':submittedTitle' => $title,
+                ':submittedUrl' => $url,
+                ':description' => $description
+            ]);
+
+            $recommendationId = (int) $this->db->lastInsertId();
+
+            $this->db->commit();
+
+            return $recommendationId;
 
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {

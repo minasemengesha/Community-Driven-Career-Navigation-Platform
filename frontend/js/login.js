@@ -36,10 +36,10 @@
         system_owner: "../staff/owner-dashboard.php",
         admin: "../staff/admin-dashboard.html",
         administrator: "../staff/admin-dashboard.html",
-        customer_support_agent:
-            "../staff/custemer-support-agent-dashboard.html",
-        support_agent:
-            "../staff/custemer-support-agent-dashboard.html"
+customer_support_agent:
+    "../staff/custemer-support-agent-dashboard.php",
+support_agent:
+    "../staff/custemer-support-agent-dashboard.php"
     };
 
     const normalizeRole = (rawRole) => {

@@ -296,12 +296,12 @@
                         <p>These community suggestions are not published yet. Vote for an existing suggestion or add a new one.</p>
                     </div>
                 </div>
-                <p class="demo-note">Suggested languages are awaiting review. Preview votes are saved in this browser only.</p>
+                <p class="demo-note">Community suggestions are saved for review. Votes are recorded in the database.</p>
                 <div class="recommendation-grid" id="languageSuggestionList" aria-live="polite"></div>
                 <form class="recommend-form" id="languageTitleForm">
                     <label class="control-field form-wide">
                         <span>Programming language title</span>
-                        <input id="languageTitle" name="languageTitle" type="text" required maxlength="80" placeholder="e.g. Rust">
+                        <input id="languageTitle" name="languageTitle" type="text" required maxlength="100" placeholder="e.g. Rust">
                     </label>
                     <div class="recommend-submit-actions form-wide">
                         <button class="rg-btn rg-btn-primary" type="submit">Suggest language</button>
@@ -391,39 +391,103 @@
         // Page settings: retain preferences between visits.
         const settingsToggle = $('settingsToggle');
         const settingsPanel = $('settingsPanel');
+        const themeToggle = $('themeToggle');
+        const fontSizeSetting = $('fontSizeSetting');
+        const motionSetting = $('motionSetting');
+
+        // Storage can be unavailable in restricted browser contexts.
+        const readSetting = (key, fallback) => {
+            try {
+                return localStorage.getItem(key) ?? fallback;
+            } catch (error) {
+                return fallback;
+            }
+        };
+
+        const saveSetting = (key, value) => {
+            try {
+                localStorage.setItem(key, value);
+            } catch (error) {
+                // The current page setting still works without persistence.
+            }
+        };
+
+        // Open and close the settings panel safely.
         settingsToggle?.addEventListener('click', () => {
+            if (!settingsPanel) return;
+
             const isOpen = settingsPanel.hidden;
             settingsPanel.hidden = !isOpen;
             settingsToggle.setAttribute('aria-expanded', String(isOpen));
         });
+
         document.addEventListener('click', (event) => {
-            if (settingsPanel && !event.target.closest('.settings-wrap')) {
+            if (!settingsPanel) return;
+
+            const clickedInsideSettings =
+                event.target?.closest?.('.settings-wrap');
+
+            if (!clickedInsideSettings) {
                 settingsPanel.hidden = true;
                 settingsToggle?.setAttribute('aria-expanded', 'false');
             }
         });
-        const savedTheme = localStorage.getItem('rightguide-theme') || 'light';
-        const savedFont = localStorage.getItem('rightguide-font-size') || 'normal';
-        const savedMotion = localStorage.getItem('rightguide-reduce-motion') === 'true';
+
+        // Read and validate saved preferences.
+        const storedTheme = readSetting('rightguide-theme', 'light');
+        const storedFont = readSetting('rightguide-font-size', 'normal');
+        const savedMotion =
+            readSetting('rightguide-reduce-motion', 'false') === 'true';
+
+        const savedTheme =
+            storedTheme === 'dark' ? 'dark' : 'light';
+
+        const savedFont =
+            ['small', 'normal', 'large'].includes(storedFont)
+                ? storedFont
+                : 'normal';
+
+        // Apply saved preferences.
         root.dataset.theme = savedTheme;
         root.dataset.fontSize = savedFont;
         root.dataset.reduceMotion = String(savedMotion);
-        $('themeToggle').checked = savedTheme === 'dark';
-        $('fontSizeSetting').value = savedFont;
-        $('motionSetting').checked = savedMotion;
-        $('themeToggle')?.addEventListener('change', (event) => {
-            const theme = event.target.checked ? 'dark' : 'light';
-            root.dataset.theme = theme;
-            localStorage.setItem('rightguide-theme', theme);
-        });
-        $('fontSizeSetting')?.addEventListener('change', (event) => {
-            root.dataset.fontSize = event.target.value;
-            localStorage.setItem('rightguide-font-size', event.target.value);
-        });
-        $('motionSetting')?.addEventListener('change', (event) => {
-            root.dataset.reduceMotion = String(event.target.checked);
-            localStorage.setItem('rightguide-reduce-motion', String(event.target.checked));
-        });
+
+        if (themeToggle) {
+            themeToggle.checked = savedTheme === 'dark';
+
+            themeToggle.addEventListener('change', (event) => {
+                const theme = event.target.checked ? 'dark' : 'light';
+                root.dataset.theme = theme;
+                saveSetting('rightguide-theme', theme);
+            });
+        }
+
+        if (fontSizeSetting) {
+            fontSizeSetting.value = savedFont;
+
+            fontSizeSetting.addEventListener('change', (event) => {
+                const fontSize = ['small', 'normal', 'large'].includes(
+                    event.target.value
+                ) ? event.target.value : 'normal';
+
+                root.dataset.fontSize = fontSize;
+                saveSetting('rightguide-font-size', fontSize);
+            });
+        }
+
+        if (motionSetting) {
+            motionSetting.checked = savedMotion;
+
+            motionSetting.addEventListener('change', (event) => {
+                const reduceMotion = event.target.checked;
+
+                root.dataset.reduceMotion = String(reduceMotion);
+                saveSetting(
+                    'rightguide-reduce-motion',
+                    String(reduceMotion)
+                );
+            });
+        }
 
         // Translation fallback for static homepage text.
         const translations = {
@@ -471,22 +535,23 @@
         // Public header login/register -> Home, Promotion Center, or Staff Dashboards.
         // Hamburger My Profile login/register -> ALWAYS the user's own Profile page.
         const ROUTES = {
-            home: 'index.html',
-            promotionCenter: 'pages/promotions/promotion-center.html',
-            dashboards: {
-                admin: 'pages/admin/admin-dashboard.html',
-                owner: 'pages/owner/owner-dashboard.html',
-                support: 'pages/support/support-dashboard.html'
-            },
-            profiles: {
-                admin: 'pages/profiles/admin-profile.html',
-                owner: 'pages/profiles/owner-profile.html',
-                support: 'pages/profiles/support-profile.html',
-                promoter: 'pages/profiles/promoter-profile.html',
-                user: 'pages/profiles/user-profile.html'
-            }
-        };
+    home: 'index.html',
+    promotionCenter: 'pages/promotions/promotion-center.html',
 
+    dashboards: {
+        admin: 'pages/staff/admin-dashboard.html',
+        owner: 'pages/staff/owner-dashboard.php',
+        support: 'pages/staff/custemer-support-agent-dashboard.php'
+    },
+
+    profiles: {
+        admin: 'pages/staff/admin-dashboard.html?openProfile=1',
+        owner: 'pages/staff/owner-dashboard.php?openProfile=1',
+        support: 'pages/staff/custemer-support-agent-dashboard.php?openProfile=1',
+        promoter: 'pages/profiles/promoter-profile.html',
+        user: 'pages/profiles/user-profile.html'
+    }
+};
         const authStrings = {
             en: {
                 loginTitle: 'Log in to open your profile',

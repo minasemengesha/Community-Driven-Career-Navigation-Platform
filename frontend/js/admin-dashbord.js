@@ -78,7 +78,11 @@
             event.preventDefault();
             openProfileModal();
         });
-
+// Open the profile modal when redirected from the homepage.
+if (new URLSearchParams(window.location.search).get('openProfile') === '1') {
+    openProfileModal();
+    window.history.replaceState({}, document.title, window.location.pathname);
+}
         drawerProfileLink?.addEventListener('click', event => {
             event.preventDefault();
             $('menuClose')?.click();

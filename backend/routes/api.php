@@ -12,7 +12,7 @@ use Controllers\PromoterProfileController;
 use Controllers\AdminDashboardController;
 use Controllers\RecommendationController;
 use Controllers\VoteController;
-
+use Controllers\LanguageSuggestionController;
 
 use Core\Database;
 use Core\Response;
@@ -25,6 +25,7 @@ use Models\PromotionModel;
 use Models\PromoterProfileModel;
 use Models\RecommendationModel;
 use Models\VoteModel;
+use Models\LanguageSuggestionModel;
 
 // Handle browser preflight requests.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -66,6 +67,7 @@ $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
 $promotionModel = new PromotionModel($pdo);
 $voteModel = new VoteModel($pdo);
+$languageSuggestionModel = new LanguageSuggestionModel($pdo);
 $ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
 // Initialize controllers.
 $authController = new AuthController($userModel);
@@ -96,7 +98,10 @@ $voteController = new VoteController(
     $voteModel,
     $pdo
 );
-
+$languageSuggestionController = new LanguageSuggestionController(
+    $languageSuggestionModel,
+    $pdo
+);
 // Resolve requested API path.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
@@ -260,7 +265,36 @@ if (preg_match(
 )) {
     $promotionController->decideForSupportAgent($matches[1], $matches[2]);
 }
+// =====================================================
+// LANGUAGE SUGGESTION ROUTES
+// =====================================================
 
+// GET /api/language-suggestions
+if ($path === '/api/language-suggestions') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $languageSuggestionController->index();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $languageSuggestionController->store();
+    }
+
+    header('Allow: GET, POST');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.'
+    ]);
+}
+
+// POST /api/language-suggestions/{id}/vote
+if (preg_match(
+    '#^/api/language-suggestions/([0-9]+)/vote$#',
+    $path,
+    $matches
+)) {
+    $languageSuggestionController->vote((int) $matches[1]);
+}
 // =====================================================
 // RESOURCE ROUTES
 // =====================================================
@@ -519,7 +553,11 @@ case (preg_match(
 
     $resourceController->adminUpdate((int) $matches[1]);
     break;
+// POST /api/recommendations
+case '/api/recommendations':
 
+    $recommendationController->submit();
+    break;
     // =================================================
     // ADMIN RECOMMENDATION ROUTES
     // =================================================
