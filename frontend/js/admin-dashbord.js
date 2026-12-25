@@ -1,6 +1,34 @@
         const root = document.documentElement;
         const $ = id => document.getElementById(id);
+let adminCsrfToken = "";
 
+async function loadAdminCsrfToken() {
+    try {
+        const response = await fetch("/api/profile", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.csrf_token) {
+            throw new Error(
+                result.message || "Could not initialize the security token."
+            );
+        }
+
+        adminCsrfToken = result.csrf_token;
+        return true;
+
+    } catch (error) {
+        console.error("Admin CSRF initialization error:", error);
+        showToast("Security initialization failed. Please reload the page.");
+        return false;
+    }
+}
         /* Page Settings (Dark mode, Text size, Reduce animations) */
         const settingsToggle = $('settingsToggle');
         const settingsPanel = $('settingsPanel');
@@ -557,33 +585,397 @@ if (new URLSearchParams(window.location.search).get('openProfile') === '1') {
             document.getElementById("promotion-count").textContent = ready;
         }
 
-        function addLanguageToSystem(name) {
-            const existing = [...document.querySelectorAll("#language-list li")]
-                .some((item) => item.firstChild.textContent.trim().toLowerCase() === name.toLowerCase());
-            if (existing) return false;
 
-            const item = document.createElement("li");
-            const removeButton = document.createElement("button");
-            removeButton.type = "button";
-            removeButton.dataset.action = "remove-language";
-            removeButton.dataset.languageName = name;
-            removeButton.setAttribute("aria-label", `${translate("Remove", document.documentElement.lang)} ${name}`);
-            removeButton.textContent = "×";
-            item.append(document.createTextNode(`${name} `), removeButton);
-            document.getElementById("language-list").append(item);
+async function loadAdminPromotions() {
+    const list = document.getElementById("promotion-list");
+    if (!list) return;
 
-            const browseLangSelect = document.getElementById("browse-language");
-            if (browseLangSelect && ![...browseLangSelect.options].some(opt => opt.value.toLowerCase() === name.toLowerCase())) {
-                const option = document.createElement("option");
-                option.value = name;
-                option.textContent = name;
-                browseLangSelect.append(option);
+    list.textContent = "Loading eligible promotions...";
+
+    try {
+        const response = await fetch("/api/admin/promotions/eligible", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Could not load eligible promotions."
+            );
+        }
+
+        list.replaceChildren();
+
+        if (!Array.isArray(result.data) || result.data.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "admin-inline-note";
+            empty.textContent =
+                "No approved and payment-verified promotions are waiting for scheduling.";
+            list.append(empty);
+        } else {
+            result.data.forEach(renderAdminPromotion);
+        }
+
+        updatePromotionCount();
+
+    } catch (error) {
+        console.error("Admin promotions loading error:", error);
+
+        list.textContent =
+            error.message || "Could not load eligible promotions.";
+    }
+}
+async function loadAdminPointsPromotions() {
+    const list = document.getElementById("free-promotion-list");
+    if (!list) return;
+
+    list.textContent = "Loading free promotion requests...";
+
+    try {
+        const response = await fetch("/api/admin/promotions/points", {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load free promotion requests.");
+        }
+
+        list.replaceChildren();
+
+        if (!Array.isArray(result.data) || result.data.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "admin-inline-note";
+            empty.textContent = "No pending free promotion requests.";
+            list.appendChild(empty);
+            return;
+        }
+
+        result.data.forEach(request => {
+            const card = document.createElement("article");
+            card.className = "admin-card admin-promo";
+            card.dataset.freePromo = "pending";
+            card.dataset.requestId = request.promotionRequestId;
+            card.dataset.title = request.resourceTitle || "";
+            card.dataset.url = request.resourceUrl || "";
+            card.dataset.language = request.topic || request.programmingLanguage || "JavaScript";
+            card.dataset.type = request.resourceType === "youtube"
+                ? "YouTube Channel"
+                : "Website";
+
+            const details = document.createElement("div");
+
+            const heading = document.createElement("h3");
+            heading.textContent = request.resourceTitle || "Untitled resource";
+            details.appendChild(heading);
+
+            const promoter = document.createElement("p");
+            promoter.textContent =
+                `Submitted by: ${request.userName || request.name || "Registered user"}`;
+            details.appendChild(promoter);
+
+            const points = document.createElement("p");
+            points.textContent =
+                `Available points: ${request.availablePoints ?? 0} · 20 points required`;
+            details.appendChild(points);
+
+            const url = document.createElement("a");
+            url.href = request.resourceUrl || "#";
+            url.target = "_blank";
+            url.rel = "noopener noreferrer";
+            url.textContent = request.resourceUrl || "No URL supplied";
+            details.appendChild(url);
+
+            const meta = document.createElement("p");
+            meta.textContent =
+                `Language: ${request.topic || request.programmingLanguage || "—"} · ` +
+                `Access: ${request.accessType || "—"} · ` +
+                `Submitted: ${request.requestedAt || "—"}`;
+            details.appendChild(meta);
+
+            if (request.description) {
+                const description = document.createElement("p");
+                description.textContent = request.description;
+                details.appendChild(description);
             }
 
-            document.getElementById("language-count").textContent =
-                document.querySelectorAll("#language-list li").length;
-            return true;
+            const badge = document.createElement("span");
+            badge.className = "rg-badge rg-badge--warning";
+            badge.dataset.role = "status";
+            badge.textContent = "Pending Admin Review";
+            details.appendChild(badge);
+
+            const actions = document.createElement("div");
+            actions.className = "admin-item-actions";
+
+            const approve = document.createElement("button");
+            approve.type = "button";
+            approve.className = "rg-btn rg-btn-primary";
+            approve.dataset.action = "accept-free-promo";
+            approve.textContent = "Accept (Deduct 20 pts)";
+
+            const reject = document.createElement("button");
+            reject.type = "button";
+            reject.className = "rg-btn rg-btn-secondary";
+            reject.dataset.action = "deny-free-promo";
+            reject.textContent = "Reject";
+
+            const prepare = document.createElement("button");
+            prepare.type = "button";
+            prepare.className = "rg-btn rg-btn-secondary";
+            prepare.dataset.action = "prefill-browse";
+            prepare.textContent = "Prepare Browse Box";
+
+            actions.append(approve, reject, prepare);
+            card.append(details, actions);
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        list.textContent = error.message;
+    }
+}
+function renderAdminPromotion(item) {
+    const list = document.getElementById("promotion-list");
+    if (!list) return;
+
+    const card = document.createElement("article");
+    card.className = "admin-card admin-promo";
+    card.dataset.promotion = "ready";
+    card.dataset.requestId = String(item.requestId);
+    card.dataset.title = String(item.resourceName || "Promotion");
+
+    const details = document.createElement("div");
+
+    const title = document.createElement("h3");
+    title.textContent = item.resourceName || "Untitled promotion";
+    details.append(title);
+
+    const description = document.createElement("p");
+    description.textContent =
+        `${item.promoterName} · ${item.packageName} · ` +
+        `${Number(item.feeAmount).toLocaleString()} ETB · ` +
+        `${item.durationDays} days`;
+    details.append(description);
+
+    const meta = document.createElement("div");
+    meta.className = "admin-item-meta";
+
+    const badge = document.createElement("span");
+    badge.className = "rg-badge rg-badge--success";
+    badge.dataset.role = "status";
+    badge.textContent = "Payment verified";
+    meta.append(badge);
+
+    const note = document.createElement("span");
+    note.textContent = `Request #${item.requestId} · Ready for Admin scheduling`;
+    meta.append(note);
+
+    details.append(meta);
+
+    const controls = document.createElement("div");
+    controls.className = "admin-promo-controls";
+
+    const location = document.createElement("select");
+    location.className = "rg-select";
+    location.setAttribute("aria-label", "Placement location");
+
+    const option = document.createElement("option");
+    option.value = item.placementLocation;
+    option.textContent = item.placementLocation;
+    location.append(option);
+    location.disabled = true;
+
+    const start = document.createElement("input");
+    start.className = "rg-input";
+    start.type = "datetime-local";
+    start.required = true;
+    start.setAttribute("aria-label", "Placement start date and time");
+
+    const end = document.createElement("input");
+    end.className = "rg-input";
+    end.type = "datetime-local";
+    end.required = true;
+    end.setAttribute("aria-label", "Placement end date and time");
+
+    controls.append(location, start, end);
+    details.append(controls);
+
+    const actions = document.createElement("div");
+    actions.className = "admin-item-actions";
+
+    const schedule = document.createElement("button");
+    schedule.className = "rg-btn rg-btn-primary";
+    schedule.type = "button";
+    schedule.dataset.action = "activate-promotion";
+    schedule.textContent = "Schedule placement";
+
+    actions.append(schedule);
+
+    card.append(details, actions);
+    list.append(card);
+}
+
+function addLanguageToSystem(name, topicId) {
+    const list = document.getElementById("language-list");
+    const select = document.getElementById("browse-language");
+
+    if (!list) return false;
+
+    const existing = [...list.querySelectorAll("li")]
+        .some(item => item.dataset.topicId === String(topicId));
+
+    if (existing) return false;
+
+    const item = document.createElement("li");
+    item.dataset.topicId = String(topicId);
+    item.textContent = name;
+    list.append(item);
+
+    if (select && ![...select.options].some(
+        option => option.value === String(topicId)
+    )) {
+        const option = document.createElement("option");
+        option.value = String(topicId);
+        option.textContent = name;
+        select.append(option);
+    }
+
+    const count = document.getElementById("language-count");
+    if (count) {
+        count.textContent = list.querySelectorAll("li").length;
+    }
+
+    return true;
+}
+
+async function loadAdminLanguages() {
+    const list = document.getElementById("language-list");
+    const select = document.getElementById("browse-language");
+
+    try {
+        const response = await fetch("/api/admin/languages", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load languages.");
         }
+
+        list.innerHTML = "";
+        select.innerHTML = '<option value="">Select language</option>';
+
+        result.languages.forEach(language => {
+            addLanguageToSystem(
+                language.topicName,
+                language.topicId
+            );
+        });
+
+    } catch (error) {
+        console.error("Directory language loading error:", error);
+        list.innerHTML = "<li>Could not load directory languages.</li>";
+        showToast(error.message);
+    }
+}
+
+async function loadAdminSuggestions() {
+    const tbody = document.getElementById("title-requests-body");
+
+    try {
+        const response = await fetch("/api/admin/language-suggestions", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load suggestions.");
+        }
+
+        tbody.innerHTML = "";
+
+        if (!result.suggestions.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4">No pending language suggestions.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        result.suggestions.forEach(item => {
+            const row = document.createElement("tr");
+            row.dataset.suggestionId = item.id;
+
+            const titleCell = document.createElement("td");
+            const title = document.createElement("strong");
+            title.textContent = item.title;
+            titleCell.append(title);
+
+            if (item.description) {
+                const note = document.createElement("span");
+                note.className = "admin-inline-note";
+                note.textContent = item.description;
+                titleCell.append(note);
+            }
+
+            const requesterCell = document.createElement("td");
+            requesterCell.textContent = item.requestedBy;
+
+            const statusCell = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "rg-badge rg-badge--warning";
+            badge.dataset.role = "status";
+            badge.textContent = `Pending · ${item.votes} votes`;
+            statusCell.append(badge);
+
+            const actionCell = document.createElement("td");
+            const actions = document.createElement("div");
+            actions.className = "admin-table-actions";
+
+            const approve = document.createElement("button");
+            approve.type = "button";
+            approve.className = "rg-btn rg-btn-primary";
+            approve.dataset.action = "publish-title";
+            approve.textContent = "Publish to Browse";
+
+            const reject = document.createElement("button");
+            reject.type = "button";
+            reject.className = "rg-btn rg-btn-secondary";
+            reject.dataset.action = "reject-title";
+            reject.textContent = "Reject";
+
+            actions.append(approve, reject);
+            actionCell.append(actions);
+
+            row.append(titleCell, requesterCell, statusCell, actionCell);
+            tbody.append(row);
+        });
+
+    } catch (error) {
+        console.error("Language suggestions loading error:", error);
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4">Could not load language suggestions.</td>
+            </tr>
+        `;
+        showToast(error.message);
+    }
+}
+
 
         function renumberChannelRanks() {
             const rows = [...document.querySelectorAll("#channel-rows tr")];
@@ -662,7 +1054,7 @@ if (new URLSearchParams(window.location.search).get('openProfile') === '1') {
 
             const isPublished = status === "published";
 
-            const rank = resource.resourceRank || index + 1;
+            const rank = Number(resource.resourceRank ?? index + 1);
 
             row.dataset.channelId = String(resource.resourceId);
             row.dataset.channel = isPublished ? "active" : "paused";
@@ -723,10 +1115,6 @@ if (new URLSearchParams(window.location.search).get('openProfile') === '1') {
                                 document.documentElement.lang
                             )}
                         </button>
-                        <button class="rg-btn rg-btn-secondary" type="button"
-                            data-action="delete-channel">
-                            ${translate("Delete", document.documentElement.lang)}
-                        </button>
                     </div>
                 </td>
             `;
@@ -776,6 +1164,45 @@ loadBrowseResources();
 
             document.getElementById("recommendation-empty").hidden = visible > 0;
         }
+
+
+async function loadDashboardOverview() {
+    const pendingCount = document.getElementById("pending-count");
+    const promotionCount = document.getElementById("promotion-count");
+    const languageCount = document.getElementById("language-count");
+
+    try {
+        const response = await fetch("/api/admin/overview", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.data) {
+            throw new Error(
+                result.message || "Unable to load dashboard overview."
+            );
+        }
+
+        const stats = result.data;
+
+        pendingCount.textContent = stats.pendingRecommendations;
+        promotionCount.textContent = stats.promotionsReady;
+        languageCount.textContent = stats.availableLanguages;
+
+    } catch (error) {
+        console.error("Dashboard overview loading error:", error);
+
+        pendingCount.textContent = "-";
+        promotionCount.textContent = "-";
+        languageCount.textContent = "-";
+    }
+}
+
 
         async function loadRecommendations() {
     const rowsContainer = document.getElementById("recommendation-rows");
@@ -1028,7 +1455,12 @@ browseForm?.addEventListener("submit", async (event) => {
     const submitButton = document.getElementById("browse-submit-btn");
 
     try {
-        submitButton.disabled = true;
+    if (!(await adminCsrfReady)) {
+        showToast("Security initialization failed. Please reload the page.");
+        return;
+    }
+
+    submitButton.disabled = true;
         submitButton.textContent = isEditing
             ? "Updating..."
             : "Publishing...";
@@ -1040,9 +1472,10 @@ browseForm?.addEventListener("submit", async (event) => {
         const response = await fetch(endpoint, {
             method: isEditing ? "PUT" : "POST",
             headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-CSRF-Token": adminCsrfToken
+                            },
             credentials: "same-origin",
             body: JSON.stringify(resourceData)
         });
@@ -1082,7 +1515,6 @@ browseForm?.addEventListener("submit", async (event) => {
             );
         }
 
-        showToast(result.message);
 
     } catch (error) {
         console.error("Browse Box Save Error:", error);
@@ -1178,14 +1610,18 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
 
     (async function () {
         try {
+            if (!(await adminCsrfReady)) {
+            throw new Error("Security initialization failed. Please reload the page.");
+                }
             const response = await fetch(
                 `/api/admin/recommendations/${encodeURIComponent(recommendationId)}/review`,
                 {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
+                        "Accept": "application/json",
+                        "X-CSRF-Token": adminCsrfToken
+                            },
                     credentials: "same-origin",
                     body: JSON.stringify({
                         decision: approved ? "approved" : "rejected"
@@ -1289,18 +1725,80 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
                 showToast(`Editing "${row.dataset.title}".`);
             }
 
-            if (action === "move-channel-up" || action === "move-channel-down") {
-                const row = button.closest("tr");
-                const tbody = row.parentElement;
-                if (action === "move-channel-up" && row.previousElementSibling) {
-                    tbody.insertBefore(row, row.previousElementSibling);
-                } else if (action === "move-channel-down" && row.nextElementSibling) {
-                    tbody.insertBefore(row.nextElementSibling, row);
-                }
-                renumberChannelRanks();
-                addAuditLog("Channel Re-ranked", "rg-badge--info", row.dataset.title || "Channel", `Updated display rank to #${row.dataset.rank}.`);
-                showToast(`Updated rank for "${row.dataset.title}" to #${row.dataset.rank}.`);
-            }
+if (action === "move-channel-up" || action === "move-channel-down") {
+    const row = button.closest("tr");
+    const tbody = document.getElementById("channel-rows");
+
+    if (!row || !tbody) return;
+
+    const targetRow = action === "move-channel-up"
+        ? row.previousElementSibling
+        : row.nextElementSibling;
+
+    if (!targetRow) return;
+
+    if (!(await adminCsrfReady)) {
+        showToast("Security initialization failed. Please reload the page.");
+        return;
+    }
+
+    const actionButtons = tbody.querySelectorAll("button");
+    actionButtons.forEach(item => item.disabled = true);
+
+    try {
+        // Change the displayed order temporarily.
+        if (action === "move-channel-up") {
+            tbody.insertBefore(row, targetRow);
+        } else {
+            tbody.insertBefore(targetRow, row);
+        }
+
+        renumberChannelRanks();
+
+        // Collect the complete resource order.
+        const resourceIds = [...tbody.querySelectorAll("tr[data-channel-id]")]
+            .map(item => Number(item.dataset.channelId));
+
+        const response = await fetch("/api/admin/resources/reorder", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-CSRF-Token": adminCsrfToken
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ resourceIds })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not save resource order.");
+        }
+
+        const newRank = row.dataset.rank;
+
+        addAuditLog(
+            "Channel Re-ranked",
+            "rg-badge--info",
+            row.dataset.title || "Channel",
+            `Updated display rank to #${newRank}.`
+        );
+
+        showToast(`Updated rank for "${row.dataset.title}" to #${newRank}.`);
+
+    } catch (error) {
+        console.error("Resource reorder error:", error);
+
+        // Restore the authoritative order from MySQL.
+        await loadBrowseResources();
+
+        showToast(error.message || "Could not save resource order.");
+
+    } finally {
+        actionButtons.forEach(item => item.disabled = false);
+    }
+}
 
            if (action === "toggle-channel") {
     const row = button.closest("tr");
@@ -1327,6 +1825,10 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
     );
 
     try {
+        if (!(await adminCsrfReady)) {
+    showToast("Security initialization failed. Please reload the page.");
+    return;
+}
         actionButtons.forEach((item) => {
             item.disabled = true;
         });
@@ -1341,8 +1843,9 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
+                    "Accept": "application/json",
+                    "X-CSRF-Token": adminCsrfToken
+                        },
                 credentials: "same-origin",
                 body: JSON.stringify({
                     status: newStatus
@@ -1371,8 +1874,6 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
             `Resource status changed to ${newStatus}.`
         );
 
-        showToast(result.message);
-
     } catch (error) {
         console.error("Browse Box Status Error:", error);
 
@@ -1385,14 +1886,6 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
         );
     }
 }
-            if (action === "delete-channel") {
-                const row = button.closest("tr");
-                const title = row.dataset.title || "Channel";
-                row.remove();
-                renumberChannelRanks();
-                addAuditLog("Channel Deleted", "rg-badge--danger", title, "Removed channel from published directory.");
-                showToast(`Deleted "${title}" from directory.`);
-            }
 
             if (action === "accept-free-promo" || action === "deny-free-promo") {
                 const card = button.closest("[data-free-promo]");
@@ -1408,45 +1901,153 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
                 showToast(accepted ? `Accepted free promotion for "${title}".` : `Denied free promotion for "${title}".`);
             }
 
-            if (action === "activate-promotion") {
-                const promotion = button.closest('[data-promotion="ready"]');
-                if (!promotion) return;
-                const title = promotion.dataset.title || "Promotion";
-                const placementSelect = promotion.querySelector("select");
-                const dateInputs = promotion.querySelectorAll('input[type="date"]');
-                const placement = placementSelect ? placementSelect.value : "Homepage Feature";
-                const startDate = dateInputs[0]?.value || "";
-                const endDate = dateInputs[1]?.value || "";
 
-                promotion.dataset.promotion = "active";
-                const badge = promotion.querySelector('[data-role="status"]');
-                if (badge) {
-                    badge.className = "rg-badge rg-badge--success";
-                    badge.textContent = translate("Active", document.documentElement.lang);
-                }
-                button.disabled = true;
-                button.textContent = translate("Promotion active", document.documentElement.lang);
-                updatePromotionCount();
-                addAuditLog("Step 2 Promotion Activated", "rg-badge--success", title, `${placement} (${startDate} – ${endDate})`);
-                showToast(`Activated "${title}" on ${placement}.`);
+if (action === "activate-promotion") {
+    const promotion = button.closest('[data-promotion="ready"]');
+    if (!promotion) return;
+
+    const requestId = promotion.dataset.requestId;
+    const title = promotion.dataset.title || "Promotion";
+    const placementLocation = promotion.querySelector("select")?.value;
+
+    const dateInputs = promotion.querySelectorAll(
+        'input[type="datetime-local"]'
+    );
+
+    const startDate = dateInputs[0]?.value || "";
+    const endDate = dateInputs[1]?.value || "";
+
+    if (!requestId || !placementLocation || !startDate || !endDate) {
+        showToast("Complete the placement location and both dates.");
+        return;
+    }
+
+    if (new Date(endDate) <= new Date(startDate)) {
+        showToast("The end date must be after the start date.");
+        return;
+    }
+
+    try {
+        if (!(await adminCsrfReady)) {
+            throw new Error(
+                "Security initialization failed. Reload the page."
+            );
+        }
+
+        button.disabled = true;
+        button.textContent = "Scheduling...";
+
+        const response = await fetch(
+            "/api/admin/promotions/placements",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-CSRF-Token": adminCsrfToken
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    requestId: Number(requestId),
+                    placementLocation,
+                    startDate,
+                    endDate
+                })
             }
+        );
 
-            if (action === "publish-title" || action === "reject-title") {
-                const row = button.closest("tr");
-                const titleName = row.dataset.titleName;
-                const published = action === "publish-title";
-                row.dataset.titleStatus = published ? "published" : "rejected";
-                const badge = row.querySelector('[data-role="status"]');
-                badge.className = `rg-badge ${published ? "rg-badge--success" : "rg-badge--danger"}`;
-                badge.textContent = translate(published ? "Published to Browse" : "Rejected", document.documentElement.lang);
-                row.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        const result = await response.json();
 
-                if (published && titleName) {
-                    addLanguageToSystem(titleName);
-                }
-                addAuditLog(published ? "New Title Published" : "New Title Rejected", published ? "rg-badge--success" : "rg-badge--danger", titleName || "Title", published ? "Published new language/topic to Browse directory." : "Rejected title request.");
-                showToast(published ? `Published "${titleName}" to Browse.` : `Rejected "${titleName}".`);
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Could not schedule promotion."
+            );
+        }
+
+        addAuditLog(
+            "Promotion Scheduled",
+            "rg-badge--success",
+            title,
+            `${placementLocation} (${startDate} – ${endDate})`
+        );
+
+        showToast(`Successfully scheduled "${title}".`);
+
+        await loadAdminPromotions();
+
+    } catch (error) {
+        console.error("Promotion scheduling error:", error);
+        showToast(error.message || "Could not schedule promotion.");
+
+        button.disabled = false;
+        button.textContent = "Schedule placement";
+    }
+}
+
+
+
+if (action === "publish-title" || action === "reject-title") {
+    const row = button.closest("tr");
+    if (!row) return;
+
+    const suggestionId = row.dataset.suggestionId;
+    const titleName = row.querySelector("td strong")?.textContent || "Title";
+    const decision = action === "publish-title" ? "approved" : "rejected";
+    const buttons = row.querySelectorAll("button");
+
+    try {
+        if (!(await adminCsrfReady)) {
+            throw new Error("Security initialization failed. Reload the page.");
+        }
+
+        buttons.forEach(item => item.disabled = true);
+
+        const response = await fetch(
+            `/api/admin/language-suggestions/${encodeURIComponent(suggestionId)}/review`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-CSRF-Token": adminCsrfToken
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({ decision })
             }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not review suggestion.");
+        }
+
+        await loadAdminSuggestions();
+
+        if (decision === "approved") {
+            await loadAdminLanguages();
+        }
+
+        addAuditLog(
+            decision === "approved"
+                ? "Language Suggestion Approved"
+                : "Language Suggestion Rejected",
+            decision === "approved"
+                ? "rg-badge--success"
+                : "rg-badge--warning",
+            titleName,
+            result.message
+        );
+
+        showToast(result.message);
+
+    } catch (error) {
+        console.error("Language review error:", error);
+        buttons.forEach(item => item.disabled = false);
+        showToast(error.message);
+    }
+}
+
 
             if (action === "publish-announcement" || action === "archive-announcement") {
                 const card = button.closest("[data-ann-status]");
@@ -1478,39 +2079,90 @@ if (action === "approve-recommendation" || action === "reject-recommendation") {
                 addAuditLog("Incident Resolved", "rg-badge--success", title, "Marked system incident as resolved.");
                 showToast("Incident marked as resolved in this view.");
             }
-
-            if (action === "remove-language") {
-                const language = button.closest("li");
-                const langName = button.dataset.languageName || language.textContent.trim();
-                language.remove();
-                document.getElementById("language-count").textContent =
-                    document.querySelectorAll("#language-list li").length;
-                addAuditLog("Language Removed", "rg-badge--warning", langName, "Removed language from directory list.");
-                showToast("Language removed from this view.");
-            }
         });
 
-        document.getElementById("language-form").addEventListener("submit", (event) => {
-            event.preventDefault();
-            const input = document.getElementById("language-name");
-            const name = input.value.trim();
 
-            if (!name || !addLanguageToSystem(name)) {
-                input.setCustomValidity(translate(
-                    name ? "This language is already in the list." : "Add a valid name.",
-                    document.documentElement.lang
-                ));
-                input.reportValidity();
-                return;
-            }
+document.getElementById("language-form").addEventListener("submit", async event => {
+    event.preventDefault();
 
-            input.setCustomValidity("");
-            input.value = "";
-            addAuditLog("Language Added", "rg-badge--info", name, "Added new language to directory list and Browse builder.");
-            showToast("Language added to this view.");
+    const input = document.getElementById("language-name");
+    const name = input.value.trim();
+
+    if (!name) {
+        input.setCustomValidity("Enter a language name.");
+        input.reportValidity();
+        return;
+    }
+
+    try {
+        if (!(await adminCsrfReady)) {
+            throw new Error("Security initialization failed. Reload the page.");
+        }
+
+        const submitButton = event.currentTarget.querySelector(
+            'button[type="submit"]'
+        );
+
+        submitButton.disabled = true;
+
+        const response = await fetch("/api/admin/languages", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-CSRF-Token": adminCsrfToken
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ languageName: name })
         });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not add language.");
+        }
+
+        input.value = "";
+        input.setCustomValidity("");
+
+        await loadAdminLanguages();
+
+        addAuditLog(
+            "Directory Language Added",
+            "rg-badge--success",
+            name,
+            result.message
+        );
+
+        showToast(result.message);
+
+        submitButton.disabled = false;
+
+    } catch (error) {
+        console.error("Directory language creation error:", error);
+        showToast(error.message);
+
+        const submitButton = event.currentTarget.querySelector(
+            'button[type="submit"]'
+        );
+        submitButton.disabled = false;
+    }
+});
+
 
         document.getElementById("language-name").addEventListener("input", (event) => {
             event.currentTarget.setCustomValidity("");
         });
-        loadRecommendations();
+const adminCsrfReady = loadAdminCsrfToken();
+
+loadDashboardOverview();
+loadRecommendations();
+
+adminCsrfReady.then(async ready => {
+    if (!ready) return;
+
+    await loadAdminPromotions();
+    await loadAdminPointsPromotions();
+    await loadAdminLanguages();
+    await loadAdminSuggestions();
+});

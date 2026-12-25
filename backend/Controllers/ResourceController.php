@@ -7,6 +7,8 @@ namespace Controllers;
 use Models\ResourceModel;
 use Core\Response;
 use PDOException;
+use InvalidArgumentException;
+use Throwable;
 
 class ResourceController
 {
@@ -14,7 +16,26 @@ class ResourceController
         private ResourceModel $resources
     ) {
     }
+/**
+ * Validate the session CSRF token for administrator write requests.
+ */
+private function validateCsrfToken(): void
+{
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+    $requestToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
 
+    if (
+        !is_string($sessionToken) ||
+        !is_string($requestToken) ||
+        $sessionToken === '' ||
+        !hash_equals($sessionToken, $requestToken)
+    ) {
+        Response::json(403, [
+            'success' => false,
+            'message' => 'Invalid security token.'
+        ]);
+    }
+}
     /**
      * GET /api/resources
      *
@@ -469,7 +490,7 @@ public function adminCreate(): void
                 'message' => 'Method not allowed.'
             ]);
         }
-
+$this->validateCsrfToken();
         $authUser = $_SESSION['auth_user'] ?? null;
 
         if (
@@ -569,20 +590,18 @@ public function adminCreate(): void
             $data['certificateStatus']
         );
 
-        $data['resourceRank'] = isset($data['resourceRank'])
-            && $data['resourceRank'] !== ''
-            ? (int) $data['resourceRank']
-            : null;
+if (
+    !isset($data['resourceRank']) ||
+    filter_var($data['resourceRank'], FILTER_VALIDATE_INT) === false ||
+    (int) $data['resourceRank'] < 1
+) {
+    Response::json(422, [
+        'success' => false,
+        'message' => 'A valid display rank of at least 1 is required.'
+    ]);
+}
 
-        if (
-            $data['resourceRank'] !== null &&
-            $data['resourceRank'] < 1
-        ) {
-            Response::json(422, [
-                'success' => false,
-                'message' => 'Display rank must be at least 1.'
-            ]);
-        }
+$data['resourceRank'] = (int) $data['resourceRank'];
 
         $resourceId = $this->resources->createAdminResource($data);
 
@@ -591,7 +610,11 @@ public function adminCreate(): void
             'message' => 'Browse resource created and published successfully.',
             'resourceId' => $resourceId
         ]);
-
+    } catch (InvalidArgumentException $e) {
+        Response::json(422, [
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
     } catch (PDOException $e) {
         error_log('ResourceController Admin Create Error: ' . $e->getMessage());
 
@@ -632,7 +655,7 @@ public function adminUpdate(int $resourceId): void
                 'message' => 'Invalid resource ID.'
             ]);
         }
-
+$this->validateCsrfToken();
         // Verify administrator access.
         $authUser = $_SESSION['auth_user'] ?? null;
 
@@ -736,20 +759,18 @@ public function adminUpdate(int $resourceId): void
             ]);
         }
 
-        $data['resourceRank'] = isset($data['resourceRank'])
-            && $data['resourceRank'] !== ''
-            ? (int) $data['resourceRank']
-            : null;
+if (
+    !isset($data['resourceRank']) ||
+    filter_var($data['resourceRank'], FILTER_VALIDATE_INT) === false ||
+    (int) $data['resourceRank'] < 1
+) {
+    Response::json(422, [
+        'success' => false,
+        'message' => 'A valid display rank of at least 1 is required.'
+    ]);
+}
 
-        if (
-            $data['resourceRank'] !== null &&
-            $data['resourceRank'] < 1
-        ) {
-            Response::json(422, [
-                'success' => false,
-                'message' => 'Display rank must be at least 1.'
-            ]);
-        }
+$data['resourceRank'] = (int) $data['resourceRank'];
 
         // Update the database record.
         $updated = $this->resources->updateAdminResource(
@@ -768,7 +789,11 @@ public function adminUpdate(int $resourceId): void
             'success' => true,
             'message' => 'Browse resource updated successfully.'
         ]);
-
+    } catch (InvalidArgumentException $e) {
+        Response::json(422, [
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
     } catch (PDOException $e) {
         error_log('ResourceController Admin Update Error: ' . $e->getMessage());
 
@@ -811,7 +836,7 @@ public function adminUpdateStatus(int $resourceId): void
             ]);
             return;
         }
-
+$this->validateCsrfToken();
         // Verify administrator access.
         $authUser = $_SESSION['auth_user'] ?? null;
 
@@ -892,6 +917,98 @@ public function adminUpdateStatus(int $resourceId): void
     } catch (\Throwable $e) {
         error_log(
             'ResourceController Admin Status Error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'An unexpected server error occurred.'
+        ]);
+    }
+}
+/**
+ * PUT /api/admin/resources/reorder
+ *
+ * Persist the display order of admin resources.
+ */
+public function adminReorder(): void
+{
+    try {
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            header('Allow: PUT');
+
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+            return;
+        }
+
+        // Verify administrator access.
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        if (
+            !is_array($authUser) ||
+            ($authUser['verified'] ?? false) !== true ||
+            !in_array('admin', $authUser['roles'] ?? [], true)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Administrator access is required.'
+            ]);
+            return;
+        }
+
+        // Validate CSRF token.
+        $this->validateCsrfToken();
+
+        // Read JSON request data.
+        $data = json_decode(
+            file_get_contents('php://input'),
+            true
+        );
+
+        if (
+            !is_array($data) ||
+            !isset($data['resourceIds']) ||
+            !is_array($data['resourceIds'])
+        ) {
+            Response::json(400, [
+                'success' => false,
+                'message' => 'A valid resource order is required.'
+            ]);
+            return;
+        }
+
+        $this->resources->reorderAdminResources(
+            $data['resourceIds']
+        );
+
+        Response::json(200, [
+            'success' => true,
+            'message' => 'Resource order saved successfully.'
+        ]);
+
+    } catch (InvalidArgumentException $e) {
+        Response::json(422, [
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
+
+    } catch (PDOException $e) {
+        error_log(
+            'ResourceController Admin Reorder Error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'A database error occurred while reordering resources.'
+        ]);
+
+    } catch (\Throwable $e) {
+        error_log(
+            'ResourceController Admin Reorder Error: '
             . $e->getMessage()
         );
 

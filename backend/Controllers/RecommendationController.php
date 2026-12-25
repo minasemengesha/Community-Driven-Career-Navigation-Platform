@@ -16,7 +16,26 @@ class RecommendationController
         private RecommendationModel $recommendations
     ) {
     }
+/**
+ * Validate the session CSRF token for administrator write requests.
+ */
+private function validateCsrfToken(): void
+{
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+    $requestToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
 
+    if (
+        !is_string($sessionToken) ||
+        !is_string($requestToken) ||
+        $sessionToken === '' ||
+        !hash_equals($sessionToken, $requestToken)
+    ) {
+        Response::json(403, [
+            'success' => false,
+            'message' => 'Invalid security token.'
+        ]);
+    }
+}
     /**
      * Verify that the current user is an administrator.
      */
@@ -229,6 +248,7 @@ class RecommendationController
     public function review(int $recommendationId): void
     {
         $this->requireAdmin();
+        $this->validateCsrfToken();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
             header('Allow: PUT');

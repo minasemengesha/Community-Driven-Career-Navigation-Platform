@@ -36,6 +36,7 @@ class PromotionModel
                 ON r.resourceId = pr.resourceId
             INNER JOIN promotionPackages pp
                 ON pp.packageId = pr.packageId
+            WHERE pr.promotionType = 'paid'
             ORDER BY pr.requestedAt DESC, pr.promotionRequestId DESC
         ");
 
@@ -53,60 +54,382 @@ class PromotionModel
         );
     }
 
-        /**
-     * List currently active, verified Home Page promotions.
-     */
-    public function listActiveHomePagePromotions(): array
-    {
-        $stmt = $this->db->query("
-            SELECT
-                r.resourceId,
-                r.title,
-                r.description,
-                r.resourceUrl,
-                r.resourceType,
-                t.topicName
-            FROM promotionPlacements pl
-            INNER JOIN promotionRequests pr
-                ON pr.promotionRequestId = pl.promotionRequestId
-            INNER JOIN promotionPackages pp
-                ON pp.packageId = pr.packageId
-            INNER JOIN resources r
-                ON r.resourceId = pr.resourceId
-            LEFT JOIN learningTopics t
-                ON t.topicId = r.topicId
-            WHERE pl.placementLocation = 'Home Page'
-              AND pl.placementStatus = 'active'
-              AND pl.startDate <= CURRENT_TIMESTAMP
-              AND pl.endDate > CURRENT_TIMESTAMP
-              AND pr.promotionType = 'paid'
-              AND pr.promotionStatus = 'approved'
-              AND pp.advertisementFormat = 'Home Page'
-              AND r.resourceStatus = 'published'
-              AND r.sourceOrigin = 'promoted'
-              AND EXISTS (
-                  SELECT 1
-                  FROM paymentEvidence pe
-                  INNER JOIN paymentVerifications pv
-                      ON pv.evidenceId = pe.evidenceId
-                  WHERE pe.promotionRequestId = pr.promotionRequestId
-                    AND pv.verificationStatus = 'verified'
-              )
-            ORDER BY pl.startDate DESC, pl.placementId DESC
-        ");
+/**
+ * List paid promotion requests eligible for Admin scheduling.
+ *
+ * Eligibility requires:
+ * - Support Agent approval.
+ * - The newest payment evidence to have a latest verified decision.
+ * - No existing placement for the request.
+ */
+public function listAdminEligiblePromotions(): array
+{
+    $stmt = $this->db->query("
+        SELECT
+            pr.promotionRequestId AS requestId,
+            pr.resourceId,
+            pr.userId,
+            u.name AS promoterName,
+            r.title AS resourceName,
+            r.resourceUrl,
+            r.resourceStatus,
+            pp.packageName,
+            pp.advertisementFormat,
+            pp.durationDays,
+            pr.feeAmount,
+            pr.requestedAt,
+            pe.evidenceId,
+            pe.uploadedAt,
+            pv.verificationId,
+            pv.verifiedAt,
+            pv.verificationNote
+        FROM promotionRequests pr
 
-        return array_map(
-            static fn(array $row): array => [
-                'resourceId' => (string) $row['resourceId'],
-                'title' => (string) $row['title'],
-                'description' => (string) ($row['description'] ?? ''),
-                'resourceUrl' => (string) $row['resourceUrl'],
-                'resourceType' => (string) $row['resourceType'],
-                'topicName' => (string) ($row['topicName'] ?? ''),
-            ],
-            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        INNER JOIN users u
+            ON u.userId = pr.userId
+
+        INNER JOIN resources r
+            ON r.resourceId = pr.resourceId
+
+        INNER JOIN promotionPackages pp
+            ON pp.packageId = pr.packageId
+
+        INNER JOIN paymentEvidence pe
+            ON pe.evidenceId = (
+                SELECT pe2.evidenceId
+                FROM paymentEvidence pe2
+                WHERE pe2.promotionRequestId = pr.promotionRequestId
+                ORDER BY pe2.uploadedAt DESC, pe2.evidenceId DESC
+                LIMIT 1
+            )
+
+        INNER JOIN paymentVerifications pv
+            ON pv.verificationId = (
+                SELECT MAX(pv2.verificationId)
+                FROM paymentVerifications pv2
+                WHERE pv2.evidenceId = pe.evidenceId
+            )
+
+        WHERE pr.promotionType = 'paid'
+          AND pr.promotionStatus = 'approved'
+          AND pv.verificationStatus = 'verified'
+
+          AND NOT EXISTS (
+              SELECT 1
+              FROM promotionPlacements existingPlacement
+              WHERE existingPlacement.promotionRequestId =
+                    pr.promotionRequestId
+          )
+
+        ORDER BY pr.requestedAt DESC, pr.promotionRequestId DESC
+    ");
+
+    return array_map(
+        static fn(array $row): array => [
+            'requestId' => (string) $row['requestId'],
+            'resourceId' => (string) $row['resourceId'],
+            'promoterName' => (string) $row['promoterName'],
+            'resourceName' => (string) $row['resourceName'],
+            'resourceUrl' => (string) $row['resourceUrl'],
+            'resourceStatus' => (string) $row['resourceStatus'],
+            'packageName' => (string) $row['packageName'],
+            'placementLocation' => (string) $row['advertisementFormat'],
+            'durationDays' => (int) $row['durationDays'],
+            'feeAmount' => (string) $row['feeAmount'],
+            'requestedAt' => (string) $row['requestedAt'],
+            'evidenceId' => (string) $row['evidenceId'],
+            'uploadedAt' => (string) $row['uploadedAt'],
+            'verifiedAt' => (string) $row['verifiedAt'],
+            'verificationNote' => $row['verificationNote'],
+        ],
+        $stmt->fetchAll(PDO::FETCH_ASSOC)
+    );
+}
+
+
+/**
+ * Create a scheduled placement after Admin authorization.
+ *
+ * Payment verification alone never creates a placement.
+ * The Admin must explicitly schedule the approved promotion.
+ */
+public function scheduleAdminPromotion(
+    int $requestId,
+    string $placementLocation,
+    string $startDate,
+    string $endDate
+): array {
+    if (
+        $requestId <= 0 ||
+        !in_array(
+            $placementLocation,
+            ['Home Page', 'Popup', 'Browse Page'],
+            true
+        )
+    ) {
+        throw new RuntimeException('Invalid promotion scheduling details.');
+    }
+
+    // Accept datetime-local values: YYYY-MM-DDTHH:mm
+    $start = \DateTimeImmutable::createFromFormat(
+        '!Y-m-d\TH:i',
+        $startDate
+    );
+
+    $end = \DateTimeImmutable::createFromFormat(
+        '!Y-m-d\TH:i',
+        $endDate
+    );
+
+    $startErrors = \DateTimeImmutable::getLastErrors();
+    $endErrors = \DateTimeImmutable::getLastErrors();
+
+    if (
+        !$start ||
+        !$end ||
+        ($startErrors !== false &&
+            ($startErrors['warning_count'] > 0 || $startErrors['error_count'] > 0)) ||
+        ($endErrors !== false &&
+            ($endErrors['warning_count'] > 0 || $endErrors['error_count'] > 0)) ||
+        $end <= $start
+    ) {
+        throw new RuntimeException(
+            'Enter valid dates. The end date must be after the start date.'
         );
     }
+
+    $startSql = $start->format('Y-m-d H:i:s');
+    $endSql = $end->format('Y-m-d H:i:s');
+
+    try {
+        $this->db->beginTransaction();
+
+        // Lock and validate the promotion request and its package.
+        $requestStmt = $this->db->prepare("
+            SELECT
+                pr.promotionRequestId,
+                pr.resourceId,
+                pr.promotionType,
+                pr.promotionStatus,
+                pp.advertisementFormat
+            FROM promotionRequests pr
+            INNER JOIN promotionPackages pp
+                ON pp.packageId = pr.packageId
+            WHERE pr.promotionRequestId = :requestId
+            LIMIT 1
+            FOR UPDATE
+        ");
+
+        $requestStmt->execute(['requestId' => $requestId]);
+        $request = $requestStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$request) {
+            throw new RuntimeException('Promotion request not found.');
+        }
+
+        if (
+            $request['promotionType'] !== 'paid' ||
+            $request['promotionStatus'] !== 'approved'
+        ) {
+            throw new RuntimeException(
+                'Only approved paid promotions can be scheduled.'
+            );
+        }
+
+        if ($request['advertisementFormat'] !== $placementLocation) {
+            throw new RuntimeException(
+                'The placement location must match the purchased package.'
+            );
+        }
+
+        // Find the newest payment evidence.
+        $evidenceStmt = $this->db->prepare("
+            SELECT evidenceId
+            FROM paymentEvidence
+            WHERE promotionRequestId = :requestId
+            ORDER BY uploadedAt DESC, evidenceId DESC
+            LIMIT 1
+        ");
+
+        $evidenceStmt->execute(['requestId' => $requestId]);
+        $evidenceId = $evidenceStmt->fetchColumn();
+
+        if (!$evidenceId) {
+            throw new RuntimeException(
+                'Payment evidence is missing.'
+            );
+        }
+
+        // Check the latest decision for that evidence.
+        $verificationStmt = $this->db->prepare("
+            SELECT verificationStatus
+            FROM paymentVerifications
+            WHERE evidenceId = :evidenceId
+            ORDER BY verificationId DESC
+            LIMIT 1
+        ");
+
+        $verificationStmt->execute(['evidenceId' => $evidenceId]);
+
+        if ($verificationStmt->fetchColumn() !== 'verified') {
+            throw new RuntimeException(
+                'The latest payment evidence must be verified.'
+            );
+        }
+
+        // Prevent duplicate placements.
+        $existingStmt = $this->db->prepare("
+            SELECT placementId
+            FROM promotionPlacements
+            WHERE promotionRequestId = :requestId
+            LIMIT 1
+        ");
+
+        $existingStmt->execute(['requestId' => $requestId]);
+
+        if ($existingStmt->fetchColumn()) {
+            throw new RuntimeException(
+                'This promotion already has a placement.'
+            );
+        }
+
+        // Admin scheduling creates a scheduled placement, not an active one.
+        $insertStmt = $this->db->prepare("
+            INSERT INTO promotionPlacements (
+                promotionRequestId,
+                placementLocation,
+                startDate,
+                endDate,
+                placementStatus
+            ) VALUES (
+                :requestId,
+                :placementLocation,
+                :startDate,
+                :endDate,
+                'scheduled'
+            )
+        ");
+
+        $insertStmt->execute([
+            'requestId' => $requestId,
+            'placementLocation' => $placementLocation,
+            'startDate' => $startSql,
+            'endDate' => $endSql,
+        ]);
+
+        $placementId = (int) $this->db->lastInsertId();
+
+        // Publish the resource only now, after Admin scheduling.
+        $resourceStmt = $this->db->prepare("
+            UPDATE resources
+            SET
+                resourceStatus = 'published',
+                sourceOrigin = 'promoted'
+            WHERE resourceId = :resourceId
+        ");
+
+        $resourceStmt->execute([
+            'resourceId' => $request['resourceId'],
+        ]);
+
+        $this->db->commit();
+
+        return [
+            'placementId' => (string) $placementId,
+            'requestId' => (string) $requestId,
+            'placementLocation' => $placementLocation,
+            'startDate' => $startSql,
+            'endDate' => $endSql,
+            'placementStatus' => 'scheduled',
+        ];
+
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
+
+
+/**
+ * List currently visible, verified Home Page promotions.
+ *
+ * Scheduled placements become visible automatically when their
+ * start date arrives. Their database status remains scheduled.
+ */
+public function listActiveHomePagePromotions(): array
+{
+    $stmt = $this->db->query("
+        SELECT
+            r.resourceId,
+            r.title,
+            r.description,
+            r.resourceUrl,
+            r.resourceType,
+            t.topicName
+        FROM promotionPlacements pl
+
+        INNER JOIN promotionRequests pr
+            ON pr.promotionRequestId = pl.promotionRequestId
+
+        INNER JOIN promotionPackages pp
+            ON pp.packageId = pr.packageId
+
+        INNER JOIN resources r
+            ON r.resourceId = pr.resourceId
+
+        LEFT JOIN learningTopics t
+            ON t.topicId = r.topicId
+
+        INNER JOIN paymentEvidence pe
+            ON pe.evidenceId = (
+                SELECT pe2.evidenceId
+                FROM paymentEvidence pe2
+                WHERE pe2.promotionRequestId = pr.promotionRequestId
+                ORDER BY pe2.uploadedAt DESC, pe2.evidenceId DESC
+                LIMIT 1
+            )
+
+        INNER JOIN paymentVerifications pv
+            ON pv.verificationId = (
+                SELECT MAX(pv2.verificationId)
+                FROM paymentVerifications pv2
+                WHERE pv2.evidenceId = pe.evidenceId
+            )
+
+        WHERE pl.placementLocation = 'Home Page'
+          AND pl.placementStatus IN ('active', 'scheduled')
+          AND pl.startDate <= CURRENT_TIMESTAMP
+          AND pl.endDate > CURRENT_TIMESTAMP
+
+          AND pr.promotionType = 'paid'
+          AND pr.promotionStatus = 'approved'
+
+          AND pp.advertisementFormat = 'Home Page'
+
+          AND r.resourceStatus = 'published'
+          AND r.sourceOrigin = 'promoted'
+
+          AND pv.verificationStatus = 'verified'
+
+        ORDER BY pl.startDate DESC, pl.placementId DESC
+    ");
+
+    return array_map(
+        static fn(array $row): array => [
+            'resourceId' => (string) $row['resourceId'],
+            'title' => (string) $row['title'],
+            'description' => (string) ($row['description'] ?? ''),
+            'resourceUrl' => (string) $row['resourceUrl'],
+            'resourceType' => (string) $row['resourceType'],
+            'topicName' => (string) ($row['topicName'] ?? ''),
+        ],
+        $stmt->fetchAll(PDO::FETCH_ASSOC)
+    );
+}
+
 
     /**
      * List payment evidence and its most recent verification state.
@@ -473,121 +796,6 @@ class PromotionModel
                 );
             }
 
-// Activate approved Home Page promotions only after payment verification.
-if ($status === 'verified') {
-    $promotionStmt = $this->db->prepare("
-        SELECT
-            pr.promotionRequestId,
-            pr.resourceId,
-            pr.promotionType,
-            pr.promotionStatus,
-            pp.advertisementFormat,
-            pp.durationDays
-        FROM paymentEvidence pe
-        INNER JOIN promotionRequests pr
-            ON pr.promotionRequestId = pe.promotionRequestId
-        INNER JOIN promotionPackages pp
-            ON pp.packageId = pr.packageId
-        WHERE pe.evidenceId = :evidenceId
-        FOR UPDATE
-    ");
-
-    $promotionStmt->execute([
-        'evidenceId' => $evidenceId,
-    ]);
-
-    $promotion = $promotionStmt->fetch(PDO::FETCH_ASSOC);
-
-    if (
-        $promotion
-        && $promotion['promotionType'] === 'paid'
-        && $promotion['promotionStatus'] === 'approved'
-        && $promotion['advertisementFormat'] === 'Home Page'
-    ) {
-        $durationDays = filter_var(
-            $promotion['durationDays'],
-            FILTER_VALIDATE_INT
-        );
-
-        if ($durationDays === false || $durationDays < 1) {
-            throw new RuntimeException(
-                'Promotion package duration is invalid.'
-            );
-        }
-
-        $placementCheck = $this->db->prepare("
-            SELECT placementId
-            FROM promotionPlacements
-            WHERE promotionRequestId = :requestId
-            LIMIT 1
-            FOR UPDATE
-        ");
-
-        $placementCheck->execute([
-            'requestId' => $promotion['promotionRequestId'],
-        ]);
-
-        if ($placementCheck->fetchColumn() === false) {
-            $publishStmt = $this->db->prepare("
-                UPDATE resources
-                SET
-                    resourceStatus = 'published',
-                    sourceOrigin = 'promoted'
-                WHERE resourceId = :resourceId
-            ");
-
-            $publishStmt->execute([
-                'resourceId' => $promotion['resourceId'],
-            ]);
-
-            $resourceCheck = $this->db->prepare("
-                SELECT resourceStatus, sourceOrigin
-                FROM resources
-                WHERE resourceId = :resourceId
-            ");
-
-            $resourceCheck->execute([
-                'resourceId' => $promotion['resourceId'],
-            ]);
-
-            $resource = $resourceCheck->fetch(PDO::FETCH_ASSOC);
-
-            if (
-                !$resource
-                || $resource['resourceStatus'] !== 'published'
-                || $resource['sourceOrigin'] !== 'promoted'
-            ) {
-                throw new RuntimeException(
-                    'Promoted resource could not be published.'
-                );
-            }
-
-            $placementStmt = $this->db->prepare("
-                INSERT INTO promotionPlacements (
-                    promotionRequestId,
-                    placementLocation,
-                    startDate,
-                    endDate,
-                    placementStatus
-                ) VALUES (
-                    :requestId,
-                    'Home Page',
-                    CURRENT_TIMESTAMP,
-                    DATE_ADD(
-                        CURRENT_TIMESTAMP,
-                        INTERVAL {$durationDays} DAY
-                    ),
-                    'active'
-                )
-            ");
-
-            $placementStmt->execute([
-                'requestId' => $promotion['promotionRequestId'],
-            ]);
-        }
-    }
-}
-
             $this->db->commit();
 
             return [
@@ -706,6 +914,526 @@ if ($status === 'verified') {
         }
     }
 
+/**
+ * List pending points-based promotion requests for Admin.
+ */
+public function listAdminPointsPromotions(): array
+{
+    $stmt = $this->db->query("
+        SELECT
+            pr.promotionRequestId,
+            pr.userId,
+            pr.resourceId,
+            pr.promotionStatus,
+            pr.requestedAt,
+            r.title AS resourceTitle,
+            r.resourceUrl,
+            r.resourceType,
+            r.accessType,
+            r.description,
+            lt.topicName AS programmingLanguage,
+            u.name AS promoterName,
+            COALESCE(
+                (
+                    SELECT SUM(
+                        CASE
+                            WHEN pt.transactionType = 'award' THEN pt.points
+                            WHEN pt.transactionType = 'deduction' THEN -pt.points
+                            ELSE 0
+                        END
+                    )
+                    FROM pointTransactions pt
+                    WHERE pt.userId = pr.userId
+                ),
+                0
+            ) AS availablePoints
+        FROM promotionRequests pr
+        INNER JOIN users u ON u.userId = pr.userId
+        INNER JOIN resources r ON r.resourceId = pr.resourceId
+        LEFT JOIN learningTopics lt ON lt.topicId = r.topicId
+        WHERE pr.promotionType = 'points'
+          AND pr.promotionStatus = 'pending'
+        ORDER BY pr.requestedAt ASC, pr.promotionRequestId ASC
+    ");
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Approve or reject a points promotion.
+ * Approval deducts exactly 20 points atomically.
+ * It does not publish the resource or create a placement.
+ */
+public function decidePointsPromotionRequest(
+    int $requestId,
+    string $decision
+): array {
+    if (
+        $requestId <= 0 ||
+        !in_array($decision, ['approved', 'rejected'], true)
+    ) {
+        throw new RuntimeException('Invalid promotion decision.');
+    }
+
+    try {
+        $this->db->beginTransaction();
+
+        $requestStmt = $this->db->prepare("
+            SELECT promotionRequestId, userId, promotionType, promotionStatus
+            FROM promotionRequests
+            WHERE promotionRequestId = :requestId
+            FOR UPDATE
+        ");
+        $requestStmt->execute(['requestId' => $requestId]);
+        $request = $requestStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (
+            !$request ||
+            $request['promotionType'] !== 'points'
+        ) {
+            throw new RuntimeException('Points promotion request not found.');
+        }
+
+        if ($request['promotionStatus'] !== 'pending') {
+            throw new RuntimeException('This request has already been reviewed.');
+        }
+
+        $userId = (int) $request['userId'];
+
+        // Serialize point-balance changes for this account.
+        $userStmt = $this->db->prepare("
+            SELECT userId
+            FROM users
+            WHERE userId = :userId
+            FOR UPDATE
+        ");
+        $userStmt->execute(['userId' => $userId]);
+
+        if (!$userStmt->fetchColumn()) {
+            throw new RuntimeException('Promoter account was not found.');
+        }
+
+        $deducted = 0;
+
+        if ($decision === 'approved') {
+            $balanceStmt = $this->db->prepare("
+                SELECT COALESCE(
+                    SUM(
+                        CASE
+                            WHEN transactionType = 'award' THEN points
+                            WHEN transactionType = 'deduction' THEN -points
+                            ELSE 0
+                        END
+                    ),
+                    0
+                )
+                FROM pointTransactions
+                WHERE userId = :userId
+            ");
+            $balanceStmt->execute(['userId' => $userId]);
+
+            $balance = (int) $balanceStmt->fetchColumn();
+
+            if ($balance < 20) {
+                throw new RuntimeException(
+                    'Approval failed: the promoter no longer has the required 20 points.'
+                );
+            }
+
+            $transactionStmt = $this->db->prepare("
+                INSERT INTO pointTransactions
+                (
+                    userId,
+                    recommendationId,
+                    points,
+                    transactionType,
+                    description
+                )
+                VALUES
+                (
+                    :userId,
+                    NULL,
+                    20,
+                    'deduction',
+                    'Points promotion approval'
+                )
+            ");
+            $transactionStmt->execute(['userId' => $userId]);
+
+            $deducted = 20;
+        }
+
+        $updateStmt = $this->db->prepare("
+            UPDATE promotionRequests
+            SET promotionStatus = :status
+            WHERE promotionRequestId = :requestId
+              AND promotionType = 'points'
+              AND promotionStatus = 'pending'
+        ");
+        $updateStmt->execute([
+            'status' => $decision,
+            'requestId' => $requestId,
+        ]);
+
+        if ($updateStmt->rowCount() !== 1) {
+            throw new RuntimeException('The promotion request could not be updated.');
+        }
+
+        $this->db->commit();
+
+        return [
+            'promotionRequestId' => $requestId,
+            'promotionStatus' => $decision,
+            'pointsDeducted' => $deducted,
+        ];
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+        throw $e;
+    }
+}
+
+/**
+ * Allow a promoter to cancel their own pending points request.
+ */
+public function cancelPointsPromotionRequest(
+    int $userId,
+    int $requestId
+): array {
+    if ($userId <= 0 || $requestId <= 0) {
+        throw new RuntimeException('Invalid promotion request.');
+    }
+
+    try {
+        $this->db->beginTransaction();
+
+        $stmt = $this->db->prepare("
+            SELECT promotionRequestId, promotionStatus
+            FROM promotionRequests
+            WHERE promotionRequestId = :requestId
+              AND userId = :userId
+              AND promotionType = 'points'
+            FOR UPDATE
+        ");
+        $stmt->execute([
+            'requestId' => $requestId,
+            'userId' => $userId,
+        ]);
+
+        $request = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$request) {
+            throw new RuntimeException('Your points promotion request was not found.');
+        }
+
+        if ($request['promotionStatus'] !== 'pending') {
+            throw new RuntimeException('Only pending requests can be cancelled.');
+        }
+
+        $update = $this->db->prepare("
+            UPDATE promotionRequests
+            SET promotionStatus = 'cancelled'
+            WHERE promotionRequestId = :requestId
+              AND userId = :userId
+              AND promotionType = 'points'
+              AND promotionStatus = 'pending'
+        ");
+        $update->execute([
+            'requestId' => $requestId,
+            'userId' => $userId,
+        ]);
+
+        if ($update->rowCount() !== 1) {
+            throw new RuntimeException('The request could not be cancelled.');
+        }
+
+        $this->db->commit();
+
+        return [
+            'promotionRequestId' => $requestId,
+            'promotionStatus' => 'cancelled',
+            'pointsDeducted' => 0,
+        ];
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+        throw $e;
+    }
+}
+
+/**
+ * Create a five-day, points-based promotion request.
+ * Points are checked at submission but are NOT deducted here.
+ */
+public function createPointsPromotionRequest(
+    int $userId,
+    array $data
+): array {
+    if ($userId <= 0) {
+        throw new RuntimeException('Invalid promoter account.');
+    }
+
+    $resourceName = trim((string) ($data['resourceName'] ?? ''));
+    $resourceUrl = trim((string) ($data['resourceUrl'] ?? ''));
+    $resourceType = (string) ($data['resourceType'] ?? '');
+    $topic = trim((string) ($data['topic'] ?? ''));
+    $accessType = (string) ($data['accessType'] ?? '');
+    $description = trim((string) ($data['description'] ?? ''));
+
+    if ($resourceName === '' || mb_strlen($resourceName) > 120) {
+        throw new RuntimeException('Resource name is required and must not exceed 120 characters.');
+    }
+
+    if (
+        !filter_var($resourceUrl, FILTER_VALIDATE_URL)
+        || !in_array(
+            strtolower((string) parse_url($resourceUrl, PHP_URL_SCHEME)),
+            ['http', 'https'],
+            true
+        )
+    ) {
+        throw new RuntimeException('Enter a valid website or YouTube URL.');
+    }
+
+    if (!in_array($resourceType, ['website', 'youtube'], true)) {
+        throw new RuntimeException('Select a valid resource type.');
+    }
+
+    $allowedTopics = [
+        'JavaScript',
+        'Python',
+        'Java',
+        'HTML & CSS',
+        'PHP',
+        'SQL',
+        'Other programming topic',
+    ];
+
+    if (!in_array($topic, $allowedTopics, true)) {
+        throw new RuntimeException('Select a valid programming topic.');
+    }
+
+    if (!in_array($accessType, ['free', 'paid'], true)) {
+        throw new RuntimeException('Select whether the resource is free or paid.');
+    }
+
+    if (mb_strlen($description) > 1000) {
+        throw new RuntimeException('Description must not exceed 1000 characters.');
+    }
+
+    try {
+        $this->db->beginTransaction();
+
+        // Lock the promoter row while checking the current balance.
+        $userStmt = $this->db->prepare("
+            SELECT userId
+            FROM users
+            WHERE userId = :userId
+            FOR UPDATE
+        ");
+        $userStmt->execute(['userId' => $userId]);
+
+        if (!$userStmt->fetchColumn()) {
+            throw new RuntimeException('Promoter account was not found.');
+        }
+
+        // Calculate available points without deducting anything.
+        $pointsStmt = $this->db->prepare("
+            SELECT COALESCE(
+                SUM(
+                    CASE
+                        WHEN transactionType = 'award' THEN points
+                        WHEN transactionType = 'deduction' THEN -points
+                        ELSE 0
+                    END
+                ),
+                0
+            )
+            FROM pointTransactions
+            WHERE userId = :userId
+        ");
+        $pointsStmt->execute(['userId' => $userId]);
+
+        $availablePoints = (int) $pointsStmt->fetchColumn();
+
+        if ($availablePoints < 20) {
+            throw new RuntimeException(
+                'You need at least 20 points to submit a free promotion request.'
+            );
+        }
+
+        // Find the selected programming topic.
+        $topicStmt = $this->db->prepare("
+            SELECT topicId
+            FROM learningTopics
+            WHERE topicName = :topicName
+            LIMIT 1
+        ");
+        $topicStmt->execute(['topicName' => $topic]);
+
+        $topicId = $topicStmt->fetchColumn();
+
+        if (!$topicId && $topic === 'Other programming topic') {
+            $topicStmt->execute(['topicName' => 'Other']);
+            $topicId = $topicStmt->fetchColumn();
+        }
+
+        if (!$topicId) {
+            throw new RuntimeException('The selected programming topic is not available.');
+        }
+
+        // Find the Programming resource category.
+        $categoryStmt = $this->db->prepare("
+            SELECT categoryId
+            FROM resourceCategories
+            WHERE categoryName = 'Programming'
+            LIMIT 1
+        ");
+        $categoryStmt->execute();
+
+        $categoryId = $categoryStmt->fetchColumn();
+
+        if (!$categoryId) {
+            throw new RuntimeException('The Programming category is not available.');
+        }
+
+        // Find or create the five-day free promotion package.
+        $packageName = 'Free Promotion - 5 Days';
+
+        $packageStmt = $this->db->prepare("
+            SELECT packageId, advertisementFormat, durationDays, feeAmount
+            FROM promotionPackages
+            WHERE packageName = :packageName
+            LIMIT 1
+        ");
+        $packageStmt->execute(['packageName' => $packageName]);
+
+        $package = $packageStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$package) {
+            $insertPackage = $this->db->prepare("
+                INSERT INTO promotionPackages
+                (
+                    packageName,
+                    advertisementFormat,
+                    durationDays,
+                    feeAmount
+                )
+                VALUES
+                (
+                    :packageName,
+                    'Browse Page',
+                    5,
+                    0
+                )
+            ");
+            $insertPackage->execute(['packageName' => $packageName]);
+
+            $packageId = (int) $this->db->lastInsertId();
+        } else {
+            if (
+                $package['advertisementFormat'] !== 'Browse Page'
+                || (int) $package['durationDays'] !== 5
+                || (float) $package['feeAmount'] !== 0.0
+            ) {
+                throw new RuntimeException(
+                    'The free promotion package configuration is invalid.'
+                );
+            }
+
+            $packageId = (int) $package['packageId'];
+        }
+
+        // Save the resource as pending. It is not published here.
+        $resourceStmt = $this->db->prepare("
+            INSERT INTO resources
+            (
+                categoryId,
+                topicId,
+                title,
+                description,
+                resourceUrl,
+                resourceType,
+                accessType,
+                resourceStatus
+            )
+            VALUES
+            (
+                :categoryId,
+                :topicId,
+                :title,
+                :description,
+                :resourceUrl,
+                :resourceType,
+                :accessType,
+                'pending'
+            )
+        ");
+
+        $resourceStmt->execute([
+            'categoryId' => $categoryId,
+            'topicId' => $topicId,
+            'title' => $resourceName,
+            'description' => $description,
+            'resourceUrl' => $resourceUrl,
+            'resourceType' => $resourceType === 'youtube'
+                ? 'youtube_channel'
+                : 'website',
+            'accessType' => $accessType,
+        ]);
+
+        $resourceId = (int) $this->db->lastInsertId();
+
+        // Save the points-based request with zero fee.
+        $promotionStmt = $this->db->prepare("
+            INSERT INTO promotionRequests
+            (
+                userId,
+                resourceId,
+                packageId,
+                promotionType,
+                promotionStatus,
+                feeAmount
+            )
+            VALUES
+            (
+                :userId,
+                :resourceId,
+                :packageId,
+                'points',
+                'pending',
+                0
+            )
+        ");
+
+        $promotionStmt->execute([
+            'userId' => $userId,
+            'resourceId' => $resourceId,
+            'packageId' => $packageId,
+        ]);
+
+        $requestId = (int) $this->db->lastInsertId();
+
+        $this->db->commit();
+
+        return [
+            'promotionRequestId' => $requestId,
+            'resourceId' => $resourceId,
+            'availablePoints' => $availablePoints,
+            'pointsRequired' => 20,
+            'pointsDeducted' => 0,
+        ];
+
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $e;
+    }
+}
     /**
      * Create a resource and its promotion request.
      * Both records are saved in one transaction.

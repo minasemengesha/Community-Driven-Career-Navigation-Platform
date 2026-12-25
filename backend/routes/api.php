@@ -77,7 +77,6 @@ $authController = new AuthController($userModel);
 $staffController = new StaffController($userModel);
 $resourceController = new ResourceController($resourceModel);
 $profileController = new ProfileController($userModel);
-$ownerAnalyticsModel = new OwnerAnalyticsModel($pdo);
 $ownerAnalyticsController = new OwnerAnalyticsController($ownerAnalyticsModel);
 
 $adminDashboardController = new AdminDashboardController($pdo);
@@ -265,7 +264,17 @@ if ($path === '/api/promoter/payment-evidence') {
         'message' => 'Method not allowed.',
     ]);
 }
+// POST /api/promoter/points-promotions
+if ($path === '/api/promoter/points-promotions') {
 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $promotionController->createPointsPromotion();
+    }
+
+    Response::json(405, [
+        'message' => 'Method not allowed.',
+    ]);
+}
 // POST /api/promoter/promotions
 if ($path === '/api/promoter/promotions') {
 
@@ -319,6 +328,85 @@ if (preg_match(
 )) {
     $promotionController->decideForSupportAgent($matches[1], $matches[2]);
 }
+// GET /api/admin/promotions/eligible
+if ($path === '/api/admin/promotions/eligible') {
+    $promotionController->listAdminEligiblePromotions();
+}
+// POST /api/admin/promotions/placements
+if ($path === '/api/admin/promotions/placements') {
+    $promotionController->scheduleAdminPromotion();
+}
+
+// GET /api/admin/promotions/points
+if ($path === '/api/admin/promotions/points') {
+    $promotionController->listAdminPointsPromotions();
+}
+
+// POST /api/admin/promotions/points/{id}/approve|reject
+if (preg_match(
+    '#^/api/admin/promotions/points/([0-9]+)/(approve|reject)$#',
+    $path,
+    $matches
+)) {
+    $promotionController->decideAdminPointsPromotion(
+        (int) $matches[1],
+        $matches[2]
+    );
+}
+
+// DELETE /api/promoter/points-promotions/{id}
+if (
+    preg_match(
+        '#^/api/promoter/points-promotions/([0-9]+)$#',
+        $path,
+        $matches
+    )
+    && $_SERVER['REQUEST_METHOD'] === 'DELETE'
+) {
+    $promotionController->cancelPointsPromotion((int) $matches[1]);
+}
+// Registered-user points promotion overview
+if ($path === '/api/user/points-promotions/overview') {
+    $promotionController->getUserPointsPromotionOverview();
+}
+
+// Registered-user points promotion history
+if ($path === '/api/user/points-promotions/history') {
+    $promotionController->getUserPointsPromotionHistory();
+}
+// =====================================================
+// ADMIN LANGUAGE MANAGEMENT ROUTES
+// =====================================================
+
+if ($path === '/api/admin/language-suggestions') {
+    $languageSuggestionController->adminIndex();
+}
+
+if (preg_match(
+    '#^/api/admin/language-suggestions/([0-9]+)/review$#',
+    $path,
+    $matches
+)) {
+    $languageSuggestionController->adminReview((int) $matches[1]);
+}
+
+if ($path === '/api/admin/languages') {
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $languageSuggestionController->adminLanguages();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $languageSuggestionController->adminCreateLanguage();
+    }
+
+    header('Allow: GET, POST');
+
+    Response::json(405, [
+        'success' => false,
+        'message' => 'Method not allowed.'
+    ]);
+}
+
 // =====================================================
 // LANGUAGE SUGGESTION ROUTES
 // =====================================================
@@ -586,7 +674,19 @@ switch ($path) {
         ]);
 
         break;
+    // PUT /api/admin/resources/reorder
+    case '/api/admin/resources/reorder':
 
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+            break;
+        }
+
+        $resourceController->adminReorder();
+        break;
     // PUT /api/admin/resources/{id}
    // PATCH /api/admin/resources/{id}/status
 case (preg_match(

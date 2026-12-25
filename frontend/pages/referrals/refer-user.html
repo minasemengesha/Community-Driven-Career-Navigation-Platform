@@ -268,8 +268,55 @@
                 <a class="rg-btn rg-btn-secondary" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="backToProfile">Back to My Profile</a>
             </div>
         </section>
-    </main>
+<section class="referral-history referral-panel" aria-labelledby="referral-history-heading">
+    <h2 id="referral-history-heading">My Free Promotion Requests</h2>
+    <p class="history-intro">
+        Your available points and the status of your submitted free promotion requests.
+        Points are deducted only after Administrator approval.
+    </p>
 
+    <div class="referral-stats-grid">
+        <article class="referral-stat-card">
+            <span class="referral-stat-label">Available Points</span>
+            <strong id="availablePointsValue">Loading...</strong>
+        </article>
+
+        <article class="referral-stat-card">
+            <span class="referral-stat-label">Points Required</span>
+            <strong id="requiredPointsValue">20 pts</strong>
+        </article>
+
+        <article class="referral-stat-card">
+            <span class="referral-stat-label">Eligibility</span>
+            <strong id="eligibilityStatusValue">Checking...</strong>
+        </article>
+    </div>
+
+    <div class="rg-table-wrap">
+        <table class="rg-table">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Channel / Website</th>
+                    <th>Programming Language</th>
+                    <th>Submitted</th>
+                    <th>Points</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="referralHistoryBody">
+                <tr>
+                    <td colspan="7">Loading promotion history...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="referral-status-msg" id="referralHistoryStatus"
+       role="status" aria-live="polite" hidden></p>
+</section>
+</main>
     <footer class="page-wrap rg-footer site-footer">
         <span data-i18n="copyright">© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="rg-footer-links" aria-label="Footer navigation">

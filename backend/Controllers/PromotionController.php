@@ -19,6 +19,178 @@ class PromotionController
     ) {
     }
 
+/**
+ * Verify the current user is an authenticated Administrator.
+ */
+private function requireAdmin(): void
+{
+    $authUser = $_SESSION['auth_user'] ?? null;
+
+    $roles = is_array($authUser)
+        ? ($authUser['roles'] ?? null)
+        : null;
+
+    $roles = is_array($roles)
+        ? array_values(array_filter(
+            $roles,
+            static fn($role) => is_string($role) && trim($role) !== ''
+        ))
+        : [];
+
+    if ($roles === [] && is_array($authUser)) {
+        $fallbackRole = $authUser['role'] ?? '';
+        $roles = is_string($fallbackRole) ? [$fallbackRole] : [];
+    }
+
+    $roles = array_map(
+        static fn($role) => OtpService::normalizeRole($role),
+        $roles
+    );
+
+    if (
+        !is_array($authUser)
+        || ($authUser['verified'] ?? false) !== true
+    ) {
+        Response::json(401, [
+            'success' => false,
+            'message' => 'Please log in to continue.',
+        ]);
+    }
+
+    if (!in_array('admin', $roles, true)) {
+        Response::json(403, [
+            'success' => false,
+            'message' => 'Administrator access is required.',
+        ]);
+    }
+}
+
+/**
+ * GET /api/admin/promotions/eligible
+ * List paid promotions ready for Admin scheduling.
+ */
+public function listAdminEligiblePromotions(): void
+{
+    $this->requireAdmin();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.',
+        ]);
+    }
+
+    try {
+        $promotions = $this->promotionModel
+            ->listAdminEligiblePromotions();
+
+        Response::json(200, [
+            'success' => true,
+            'message' => 'Eligible promotions retrieved successfully.',
+            'total' => count($promotions),
+            'data' => $promotions,
+        ]);
+    } catch (Throwable $e) {
+        error_log(
+            'Admin eligible promotions error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Unable to retrieve eligible promotions.',
+        ]);
+    }
+}
+
+    /**
+     * POST /api/admin/promotions/placements
+     * Schedule an eligible paid promotion.
+     */
+    public function scheduleAdminPromotion(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.',
+            ]);
+            return;
+        }
+
+        $this->validateCsrfToken();
+
+        $data = $this->getJsonInput();
+
+        $requestId = filter_var(
+            $data['requestId'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        $placementLocation = $data['placementLocation'] ?? null;
+        $startDate = $data['startDate'] ?? null;
+        $endDate = $data['endDate'] ?? null;
+
+        if (
+            $requestId === false ||
+            $requestId === null ||
+            $requestId <= 0 ||
+            !is_string($placementLocation) ||
+            !is_string($startDate) ||
+            !is_string($endDate)
+        ) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'Invalid promotion scheduling details.',
+            ]);
+            return;
+        }
+
+        try {
+            $placement = $this->promotionModel->scheduleAdminPromotion(
+                $requestId,
+                $placementLocation,
+                $startDate,
+                $endDate
+            );
+
+            Response::json(201, [
+                'success' => true,
+                'message' => 'Promotion scheduled successfully.',
+                'data' => $placement,
+            ]);
+
+        } catch (PDOException $e) {
+            error_log(
+                'Admin promotion scheduling database error: '
+                . $e->getMessage()
+            );
+
+            Response::json(500, [
+                'success' => false,
+                'message' => 'Unable to schedule this promotion.',
+            ]);
+
+        } catch (RuntimeException $e) {
+            Response::json(422, [
+                'success' => false,
+                'message' => $e->getMessage(),
+            ]);
+
+        } catch (Throwable $e) {
+            error_log(
+                'Admin promotion scheduling error: '
+                . $e->getMessage()
+            );
+
+            Response::json(500, [
+                'success' => false,
+                'message' => 'Unable to schedule this promotion.',
+            ]);
+        }
+    }
+
         /**
      * GET /api/promotions/homepage
      * Public endpoint for currently active Home Page promotions.
@@ -55,6 +227,41 @@ class PromotionController
             ]);
         }
     }
+/**
+ * Require a logged-in, verified account for points-based promotions.
+ * Available to registered users; does not require Promoter role.
+ */
+private function requirePointsPromotionUser(): int
+{
+    $authUser = $_SESSION['auth_user'] ?? null;
+
+    if (
+        !is_array($authUser)
+        || ($authUser['verified'] ?? false) !== true
+    ) {
+        Response::json(401, [
+            'success' => false,
+            'message' => 'Please log in to continue.',
+        ]);
+        return 0;
+    }
+
+    $userId = (int) (
+        $authUser['userId']
+        ?? $authUser['id']
+        ?? 0
+    );
+
+    if ($userId <= 0) {
+        Response::json(401, [
+            'success' => false,
+            'message' => 'Please log in to continue.',
+        ]);
+        return 0;
+    }
+
+    return $userId;
+}
 
     /**
      * Verify that the current user is an active promoter.
@@ -496,6 +703,27 @@ class PromotionController
     }
 
     /**
+     * Validate the CSRF token for Admin write operations.
+     */
+    private function validateCsrfToken(): void
+    {
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $requestToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+        if (
+            !is_string($sessionToken) ||
+            !is_string($requestToken) ||
+            $sessionToken === '' ||
+            !hash_equals($sessionToken, $requestToken)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Invalid security token.',
+            ]);
+        }
+    }
+
+    /**
      * Read and validate JSON request data.
      */
     private function getJsonInput(): array
@@ -529,7 +757,7 @@ class PromotionController
      */
     public function uploadPaymentEvidence(): void
     {
-        $userId = $this->requirePromoter();
+        $userId = $this->requirePointsPromotionUser();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::json(405, [
@@ -827,6 +1055,239 @@ class PromotionController
         return (int) ((float) $matches[1] * $multiplier);
     }
 
+/**
+ * GET /api/admin/promotions/points
+ */
+public function listAdminPointsPromotions(): void
+{
+    $this->requireAdmin();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.',
+        ]);
+        return;
+    }
+
+    try {
+        $items = $this->promotionModel->listAdminPointsPromotions();
+
+        Response::json(200, [
+            'success' => true,
+            'total' => count($items),
+            'data' => $items,
+        ]);
+    } catch (Throwable $e) {
+        error_log('Admin points promotion list error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Unable to retrieve free promotion requests.',
+        ]);
+    }
+}
+
+/**
+ * POST /api/admin/promotions/points/{id}/approve
+ * POST /api/admin/promotions/points/{id}/reject
+ */
+public function decideAdminPointsPromotion(
+    int $requestId,
+    string $decision
+): void {
+    $this->requireAdmin();
+    $this->validateCsrfToken();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.',
+        ]);
+        return;
+    }
+
+    try {
+        $result = $this->promotionModel->decidePointsPromotionRequest(
+            $requestId,
+            $decision === 'approve' ? 'approved' : 'rejected'
+        );
+
+        Response::json(200, [
+            'success' => true,
+            'message' => $decision === 'approve'
+                ? 'Request approved. 20 points deducted.'
+                : 'Request rejected. No points were deducted.',
+            'data' => $result,
+        ]);
+    } catch (RuntimeException $e) {
+        Response::json(422, [
+            'success' => false,
+            'message' => $e->getMessage(),
+        ]);
+    } catch (Throwable $e) {
+        error_log('Admin points promotion decision error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Unable to review this free promotion request.',
+        ]);
+    }
+}
+
+/**
+ * DELETE /api/promoter/points-promotions/{id}
+ */
+public function cancelPointsPromotion(int $requestId): void
+{
+    $userId = $this->requirePromoter();
+    $this->validateCsrfToken();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
+        Response::json(405, [
+            'success' => false,
+            'message' => 'Method not allowed.',
+        ]);
+        return;
+    }
+
+    try {
+        $result = $this->promotionModel->cancelPointsPromotionRequest(
+            $userId,
+            $requestId
+        );
+
+        Response::json(200, [
+            'success' => true,
+            'message' => 'Promotion request cancelled. No points were deducted.',
+            'data' => $result,
+        ]);
+    } catch (RuntimeException $e) {
+        Response::json(422, [
+            'success' => false,
+            'message' => $e->getMessage(),
+        ]);
+    } catch (Throwable $e) {
+        error_log('Promoter points cancellation error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Unable to cancel this request.',
+        ]);
+    }
+}
+/**
+ * GET /api/user/points-promotions/overview
+ */
+public function getUserPointsPromotionOverview(): void
+{
+    $userId = $this->requirePointsPromotionUser();
+
+    try {
+        Response::json(200, [
+            'success' => true,
+            'overview' => $this->promoterModel->getOverview($userId),
+        ]);
+    } catch (Throwable $e) {
+        error_log('User points overview error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Unable to retrieve your points balance.',
+        ]);
+    }
+}
+
+/**
+ * GET /api/user/points-promotions/history
+ */
+public function getUserPointsPromotionHistory(): void
+{
+    $userId = $this->requirePointsPromotionUser();
+
+    try {
+        $history = $this->promoterModel->getPromotionHistory($userId);
+
+        $pointsRequests = array_values(array_filter(
+            $history,
+            static fn(array $item): bool =>
+                ($item['promotionType'] ?? '') === 'points'
+        ));
+
+        Response::json(200, [
+            'success' => true,
+            'history' => $pointsRequests,
+        ]);
+    } catch (Throwable $e) {
+        error_log('User points promotion history error: ' . $e->getMessage());
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Unable to retrieve your free promotion history.',
+        ]);
+    }
+}
+/**
+ * POST /api/promoter/points-promotions
+ * Submit a five-day points-based promotion request.
+ */
+public function createPointsPromotion(): void
+{
+    $userId = $this->requirePointsPromotionUser();
+
+    $this->validateCsrfToken();
+
+    $data = $this->getJsonInput();
+
+    try {
+        $result = $this->promotionModel
+            ->createPointsPromotionRequest(
+                $userId,
+                [
+                    'resourceName' => $data['resourceName'] ?? '',
+                    'resourceUrl' => $data['resourceUrl'] ?? '',
+                    'resourceType' => $data['resourceType'] ?? '',
+                    'topic' => $data['topic'] ?? '',
+                    'accessType' => $data['accessType'] ?? '',
+                    'description' => $data['description'] ?? '',
+                ]
+            );
+
+        Response::json(201, [
+            'success' => true,
+            'message' => 'Points promotion request submitted successfully. It is waiting for Admin review.',
+            'data' => $result,
+        ]);
+
+    } catch (PDOException $e) {
+        error_log(
+            'Points Promotion Database Error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'Could not submit your points promotion request. Please try again.',
+        ]);
+
+    } catch (RuntimeException $e) {
+        Response::json(422, [
+            'success' => false,
+            'message' => $e->getMessage(),
+        ]);
+
+    } catch (Throwable $e) {
+        error_log(
+            'Points Promotion Controller Error: '
+            . $e->getMessage()
+        );
+
+        Response::json(500, [
+            'success' => false,
+            'message' => 'An unexpected error occurred. Please try again.',
+        ]);
+    }
+}
     /**
      * POST /api/promoter/promotions
      */

@@ -101,7 +101,7 @@
             <a href="#recommendations">Recommend</a>
             <a href="#browse-prep">Browse</a>
             <a href="#channels">Channels</a>
-            <a href="#promotions">Promotions</a>
+            <a href="#free-promotions">Promotions</a>
             <a href="#languages">Titles</a>
             <a href="#announcements">Announce</a>
             <a href="#static-pages">Pages</a>
@@ -184,7 +184,7 @@
                 <p>Verify recommended courses, prepare Browse boxes, manage published channels, review free and approved promotions, publish new titles and announcements, resolve incidents, and update static pages.</p>
             </div>
             <div class="admin-meta">
-                <span class="rg-badge rg-badge--warning">Demo data</span>
+                <span class="rg-badge rg-badge--warning">Overview Data</span>
                 <span id="current-date"></span>
             </div>
         </section>
@@ -193,7 +193,7 @@
             <article class="rg-stat-card admin-stat">
                 <div>
                     <div class="rg-stat-label">Pending review</div>
-                    <div class="admin-stat-value" id="pending-count">3</div>
+                    <div class="admin-stat-value" id="pending-count">—</div>
                     <div class="admin-stat-note">Channel recommendations</div>
                 </div>
                 <span class="admin-stat-icon" aria-hidden="true">↗</span>
@@ -201,7 +201,7 @@
             <article class="rg-stat-card admin-stat">
                 <div>
                     <div class="rg-stat-label">Open incidents</div>
-                    <div class="admin-stat-value" id="incident-count">2</div>
+                    <div class="admin-stat-value" id="incident-count">Unavailable</div>
                     <div class="admin-stat-note">Need follow-up</div>
                 </div>
                 <span class="admin-stat-icon" aria-hidden="true">!</span>
@@ -209,7 +209,7 @@
             <article class="rg-stat-card admin-stat">
                 <div>
                     <div class="rg-stat-label">Promotions ready</div>
-                    <div class="admin-stat-value" id="promotion-count">2</div>
+                    <div class="admin-stat-value" id="promotion-count">—</div>
                     <div class="admin-stat-note">Approved by support</div>
                 </div>
                 <span class="admin-stat-icon" aria-hidden="true">◆</span>
@@ -217,7 +217,7 @@
             <article class="rg-stat-card admin-stat">
                 <div>
                     <div class="rg-stat-label">Available languages</div>
-                    <div class="admin-stat-value" id="language-count">6</div>
+                    <div class="admin-stat-value" id="language-count">—</div>
                     <div class="admin-stat-note">In the channel directory</div>
                 </div>
                 <span class="admin-stat-icon" aria-hidden="true">&lt;/&gt;</span>
@@ -297,17 +297,14 @@
                             <option value="YouTube Channel">YouTube Channel</option>
                         </select>
                     </div>
-                    <div class="rg-field">
-                        <label class="rg-label" for="browse-language">Programming language</label>
-                        <select class="rg-select" id="browse-language" required>
-    <option value="1">JavaScript</option>
-    <option value="2">Python</option>
-    <option value="3">Java</option>
-    <option value="4">HTML &amp; CSS</option>
-    <option value="5">PHP</option>
-    <option value="6">SQL</option>
-</select>
-                    </div>
+                    
+<div class="rg-field">
+    <label class="rg-label" for="browse-language">Programming language</label>
+    <select class="rg-select" id="browse-language" required>
+        <option value="">Loading languages...</option>
+    </select>
+</div>
+
                     <div class="rg-field">
     <label class="rg-label" for="browse-category">Resource category</label>
     <select class="rg-select" id="browse-category" required>
@@ -382,143 +379,37 @@
 
         <!-- 4. Free Promotion Requests (Points-Based) -->
         <section class="admin-section" id="free-promotions" aria-labelledby="free-promotions-title">
-            <div class="admin-section-heading">
-                <div>
-                    <h2 id="free-promotions-title">Free promotion requests (points-based)</h2>
-                    <p>Manually check recommendation points and accept or deny free promotion requests.</p>
-                </div>
-                <span class="rg-badge rg-badge--info">Manual points check</span>
-            </div>
-            <div class="admin-promo-list" id="free-promotion-list">
-                <article class="admin-card admin-promo" data-free-promo="pending" data-title="CodeWithMaya" data-url="https://youtube.com/@codewithmaya" data-language="JavaScript" data-type="YouTube Channel">
-                    <div>
-                        <h3>CodeWithMaya · Featured Channel (5 Days)</h3>
-                        <p>Requested by @maya_codes · <strong>25 pts</strong> earned from approved recommendations</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--warning" data-role="status">Pending review</span>
-                            <span>20 pts required · Submitted May 15, 2026</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" data-action="accept-free-promo">Accept (Redeem 20 pts)</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="deny-free-promo">Deny</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
-                    </div>
-                </article>
-                <article class="admin-card admin-promo" data-free-promo="pending" data-title="PyHelper Notes" data-url="https://pyhelper.dev" data-language="Python" data-type="Website">
-                    <div>
-                        <h3>PyHelper Notes · Language Directory Spotlight</h3>
-                        <p>Requested by @sam_dev · <strong>15 pts</strong> currently recorded</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--warning" data-role="status">Pending review</span>
-                            <span>Below 20-point threshold · Needs manual check</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" data-action="accept-free-promo">Accept</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="deny-free-promo">Deny</button>
-                    </div>
-                </article>
-            </div>
-        </section>
+    <div class="admin-section-heading">
+        <div>
+            <h2 id="free-promotions-title">Free promotion requests (points-based)</h2>
+            <p>
+                Review the user's available points and manually evaluate each submitted channel.
+                Approval deducts 20 points; rejection deducts nothing.
+            </p>
+        </div>
+        <span class="rg-badge rg-badge--info">20 points per approval</span>
+    </div>
+
+    <div class="admin-promo-list" id="free-promotion-list">
+        <p class="admin-inline-note">Loading free promotion requests...</p>
+    </div>
+</section>
 
         <!-- 5. View Approved Promotions & Step 2 Activation -->
         <section class="admin-section" id="promotions" aria-labelledby="promotions-title">
             <div class="admin-section-heading">
                 <div>
                     <h2 id="promotions-title">Approved promotions &amp; Step 2 activation</h2>
-                    <p>View promotions approved by the Customer Support Agent, assign placement location and dates, and activate them on the platform.</p>
-                </div>
+<p>
+    Schedule approved, payment-verified promotions. Choose placement dates
+    and control when each promotion becomes visible.
+</p>                </div>
                 <a class="rg-btn rg-btn-secondary" href="../promotions/promotion-center.html#promotions">View promotions</a>
             </div>
             <div class="admin-promo-list" id="promotion-list">
-                <article class="admin-card admin-promo" data-promotion="ready" data-title="Python bootcamp" data-url="https://learnlab.org/python" data-language="Python" data-type="Website">
-                    <div>
-                        <h3>Python bootcamp</h3>
-                        <p>LearnLab · 20% off for the community · Paid 8,500 ETB (Verified by Support)</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--success" data-role="status">Offer approved by support</span>
-                            <span>Ready for Step 2 placement</span>
-                        </div>
-                        <div class="admin-promo-controls">
-                            <select class="rg-select" aria-label="Placement location">
-                                <option value="Homepage Feature">Homepage Feature</option>
-                                <option value="Featured Placement">Featured Placement</option>
-                                <option value="Language Directory">Language Directory</option>
-                            </select>
-                            <input class="rg-input" type="date" value="2026-12-18" aria-label="Start date">
-                            <input class="rg-input" type="date" value="2026-12-31" aria-label="End date">
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Activate &amp; Place</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
-                    </div>
-                </article>
-                <article class="admin-card admin-promo" data-promotion="ready" data-title="Data science track" data-url="https://datatrack.io" data-language="Data" data-type="Website">
-                    <div>
-                        <h3>Data science track</h3>
-                        <p>DataTrack · Featured homepage placement · Paid 14,500 ETB (Verified by Support)</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--success" data-role="status">Offer approved by support</span>
-                            <span>Ready for Step 2 placement</span>
-                        </div>
-                        <div class="admin-promo-controls">
-                            <select class="rg-select" aria-label="Placement location">
-                                <option value="Homepage Feature">Homepage Feature</option>
-                                <option value="Featured Placement">Featured Placement</option>
-                                <option value="Language Directory">Language Directory</option>
-                            </select>
-                            <input class="rg-input" type="date" value="2026-12-20" aria-label="Start date">
-                            <input class="rg-input" type="date" value="2027-01-03" aria-label="End date">
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" data-action="activate-promotion">Activate &amp; Place</button>
-                        <button class="rg-btn rg-btn-secondary" type="button" data-action="prefill-browse">Prepare Browse Box</button>
-                    </div>
-                </article>
-                <article class="admin-card admin-promo" data-promotion="pending">
-                    <div>
-                        <h3>Web development course</h3>
-                        <p>CodePath Academy · Intensive course promotion</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
-                            <span>Offer submitted May 14, 2026</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note">Activate &amp; Place</button>
-                        <span class="admin-inline-note" id="promotion-pending-note">Requires Step 1 support approval</span>
-                    </div>
-                </article>
-                <article class="admin-card admin-promo" data-promotion="pending">
-                    <div>
-                        <h3>Cloud fundamentals prep</h3>
-                        <p>CloudPath · Language directory spotlight</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--warning" data-role="status">Awaiting support approval</span>
-                            <span>Offer submitted May 15, 2026</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" disabled aria-describedby="promotion-pending-note-2">Activate &amp; Place</button>
-                        <span class="admin-inline-note" id="promotion-pending-note-2">Requires Step 1 support approval</span>
-                    </div>
-                </article>
-                <article class="admin-card admin-promo" data-promotion="active">
-                    <div>
-                        <h3>Frontend UI mastery</h3>
-                        <p>SkillSpring · 14-day community banner</p>
-                        <div class="admin-item-meta">
-                            <span class="rg-badge rg-badge--success" data-role="status">Active</span>
-                            <span>Activated May 10, 2026</span>
-                        </div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button class="rg-btn rg-btn-primary" type="button" disabled>Promotion active</button>
-                    </div>
-                </article>
+                <p class="admin-inline-note">
+                    Loading eligible promotions...
+                </p>
             </div>
         </section>
 
@@ -544,29 +435,10 @@
                                 </tr>
                             </thead>
                             <tbody id="title-requests-body">
-                                <tr data-title-name="Rust" data-title-status="pending">
-                                    <td><strong>Rust</strong><span class="admin-inline-note">Systems programming &amp; WebAssembly</span></td>
-                                    <td>@abel_dev</td>
-                                    <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
-                                    <td>
-                                        <div class="admin-table-actions">
-                                            <button class="rg-btn rg-btn-primary" type="button" data-action="publish-title">Publish to Browse</button>
-                                            <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-title">Reject</button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr data-title-name="SQL" data-title-status="pending">
-                                    <td><strong>SQL</strong><span class="admin-inline-note">Relational database fundamentals</span></td>
-                                    <td>@hana_data</td>
-                                    <td><span class="rg-badge rg-badge--warning" data-role="status">Pending</span></td>
-                                    <td>
-                                        <div class="admin-table-actions">
-                                            <button class="rg-btn rg-btn-primary" type="button" data-action="publish-title">Publish to Browse</button>
-                                            <button class="rg-btn rg-btn-secondary" type="button" data-action="reject-title">Reject</button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
+    <tr>
+        <td colspan="4">Loading title suggestions...</td>
+    </tr>
+</tbody>
                         </table>
                     </div>
                 </div>
@@ -575,18 +447,15 @@
                     <form class="admin-language-form" id="language-form">
                         <div class="rg-field">
                             <label class="rg-label" for="language-name">Add a language or category</label>
-                            <input class="rg-input" id="language-name" name="language" type="text" placeholder="e.g., Rust" maxlength="40" required>
+                            <input class="rg-input" id="language-name" name="language" type="text" placeholder="e.g., Rust" maxlength="120" required>
                         </div>
                         <button class="rg-btn rg-btn-primary" type="submit">Add</button>
                     </form>
-                    <ul class="admin-language-list" id="language-list" aria-label="Available languages">
-                        <li>JavaScript <button type="button" data-action="remove-language" data-language-name="JavaScript" aria-label="Remove JavaScript">×</button></li>
-                        <li>Python <button type="button" data-action="remove-language" data-language-name="Python" aria-label="Remove Python">×</button></li>
-                        <li>Java <button type="button" data-action="remove-language" data-language-name="Java" aria-label="Remove Java">×</button></li>
-                        <li>TypeScript <button type="button" data-action="remove-language" data-language-name="TypeScript" aria-label="Remove TypeScript">×</button></li>
-                        <li>Web design <button type="button" data-action="remove-language" data-language-name="Web design" aria-label="Remove Web design">×</button></li>
-                        <li>Data <button type="button" data-action="remove-language" data-language-name="Data" aria-label="Remove Data">×</button></li>
-                    </ul>
+                    <ul class="admin-language-list"
+    id="language-list"
+    aria-label="Available languages">
+    <li>Loading directory languages...</li>
+</ul>
                 </div>
             </div>
         </section>
