@@ -277,6 +277,11 @@ class PromoterProfileModel
                 pr.feeAmount,
                 pr.requestedAt,
                 r.title AS resourceTitle,
+                r.resourceUrl,
+                r.resourceType,
+                r.accessType,
+                r.description,
+                lt.topicName AS programmingLanguage,
                 pp.packageName,
                 pp.advertisementFormat,
                 pp.durationDays,
@@ -312,6 +317,9 @@ class PromoterProfileModel
             LEFT JOIN resources r
                 ON r.resourceId = pr.resourceId
 
+            LEFT JOIN learningTopics lt
+                ON lt.topicId = r.topicId
+
             LEFT JOIN promotionPackages pp
                 ON pp.packageId = pr.packageId
 
@@ -331,3 +339,4 @@ class PromoterProfileModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
+

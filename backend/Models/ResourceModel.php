@@ -6,12 +6,71 @@ namespace Models;
 
 use PDO;
 use PDOException;
+use InvalidArgumentException;
+use Throwable;
 
 class ResourceModel
 {
     public function __construct(private PDO $db)
     {
     }
+
+/**
+ * SQL condition that protects paid promotions from appearing
+ * in the public Browse Directory before an authorized placement.
+ *
+ * Ordinary resources remain publicly accessible when published.
+ */
+private function publicResourceVisibilityCondition(): string
+{
+    return "
+        AND (
+            NOT EXISTS (
+                SELECT 1
+                FROM promotionRequests existingRequest
+                WHERE existingRequest.resourceId = r.resourceId
+                  AND existingRequest.promotionType = 'paid'
+            )
+
+            OR EXISTS (
+                SELECT 1
+                FROM promotionRequests pr
+
+                INNER JOIN promotionPackages pp
+                    ON pp.packageId = pr.packageId
+
+                INNER JOIN promotionPlacements pl
+                    ON pl.promotionRequestId = pr.promotionRequestId
+
+                INNER JOIN paymentEvidence pe
+                    ON pe.evidenceId = (
+                        SELECT pe2.evidenceId
+                        FROM paymentEvidence pe2
+                        WHERE pe2.promotionRequestId = pr.promotionRequestId
+                        ORDER BY pe2.uploadedAt DESC, pe2.evidenceId DESC
+                        LIMIT 1
+                    )
+
+                INNER JOIN paymentVerifications pv
+                    ON pv.verificationId = (
+                        SELECT MAX(pv2.verificationId)
+                        FROM paymentVerifications pv2
+                        WHERE pv2.evidenceId = pe.evidenceId
+                    )
+
+                WHERE pr.resourceId = r.resourceId
+                  AND pr.promotionType = 'paid'
+                  AND pr.promotionStatus = 'approved'
+                  AND pp.advertisementFormat = 'Browse Page'
+                  AND pl.placementLocation = 'Browse Page'
+                  AND pl.placementStatus IN ('active', 'scheduled')
+                  AND pl.startDate <= CURRENT_TIMESTAMP
+                  AND pl.endDate > CURRENT_TIMESTAMP
+                  AND pv.verificationStatus = 'verified'
+            )
+        )
+    ";
+}
 
     /**
      * Retrieve published resources with optional filters.
@@ -57,7 +116,7 @@ class ResourceModel
 
             WHERE r.resourceStatus = 'published'
         ";
-
+$sql .= $this->publicResourceVisibilityCondition();
         $params = [];
 
         // Resource type filter.
@@ -149,10 +208,10 @@ class ResourceModel
                 ON r.resourceId = v.resourceId
 
             WHERE r.resourceId = :resourceId
-              AND r.resourceStatus = 'published'
-
-            LIMIT 1
-        ";
+  AND r.resourceStatus = 'published'
+" . $this->publicResourceVisibilityCondition() . "
+LIMIT 1
+";
 
         try {
             $stmt = $this->db->prepare($sql);
@@ -187,12 +246,13 @@ public function voteAsGuest(int $resourceId, string $guestToken): bool
 
         // Confirm that the resource is published.
         $resourceStmt = $this->db->prepare(
-            "SELECT resourceId
-             FROM resources
-             WHERE resourceId = :resourceId
-               AND resourceStatus = 'published'
-             LIMIT 1"
-        );
+    "SELECT r.resourceId
+     FROM resources r
+     WHERE r.resourceId = :resourceId
+       AND r.resourceStatus = 'published'"
+     . $this->publicResourceVisibilityCondition() .
+    " LIMIT 1"
+);
 
         $resourceStmt->execute(['resourceId' => $resourceId]);
 
@@ -272,12 +332,13 @@ public function voteAsUser(int $resourceId, int $userId): bool
 
         // Confirm that the resource is published.
         $resourceStmt = $this->db->prepare(
-            "SELECT resourceId
-             FROM resources
-             WHERE resourceId = :resourceId
-               AND resourceStatus = 'published'
-             LIMIT 1"
-        );
+    "SELECT r.resourceId
+     FROM resources r
+     WHERE r.resourceId = :resourceId
+       AND r.resourceStatus = 'published'"
+     . $this->publicResourceVisibilityCondition() .
+    " LIMIT 1"
+);
 
         $resourceStmt->execute([
             'resourceId' => $resourceId
@@ -358,8 +419,9 @@ public function getAdminResources(): array
         INNER JOIN resourceCategories AS c
             ON r.categoryId = c.categoryId
         ORDER BY
-            r.createdAt DESC,
-            r.resourceId DESC
+            r.isFeatured DESC,
+            r.resourceRank ASC,
+            r.resourceId ASC
     ";
 
     try {
@@ -378,39 +440,89 @@ public function getAdminResources(): array
  */
 public function createAdminResource(array $data): int
 {
-    $sql = "
-        INSERT INTO resources (
-            categoryId,
-            topicId,
-            title,
-            description,
-            resourceUrl,
-            resourceType,
-            sourceOrigin,
-            accessType,
-            accessDescription,
-            certificateStatus,
-            resourceStatus,
-            resourceRank,
-            isFeatured
-        ) VALUES (
-            :categoryId,
-            :topicId,
-            :title,
-            :description,
-            :resourceUrl,
-            :resourceType,
-            :sourceOrigin,
-            :accessType,
-            :accessDescription,
-            :certificateStatus,
-            'published',
-            :resourceRank,
-            0
-        )
-    ";
-
     try {
+        $this->db->beginTransaction();
+
+        // Lock every resource, including pending and archived resources.
+        $lockStmt = $this->db->query(
+            "SELECT resourceId
+             FROM resources
+             ORDER BY isFeatured DESC, resourceRank ASC, resourceId ASC
+             FOR UPDATE"
+        );
+
+        $existingIds = array_map(
+            'intval',
+            $lockStmt->fetchAll(PDO::FETCH_COLUMN)
+        );
+
+        $totalResources = count($existingIds);
+        $newRank = (int) ($data['resourceRank'] ?? 0);
+
+        if ($newRank < 1 || $newRank > $totalResources + 1) {
+            throw new InvalidArgumentException(
+                'Display rank must be between 1 and ' . ($totalResources + 1) . '.'
+            );
+        }
+
+        // Normalize existing ranks to prevent gaps or duplicates.
+        $rankStmt = $this->db->prepare(
+            'UPDATE resources
+             SET resourceRank = :resourceRank
+             WHERE resourceId = :resourceId'
+        );
+
+        foreach ($existingIds as $index => $existingId) {
+            $rankStmt->execute([
+                ':resourceRank' => $index + 1,
+                ':resourceId' => $existingId
+            ]);
+        }
+
+        // Make room at the administrator-selected position.
+        $shiftStmt = $this->db->prepare(
+            'UPDATE resources
+             SET resourceRank = resourceRank + 1
+             WHERE resourceRank >= :resourceRank'
+        );
+
+        $shiftStmt->execute([
+            ':resourceRank' => $newRank
+        ]);
+
+        // Insert the new resource at the requested rank.
+        $sql = "
+            INSERT INTO resources (
+                categoryId,
+                topicId,
+                title,
+                description,
+                resourceUrl,
+                resourceType,
+                sourceOrigin,
+                accessType,
+                accessDescription,
+                certificateStatus,
+                resourceStatus,
+                resourceRank,
+                isFeatured
+            ) VALUES (
+                :categoryId,
+                :topicId,
+                :title,
+                :description,
+                :resourceUrl,
+                :resourceType,
+                :sourceOrigin,
+                :accessType,
+                :accessDescription,
+                :certificateStatus,
+                'published',
+                :resourceRank,
+                0
+            )
+        ";
+
         $stmt = $this->db->prepare($sql);
 
         $stmt->execute([
@@ -424,12 +536,20 @@ public function createAdminResource(array $data): int
             ':accessType' => $data['accessType'],
             ':accessDescription' => $data['accessDescription'] ?? null,
             ':certificateStatus' => $data['certificateStatus'],
-            ':resourceRank' => $data['resourceRank'] ?? null
+            ':resourceRank' => $newRank
         ]);
 
-        return (int) $this->db->lastInsertId();
+        $resourceId = (int) $this->db->lastInsertId();
 
-    } catch (PDOException $e) {
+        $this->db->commit();
+
+        return $resourceId;
+
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
         error_log(
             'ResourceModel Create Admin Resource Error: '
             . $e->getMessage()
@@ -443,24 +563,103 @@ public function createAdminResource(array $data): int
  */
 public function updateAdminResource(int $resourceId, array $data): bool
 {
-    $sql = "
-        UPDATE resources
-        SET
-            categoryId = :categoryId,
-            topicId = :topicId,
-            title = :title,
-            description = :description,
-            resourceUrl = :resourceUrl,
-            resourceType = :resourceType,
-            sourceOrigin = :sourceOrigin,
-            accessType = :accessType,
-            accessDescription = :accessDescription,
-            certificateStatus = :certificateStatus,
-            resourceRank = :resourceRank
-        WHERE resourceId = :resourceId
-    ";
-
     try {
+        $this->db->beginTransaction();
+
+        // Lock all resources so rank changes remain consistent.
+        $lockStmt = $this->db->query(
+            "SELECT resourceId
+             FROM resources
+             ORDER BY isFeatured DESC, resourceRank ASC, resourceId ASC
+             FOR UPDATE"
+        );
+
+        $existingIds = array_map(
+            'intval',
+            $lockStmt->fetchAll(PDO::FETCH_COLUMN)
+        );
+
+        $totalResources = count($existingIds);
+        $newRank = (int) ($data['resourceRank'] ?? 0);
+
+        if (!in_array($resourceId, $existingIds, true)) {
+            throw new InvalidArgumentException(
+                'The requested resource was not found.'
+            );
+        }
+
+        if ($newRank < 1 || $newRank > $totalResources) {
+            throw new InvalidArgumentException(
+                'Display rank must be between 1 and ' . $totalResources . '.'
+            );
+        }
+
+        // Normalize existing ranks before moving the resource.
+        $rankStmt = $this->db->prepare(
+            'UPDATE resources
+             SET resourceRank = :resourceRank
+             WHERE resourceId = :resourceId'
+        );
+
+        foreach ($existingIds as $index => $existingId) {
+            $rankStmt->execute([
+                ':resourceRank' => $index + 1,
+                ':resourceId' => $existingId
+            ]);
+        }
+
+        $oldRank = array_search($resourceId, $existingIds, true) + 1;
+
+        // Move other resources to close the old position or open the new one.
+        if ($newRank < $oldRank) {
+            $shiftStmt = $this->db->prepare(
+                'UPDATE resources
+                 SET resourceRank = resourceRank + 1
+                 WHERE resourceRank >= :newRank
+                   AND resourceRank < :oldRank
+                   AND resourceId <> :resourceId'
+            );
+
+            $shiftStmt->execute([
+                ':newRank' => $newRank,
+                ':oldRank' => $oldRank,
+                ':resourceId' => $resourceId
+            ]);
+
+        } elseif ($newRank > $oldRank) {
+            $shiftStmt = $this->db->prepare(
+                'UPDATE resources
+                 SET resourceRank = resourceRank - 1
+                 WHERE resourceRank > :oldRank
+                   AND resourceRank <= :newRank
+                   AND resourceId <> :resourceId'
+            );
+
+            $shiftStmt->execute([
+                ':oldRank' => $oldRank,
+                ':newRank' => $newRank,
+                ':resourceId' => $resourceId
+            ]);
+        }
+
+        // Update the selected resource and its other details.
+        $sql = "
+            UPDATE resources
+            SET
+                categoryId = :categoryId,
+                topicId = :topicId,
+                title = :title,
+                description = :description,
+                resourceUrl = :resourceUrl,
+                resourceType = :resourceType,
+                sourceOrigin = :sourceOrigin,
+                accessType = :accessType,
+                accessDescription = :accessDescription,
+                certificateStatus = :certificateStatus,
+                resourceRank = :resourceRank
+            WHERE resourceId = :resourceId
+        ";
+
         $stmt = $this->db->prepare($sql);
 
         $stmt->execute([
@@ -474,24 +673,19 @@ public function updateAdminResource(int $resourceId, array $data): bool
             ':accessType' => $data['accessType'],
             ':accessDescription' => $data['accessDescription'] ?? null,
             ':certificateStatus' => $data['certificateStatus'],
-            ':resourceRank' => $data['resourceRank'] ?? null,
+            ':resourceRank' => $newRank,
             ':resourceId' => $resourceId
         ]);
 
-        // Check whether the resource exists, even if no values changed.
-        $checkStmt = $this->db->prepare(
-            'SELECT 1 FROM resources
-             WHERE resourceId = :resourceId
-             LIMIT 1'
-        );
+        $this->db->commit();
 
-        $checkStmt->execute([
-            ':resourceId' => $resourceId
-        ]);
+        return true;
 
-        return $checkStmt->fetchColumn() !== false;
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
 
-    } catch (PDOException $e) {
         error_log(
             'ResourceModel Update Admin Resource Error: '
             . $e->getMessage()
@@ -537,6 +731,91 @@ public function updateAdminResourceStatus(
     } catch (PDOException $e) {
         error_log(
             'ResourceModel Update Status Error: '
+            . $e->getMessage()
+        );
+
+        throw $e;
+    }
+}
+/**
+ * Persist the display order of admin resources.
+ */
+public function reorderAdminResources(array $resourceIds): bool
+{
+    if (empty($resourceIds)) {
+        throw new InvalidArgumentException(
+            'Resource order cannot be empty.'
+        );
+    }
+
+    foreach ($resourceIds as $resourceId) {
+    if (
+        filter_var($resourceId, FILTER_VALIDATE_INT) === false ||
+        (int) $resourceId < 1
+    ) {
+        throw new InvalidArgumentException(
+            'Resource IDs must be valid positive integers.'
+        );
+    }
+}
+
+$resourceIds = array_map('intval', $resourceIds);
+
+if (count($resourceIds) !== count(array_unique($resourceIds))) {
+    throw new InvalidArgumentException(
+        'Resource IDs must be unique.'
+    );
+}
+
+    try {
+        $this->db->beginTransaction();
+
+        $stmt = $this->db->query(
+            'SELECT resourceId
+             FROM resources
+             ORDER BY resourceId
+             FOR UPDATE'
+        );
+
+        $existingIds = array_map(
+            'intval',
+            $stmt->fetchAll(PDO::FETCH_COLUMN)
+        );
+
+        $submittedIds = $resourceIds;
+        sort($existingIds);
+        sort($submittedIds);
+
+        if ($existingIds !== $submittedIds) {
+            throw new InvalidArgumentException(
+                'The resource list has changed. Reload and try again.'
+            );
+        }
+
+        $updateStmt = $this->db->prepare(
+            'UPDATE resources
+             SET resourceRank = :resourceRank
+             WHERE resourceId = :resourceId'
+        );
+
+        foreach ($resourceIds as $index => $resourceId) {
+            $updateStmt->execute([
+                ':resourceRank' => $index + 1,
+                ':resourceId' => $resourceId
+            ]);
+        }
+
+        $this->db->commit();
+
+        return true;
+
+    } catch (Throwable $e) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        error_log(
+            'ResourceModel Reorder Admin Resources Error: '
             . $e->getMessage()
         );
 

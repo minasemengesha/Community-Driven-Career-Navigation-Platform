@@ -14,9 +14,6 @@ class LanguageSuggestionModel
     ) {
     }
 
-    /**
-     * Return pending suggestions and their real vote counts.
-     */
     public function getPendingSuggestions(
         ?int $userId,
         ?int $guestId
@@ -59,9 +56,6 @@ class LanguageSuggestionModel
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Create a pending suggestion.
-     */
     public function createSuggestion(
         string $languageName,
         ?int $userId,
@@ -111,9 +105,6 @@ class LanguageSuggestionModel
         }
     }
 
-    /**
-     * Record one vote for a pending suggestion.
-     */
     public function castVote(
         int $suggestionId,
         ?int $userId,
@@ -202,6 +193,183 @@ class LanguageSuggestionModel
             return [
                 'success' => false,
                 'message' => 'An unexpected error occurred.'
+            ];
+        }
+    }
+
+    /**
+     * Retrieve pending suggestions for administrators.
+     */
+    public function getAdminSuggestions(): array
+    {
+        $query = $this->pdo->query(
+            "SELECT
+                s.suggestionId,
+                s.languageName,
+                s.description,
+                s.createdAt,
+                s.suggestedByUserId,
+                s.suggestedByGuestId,
+                (
+                    SELECT COUNT(*)
+                    FROM languageSuggestionVotes v
+                    WHERE v.suggestionId = s.suggestionId
+                ) AS voteCount
+             FROM languageSuggestions s
+             WHERE s.suggestionStatus = 'pending'
+             ORDER BY voteCount DESC, s.createdAt ASC"
+        );
+
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Approve/reject a suggestion.
+     * Approval and topic creation happen in one transaction.
+     */
+    public function reviewSuggestion(
+        int $suggestionId,
+        string $decision
+    ): array {
+        if (
+            $suggestionId <= 0 ||
+            !in_array($decision, ['approved', 'rejected'], true)
+        ) {
+            return [
+                'success' => false,
+                'message' => 'Invalid suggestion review.'
+            ];
+        }
+
+        try {
+            $this->pdo->beginTransaction();
+
+            $find = $this->pdo->prepare(
+                "SELECT suggestionId, languageName
+                 FROM languageSuggestions
+                 WHERE suggestionId = :id
+                   AND suggestionStatus = 'pending'
+                 FOR UPDATE"
+            );
+
+            $find->execute([':id' => $suggestionId]);
+            $suggestion = $find->fetch(PDO::FETCH_ASSOC);
+
+            if (!$suggestion) {
+                $this->pdo->rollBack();
+
+                return [
+                    'success' => false,
+                    'message' => 'Suggestion not found or already reviewed.'
+                ];
+            }
+
+            if ($decision === 'approved') {
+                // Do not duplicate an existing directory topic.
+                $topicCheck = $this->pdo->prepare(
+                    "SELECT topicId
+                     FROM learningTopics
+                     WHERE topicName = :name
+                     LIMIT 1"
+                );
+
+                $topicCheck->execute([
+                    ':name' => $suggestion['languageName']
+                ]);
+
+                if (!$topicCheck->fetchColumn()) {
+                    $insertTopic = $this->pdo->prepare(
+                        "INSERT INTO learningTopics (topicName)
+                         VALUES (:name)"
+                    );
+
+                    $insertTopic->execute([
+                        ':name' => $suggestion['languageName']
+                    ]);
+                }
+            }
+
+            $update = $this->pdo->prepare(
+                "UPDATE languageSuggestions
+                 SET suggestionStatus = :status
+                 WHERE suggestionId = :id
+                   AND suggestionStatus = 'pending'"
+            );
+
+            $update->execute([
+                ':status' => $decision,
+                ':id' => $suggestionId
+            ]);
+
+            $this->pdo->commit();
+
+            return [
+                'success' => true,
+                'message' => $decision === 'approved'
+                    ? 'Suggestion approved and added to the directory.'
+                    : 'Suggestion rejected successfully.'
+            ];
+
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            error_log('Language suggestion review error: ' . $e->getMessage());
+
+            return [
+                'success' => false,
+                'message' => 'Could not complete the suggestion review.'
+            ];
+        }
+    }
+
+    /**
+     * Return the actual directory topics.
+     */
+    public function getDirectoryLanguages(): array
+    {
+        $query = $this->pdo->query(
+            "SELECT topicId, topicName
+             FROM learningTopics
+             ORDER BY topicName ASC"
+        );
+
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Add a directory topic.
+     */
+    public function addDirectoryLanguage(string $name): array
+    {
+        try {
+            $query = $this->pdo->prepare(
+                "INSERT INTO learningTopics (topicName)
+                 VALUES (:name)"
+            );
+
+            $query->execute([':name' => $name]);
+
+            return [
+                'success' => true,
+                'topicId' => (int) $this->pdo->lastInsertId(),
+                'message' => 'Directory language added successfully.'
+            ];
+
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                return [
+                    'success' => false,
+                    'message' => 'This language already exists in the directory.'
+                ];
+            }
+
+            error_log('Directory language insert error: ' . $e->getMessage());
+
+            return [
+                'success' => false,
+                'message' => 'Could not add the directory language.'
             ];
         }
     }

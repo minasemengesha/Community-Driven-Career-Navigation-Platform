@@ -256,4 +256,191 @@ class LanguageSuggestionController
             ]);
         }
     }
+    
+    /**
+     * GET /api/admin/language-suggestions
+     */
+    public function adminIndex(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            header('Allow: GET');
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $items = $this->suggestions->getAdminSuggestions();
+
+        Response::json(200, [
+            'success' => true,
+            'suggestions' => array_map(
+                static function (array $item): array {
+                    return [
+                        'id' => (int) $item['suggestionId'],
+                        'title' => $item['languageName'],
+                        'description' => $item['description'],
+                        'requestedBy' => $item['suggestedByUserId'] !== null
+                            ? 'Registered user'
+                            : 'Guest user',
+                        'votes' => (int) $item['voteCount']
+                    ];
+                },
+                $items
+            )
+        ]);
+    }
+
+    /**
+     * PUT /api/admin/language-suggestions/{id}/review
+     */
+    public function adminReview(int $suggestionId): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            header('Allow: PUT');
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $this->validateCsrfToken();
+
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        $decision = is_array($data)
+            ? ($data['decision'] ?? '')
+            : '';
+
+        if (!in_array($decision, ['approved', 'rejected'], true)) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'Choose a valid review decision.'
+            ]);
+        }
+
+        $result = $this->suggestions->reviewSuggestion(
+            $suggestionId,
+            $decision
+        );
+
+        Response::json(
+            $result['success'] ? 200 : 409,
+            $result
+        );
+    }
+
+    /**
+     * GET /api/admin/languages
+     */
+    public function adminLanguages(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            header('Allow: GET');
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        Response::json(200, [
+            'success' => true,
+            'languages' => $this->suggestions->getDirectoryLanguages()
+        ]);
+    }
+
+    /**
+     * POST /api/admin/languages
+     */
+    public function adminCreateLanguage(): void
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Allow: POST');
+            Response::json(405, [
+                'success' => false,
+                'message' => 'Method not allowed.'
+            ]);
+        }
+
+        $this->validateCsrfToken();
+
+        $data = json_decode(file_get_contents('php://input'), true);
+        $name = is_array($data) ? ($data['languageName'] ?? '') : '';
+
+        if (!is_string($name)) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'Enter a valid language name.'
+            ]);
+        }
+
+        $name = preg_replace('/\s+/u', ' ', trim($name));
+
+        $length = function_exists('mb_strlen')
+            ? mb_strlen($name, 'UTF-8')
+            : strlen($name);
+
+        if ($length < 1 || $length > 120) {
+            Response::json(422, [
+                'success' => false,
+                'message' => 'Language name must be between 1 and 120 characters.'
+            ]);
+        }
+
+        $result = $this->suggestions->addDirectoryLanguage($name);
+
+        Response::json(
+            $result['success'] ? 201 : 409,
+            $result
+        );
+    }
+
+    /**
+     * Require a verified administrator.
+     */
+    private function requireAdmin(): void
+    {
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        if (
+            !is_array($authUser) ||
+            ($authUser['verified'] ?? false) !== true ||
+            !in_array('admin', $authUser['roles'] ?? [], true)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Administrator access is required.'
+            ]);
+        }
+    }
+
+    /**
+     * Validate the session CSRF token.
+     */
+    private function validateCsrfToken(): void
+    {
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $requestToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+        if (
+            !is_string($sessionToken) ||
+            !is_string($requestToken) ||
+            $sessionToken === '' ||
+            !hash_equals($sessionToken, $requestToken)
+        ) {
+            Response::json(403, [
+                'success' => false,
+                'message' => 'Invalid security token.'
+            ]);
+        }
+    }
+
 }
