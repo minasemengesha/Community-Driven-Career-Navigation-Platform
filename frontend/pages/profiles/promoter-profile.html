@@ -311,7 +311,6 @@
                 aria-label="Choose language">
 
                 <span id="selectedLanguageCode">EN</span>
-                <span aria-hidden="true">⌄</span>
             </button>
 
             <div class="rg-language-menu" id="languageSwitcherMenu" hidden>
@@ -321,7 +320,7 @@
                 </button>
 
                 <button type="button" class="rg-language-option" data-language="am">
-                    አማርኛ
+                    &#x12A0;&#x121B;&#x122D;&#x129B;
                 </button>
 
             </div>
@@ -424,7 +423,7 @@
                     aria-haspopup="true"
                     aria-expanded="false"
                     aria-controls="newPromotionMenuList">
-                    <span data-pp-i18n="newPromo">New promotion</span> <span aria-hidden="true">⌄</span>
+                    <span data-pp-i18n="newPromo">New promotion</span> <span aria-hidden="true">&#8964;</span>
                 </button>
 
                 <div class="pp-menu-list" id="newPromotionMenuList" hidden>
@@ -455,25 +454,25 @@
 
             <div class="pp-stat">
                 <span class="pp-stat-icon" aria-hidden="true">&#9636;</span>
-                <strong class="pp-stat-value">4</strong>
+                <strong class="pp-stat-value">&mdash;</strong>
                 <span class="pp-stat-label" data-pp-i18n="totalRequests">Total Requests</span>
             </div>
 
             <div class="pp-stat">
                 <span class="pp-stat-icon" aria-hidden="true">&#10003;</span>
-                <strong class="pp-stat-value">2</strong>
+                <strong class="pp-stat-value">&mdash;</strong>
                 <span class="pp-stat-label" data-pp-i18n="approvedPlacements">Approved Placements</span>
             </div>
 
             <div class="pp-stat">
                 <span class="pp-stat-icon" aria-hidden="true">&#9719;</span>
-                <strong class="pp-stat-value">1</strong>
+                <strong class="pp-stat-value">&mdash;</strong>
                 <span class="pp-stat-label" data-pp-i18n="pendingVerification">Pending Verification</span>
             </div>
 
             <div class="pp-stat">
                 <span class="pp-stat-icon" aria-hidden="true">&#9733;</span>
-                <strong class="pp-stat-value">24</strong>
+                <strong class="pp-stat-value">&mdash;</strong>
                 <span class="pp-stat-label" data-pp-i18n="contributorPoints">Contributor Points</span>
             </div>
 
@@ -493,28 +492,28 @@
         aria-label="Open and edit your profile details"
         data-pp-i18n-aria="openProfileAria">
 
-        <div class="member-avatar" aria-hidden="true">JL</div>
+        <div class="member-avatar" aria-hidden="true">RG</div>
 
         <div class="member-details">
 
             <p class="page-eyebrow" data-pp-i18n="promoterProfile">Promoter profile</p>
 
-            <h2 id="memberName">Jordan Lee</h2>
+            <h2 id="memberName">Loading profile...</h2>
 
             <p class="member-handle">
                 <span data-pp-i18n="promoter">Promoter</span>
-                <span aria-hidden="true">·</span>
-                jordan.lee@example.com
+                <span aria-hidden="true">&#183;</span>
+                example.email@example.com
             </p>
 
             <div class="member-meta">
                 <span>
-                    <span aria-hidden="true">✉</span>
+                    <span aria-hidden="true">&#9993;</span>
                     <span data-pp-i18n="emailOnFile">Email on file</span>
                 </span>
 
                 <span>
-                    <span aria-hidden="true">☎</span>
+                    <span aria-hidden="true">&#9742;</span>
                     +251 900 000 000
                 </span>
             </div>
@@ -523,7 +522,7 @@
 
         <button class="member-edit-link rg-profile-edit-button"
             id="openProfileDetails" type="button">
-            <span data-pp-i18n="editProfile">Edit profile</span> <span aria-hidden="true">→</span>
+            <span data-pp-i18n="editProfile">Edit profile</span> <span aria-hidden="true">&#8594;</span>
         </button>
 
     </section>
@@ -552,7 +551,7 @@
                         type="button"
                         aria-haspopup="dialog"
                         aria-controls="passwordModal">
-                        <span data-pp-i18n="changePassword">Change password</span> <span aria-hidden="true">→</span>
+                        <span data-pp-i18n="changePassword">Change password</span> <span aria-hidden="true">&#8594;</span>
                     </button>
 
                 </div>
@@ -604,50 +603,8 @@
                                 <th scope="col" data-pp-i18n="colPlacement">Placement</th>
                             </tr>
                         </thead>
-
-                        <tbody id="ppHistoryBody">
-
-                            <tr data-status="pending">
-                                <th scope="row">#PRM-1051</th>
-                                <td><strong>Full-Stack Web Developer</strong><small>HTML, CSS, JS &amp; PHP</small></td>
-                                <td><span data-pp-i18n="website">Website</span><small>Full-Stack</small></td>
-                                <td data-pp-i18n="paid">Paid</td>
-                                <td><span data-pp-i18n="homepageFeatured">Homepage Featured</span><small data-pp-i18n="etb500">500 ETB</small></td>
-                                <td><span class="pp-pill pp-pill-pending" data-pp-i18n="pending">Pending</span><small data-pp-i18n="receiptReview">Receipt review</small></td>
-                                <td data-pp-i18n="afterApproval">After approval</td>
-                            </tr>
-
-                            <tr data-status="approved">
-                                <th scope="row">#PRM-1042</th>
-                                <td><strong>Corey Schafer Tutorials</strong><small>Python</small></td>
-                                <td>YouTube</td>
-                                <td data-pp-i18n="free">Free</td>
-                                <td><span data-pp-i18n="homepageFeatured">Homepage Featured</span><small data-pp-i18n="etb500">500 ETB</small></td>
-                                <td><span class="pp-pill pp-pill-ok" data-pp-i18n="approved">Approved</span><small data-pp-i18n="paymentVerified">Payment verified</small></td>
-                                <td>Dec 01&ndash;15, 2026</td>
-                            </tr>
-
-                            <tr data-status="approved">
-                                <th scope="row">#PRM-1038</th>
-                                <td><strong>Modern JavaScript Tutorial</strong><small>javascript.info</small></td>
-                                <td data-pp-i18n="website">Website</td>
-                                <td data-pp-i18n="free">Free</td>
-                                <td><span data-pp-i18n="languageSpotlight">Language Spotlight</span><small data-pp-i18n="points20">20 Points</small></td>
-                                <td><span class="pp-pill pp-pill-ok" data-pp-i18n="approved">Approved</span><small data-pp-i18n="verified">Verified</small></td>
-                                <td>Dec 03&ndash;10, 2026</td>
-                            </tr>
-
-                            <tr data-status="unsuccessful">
-                                <th scope="row">#PRM-1029</th>
-                                <td><strong>C++ Bootcamp Course</strong></td>
-                                <td data-pp-i18n="website">Website</td>
-                                <td data-pp-i18n="paid">Paid</td>
-                                <td><span data-pp-i18n="languageSpotlight">Language Spotlight</span><small data-pp-i18n="etb250">250 ETB</small></td>
-                                <td><span class="pp-pill pp-pill-bad" data-pp-i18n="unsuccessful">Unsuccessful</span><small data-pp-i18n="receiptUnclear">Receipt unclear</small></td>
-                                <td data-pp-i18n="notScheduled">Not scheduled</td>
-                            </tr>
-
-                        </tbody>
+                    <tbody id="ppHistoryBody">
+                    </tbody>
 
                     </table>
 
@@ -672,7 +629,7 @@
                 </p>
 
                 <a class="text-action" href="../static/promoter-support.html">
-                    <span data-pp-i18n="getSupport">Get promoter support</span> <span aria-hidden="true">→</span>
+                    <span data-pp-i18n="getSupport">Get promoter support</span> <span aria-hidden="true">&#8594;</span>
                 </a>
 
             </section>
@@ -781,9 +738,8 @@
             </form>
 
             <p class="rg-password-note" data-pp-i18n="passwordNote">
-                Preview only: this form is not connected to the password-update
-                backend yet.
-            </p>
+    For your security, enter your current password before choosing a new one.
+</p>
 
         </section>
 
@@ -826,7 +782,7 @@
                         aria-label="Profile photo preview">
 
                         <img id="photoPreview" alt="" hidden>
-                        <span id="photoInitials" aria-hidden="true">JL</span>
+                        <span id="photoInitials" aria-hidden="true">RG</span>
 
                     </div>
 
@@ -835,9 +791,9 @@
                         <h3 data-pp-i18n="profilePhoto">Profile photo</h3>
 
                         <p data-pp-i18n="photoIntro">
-                            Choose an image to preview it on this device.
-                            It will not be uploaded.
-                        </p>
+    Choose a JPG, PNG, or WebP image to upload as your profile photo.
+    Maximum size: 5 MB.
+</p>
 
                         <div class="photo-controls">
 
@@ -888,7 +844,7 @@
                                 name="fullName"
                                 type="text"
                                 autocomplete="name"
-                                value="Jordan Lee"
+
                                 required>
 
                         </div>
@@ -903,7 +859,7 @@
                                 name="email"
                                 type="email"
                                 autocomplete="email"
-                                value="jordan.lee@example.com"
+
                                 required>
 
                         </div>
@@ -920,7 +876,7 @@
                                 name="phone"
                                 type="tel"
                                 autocomplete="tel"
-                                value="+251 900 000 000"
+
                                 placeholder="Add a contact number"
                                 data-pp-i18n-placeholder="phonePlaceholder">
 
@@ -1041,7 +997,7 @@
 <!-- Footer -->
 <footer class="page-wrap rg-footer site-footer">
 
-    <span data-pp-i18n="footerCopy">© 2026 RightGuide · Learn together, grow together.</span>
+    <span data-pp-i18n="footerCopy">&#169; 2026 RightGuide &#183; Learn together, grow together.</span>
 
     <nav class="footer-links" aria-label="Footer navigation">
         <a href="../static/about.html" data-pp-i18n="about">About</a>
@@ -1100,11 +1056,11 @@
             passwordModalIntro: "Choose a strong password that you do not use on other websites.",
             currentPassword: "Current password", newPassword: "New password", min8: "Use at least 8 characters.",
             confirmPassword: "Confirm new password", updatePassword: "Update password",
-            passwordNote: "Preview only: this form is not connected to the password-update backend yet.",
+            passwordNote: "For your security, enter your current password before choosing a new one.",
             personalInfo: "Personal information", profileDetails: "Profile details",
             profileDetailsIntro: "Keep your name and contact details current so the support team can identify your account.",
             profilePhoto: "Profile photo",
-            photoIntro: "Choose an image to preview it on this device. It will not be uploaded.",
+            photoIntro: "Choose a JPG, PNG, or WebP image to upload as your profile photo. Maximum size: 5 MB.",
             chooseImage: "Choose image", removeImage: "Remove image", photoHelp: "Image files only, up to 5 MB.",
             fullName: "Full name", emailAddress: "Email address", phoneNumber: "Phone number", optional: "(optional)",
             phonePlaceholder: "Add a contact number",
@@ -1115,7 +1071,7 @@
             darkModeText: "Switch between day and night appearance.", display: "Display", reduceMotion: "Reduce motion",
             reduceMotionText: "Reduce decorative transitions and animations.",
             settingsSaved: "Settings are saved on this device.", done: "Done",
-            footerCopy: "© 2026 RightGuide · Learn together, grow together.", about: "About", help: "Help"
+            footerCopy: "&#169; 2026 RightGuide &#183; Learn together, grow together.", about: "About", help: "Help"
         },
         am: {
             title: "የአስተዋዋቂ መገለጫ | RightGuide",
@@ -1176,7 +1132,7 @@
         }
     };
 
-    const codes = { en: "EN", am: "አማ" };
+    const codes = { en: "EN", am: "\u12A0\u121B" };
     let current = "en";
     try { current = localStorage.getItem("rightguide-language") || "en"; } catch (error) {}
     if (!dictionary[current]) current = "en";
@@ -1213,6 +1169,29 @@
     document.addEventListener("DOMContentLoaded", () => {
         const menu = document.getElementById("languageSwitcherMenu");
         const trigger = document.getElementById("languageSwitcherTrigger");
+                if (menu && trigger) {
+            trigger.addEventListener("click", event => {
+                event.stopPropagation();
+
+                const isOpen = !menu.hidden;
+                menu.hidden = isOpen;
+                trigger.setAttribute("aria-expanded", String(!isOpen));
+            });
+
+            document.addEventListener("click", event => {
+                if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+                    menu.hidden = true;
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    menu.hidden = true;
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
 
         document.querySelectorAll(".rg-language-option").forEach(option => {
             option.addEventListener("click", () => {
