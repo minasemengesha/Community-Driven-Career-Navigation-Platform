@@ -796,9 +796,16 @@ private function requirePointsPromotionUser(): int
         );
 
         if ($requestId === false) {
-            Response::json(422, [
-                'message' => 'A valid promotion request ID is required.',
-            ]);
+            $verificationCode = $_POST['verificationCode'] ?? null;
+
+if (
+    !is_string($verificationCode)
+    || !preg_match('/^\d{12}$/', $verificationCode)
+) {
+    Response::json(422, [
+        'message' => 'Enter the valid 12-digit payment verification ID.',
+    ]);
+}
         }
 
         $file = $_FILES['receipt'] ?? null;
@@ -988,10 +995,11 @@ private function requirePointsPromotionUser(): int
 
             $storedPath = '/public/uploads/payment-evidence/' . $filename;
             $result = $this->promotionModel->createPaymentEvidence(
-                (int) $requestId,
-                $userId,
-                $storedPath
-            );
+    (int) $requestId,
+    $userId,
+    $verificationCode,
+    $storedPath
+);
 
             if (!$result['created']) {
                 if (is_file($absolutePath) && !@unlink($absolutePath)) {
@@ -1009,6 +1017,17 @@ private function requirePointsPromotionUser(): int
                         'message' => 'Only approved paid promotion requests can receive payment evidence.',
                     ]);
                 }
+                if ($result['reason'] === 'invalid_code') {
+    Response::json(422, [
+        'message' => 'The payment verification ID is incorrect. Check your notification and try again.',
+    ]);
+}
+
+if ($result['reason'] === 'code_used') {
+    Response::json(409, [
+        'message' => 'This payment verification ID has already been used.',
+    ]);
+}
 
                 Response::json(409, [
                     'message' => 'A pending or verified receipt already exists for this request.',
