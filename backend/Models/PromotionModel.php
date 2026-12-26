@@ -1284,20 +1284,29 @@ public function createPointsPromotionRequest(
             throw new RuntimeException('The selected programming topic is not available.');
         }
 
-        // Find the Programming resource category.
-        $categoryStmt = $this->db->prepare("
-            SELECT categoryId
-            FROM resourceCategories
-            WHERE categoryName = 'Programming'
-            LIMIT 1
-        ");
-        $categoryStmt->execute();
+            // 2. Find the category matching the selected resource type.
+            $categoryName = $resourceType === 'youtube'
+                ? 'YouTube Channel'
+                : 'Tutorial Website';
 
-        $categoryId = $categoryStmt->fetchColumn();
+$categoryStmt = $this->db->prepare("
+    SELECT categoryId
+    FROM resourceCategories
+    WHERE categoryName = :categoryName
+    LIMIT 1
+");
 
-        if (!$categoryId) {
-            throw new RuntimeException('The Programming category is not available.');
-        }
+$categoryStmt->execute([
+    'categoryName' => $categoryName
+]);
+
+$categoryId = $categoryStmt->fetchColumn();
+
+if (!$categoryId) {
+    throw new RuntimeException(
+        'The selected resource category is not available.'
+    );
+}
 
         // Find or create the five-day free promotion package.
         $packageName = 'Free Promotion - 5 Days';
@@ -1444,6 +1453,11 @@ public function createPointsPromotionRequest(
     ): int {
         try {
             $this->db->beginTransaction();
+            $resourceType = (string) ($data['resourceType'] ?? '');
+
+if (!in_array($resourceType, ['website', 'youtube'], true)) {
+    throw new RuntimeException('Select a valid resource type.');
+}
 
             // 1. Find the programming topic.
             $topicName = trim($data['topic']);
@@ -1475,24 +1489,28 @@ public function createPointsPromotionRequest(
                 );
             }
 
-            // 2. Find the Programming category.
-            $categoryStmt = $this->db->prepare("
-                SELECT categoryId
-                FROM resourceCategories
-                WHERE categoryName = 'Programming'
-                LIMIT 1
-            ");
+            // 2. Find the category matching the selected resource type.
+            $categoryName = $resourceType === 'youtube'
+                ? 'YouTube Channel'
+                : 'Tutorial Website';
+$categoryStmt = $this->db->prepare("
+    SELECT categoryId
+    FROM resourceCategories
+    WHERE categoryName = :categoryName
+    LIMIT 1
+");
 
-            $categoryStmt->execute();
+$categoryStmt->execute([
+    'categoryName' => $categoryName
+]);
 
-            $categoryId = $categoryStmt->fetchColumn();
+$categoryId = $categoryStmt->fetchColumn();
 
-            if (!$categoryId) {
-                throw new RuntimeException(
-                    'The Programming category is not available.'
-                );
-            }
-
+if (!$categoryId) {
+    throw new RuntimeException(
+        'The selected resource category is not available.'
+    );
+}
             // 3. Get trusted package details.
             $package = $this->getPackageDetails(
                 $data['promotionOption'],

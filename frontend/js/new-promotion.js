@@ -22,6 +22,7 @@
     const selectedPlanDuration = document.getElementById("selectedPlanDuration");
 
     const formStatus = document.getElementById("promotionFormStatus");
+    const modalStatus = document.getElementById("promotionModalStatus");
     const submitButton = document.getElementById("proposalSubmitBtn");
 
 
@@ -142,15 +143,15 @@
 
         let isSubmitting = false;
 
-        function showStatus(message, isError) {
-            if (!formStatus) return;
+function showStatus(message, isError) {
+    [modalStatus, formStatus].forEach(function (element) {
+        if (!element) return;
 
-            formStatus.textContent = message;
-
-            formStatus.classList.toggle("is-error", isError);
-            formStatus.classList.toggle("is-success", !isError);
-        }
-
+        element.textContent = message;
+        element.classList.toggle("is-error", isError);
+        element.classList.toggle("is-success", !isError);
+    });
+}
         function getFieldValue(id, name) {
             const field = document.getElementById(id);
 
@@ -315,70 +316,69 @@
 
             showStatus("Submitting your promotion request...", false);
 
-            try {
+try {
+    // Get the existing session CSRF token.
+    const tokenResponse = await fetch("/api/promoter/profile", {
+        method: "GET",
+        headers: {
+            "Accept": "application/json"
+        },
+        credentials: "same-origin"
+    });
 
-                const response = await fetch(
-                    "/api/promoter/promotions",
-                    {
-                        method: "POST",
+    const tokenResult = await tokenResponse.json();
 
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Accept": "application/json"
-                        },
+    if (!tokenResponse.ok || !tokenResult.csrf_token) {
+        throw new Error(
+            tokenResult.message || "Could not verify your session. Please try again."
+        );
+    }
 
-                        credentials: "same-origin",
+    // Submit the promotion request.
+    const response = await fetch("/api/promoter/promotions", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRF-Token": tokenResult.csrf_token
+        },
+        credentials: "same-origin",
+        body: JSON.stringify(requestData)
+    });
 
-                        body: JSON.stringify(requestData)
-                    }
-                );
+    const result = await response.json();
 
-                let result;
+    if (!response.ok) {
+        throw new Error(
+            result.message || "Your promotion request could not be submitted."
+        );
+    }
 
-                try {
-                    result = await response.json();
-                } catch (jsonError) {
-                    throw new Error(
-                        "The server returned an invalid response. Please try again."
-                    );
-                }
+    let successMessage =
+        result.message || "Your promotion request was submitted successfully.";
 
-                if (!response.ok) {
-                    throw new Error(
-                        result.message ||
-                        "Your promotion request could not be submitted."
-                    );
-                }
+    if (result.promotionRequestId) {
+        successMessage += " Request ID: " + result.promotionRequestId;
+    }
 
-                // ----------------------------------
-                // Successful submission
-                // ----------------------------------
+    showStatus(successMessage, false);
 
-                showStatus(
-                    result.message ||
-                    "Your promotion request was submitted successfully.",
-                    false
-                );
+} catch (error) {
+    console.error("Promotion submission error:", error);
 
-            } catch (error) {
+    showStatus(
+        error.message || "Something went wrong. Please try again.",
+        true
+    );
 
-                console.error("Promotion submission error:", error);
+} finally {
+    isSubmitting = false;
 
-                showStatus(
-                    error.message ||
-                    "Something went wrong. Please try again.",
-                    true
-                );
-
-            } finally {
-
-                isSubmitting = false;
-
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = "Submit Proposal";
-                }
-            }
+    if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Proposal";
+    }
+}
         });
     }
 

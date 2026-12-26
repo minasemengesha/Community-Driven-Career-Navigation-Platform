@@ -1294,7 +1294,7 @@ public function createPointsPromotion(): void
     public function create(): void
     {
         $userId = $this->requirePromoter();
-
+        $this->validateCsrfToken();
         $data = $this->getJsonInput();
 
         // 1. Read submitted values.
