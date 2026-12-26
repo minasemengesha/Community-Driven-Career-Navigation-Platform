@@ -81,6 +81,36 @@
         html[data-theme="dark"] .rg-auth-close{background:#202c40;border-color:#3b465d;color:#edf2ff}
         html[data-theme="dark"] .rg-auth-btn-secondary{background:#202c40;border-color:#3b465d;color:#edf2ff}
         html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
+
+        /* ===== Two-step registration ===== */
+        .auth-form [hidden] { display: none !important; }
+        .auth-form .rg-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; }
+        .auth-form .rg-input { width: 100%; min-height: 44px; box-sizing: border-box; }
+        .auth-form .password-wrap .rg-input { padding-right: 72px; }
+        .auth-form .auth-form-heading { margin-bottom: 20px; }
+        .auth-form .promoter-field { border: 0; padding: 0; margin: 0 0 16px; }
+        .auth-form .promoter-field legend { margin-bottom: 8px; }
+        .auth-form .promoter-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .auth-form .auth-options { margin: 0 0 20px; line-height: 1.5; }
+        .auth-form .auth-submit { width: 100%; min-height: 46px; justify-content: center; }
+        .auth-form #register-message { margin: 12px 0; text-align: center; }
+        .auth-form #register-message:empty { margin: 0; }
+        .reg-steps { display: flex; align-items: center; gap: 10px; list-style: none; padding: 0; margin: 0 0 24px; font-size: .85rem; font-weight: 600; }
+        .reg-steps li { display: flex; align-items: center; gap: 8px; color: #6b7280; }
+        .reg-steps li:first-child { flex: 1; }
+        .reg-steps li:first-child::after { content: ""; flex: 1; min-width: 16px; height: 2px; background: var(--border-color, #d9deea); }
+        .reg-steps .num { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; border: 2px solid currentColor; }
+        .reg-steps [aria-current="step"] { color: #1e3a8a; }
+        .reg-steps [aria-current="step"] .num { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+        .reg-steps .is-done { color: #15803d; }
+        .reg-steps .is-done:first-child::after { background: #15803d; }
+        .otp-intro { margin: 0 0 20px; line-height: 1.6; overflow-wrap: anywhere; }
+        #registration-otp { text-align: center; font-size: 1.4rem; letter-spacing: .35em; }
+        #registration-otp::placeholder { font-size: .95rem; letter-spacing: normal; }
+        .auth-form .registration-resend { flex-direction: row; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+        html[data-theme="dark"] .reg-steps li { color: #c3ccdd; }
+        html[data-theme="dark"] .reg-steps [aria-current="step"] { color: #a9c4ff; }
+        html[data-theme="dark"] .reg-steps .is-done { color: #86efac; }
     </style>
 </head>
 
@@ -138,17 +168,14 @@
             <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeMenu">&times;</button>
         </div>
         <span class="drawer-label" data-i18n="lblDiscover">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
-        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
-        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
+        <a class="drawer-link" href="../../index.html#recommendations" data-i18n="navExplore">Explore</a>
+        <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="navRecommend">Recommend</a>
+        <a class="drawer-link" href="../../index.html#newLanguageSection" data-i18n="dAddLang">Add language</a>
         <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
         <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
         <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
         <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
-        <span class="drawer-label" data-i18n="lblAccounts">Accounts</span>
-        <a class="drawer-link" href="../profiles/user-profile.html" data-requires-auth="user" data-i18n="userProfile">User Profile</a>
-        <a class="drawer-link" href="../profiles/promoter-profile.html" data-requires-auth="promoter" data-i18n="promoterProfile">Promoter Profile</a>
         <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
         <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
         <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
@@ -206,6 +233,12 @@
                     action="../../../backend/routes/api.php"
                     method="post">
 
+                    <ol class="reg-steps">
+                        <li id="step-create" aria-current="step"><span class="num">1</span><span data-i18n="stepCreate">Create Account</span></li>
+                        <li id="step-verify"><span class="num">2</span><span data-i18n="stepVerify">Verify Email</span></li>
+                    </ol>
+
+                    <div id="registration-details">
                     <div class="auth-form-heading">
                         <span class="rg-badge rg-badge--info" data-i18n="joinBadge">
                             Join RightGuide
@@ -363,42 +396,45 @@
                             </span>
                         </label>
                     </div>
-<!-- Email verification OTP -->
-<!-- Email verification OTP -->
-<div class="rg-field" id="registration-otp-section" hidden>
-    <label class="rg-label" for="registration-otp">
-        Email verification code *
-    </label>
+                    </div>
+                    <!-- /Step 1 -->
 
-    <input class="rg-input"
-           type="text"
-           id="registration-otp"
-           name="registration_otp"
-           placeholder="Enter your 6-digit code"
-           inputmode="numeric"
-           autocomplete="one-time-code"
-           pattern="[0-9]{6}"
-           maxlength="6">
+                    <!-- Step 2: email verification -->
+                    <div id="registration-otp-section" hidden>
+                        <div class="auth-form-heading">
+                            <h2 id="otp-heading" data-i18n="otpHeading">Verify your email</h2>
+                        </div>
+                        <p class="otp-intro" id="registration-otp-help">
+                            <span data-i18n="otpHelp">We sent a six-digit verification code to your email. The code expires in 10 minutes.</span>
+                            <br><strong id="otp-email"></strong>
+                        </p>
 
-    <small id="registration-otp-help">
-        We sent a six-digit verification code to your email.
-        The code expires in 10 minutes.
-    </small>
+                        <div class="rg-field">
+                            <label class="rg-label" for="registration-otp" data-i18n="otpLabel">Email verification code *</label>
+                            <input class="rg-input"
+                                   type="text"
+                                   id="registration-otp"
+                                   name="registration_otp"
+                                   placeholder="Enter your 6-digit code"
+                                   data-i18n-placeholder="otpPh"
+                                   inputmode="numeric"
+                                   autocomplete="one-time-code"
+                                   pattern="[0-9]{6}"
+                                   maxlength="6"
+                                   aria-describedby="registration-otp-help">
+                        </div>
 
-    <div class="registration-resend">
-        <button type="button"
-                class="rg-btn rg-btn-secondary"
-                id="resend-registration-otp"
-                hidden
-                disabled>
-            Resend code
-        </button>
-
-        <small id="registration-resend-status"
-               role="status"
-               aria-live="polite"></small>
-    </div>
-</div>
+                        <div class="rg-field registration-resend">
+                            <button type="button"
+                                    class="rg-btn rg-btn-secondary"
+                                    id="resend-registration-otp"
+                                    hidden
+                                    disabled>
+                                Resend code
+                            </button>
+                            <small id="registration-resend-status" role="status" aria-live="polite"></small>
+                        </div>
+                    </div>
 
                     <!-- Submit -->
                     <button class="rg-btn rg-btn-primary auth-submit" id="register-btn"
@@ -574,6 +610,28 @@ resendOtpBtn.addEventListener('click', async () => {
         }
     }
 });
+function setButtonLabel(key, fallback) {
+    submitBtn.dataset.i18n = key;
+    submitBtn.textContent = window.rgPageText?.(key) || fallback;
+}
+
+function showVerificationStep() {
+    const stepCreate = document.getElementById('step-create');
+    document.getElementById('otp-email').textContent =
+        document.getElementById('email').value.trim();
+    document.getElementById('registration-details').hidden = true;
+    otpSection.hidden = false;
+    stepCreate.removeAttribute('aria-current');
+    stepCreate.classList.add('is-done');
+    document.getElementById('step-verify').setAttribute('aria-current', 'step');
+}
+
+function completeSteps() {
+    const stepVerify = document.getElementById('step-verify');
+    stepVerify.removeAttribute('aria-current');
+    stepVerify.classList.add('is-done');
+}
+
 function setRegistrationMessage(message, color) {
     messageBox.textContent = message;
     messageBox.style.color = color;
@@ -626,7 +684,7 @@ response = await fetch('/api/auth/verify-registration-otp.php', {
         if (!registrationOtpStage && result.requiresOtp) {
             registrationOtpStage = true;
 
-            // Hide and disable the original registration fields.
+            // Disable the original registration fields.
             Array.from(form.elements).forEach((element) => {
                 if (element !== otpInput && element !== submitBtn &&
                     element !== messageBox) {
@@ -634,12 +692,12 @@ response = await fetch('/api/auth/verify-registration-otp.php', {
                 }
             });
 
-            otpSection.hidden = false;
+            showVerificationStep();
             otpInput.disabled = false;
             otpInput.required = true;
             otpInput.value = '';
 
-            submitBtn.textContent = 'Verify code';
+            setButtonLabel('verifyBtn', 'Verify code');
             setRegistrationMessage(result.message, 'green');
 
             otpInput.focus();
@@ -651,6 +709,7 @@ response = await fetch('/api/auth/verify-registration-otp.php', {
             );
 
             otpSection.hidden = true;
+            completeSteps();
             otpInput.disabled = true;
             otpInput.required = false;
 
@@ -669,9 +728,10 @@ response = await fetch('/api/auth/verify-registration-otp.php', {
 
     } finally {
         if (!submitBtn.hidden) {
-            submitBtn.textContent = registrationOtpStage
-                ? 'Verify code'
-                : 'Create account';
+            setButtonLabel(
+                registrationOtpStage ? 'verifyBtn' : 'createBtn',
+                registrationOtpStage ? 'Verify code' : 'Create account'
+            );
 
             submitBtn.disabled = registrationOtpStage
                 ? !/^\d{6}$/.test(otpInput.value.trim())
@@ -807,7 +867,14 @@ form.addEventListener('change', () => {
                 agreeHtml: 'I agree to the * <a href="../static/terms.html">Terms</a> and <a href="../static/privacy.html">Privacy Policy</a>',
                 createBtn: "Create account",
                 alreadyHaveAcc: "Already have an account?",
-                returnTo: "Return to"
+                returnTo: "Return to",
+                stepCreate: "Create Account",
+                stepVerify: "Verify Email",
+                otpHeading: "Verify your email",
+                otpHelp: "We sent a six-digit verification code to your email. The code expires in 10 minutes.",
+                otpLabel: "Email verification code *",
+                otpPh: "Enter your 6-digit code",
+                verifyBtn: "Verify code"
             },
             am: {
                 pageTitle: "መለያ ይፍጠሩ | RightGuide",
@@ -873,7 +940,14 @@ form.addEventListener('change', () => {
                 agreeHtml: 'በ <a href="../static/terms.html">ውሎች</a> እና <a href="../static/privacy.html">የግላዊነት ፖሊሲ</a> እስማማለሁ *',
                 createBtn: "መለያ ፍጠር",
                 alreadyHaveAcc: "ቀድሞውኑ መለያ አለዎት?",
-                returnTo: "ወደዚህ ይመለሱ"
+                returnTo: "ወደዚህ ይመለሱ",
+                stepCreate: "መለያ ይፍጠሩ",
+                stepVerify: "ኢሜይል ያረጋግጡ",
+                otpHeading: "ኢሜይልዎን ያረጋግጡ",
+                otpHelp: "ባለ ስድስት አሃዝ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ልከናል። ኮዱ ከ10 ደቂቃ በኋላ ጊዜው ያበቃል።",
+                otpLabel: "የኢሜይል ማረጋገጫ ኮድ *",
+                otpPh: "ባለ 6 አሃዝ ኮድ ያስገቡ",
+                verifyBtn: "ኮዱን ያረጋግጡ"
             }
         };
 
@@ -905,6 +979,7 @@ form.addEventListener('change', () => {
         };
 
         let currentLang = 'en';
+        window.rgPageText = (key) => dictionary[currentLang]?.[key];
         let currentAuthMode = 'user';
         const languageSelector = $('languageSelector');
         const authModal = $('authPromptModal');
