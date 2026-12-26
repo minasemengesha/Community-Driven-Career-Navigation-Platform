@@ -20,7 +20,105 @@ if (
     http_response_code(404);
     exit;
 }
+// Serve the Admin dashboard as HTML with Admin-only authorization.
+if ($uri === '/frontend/pages/staff/admin-dashboard.html') {
+    require_once __DIR__ . '/vendor/autoload.php';
 
+    spl_autoload_register(static function (string $class): void {
+        $path = __DIR__ . '/backend/' . str_replace('\\', '/', $class) . '.php';
+
+        if (is_file($path)) {
+            require_once $path;
+        }
+    });
+
+    \Middleware\SessionMiddleware::start();
+
+    $authUser = $_SESSION['auth_user'] ?? null;
+
+    $roles = is_array($authUser) && is_array($authUser['roles'] ?? null)
+        ? $authUser['roles']
+        : [];
+
+    $roles = array_values(array_filter(
+        $roles,
+        static fn($role) => is_string($role) && trim($role) !== ''
+    ));
+
+    if ($roles === [] && is_array($authUser)) {
+        $fallbackRole = $authUser['role'] ?? '';
+        $roles = is_string($fallbackRole) ? [$fallbackRole] : [];
+    }
+
+    $roles = array_map(
+        static fn($role) => \Services\OtpService::normalizeRole($role),
+        $roles
+    );
+
+    $adminId = is_array($authUser)
+        ? (int) ($authUser['userId'] ?? $authUser['id'] ?? 0)
+        : 0;
+
+    if (
+        !is_array($authUser)
+        || ($authUser['verified'] ?? false) !== true
+        || $adminId <= 0
+    ) {
+        header('Location: /frontend/pages/auth/login.html', true, 302);
+        exit;
+    }
+
+    if (!in_array('admin', $roles, true)) {
+        http_response_code(403);
+        header('Content-Type: text/html; charset=utf-8');
+
+        echo '<!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>403 Forbidden | RightGuide</title>
+        </head>
+        <body>
+            <h1>403 Forbidden</h1>
+            <p>Access denied. Administrator authentication is required.</p>
+            <p><a href="/frontend/pages/auth/login.html">Return to login</a></p>
+        </body>
+        </html>';
+
+        exit;
+    }
+
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    $dashboardFile = __DIR__ . '/frontend/pages/staff/admin-dashboard.html';
+
+    if (!is_file($dashboardFile)) {
+        http_response_code(404);
+        exit('Admin dashboard HTML not found.');
+    }
+
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+
+    $html = file_get_contents($dashboardFile);
+
+    if ($html === false) {
+        http_response_code(500);
+        exit('Unable to load Admin dashboard.');
+    }
+
+    $csrfMeta = '<meta name="csrf-token" content="' .
+        htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') .
+        '">';
+
+    $html = preg_replace('/<\/head>/i', $csrfMeta . "\n</head>", $html, 1);
+
+    echo $html;
+    exit;
+}
 // Serve the Owner dashboard as HTML with Owner-only authorization.
 if (
     $uri === '/frontend/pages/staff/owner-dashboard.html'

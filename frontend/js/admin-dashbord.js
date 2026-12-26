@@ -140,22 +140,236 @@ if (new URLSearchParams(window.location.search).get('openProfile') === '1') {
             }
         });
 
-        /* Profile preview update & password validation */
-        $('profile-form')?.addEventListener('submit', event => {
-            event.preventDefault();
-            const name = ($('admin-full-name')?.value || '').trim() || 'Administrator';
-            const username = ($('admin-username')?.value || '').trim().replace(/^@+/, '') || 'admin.rightguide';
-            if ($('profile-display-name')) $('profile-display-name').textContent = name;
-            if ($('profile-display-username')) $('profile-display-username').textContent = '@' + username;
-            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'AD';
-            if ($('profile-initials')) $('profile-initials').textContent = initials;
-            const msg = $('profile-form-message');
-            if (msg) {
-                msg.textContent = root.lang === 'am'
-                    ? 'የመገለጫ ቅድመ-እይታ ተዘምኗል።'
-                    : 'Profile preview updated.';
-            }
+/* Admin profile, password change and persistent profile photo */
+
+function setAdminProfilePhoto(photoPath) {
+    const modalImage = $('profile-image');
+    const headerImage = $('headerProfileImage');
+    const initials = $('profile-initials');
+    const headerIcon = headerProfileBtn?.querySelector('svg');
+
+    if (!photoPath) {
+        if (modalImage) modalImage.hidden = true;
+        if (headerImage) headerImage.hidden = true;
+        if (initials) initials.hidden = false;
+        if (headerIcon) headerIcon.hidden = false;
+        return;
+    }
+
+    if (modalImage) {
+        modalImage.onload = () => {
+            modalImage.hidden = false;
+            if (initials) initials.hidden = true;
+        };
+        modalImage.onerror = () => {
+            modalImage.hidden = true;
+            if (initials) initials.hidden = false;
+        };
+        modalImage.src = photoPath;
+    }
+
+    if (headerImage) {
+        headerImage.onload = () => {
+            headerImage.hidden = false;
+            if (headerIcon) headerIcon.hidden = true;
+        };
+        headerImage.onerror = () => {
+            headerImage.hidden = true;
+            if (headerIcon) headerIcon.hidden = false;
+        };
+        headerImage.src = photoPath;
+    }
+}
+
+async function loadAdminProfile() {
+    try {
+        const response = await fetch('/api/admin/profile', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin'
         });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Could not load Admin profile.');
+        }
+
+        if (result.csrf_token) {
+            adminCsrfToken = result.csrf_token;
+        }
+
+        const profile = result.profile || {};
+        setAdminProfilePhoto(profile.profilePhoto || null);
+
+        if (profile.name && $('profile-display-name')) {
+            $('profile-display-name').textContent = profile.name;
+        }
+
+        if (profile.username && $('profile-display-username')) {
+            $('profile-display-username').textContent =
+                '@' + profile.username.replace(/^@+/, '');
+        }
+
+    } catch (error) {
+        console.error('Admin profile loading error:', error);
+        showToast(error.message);
+    }
+}
+
+/* Preserve existing profile preview behavior */
+$('profile-form')?.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const name = ($('admin-full-name')?.value || '').trim() || 'Administrator';
+    const username = ($('admin-username')?.value || '')
+        .trim().replace(/^@+/, '') || 'admin.rightguide';
+
+    if ($('profile-display-name')) {
+        $('profile-display-name').textContent = name;
+    }
+
+    if ($('profile-display-username')) {
+        $('profile-display-username').textContent = '@' + username;
+    }
+
+    const initials = name.split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join('') || 'AD';
+
+    if ($('profile-initials')) {
+        $('profile-initials').textContent = initials;
+    }
+
+    const msg = $('profile-form-message');
+    if (msg) msg.textContent = 'Profile preview updated.';
+});
+
+/* Real password change */
+$('password-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const currentPassword = $('current-password')?.value || '';
+    const newPassword = $('new-password')?.value || '';
+    const confirmPassword = $('confirm-password')?.value || '';
+    const msg = $('password-form-message');
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    if (newPassword.length < 8) {
+        if (msg) msg.textContent = 'New password must contain at least 8 characters.';
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        if (msg) msg.textContent = 'New password and confirmation do not match.';
+        return;
+    }
+
+    submitButton.disabled = true;
+
+    try {
+        const response = await fetch('/api/admin/change-password', {
+            method: 'PUT',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': adminCsrfToken
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                currentPassword,
+                newPassword,
+                confirmPassword
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Password change failed.');
+        }
+
+        if (result.csrf_token) {
+            adminCsrfToken = result.csrf_token;
+        }
+
+        form.reset();
+
+        if (msg) msg.textContent = result.message || 'Password changed successfully.';
+
+        showToast(result.message || 'Password changed successfully.');
+
+    } catch (error) {
+        console.error('Admin password change error:', error);
+        if (msg) msg.textContent = error.message;
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
+/* Persistent profile photo upload */
+(() => {
+    const input = $('profile-image-input');
+
+    if (!input) return;
+
+    input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+        if (!allowedTypes.includes(file.type)) {
+            showToast('Choose a valid JPEG, PNG, or WebP image.');
+            input.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('The profile image must be 5 MB or smaller.');
+            input.value = '';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('profilePhoto', file);
+
+        try {
+            const response = await fetch('/api/admin/profile/photo', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-Token': adminCsrfToken
+                },
+                credentials: 'same-origin',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Image upload failed.');
+            }
+
+            if (result.csrf_token) {
+                adminCsrfToken = result.csrf_token;
+            }
+
+            setAdminProfilePhoto(result.profilePhoto);
+
+            showToast(result.message || 'Profile photo uploaded successfully.');
+
+        } catch (error) {
+            console.error('Admin profile photo upload error:', error);
+            showToast(error.message);
+        } finally {
+            input.value = '';
+        }
+    });
+})();
 
         $('password-form')?.addEventListener('submit', event => {
             event.preventDefault();
@@ -2161,6 +2375,7 @@ loadRecommendations();
 adminCsrfReady.then(async ready => {
     if (!ready) return;
 
+    await loadAdminProfile();
     await loadAdminPromotions();
     await loadAdminPointsPromotions();
     await loadAdminLanguages();

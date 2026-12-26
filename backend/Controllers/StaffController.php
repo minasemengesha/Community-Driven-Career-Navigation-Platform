@@ -880,4 +880,234 @@ public function changeSupportAgentPassword(): void
         'csrf_token' => $_SESSION['csrf_token']
     ]);
 }
+    /**
+     * Require a verified Admin account.
+     */
+    private function requireAdmin(): int
+    {
+        $authUser = $_SESSION['auth_user'] ?? null;
+
+        $roles = is_array($authUser) && is_array($authUser['roles'] ?? null)
+            ? $authUser['roles']
+            : [];
+
+        if ($roles === [] && is_array($authUser)) {
+            $roles = [$authUser['role'] ?? ''];
+        }
+
+        $roles = array_map(
+            static fn($role) => OtpService::normalizeRole((string)$role),
+            $roles
+        );
+
+        $userId = is_array($authUser)
+            ? (int)($authUser['userId'] ?? $authUser['id'] ?? 0)
+            : 0;
+
+        if (
+            !is_array($authUser) ||
+            ($authUser['verified'] ?? false) !== true ||
+            $userId <= 0 ||
+            !in_array('admin', $roles, true)
+        ) {
+            Response::json(403, [
+                'message' => 'Access denied. Administrator authentication is required.'
+            ]);
+        }
+
+        return $userId;
+    }
+
+    /**
+     * GET /api/admin/profile
+     */
+    public function showAdminProfile(): void
+    {
+        $userId = $this->requireAdmin();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+            Response::json(405, ['message' => 'Method not allowed.']);
+        }
+
+        $profile = $this->users->getProfileById($userId);
+
+        if (!$profile) {
+            Response::json(404, ['message' => 'Profile not found.']);
+        }
+
+        Response::json(200, [
+            'profile' => $profile,
+            'csrf_token' => $this->ensureCsrfToken(),
+        ]);
+    }
+
+    /**
+     * POST /api/admin/profile/photo
+     */
+    public function uploadAdminPhoto(): void
+    {
+        $userId = $this->requireAdmin();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            Response::json(405, ['message' => 'Method not allowed.']);
+        }
+
+        $this->verifyCsrfToken();
+
+        $file = $_FILES['profilePhoto'] ?? null;
+
+        if (!is_array($file)) {
+            Response::json(400, ['message' => 'Please select a profile image.']);
+        }
+
+        $errorCode = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+        if ($errorCode !== UPLOAD_ERR_OK) {
+            Response::json(400, [
+                'message' => $errorCode === UPLOAD_ERR_NO_FILE
+                    ? 'Please select a profile image.'
+                    : 'Image upload failed. Please try again.',
+            ]);
+        }
+
+        $fileSize = (int)($file['size'] ?? 0);
+
+        if ($fileSize <= 0 || $fileSize > 5 * 1024 * 1024) {
+            Response::json(422, ['message' => 'The image must be 5 MB or smaller.']);
+        }
+
+        $tmpPath = (string)($file['tmp_name'] ?? '');
+
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            Response::json(400, ['message' => 'Invalid uploaded file.']);
+        }
+
+        $imageInfo = @getimagesize($tmpPath);
+
+        if ($imageInfo === false || !class_exists(\finfo::class)) {
+            Response::json(422, ['message' => 'The uploaded file is not a valid image.']);
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($tmpPath);
+
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if (
+            !is_string($mimeType) ||
+            !isset($allowedTypes[$mimeType]) ||
+            ($imageInfo['mime'] ?? '') !== $mimeType
+        ) {
+            Response::json(422, [
+                'message' => 'Only valid JPEG, PNG, and WebP images are allowed.',
+            ]);
+        }
+
+        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/profile-photos';
+
+        if (
+            !is_dir($uploadDir) &&
+            !mkdir($uploadDir, 0755, true) &&
+            !is_dir($uploadDir)
+        ) {
+            Response::json(500, ['message' => 'Could not prepare the image directory.']);
+        }
+
+        $fileName = 'admin_' . $userId . '_' .
+            bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+
+        $destination = $uploadDir . '/' . $fileName;
+
+        if (!move_uploaded_file($tmpPath, $destination)) {
+            Response::json(500, ['message' => 'Could not save the uploaded image.']);
+        }
+
+        $relativePath = '/public/uploads/profile-photos/' . $fileName;
+
+        try {
+            if (!$this->users->updateProfilePhoto($userId, $relativePath)) {
+                throw new \RuntimeException('Database profile photo update failed.');
+            }
+
+            $profile = $this->users->getProfileById($userId);
+
+            if (!$profile) {
+                throw new \RuntimeException('Updated profile could not be retrieved.');
+            }
+
+            Response::json(200, [
+                'message' => 'Profile photo uploaded successfully.',
+                'profilePhoto' => $relativePath,
+                'profile' => $profile,
+                'csrf_token' => $this->ensureCsrfToken(),
+            ]);
+        } catch (\Throwable $exception) {
+            @unlink($destination);
+            error_log('Admin profile photo error: ' . $exception->getMessage());
+
+            Response::json(500, ['message' => 'Could not save the profile photo.']);
+        }
+    }
+
+    /**
+     * PUT /api/admin/change-password
+     */
+    public function changeAdminPassword(): void
+    {
+        $userId = $this->requireAdmin();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'PUT') {
+            Response::json(405, ['message' => 'Method not allowed.']);
+        }
+
+        $this->verifyCsrfToken();
+
+        $data = $this->getJsonInput();
+
+        $currentPassword = (string)($data['currentPassword'] ?? '');
+        $newPassword = (string)($data['newPassword'] ?? '');
+        $confirmPassword = (string)($data['confirmPassword'] ?? '');
+
+        if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+            Response::json(422, ['message' => 'All password fields are required.']);
+        }
+
+        if (strlen($newPassword) < 8) {
+            Response::json(422, [
+                'message' => 'The new password must contain at least 8 characters.'
+            ]);
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            Response::json(422, ['message' => 'Password confirmation does not match.']);
+        }
+
+        $currentHash = $this->users->getPasswordHashById($userId);
+
+        if (!$currentHash || !password_verify($currentPassword, $currentHash)) {
+            Response::json(422, ['message' => 'Current password is incorrect.']);
+        }
+
+        if (password_verify($newPassword, $currentHash)) {
+            Response::json(422, ['message' => 'Choose a different password.']);
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+        if (!$this->users->updatePasswordById($userId, $newHash)) {
+            Response::json(500, ['message' => 'Unable to update password.']);
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        Response::json(200, [
+            'message' => 'Password changed successfully.',
+            'csrf_token' => $_SESSION['csrf_token'],
+        ]);
+    }
 }
