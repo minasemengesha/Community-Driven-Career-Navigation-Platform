@@ -54,6 +54,7 @@
     let savedPhotoPath = null;
     let historyData = [];
     let activeHistoryFilter = "all";
+    let csrfToken = "";
 
     // =====================================================
     // GENERAL HELPERS
@@ -113,7 +114,10 @@
                 ...(options.body instanceof FormData
                     ? {}
                     : { "Content-Type": "application/json" }),
-                ...(options.headers || {})
+                ...(options.headers || {}),
+                ...(csrfToken
+                    ? { "X-CSRF-Token": csrfToken }
+                    : {}),
             }
         });
 
@@ -278,6 +282,7 @@
     async function loadProfile() {
         try {
             const data = await apiRequest(`${API}/profile`);
+            csrfToken = data.csrf_token || "";
 
             const profile = data.profile;
 
@@ -305,6 +310,7 @@
     clearPhotoPreview();
     updateAvatar(profile.name, null);
 }    
+            return Boolean(csrfToken);
 
         } catch (error) {
             console.error("Promoter profile loading failed:", error);
@@ -313,6 +319,7 @@
                 error.message || "Could not load your profile.",
                 true
             );
+            return false;
         }
     }
 
@@ -682,60 +689,80 @@ if (photoInput) photoInput.value = "";
     // HISTORY STATUS MAPPING
     // =====================================================
 
-    function getHistoryStatus(item) {
-        const promotion = String(item.promotionStatus || "").toLowerCase();
-        const verification = String(
-            item.verificationStatus || ""
-        ).toLowerCase();
-        const placement = String(
-            item.placementStatus || ""
-        ).toLowerCase();
+function getHistoryStatus(item) {
+    const promotion = String(item.promotionStatus || "").toLowerCase();
+    const verification = String(item.verificationStatus || "").toLowerCase();
+    const placement = String(item.placementStatus || "").toLowerCase();
 
-        const unsuccessfulStatuses = [
-            "rejected",
-            "declined",
-            "cancelled",
-            "canceled",
-            "failed",
-            "unsuccessful"
-        ];
+    // Rejected or cancelled requests, payments, and placements.
+    if (
+        ["rejected", "declined", "cancelled", "canceled", "failed"]
+            .includes(promotion) ||
+        ["rejected", "declined", "failed"]
+            .includes(verification) ||
+        ["rejected", "cancelled", "canceled", "failed"]
+            .includes(placement)
+    ) {
+        let label = "Request Unsuccessful";
 
-        const approvedStatuses = [
-            "approved",
-            "scheduled",
-            "active",
-            "completed",
-            "success"
-        ];
-
-        if (
-            unsuccessfulStatuses.includes(promotion) ||
-            unsuccessfulStatuses.includes(verification) ||
-            unsuccessfulStatuses.includes(placement)
-        ) {
-            return "unsuccessful";
+        if (verification === "rejected" || verification === "declined") {
+            label = "Payment Rejected";
+        } else if (placement === "rejected") {
+            label = "Placement Rejected";
+        } else if (placement === "cancelled" || placement === "canceled") {
+            label = "Placement Cancelled";
+        } else if (promotion === "cancelled" || promotion === "canceled") {
+            label = "Request Cancelled";
+        } else if (promotion === "rejected" || promotion === "declined") {
+            label = "Request Rejected";
         }
 
-        if (
-            approvedStatuses.includes(promotion) ||
-            approvedStatuses.includes(placement)
-        ) {
-            return "approved";
-        }
-
-        return "pending";
+        return { filter: "unsuccessful", label };
     }
 
-    function getStatusLabel(status) {
+    // A placement exists and has reached an approved stage.
+    if (["scheduled", "active", "completed"].includes(placement)) {
         const labels = {
-            pending: "Pending",
-            approved: "Approved",
-            unsuccessful: "Unsuccessful"
+            scheduled: "Scheduled",
+            active: "Active",
+            completed: "Completed"
         };
 
-        return labels[status] || "Pending";
+        return {
+            filter: "approved",
+            label: labels[placement]
+        };
     }
 
+    // Payment verification is still pending.
+    if (verification === "pending") {
+        return {
+            filter: "pending",
+            label: "Payment Verification Pending"
+        };
+    }
+
+    // Admin has not reviewed the request yet.
+    if (promotion === "pending") {
+        return {
+            filter: "pending",
+            label: "Awaiting Review"
+        };
+    }
+
+    // Support has verified payment; Admin must still schedule placement.
+    if (promotion === "approved" && verification === "verified") {
+        return {
+            filter: "pending",
+            label: "Awaiting Scheduling"
+        };
+    }
+
+    return {
+        filter: "pending",
+        label: "Pending"
+    };
+}
     // =====================================================
     // BUILD HISTORY TABLE SAFELY
     // =====================================================
@@ -751,9 +778,9 @@ if (photoInput) photoInput.value = "";
 
     function createHistoryRow(item) {
         const row = document.createElement("tr");
-        const status = getHistoryStatus(item);
+        const statusInfo = getHistoryStatus(item);
 
-        row.dataset.status = status;
+        row.dataset.status = statusInfo.filter;
 
         const requestId = item.promotionRequestId
             ? "#" + item.promotionRequestId
@@ -767,7 +794,13 @@ if (photoInput) photoInput.value = "";
             "—";
 
         // The current API does not provide a separate access-type field.
-        const access = "—";
+        const accessType = String(item.accessType || "").toLowerCase();
+
+        const access = accessType === "paid"
+            ? "Paid"
+            : accessType === "free"
+                ? "Free"
+                : "—";
 
         const packageName = item.packageName || "—";
         const fee = formatAmount(item.feeAmount);
@@ -776,7 +809,7 @@ if (photoInput) photoInput.value = "";
             ? fee
             : packageName + " · " + fee;
 
-        const statusCell = createCell(getStatusLabel(status));
+        const statusCell = createCell(statusInfo.label);
         statusCell.classList.add("pp-history-status");
 
         const placementParts = [];
@@ -920,9 +953,22 @@ if (photoInput) photoInput.value = "";
     // =====================================================
     // INITIALIZE
     // =====================================================
+    async function initializePromoterProfile() {
+        const profileLoaded = await loadProfile();
 
-    loadProfile();
-    loadOverview();
-    loadHistory();
+        if (!profileLoaded) {
+            console.error(
+                "Promoter dashboard initialization stopped: CSRF token unavailable."
+            );
+            return;
+        }
+
+        await Promise.all([
+            loadOverview(),
+            loadHistory()
+        ]);
+    }
+
+    initializePromoterProfile();
 
 })();

@@ -77,23 +77,28 @@ class PromoterProfileController
     /**
      * GET /api/promoter/profile
      */
-    public function showProfile(): void
-    {
-        $userId = $this->requirePromoter();
+public function showProfile(): void
+{
+    $userId = $this->requirePromoter();
 
-        $profile = $this->promoterModel->getProfile($userId);
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
 
-        if (!$profile) {
-            Response::json(404, [
-                'message' => 'Promoter profile not found.',
-            ]);
-        }
+    $profile = $this->promoterModel->getProfile($userId);
 
-        Response::json(200, [
-            'message' => 'Profile loaded successfully.',
-            'profile' => $profile,
+    if (!$profile) {
+        Response::json(404, [
+            'message' => 'Promoter profile not found.',
         ]);
     }
+
+    Response::json(200, [
+        'message' => 'Profile loaded successfully.',
+        'profile' => $profile,
+        'csrf_token' => $_SESSION['csrf_token'],
+    ]);
+}
 
     /**
      * PUT /api/promoter/profile
@@ -101,7 +106,7 @@ class PromoterProfileController
     public function updateProfile(): void
     {
         $userId = $this->requirePromoter();
-
+        $this->validateCsrfToken();
         $data = $this->getJsonInput();
 
         $name = trim((string) ($data['name'] ?? ''));
@@ -114,6 +119,7 @@ class PromoterProfileController
         ) {
             Response::json(422, [
                 'message' => 'Enter a valid name (maximum 150 characters).',
+                'csrf_token' => $_SESSION['csrf_token']
             ]);
         }
 
@@ -123,12 +129,14 @@ class PromoterProfileController
         ) {
             Response::json(422, [
                 'message' => 'Enter a valid email address.',
+                'csrf_token' => $_SESSION['csrf_token']
             ]);
         }
 
         if (strlen($phoneNumber) > 20) {
             Response::json(422, [
                 'message' => 'Phone number must not exceed 20 characters.',
+                'csrf_token' => $_SESSION['csrf_token']
             ]);
         }
 
@@ -140,6 +148,7 @@ class PromoterProfileController
         ) {
             Response::json(409, [
                 'message' => 'This email address is already in use.',
+                'csrf_token' => $_SESSION['csrf_token']
             ]);
         }
 
@@ -153,12 +162,14 @@ class PromoterProfileController
         if (!$updated) {
             Response::json(500, [
                 'message' => 'Could not update the profile.',
+                'csrf_token' => $_SESSION['csrf_token']
             ]);
         }
 
         Response::json(200, [
             'message' => 'Profile updated successfully.',
             'profile' => $this->promoterModel->getProfile($userId),
+            'csrf_token' => $_SESSION['csrf_token']
         ]);
     }
 
@@ -168,6 +179,8 @@ class PromoterProfileController
     public function changePassword(): void
     {
         $userId = $this->requirePromoter();
+        $this->validateCsrfToken();
+
 
         $data = $this->getJsonInput();
 
@@ -256,6 +269,7 @@ class PromoterProfileController
     public function uploadPhoto(): void
     {
         $userId = $this->requirePromoter();
+        $this->validateCsrfToken();
 
         $file = $_FILES['photo'] ?? null;
 
@@ -390,6 +404,7 @@ class PromoterProfileController
     public function removePhoto(): void
     {
         $userId = $this->requirePromoter();
+        $this->validateCsrfToken();
 
         if (!$this->promoterModel->removeProfilePhoto($userId)) {
             Response::json(500, [
@@ -401,4 +416,18 @@ class PromoterProfileController
             'message' => 'Profile photo removed successfully.',
         ]);
     }
+    private function validateCsrfToken(): void
+{
+    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+    if (
+        !isset($_SESSION['csrf_token'])
+        || !is_string($token)
+        || !hash_equals($_SESSION['csrf_token'], $token)
+    ) {
+        Response::json(403, [
+            'message' => 'Invalid security token.',
+        ]);
+    }
+}
 }

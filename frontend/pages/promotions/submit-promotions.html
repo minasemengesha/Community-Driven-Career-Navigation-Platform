@@ -308,6 +308,27 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                             <option value="" data-i18n="requestLoading">Loading approved requests...</option>
                         </select>
                         <p class="field-help" id="promotionRequestHelp" data-i18n="requestHelp">Only approved paid requests without a pending or verified receipt can be selected.</p>
+                        <div class="setup-field">
+    <label for="verificationCode">12-digit payment verification ID</label>
+    <input
+        class="rg-input"
+        type="text"
+        id="verificationCode"
+        name="verificationCode"
+        inputmode="numeric"
+        pattern="[0-9]{12}"
+        minlength="12"
+        maxlength="12"
+        placeholder="Enter your 12-digit ID"
+        autocomplete="off"
+        required
+        aria-describedby="verificationCodeHelp"
+    >
+    <p class="field-help" id="verificationCodeHelp">
+        Enter the ID you received in your promotion approval notification.
+        The same ID remains valid if your receipt is rejected.
+    </p>
+</div>
                     </div>
                 </section>
 

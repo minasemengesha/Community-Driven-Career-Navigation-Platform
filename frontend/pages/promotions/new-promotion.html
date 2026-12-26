@@ -299,15 +299,6 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                     </ul></div>
                 </details>
                 <details class="req-group">
-                    <summary data-i18n="payPointsNote">Payment or points (Note: For point promotion use the below link.)</summary>
-                    <div class="req-group-body"><ul class="req-list">
-                        <li data-i18n="p1">Bank transfer: upload a clear, genuine screenshot that matches the required fee. A Customer Support Agent checks it manually.</li>
-                        <li data-i18n="p2">Points: or have at least 20 points for point-based redemption.</li>
-                        <li data-i18n="p3">Your proof is in an acceptable file format and size.</li>
-                        <li data-i18n="p4">No sensitive credentials are exposed: no passwords, full card or bank details, or one-time codes in your description.</li>
-                    </ul></div>
-                </details>
-                <details class="req-group">
                     <summary data-i18n="listCheck">Listing standards</summary>
                     <div class="req-group-body"><ul class="req-list">
                         <li data-i18n="l1">You are signed in with a registered promoter or creator account.</li>
@@ -333,7 +324,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             <a class="hero-secondary-link" href="../referrals/refer-user.html"><span data-i18n="promoteByPoint">Promte by point</span> <span aria-hidden="true">&rarr;</span></a>
         </section>
 
-        <form class="promotion-form" id="newPromotionForm">
+        <form class="promotion-form" id="newPromotionForm" action="#" method="post">
             <section class="form-section" aria-labelledby="placementTitle">
                 <div class="form-section-heading"><span class="step-number" aria-hidden="true">1</span><div><p class="page-eyebrow" data-i18n="choosePlacement">Choose a promotion type</p><h2 id="placementTitle" data-i18n="promotionOptions">Promotion options</h2><p data-i18n="promotionOptionsHelp">Choose one placement and duration or level. The total updates automatically.</p></div></div>
                 <fieldset class="plan-fieldset"><legend class="sr-only" data-i18n="chooseOne">Choose one promotion option</legend>
@@ -471,7 +462,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                     </div>
 
                     <label class="confirmation-check">
-                        <input type="checkbox" name="confirmRequirements" required>
+                        <input type="checkbox" id="confirmRequirements" name="confirmRequirements" required>
                         <span data-i18n="confirmText">I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
                     </label>
                     <p id="promotionModalStatus"
@@ -600,19 +591,19 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
   const authDesc = document.getElementById("authPromptDesc");
   const authCloseBtn = document.getElementById("authPromptClose");
 
-  function isLoggedIn() {
-    try {
-      return Boolean(
-        localStorage.getItem("rightguide-user") ||
-        localStorage.getItem("rightguide-token") ||
-        localStorage.getItem("rg-user") ||
-        localStorage.getItem("rg_user") ||
-        localStorage.getItem("authToken")
-      );
-    } catch (error) {
-      return false;
-    }
+  async function isLoggedIn() {
+  try {
+    const response = await fetch("/api/promoter/profile", {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    });
+
+    return response.ok;
+  } catch (error) {
+    return false;
   }
+}
 
   function updateAuthModalText() {
     if (!authTitle || !authDesc) return;
@@ -811,8 +802,8 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
   document.addEventListener("DOMContentLoaded", () => {
     /* protected profile links inside hamburger menu */
     document.querySelectorAll("[data-requires-auth]").forEach(link => {
-      link.addEventListener("click", event => {
-        if (!isLoggedIn()) {
+      link.addEventListener("click", async event => {
+        if (!(await isLoggedIn())) {
           event.preventDefault();
           openAuthModal(link.dataset.requiresAuth);
         }
@@ -847,13 +838,6 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         event.preventDefault();
         event.stopImmediatePropagation();
         form.reportValidity();
-        return;
-      }
-      if (!isLoggedIn()) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        closeProposalModal();
-        openAuthModal("proposal");
         return;
       }
       // Keep the proposal modal open while the backend processes the request.

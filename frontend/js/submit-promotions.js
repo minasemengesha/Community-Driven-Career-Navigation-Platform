@@ -6,6 +6,7 @@
     const setupForm = document.getElementById("promotionSetupForm");
     const setupFormStatus = document.getElementById("setupFormStatus");
     const promotionRequestSelect = document.getElementById("promotionRequestId");
+    const verificationCodeInput = document.getElementById("verificationCode");
     const accountNumber = document.getElementById("accountNumber");
     const confirmAccountNumber = document.getElementById("confirmAccountNumber");
     const proofInput = document.getElementById("proofFileInput");
@@ -243,6 +244,13 @@
 
     setupForm.addEventListener("submit", function (event) {
         event.preventDefault();
+                const verificationCode = verificationCodeInput.value.trim();
+
+        if (!/^\d{12}$/.test(verificationCode)) {
+            showProofError("Enter the valid 12-digit payment verification ID.");
+            verificationCodeInput.focus();
+            return;
+        }
         validateAccountNumber();
 
         if (!setupForm.reportValidity()) return;
@@ -291,10 +299,11 @@
         setupFormStatus.classList.remove("is-error");
         setupFormStatus.textContent = "Uploading receipt...";
 
-        const formData = new FormData();
-        formData.append("promotionRequestId", promotionRequestSelect.value);
-        formData.append("receipt", file);
-        formData.append("verificationConsent", verificationConsent.checked ? "true" : "false");
+const formData = new FormData();
+formData.append("promotionRequestId", promotionRequestSelect.value);
+formData.append("verificationCode", verificationCode);
+formData.append("receipt", file);
+formData.append("verificationConsent", verificationConsent.checked ? "true" : "false");
 
         fetch("/api/promoter/payment-evidence", {
             method: "POST",
