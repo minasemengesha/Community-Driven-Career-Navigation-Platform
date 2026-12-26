@@ -1,69 +1,3 @@
-<?php
-declare(strict_types=1);
-
-$projectRoot = dirname(__DIR__, 3);
-require_once $projectRoot . '/vendor/autoload.php';
-
-spl_autoload_register(static function (string $class) use ($projectRoot): void {
-    $path = $projectRoot . '/backend/' . str_replace('\\', '/', $class) . '.php';
-    if (is_file($path)) {
-        require_once $path;
-    }
-});
-
-use Middleware\SessionMiddleware;
-use Services\OtpService;
-
-SessionMiddleware::start();
-
-$authUser = $_SESSION['auth_user'] ?? null;
-$roles = is_array($authUser)
-    ? ($authUser['roles'] ?? [$authUser['role'] ?? ''])
-    : [];
-$roles = array_map(
-    static fn($role) => OtpService::normalizeRole((string) $role),
-    $roles
-);
-$ownerId = is_array($authUser)
-    ? (int) ($authUser['userId'] ?? $authUser['id'] ?? 0)
-    : 0;
-
-if (!is_array($authUser) || ($authUser['verified'] ?? false) !== true || $ownerId <= 0) {
-    header('Location: /frontend/pages/auth/login.html', true, 302);
-    exit;
-}
-
-if (!in_array('owner', $roles, true)) {
-    http_response_code(403);
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>403 Forbidden | RightGuide</title></head><body><h1>403 Forbidden</h1><p>Access denied. System Owner authentication is required.</p><p><a href="/frontend/pages/auth/login.html">Return to login</a></p></body></html>';
-    exit;
-}
-
-if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
-$csrfToken = htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
-$ownerName = htmlspecialchars((string) ($authUser['name'] ?? 'System Owner'), ENT_QUOTES, 'UTF-8');
-$ownerUsernameRaw = ltrim((string) ($authUser['username'] ?? ''), '@');
-$ownerUsername = htmlspecialchars($ownerUsernameRaw, ENT_QUOTES, 'UTF-8');
-$ownerInitials = '';
-foreach (preg_split('/\s+/', trim((string) ($authUser['name'] ?? 'System Owner'))) ?: [] as $part) {
-    if ($part !== '') {
-        $ownerInitials .= mb_strtoupper(mb_substr($part, 0, 1));
-    }
-    if (mb_strlen($ownerInitials) >= 2) {
-        break;
-    }
-}
-$ownerInitials = htmlspecialchars($ownerInitials !== '' ? $ownerInitials : 'SO', ENT_QUOTES, 'UTF-8');
-$defaultToMonth = date('Y-m');
-$defaultFromMonth = (new DateTimeImmutable('first day of -5 months'))->format('Y-m');
-
-header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-header('Pragma: no-cache');
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,7 +5,7 @@ header('Pragma: no-cache');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="RightGuide system owner dashboard and staff management.">
     <meta name="theme-color" content="#f7f8fc">
-    <meta name="csrf-token" content="<?= $csrfToken ?>">
+    <meta name="csrf-token" content="">
     <title>Owner Dashboard | RightGuide</title>
     <link rel="stylesheet" href="../../components/tokens.css">
     <link rel="stylesheet" href="../../components/layout-pages.css">
@@ -205,6 +139,28 @@ header('Pragma: no-cache');
             .language-select{max-width:54px}
             .join-link{padding-inline:8px}
         }
+        #headerProfileImage:not([hidden]) {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50%;
+}
+
+#headerProfileImage[hidden],
+#headerProfileInitials[hidden] {
+    display: none !important;
+}
+
+#headerProfileInitials:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+}
     </style>
 </head>
 <body class="owner-page">
@@ -240,10 +196,8 @@ header('Pragma: no-cache');
         </div>
         <div class="owner-profile-shortcut-wrap">
             <a class="owner-profile-shortcut" id="headerProfileBtn" href="#profile" aria-label="Go to owner profile" title="Owner profile" aria-haspopup="dialog" aria-controls="ownerProfileModal">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5"></circle>
-                    <path d="M5 20a7 7 0 0 1 14 0"></path>
-                </svg>
+                <img id="headerProfileImage" alt="Owner profile" hidden>
+<span id="headerProfileInitials" aria-hidden="true">SO</span>
             </a>
         </div>
         <a class="join-link" href="../../index.html" data-auth-exit>Exit</a>
@@ -300,8 +254,8 @@ header('Pragma: no-cache');
 
     <section class="owner-card" aria-label="Report date range">
         <form class="owner-report-filter" id="report-range">
-            <div class="rg-field"><label class="rg-label" for="date-from">From</label><input class="rg-input" id="date-from" name="dateFrom" type="month" value="<?= $defaultFromMonth ?>" required></div>
-            <div class="rg-field"><label class="rg-label" for="date-to">To</label><input class="rg-input" id="date-to" name="dateTo" type="month" value="<?= $defaultToMonth ?>" required></div>
+            <div class="rg-field"><label class="rg-label" for="date-from">From</label><input class="rg-input" id="date-from" name="dateFrom" type="month" value="" required></div>
+            <div class="rg-field"><label class="rg-label" for="date-to">To</label><input class="rg-input" id="date-to" name="dateTo" type="month" value="" required></div>
             <button class="rg-btn rg-btn-primary" type="submit" id="apply-report-button">Apply date range</button>
         </form>
         <p class="owner-report-period">Report period: <strong id="period-label">Loading...</strong></p>
@@ -473,9 +427,9 @@ header('Pragma: no-cache');
         <div class="owner-profile-view" id="profileCurrentView" hidden>
             <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
             <article class="owner-card owner-profile-card">
-                <div class="owner-profile-avatar" id="profile-avatar"><span id="profile-initials"><?= $ownerInitials ?></span><img id="profile-image" alt="Owner profile photo" hidden></div>
-                <h3 id="profile-display-name"><?= $ownerName ?></h3>
-                <p id="profile-display-username"><?= $ownerUsername !== '' ? '@' . $ownerUsername : '' ?></p>
+                <div class="owner-profile-avatar" id="profile-avatar"><span id="profile-initials">SO</span><img id="profile-image" alt="Owner profile photo" hidden></div>
+                <h3 id="profile-display-name">System Owner</h3>
+                <p id="profile-display-username">No username set</p>
                 <span class="rg-badge rg-badge--info">Private account</span>
                 <label class="rg-btn rg-btn-secondary" for="profile-image-input">Choose profile image</label>
                 <input class="owner-file-input" id="profile-image-input" type="file" accept="image/png,image/jpeg,image/webp">
@@ -488,8 +442,8 @@ header('Pragma: no-cache');
         <div class="owner-profile-view" id="profileUpdateView" hidden>
             <button class="owner-modal-back" type="button" data-profile-back>← Back to options</button>
             <form class="owner-card owner-profile-form" id="profile-form">
-                <div class="rg-field"><label class="rg-label" for="owner-full-name">Full name</label><input class="rg-input" id="owner-full-name" name="name" type="text" value="<?= $ownerName ?>" autocomplete="name" maxlength="150" required></div>
-                <div class="rg-field"><label class="rg-label" for="owner-username">Username</label><input class="rg-input" id="owner-username" name="username" type="text" value="<?= $ownerUsername ?>" autocomplete="username" minlength="3" maxlength="30"></div>
+                <div class="rg-field"><label class="rg-label" for="owner-full-name">Full name</label><input class="rg-input" id="owner-full-name" name="name" type="text" value="" autocomplete="name" maxlength="150" required></div>
+                <div class="rg-field"><label class="rg-label" for="owner-username">Username</label><input class="rg-input" id="owner-username" name="username" type="text" value="" autocomplete="username" minlength="3" maxlength="30"></div>
                 <div class="owner-profile-actions"><button class="rg-btn rg-btn-primary" id="save-profile-button" type="submit">Save profile</button></div>
                 <p class="owner-muted" id="profile-form-message" role="status" aria-live="polite"></p>
             </form>

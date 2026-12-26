@@ -121,6 +121,28 @@
     const reportForm = document.getElementById("report-range");
     const dateFromInput = document.getElementById("date-from");
     const dateToInput = document.getElementById("date-to");
+    // Restore the default report period from the original PHP dashboard.
+const currentDate = new Date();
+
+const currentMonth =
+    `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}`;
+
+const firstDate = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth() - 5,
+    1
+);
+
+const firstMonth =
+    `${firstDate.getFullYear()}-${String(firstDate.getMonth() + 1).padStart(2, "0")}`;
+
+if (dateFromInput && !dateFromInput.value) {
+    dateFromInput.value = firstMonth;
+}
+
+if (dateToInput && !dateToInput.value) {
+    dateToInput.value = currentMonth;
+}
     const applyReportButton = document.getElementById("apply-report-button");
     const reportStatusMessage = document.getElementById("report-status-message");
     const periodLabel = document.getElementById("period-label");
@@ -568,6 +590,21 @@
         if (ownerFullNameInput) ownerFullNameInput.value = name;
         if (ownerUsernameInput) ownerUsernameInput.value = username;
         if (profileInitials) profileInitials.textContent = getInitials(name);
+        const headerProfileImage = document.getElementById("headerProfileImage");
+const headerProfileInitials = document.getElementById("headerProfileInitials");
+
+if (headerProfileImage && headerProfileInitials) {
+    if (profile.profilePhoto) {
+        headerProfileImage.src = profile.profilePhoto;
+        headerProfileImage.hidden = false;
+        headerProfileInitials.hidden = true;
+    } else {
+        headerProfileImage.removeAttribute("src");
+        headerProfileImage.hidden = true;
+        headerProfileInitials.textContent = getInitials(name);
+        headerProfileInitials.hidden = false;
+    }
+}
 
         if (profile.profilePhoto && profileImage) {
             profileImage.src = profile.profilePhoto;
@@ -597,19 +634,20 @@
     }
 
     profileImageInput?.addEventListener("change", async (event) => {
-        const file = event.currentTarget.files && event.currentTarget.files[0];
+        const input = event.currentTarget;
+        const file = input.files && input.files[0];
         if (!file) return;
 
         const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
         if (!allowedTypes.includes(file.type)) {
-            event.currentTarget.value = "";
+            input.value = "";
             setMessage(profileImageMessage, "Choose a JPEG, PNG, or WebP image.", true);
             showToast("Choose a JPEG, PNG, or WebP image.");
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            event.currentTarget.value = "";
+            input.value = "";
             setMessage(profileImageMessage, "The image must be 5 MB or smaller.", true);
             showToast("The image must be 5 MB or smaller.");
             return;
@@ -649,7 +687,8 @@
             setMessage(profileImageMessage, error.message, true);
             showToast(error.message);
         } finally {
-            event.currentTarget.value = "";
+            const input = event.currentTarget;
+            input.value = "";
         }
     });
 
