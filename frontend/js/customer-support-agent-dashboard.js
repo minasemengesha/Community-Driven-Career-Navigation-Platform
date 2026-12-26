@@ -1409,60 +1409,241 @@ if (new URLSearchParams(window.location.search).get('openProfile') === '1') {
         });
 
         const passwordForm = $('password-form');
-        passwordForm?.addEventListener('submit', event => {
-            event.preventDefault();
-            const newPw = $('new-password')?.value || '';
-            const confirmPw = $('confirm-password')?.value || '';
-            const msg = $('password-form-message');
-            if (!msg) return;
-            if (newPw !== confirmPw) {
-                msg.textContent = currentLanguage === 'am'
-                    ? 'አዲሱ የይለፍ ቃል እና ማረጋገጫው አይመሳሰሉም።'
-                    : 'New password and confirmation do not match.';
-                return;
-            }
-            msg.textContent = currentLanguage === 'am'
-                ? 'የይለፍ ቃል ቅርጸት ትክክል ነው (ከድጋፍ API ጋር ሲገናኝ ይቀየራል)።'
-                : 'Password change validated (prototype mode until connected to the Support API).';
-            passwordForm.reset();
+
+passwordForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const currentPassword = $('current-password')?.value || '';
+    const newPassword = $('new-password')?.value || '';
+    const confirmPassword = $('confirm-password')?.value || '';
+    const msg = $('password-form-message');
+
+    if (!msg) return;
+
+    if (newPassword !== confirmPassword) {
+        msg.textContent = 'New password and confirmation do not match.';
+        return;
+    }
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+    if (!csrfToken) {
+        msg.textContent = 'Security token missing. Refresh the page and try again.';
+        return;
+    }
+
+    msg.textContent = 'Updating password...';
+
+    try {
+        const response = await fetch('/api/support-agent/change-password', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
+            },
+            body: JSON.stringify({
+                currentPassword,
+                newPassword,
+                confirmPassword
+            })
         });
 
-        /* Profile image upload preview */
-        const input = $('profile-image-input');
-        const image = $('profile-image');
-        const initialsEl = $('profile-initials');
-        if (input && image && initialsEl) {
-            let currentObjectUrl = null;
-            input.addEventListener('change', () => {
-                const file = input.files && input.files[0];
-                if (!file) return;
+        const result = await response.json();
 
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                if (!allowedTypes.includes(file.type)) {
-                    alert(currentLanguage === 'am' ? 'እባክዎ PNG፣ JPG ወይም WebP ምስል ይምረጡ።' : 'Please choose a PNG, JPG, or WebP image.');
-                    input.value = '';
-                    return;
-                }
-                if (file.size > 5 * 1024 * 1024) {
-                    alert(currentLanguage === 'am' ? 'የመገለጫ ምስሉ 5 ሜባ ወይም ከዚያ በታች መሆን አለበት።' : 'The profile image must be 5 MB or smaller.');
-                    input.value = '';
-                    return;
-                }
-
-                if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-                currentObjectUrl = URL.createObjectURL(file);
-                image.onload = () => {
-                    image.hidden = false;
-                    initialsEl.hidden = true;
-                };
-                image.onerror = () => {
-                    image.hidden = true;
-                    initialsEl.hidden = false;
-                    alert(currentLanguage === 'am' ? 'የተመረጠው ምስል ሊታይ አልቻለም። እባክዎ ሌላ ፋይል ይምረጡ።' : 'The selected image could not be displayed. Please choose another file.');
-                };
-                image.src = currentObjectUrl;
-            });
+        if (!response.ok) {
+            msg.textContent = result.message || 'Password update failed.';
+            return;
         }
+
+        if (result.csrf_token) {
+            document.querySelector('meta[name="csrf-token"]').content =
+                result.csrf_token;
+        }
+
+        msg.textContent = result.message || 'Password changed successfully.';
+        passwordForm.reset();
+
+    } catch (error) {
+        msg.textContent = 'Server connection failed. Please try again.';
+    }
+});
+        /* Profile image upload preview */
+/* Support Agent profile photo upload and saved-photo loading */
+const photoInput = $('profile-image-input');
+const profileImage = $('profile-image');
+const initialsElement = $('profile-initials');
+const photoMessage = $('profile-image-message');
+
+function setProfilePhoto(photoPath) {
+    if (!photoPath) return;
+
+    const headerImage = $('support-header-profile-image');
+    const headerInitials = $('support-header-profile-initials');
+
+    function showPhoto() {
+        if (profileImage) profileImage.hidden = false;
+        if (initialsElement) initialsElement.hidden = true;
+
+        if (headerImage) headerImage.hidden = false;
+        if (headerInitials) headerInitials.hidden = true;
+    }
+
+    function showInitials() {
+        if (profileImage) profileImage.hidden = true;
+        if (initialsElement) initialsElement.hidden = false;
+
+        if (headerImage) headerImage.hidden = true;
+        if (headerInitials) headerInitials.hidden = false;
+    }
+
+    if (profileImage) {
+        profileImage.onload = showPhoto;
+        profileImage.onerror = showInitials;
+        profileImage.src = photoPath;
+    }
+
+    if (headerImage) {
+        headerImage.onload = showPhoto;
+        headerImage.onerror = showInitials;
+        headerImage.src = photoPath;
+    }
+}
+
+async function loadSupportAgentProfile() {
+    try {
+        const response = await fetch('/api/support-agent/profile', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) return;
+
+        if (result.csrf_token) {
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            if (csrfMeta) csrfMeta.content = result.csrf_token;
+        }
+
+        const profile = result.profile || {};
+        const headerInitials = $('support-header-profile-initials');
+
+if (headerInitials && profile.name) {
+    headerInitials.textContent = profile.name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join('');
+}
+
+        if (profile.name && $('profile-display-name')) {
+            $('profile-display-name').textContent = profile.name;
+        }
+
+        if (profile.username && $('profile-display-username')) {
+            $('profile-display-username').textContent = '@' + profile.username;
+        }
+
+        if (profile.profilePhoto) {
+            setProfilePhoto(profile.profilePhoto);
+        }
+    } catch (error) {
+        console.error('Could not load Support Agent profile:', error);
+    }
+}
+
+loadSupportAgentProfile();
+
+if (photoInput && profileImage && initialsElement) {
+    photoInput.addEventListener('change', async () => {
+        const file = photoInput.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+        if (!allowedTypes.includes(file.type)) {
+            if (photoMessage) {
+                photoMessage.textContent = 'Choose a PNG, JPG, or WebP image.';
+            }
+            photoInput.value = '';
+            return;
+        }
+
+        if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+            if (photoMessage) {
+                photoMessage.textContent = 'The image must be 5 MB or smaller.';
+            }
+            photoInput.value = '';
+            return;
+        }
+
+        const csrfToken =
+            document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+        if (!csrfToken) {
+            if (photoMessage) {
+                photoMessage.textContent =
+                    'Security token missing. Refresh the page and try again.';
+            }
+            photoInput.value = '';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('profilePhoto', file);
+
+        if (photoMessage) {
+            photoMessage.textContent = 'Uploading profile photo...';
+        }
+
+        photoInput.disabled = true;
+
+        try {
+            const response = await fetch('/api/support-agent/profile/photo', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'X-CSRF-Token': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Profile photo upload failed.');
+            }
+
+            if (result.csrf_token) {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                if (csrfMeta) csrfMeta.content = result.csrf_token;
+            }
+
+            setProfilePhoto(result.profilePhoto);
+
+            if (photoMessage) {
+                photoMessage.textContent =
+                    result.message || 'Profile photo saved successfully.';
+            }
+        } catch (error) {
+            if (photoMessage) {
+                photoMessage.textContent =
+                    error.message || 'Upload failed. Please try again.';
+            }
+        } finally {
+            photoInput.disabled = false;
+            photoInput.value = '';
+        }
+    });
+}
 
         /* Full-page English <-> Amharic translation */
         const am = {

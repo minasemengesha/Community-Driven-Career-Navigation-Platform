@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     const loginForm = document.getElementById("loginForm");
     const rolePromptPanel = document.getElementById("rolePromptPanel");
     const otpForm = document.getElementById("staffOtpForm");
@@ -37,9 +37,9 @@
         admin: "../staff/admin-dashboard.html",
         administrator: "../staff/admin-dashboard.html",
 customer_support_agent:
-    "../staff/custemer-support-agent-dashboard.php",
+    "../staff/custemer-support-agent-dashboard.html",
 support_agent:
-    "../staff/custemer-support-agent-dashboard.php"
+    "../staff/custemer-support-agent-dashboard.html"
     };
 
     const normalizeRole = (rawRole) => {
@@ -438,3 +438,4 @@ support_agent:
         document.getElementById("username")?.focus();
     });
 })();
+

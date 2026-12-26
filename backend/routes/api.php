@@ -502,7 +502,18 @@ if ($path === '/api/owner/profile/photo') {
 if ($path === '/api/owner/change-password') {
     $staffController->changeOwnerPassword();
 }
+if ($path === '/api/support-agent/change-password') {
+    $staffController->changeSupportAgentPassword();
+}
+// GET /api/support-agent/profile
+if ($path === '/api/support-agent/profile') {
+    $staffController->showSupportAgentProfile();
+}
 
+// POST /api/support-agent/profile/photo
+if ($path === '/api/support-agent/profile/photo') {
+    $staffController->uploadSupportAgentPhoto();
+}
 // GET /api/analytics/owner-reports
 if ($path === '/api/analytics/owner-reports' || $path === '/api/analytics/owner-reports.php') {
     $ownerAnalyticsController->reports();
