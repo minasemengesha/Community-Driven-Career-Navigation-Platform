@@ -115,7 +115,7 @@
         <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromo">New promotion</a>
         <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dPromoProof">Promotion proof</a>
         <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" id="myProfileLink" href="pages/profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
+        <a class="drawer-link" id="myProfileLink" href="../profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
         <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
         <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
         <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
@@ -327,7 +327,7 @@
             <a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
-
+    <script src="../../js/auth.js" defer></script>
     <script src="../../js/homepage.js" defer></script>
     <script src="../../js/referrals.js" defer></script>
     <script>
@@ -515,19 +515,60 @@
 
   const t = key => (dictionary[lang] && dictionary[lang][key]) || dictionary.en[key] || key;
 
-  function isLoggedIn() {
-    try {
-      return Boolean(
-        localStorage.getItem("rightguide-user") ||
-        localStorage.getItem("rightguide-token") ||
-        localStorage.getItem("rg-user") ||
-        localStorage.getItem("rg_user") ||
-        localStorage.getItem("authToken")
-      );
-    } catch (error) {
-      return false;
+  const getAuthSession = async () => {
+    const response = await fetch('/api/auth/session', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin'
+    });
+
+    if (!response.ok) {
+      throw new Error('Unable to verify authentication session.');
     }
-  }
+
+    const data = await response.json();
+
+    return {
+      authenticated: data.authenticated === true,
+      user: data.user || null
+    };
+  };
+
+  const getProfileDestination = (user) => {
+    const roles = [
+      ...(Array.isArray(user?.roles) ? user.roles : []),
+      user?.role
+    ].filter(Boolean).map(role => String(role).toLowerCase());
+
+    if (roles.some(role => ['owner', 'system_owner'].includes(role))) {
+      return '../staff/owner-dashboard.html?openProfile=1';
+    }
+
+    if (roles.some(role => ['admin', 'administrator'].includes(role))) {
+      return '../staff/admin-dashboard.html?openProfile=1';
+    }
+
+    if (roles.some(role => [
+      'customer_support_agent',
+      'support_agent',
+      'customer_support',
+      'customer-support',
+      'customer support',
+      'support',
+      'agent'
+    ].includes(role))) {
+      return '../staff/custemer-support-agent-dashboard.html?openProfile=1';
+    }
+
+    if (roles.includes('promoter')) {
+      return '../profiles/promoter-profile.html';
+    }
+
+    return '../profiles/user-profile.html';
+  };
+
+  let referralSessionVerified = false;
+  let referralSessionCheckPending = false;
 
   function updateAuthModalText() {
     if (!authTitle || !authDesc) return;
@@ -628,30 +669,68 @@
       if (event.target === freePromoModal) closeFreePromoModal();
     });
 
-    /* Protected profile links (User Profile & Promoter Profile) */
+    /* Protected profile links */
     document.querySelectorAll("[data-requires-auth]").forEach(link => {
-      link.addEventListener("click", event => {
-        if (!isLoggedIn()) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          openAuthModal(link.dataset.requiresAuth);
+      link.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeDrawerIfOpen();
+
+        try {
+          const session = await getAuthSession();
+
+          if (!session.authenticated) {
+            openAuthModal(link.dataset.requiresAuth);
+            return;
+          }
+
+          window.location.href = getProfileDestination(session.user);
+        } catch (error) {
+          console.error("Profile authentication check failed:", error);
+          alert("Unable to verify your login session. Please try again.");
         }
       }, true);
     });
 
-    /* Form submit inside pop-up: validate fields first, then require login/register before submitting */
+    /* Validate promotion form, then verify backend authentication */
     const promoForm = document.getElementById("referralPromoForm");
-    promoForm?.addEventListener("submit", event => {
+
+    promoForm?.addEventListener("submit", async event => {
       if (!promoForm.checkValidity()) {
         event.preventDefault();
         event.stopImmediatePropagation();
         promoForm.reportValidity();
         return;
       }
-      if (!isLoggedIn()) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        openAuthModal("submit");
+
+      if (referralSessionVerified) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (referralSessionCheckPending) {
+        return;
+      }
+
+      referralSessionCheckPending = true;
+
+      try {
+        const session = await getAuthSession();
+
+        if (!session.authenticated) {
+          openAuthModal("submit");
+          return;
+        }
+
+        referralSessionVerified = true;
+        promoForm.requestSubmit();
+      } catch (error) {
+        console.error("Promotion authentication check failed:", error);
+        alert("Unable to verify your login session. Please try again.");
+      } finally {
+        referralSessionCheckPending = false;
       }
     }, true);
 

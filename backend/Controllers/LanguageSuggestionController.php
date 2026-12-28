@@ -106,7 +106,7 @@ class LanguageSuggestionController
             ]);
         }
 
-        $identity = $this->resolveIdentity($data, true);
+        $identity = $this->resolveIdentity($data, false);
 
         $result = $this->suggestions->createSuggestion(
             $languageName,

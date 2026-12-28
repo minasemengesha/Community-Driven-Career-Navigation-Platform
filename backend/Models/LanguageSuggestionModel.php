@@ -61,7 +61,7 @@ class LanguageSuggestionModel
         ?int $userId,
         ?int $guestId
     ): array {
-        if (($userId === null) === ($guestId === null)) {
+        if ($userId !== null && $guestId !== null) {
             return [
                 'success' => false,
                 'message' => 'Invalid submitter identity.'

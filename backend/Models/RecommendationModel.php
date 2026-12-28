@@ -215,9 +215,9 @@ class RecommendationModel
         ?int $userId,
         ?string $guestToken
     ): int {
-        if (($userId !== null) === ($guestToken !== null)) {
+        if ($userId !== null && $guestToken !== null) {
             throw new InvalidArgumentException(
-                'A recommendation must have exactly one submitter.'
+                'A recommendation cannot have two submitter identities.'
             );
         }
 

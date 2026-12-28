@@ -171,7 +171,28 @@ if (!memberAvatar.querySelector("img")) {
         }
     }
 
-    loadUserProfile();
+    if (!isPromoterPage) {
+        (async function initializeUserProfile() {
+            try {
+                const session = await window.RightGuideAuth.getSession();
+
+                if (session.authenticated !== true) {
+                    window.location.replace("../auth/login.html");
+                    return;
+                }
+
+                await loadUserProfile();
+
+            } catch (error) {
+                console.error("User profile session check failed:", error);
+
+                if (profileFormStatus) {
+                    profileFormStatus.textContent =
+                        "Unable to verify your login session. Please refresh and try again.";
+                }
+            }
+        })();
+    }
     // ==========================================
     // USER NOTIFICATIONS
     // ==========================================

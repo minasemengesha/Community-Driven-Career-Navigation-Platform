@@ -953,22 +953,48 @@ function getHistoryStatus(item) {
     // =====================================================
     // INITIALIZE
     // =====================================================
-    async function initializePromoterProfile() {
-        const profileLoaded = await loadProfile();
+async function initializePromoterProfile() {
+    try {
+        const session = await window.RightGuideAuth.getSession();
 
-        if (!profileLoaded) {
-            console.error(
-                "Promoter dashboard initialization stopped: CSRF token unavailable."
-            );
+        if (session.authenticated !== true) {
+            window.location.replace("../auth/login.html");
             return;
         }
 
-        await Promise.all([
-            loadOverview(),
-            loadHistory()
-        ]);
+        const user = session.user;
+        const roles = Array.isArray(user?.roles) ? user.roles : [];
+
+        if (!roles.includes("promoter")) {
+            window.location.replace("../../index.html");
+            return;
+        }
+
+    } catch (error) {
+        console.error("Promoter session check failed:", error);
+        setStatus(
+            profileFormStatus,
+            "Unable to verify your login session. Please refresh and try again.",
+            true
+        );
+        return;
     }
 
-    initializePromoterProfile();
+    const profileLoaded = await loadProfile();
+
+    if (!profileLoaded) {
+        console.error(
+            "Promoter dashboard initialization stopped: CSRF token unavailable."
+        );
+        return;
+    }
+
+    await Promise.all([
+        loadOverview(),
+        loadHistory()
+    ]);
+}
+
+initializePromoterProfile();
 
 })();

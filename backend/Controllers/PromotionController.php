@@ -755,9 +755,10 @@ private function requirePointsPromotionUser(): int
     /**
      * POST /api/promoter/payment-evidence
      */
-    public function uploadPaymentEvidence(): void
-    {
-        $userId = $this->requirePointsPromotionUser();
+public function uploadPaymentEvidence(): void
+{
+    $userId = $this->requirePromoter();
+    $this->validateCsrfToken();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::json(405, [

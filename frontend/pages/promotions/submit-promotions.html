@@ -31,9 +31,9 @@ html.rg-reduce-motion *,html.rg-reduce-motion *:before,html.rg-reduce-motion *:a
 html.rg-large-text body{zoom:1.1}
 
 /* Put menu toggle, backdrop, and drawer above .promoter-setup-header (z-index: 100) */
-.menu-toggle{z-index:110}
-.menu-backdrop{z-index:140}
-.menu-drawer{z-index:150}
+.menu-toggle{z-index:152}
+.menu-backdrop{z-index:150}
+.menu-drawer{z-index:151}
 
 @media(max-width:680px){
   .promoter-setup-header .desktop-nav{display:none}
@@ -173,7 +173,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         <a class="drawer-link" href="new-promotion.html" data-i18n="dNewPromo">New promotion</a>
         <a class="drawer-link" href="../referrals/refer-user.html">Submit free promotion details</a>
         <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" id="myProfileLink" href="pages/profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
+        <a class="drawer-link" id="myProfileLink" href="../profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
         <span class="drawer-label">RightGuide</span>
         <a class="drawer-link" href="../../index.html#recommendations" data-i18n="exploreRes">Explore resources</a>
         <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="addRec">Add a recommendation</a>
@@ -482,6 +482,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         </nav>
     </footer>
 
+    <script src="../../js/auth.js" defer></script>
     <script src="../../js/submit-promotions.js" defer></script>
     <script>
 (() => {
@@ -773,20 +774,6 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
   const authDesc = document.getElementById("authPromptDesc");
   const authCloseBtn = document.getElementById("authPromptClose");
 
-  function isLoggedIn() {
-    try {
-      return Boolean(
-        localStorage.getItem("rightguide-user") ||
-        localStorage.getItem("rightguide-token") ||
-        localStorage.getItem("rg-user") ||
-        localStorage.getItem("rg_user") ||
-        localStorage.getItem("authToken")
-      );
-    } catch (error) {
-      return false;
-    }
-  }
-
   function updateAuthModalText() {
     if (!authTitle || !authDesc) return;
     if (currentAuthMode === "proof") {
@@ -944,20 +931,25 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
       closeSenderModal();
     });
 
-    /* protected profile links inside hamburger toggle */
-    document.querySelectorAll("[data-requires-auth]").forEach(link => {
-      link.addEventListener("click", event => {
-        if (!isLoggedIn()) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          openAuthModal(link.dataset.requiresAuth);
-        }
-      }, true);
-    });
-    authCloseBtn?.addEventListener("click", closeAuthModal);
-    authModal?.addEventListener("click", event => {
-      if (event.target === authModal) closeAuthModal();
-    });
+/* protected profile links inside hamburger toggle */
+document.querySelectorAll("[data-requires-auth]").forEach(link => {
+  link.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    try {
+      const session = await window.RightGuideAuth.getSession();
+
+      if (session.authenticated === true) {
+        window.location.href = link.href;
+      } else {
+        openAuthModal(link.dataset.requiresAuth);
+      }
+    } catch (error) {
+      openAuthModal(link.dataset.requiresAuth);
+    }
+  }, true);
+});
 
     /* form submit: validate sender details and receipt -> prompt login/register */
     const form = document.getElementById("promotionSetupForm");
@@ -986,12 +978,6 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         if (proofStatus) proofStatus.textContent = t("proofMissing");
         proofInput?.focus();
         return;
-      }
-
-      if (!isLoggedIn()) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        openAuthModal("proof");
       }
     }, true);
 
