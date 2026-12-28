@@ -27,34 +27,34 @@ private function publicResourceVisibilityCondition(): string
         AND (
             NOT EXISTS (
                 SELECT 1
-                FROM promotionRequests existingRequest
+                FROM promotionrequests existingRequest
                 WHERE existingRequest.resourceId = r.resourceId
                   AND existingRequest.promotionType = 'paid'
             )
 
             OR EXISTS (
                 SELECT 1
-                FROM promotionRequests pr
+                FROM promotionrequests pr
 
-                INNER JOIN promotionPackages pp
+                INNER JOIN promotionpackages pp
                     ON pp.packageId = pr.packageId
 
-                INNER JOIN promotionPlacements pl
+                INNER JOIN promotionplacements pl
                     ON pl.promotionRequestId = pr.promotionRequestId
 
-                INNER JOIN paymentEvidence pe
+                INNER JOIN paymentevidence pe
                     ON pe.evidenceId = (
                         SELECT pe2.evidenceId
-                        FROM paymentEvidence pe2
+                        FROM paymentevidence pe2
                         WHERE pe2.promotionRequestId = pr.promotionRequestId
                         ORDER BY pe2.uploadedAt DESC, pe2.evidenceId DESC
                         LIMIT 1
                     )
 
-                INNER JOIN paymentVerifications pv
+                INNER JOIN paymentverifications pv
                     ON pv.verificationId = (
                         SELECT MAX(pv2.verificationId)
-                        FROM paymentVerifications pv2
+                        FROM paymentverifications pv2
                         WHERE pv2.evidenceId = pe.evidenceId
                     )
 
@@ -99,10 +99,10 @@ private function publicResourceVisibilityCondition(): string
 
             FROM resources AS r
 
-            INNER JOIN learningTopics AS t
+            INNER JOIN learningtopics AS t
                 ON r.topicId = t.topicId
 
-            INNER JOIN resourceCategories AS c
+            INNER JOIN resourcecategories AS c
                 ON r.categoryId = c.categoryId
 
             LEFT JOIN (
@@ -192,10 +192,10 @@ $sql .= $this->publicResourceVisibilityCondition();
 
             FROM resources AS r
 
-            INNER JOIN learningTopics AS t
+            INNER JOIN learningtopics AS t
                 ON r.topicId = t.topicId
 
-            INNER JOIN resourceCategories AS c
+            INNER JOIN resourcecategories AS c
                 ON r.categoryId = c.categoryId
 
             LEFT JOIN (
@@ -263,7 +263,7 @@ public function voteAsGuest(int $resourceId, string $guestToken): bool
 
         // Register or retrieve the guest identity.
         $guestStmt = $this->db->prepare(
-            "INSERT INTO guestIdentifiers (identifierHash)
+            "INSERT INTO guestidentifiers (identifierHash)
              VALUES (:identifierHash)
              ON DUPLICATE KEY UPDATE lastSeenAt = CURRENT_TIMESTAMP"
         );
@@ -272,7 +272,7 @@ public function voteAsGuest(int $resourceId, string $guestToken): bool
 
         $guestLookup = $this->db->prepare(
             "SELECT guestId
-             FROM guestIdentifiers
+             FROM guestidentifiers
              WHERE identifierHash = :identifierHash
              LIMIT 1"
         );
@@ -414,9 +414,9 @@ public function getAdminResources(): array
             t.topicName,
             c.categoryName
         FROM resources AS r
-        INNER JOIN learningTopics AS t
+        INNER JOIN learningtopics AS t
             ON r.topicId = t.topicId
-        INNER JOIN resourceCategories AS c
+        INNER JOIN resourcecategories AS c
             ON r.categoryId = c.categoryId
         ORDER BY
             r.isFeatured DESC,

@@ -64,21 +64,21 @@ class AdminDashboardController
 
                     (
                         SELECT COUNT(*)
-                        FROM learningTopics
+                        FROM learningtopics
                     ) AS availableLanguages,
 
                     (
                         SELECT COUNT(DISTINCT pr.promotionRequestId)
-                        FROM promotionRequests pr
+                        FROM promotionrequests pr
 
                         WHERE pr.promotionType = 'paid'
                           AND pr.promotionStatus = 'approved'
 
                           AND EXISTS (
                               SELECT 1
-                              FROM paymentEvidence pe
+                              FROM paymentevidence pe
 
-                              INNER JOIN paymentVerifications pv
+                              INNER JOIN paymentverifications pv
                                   ON pv.evidenceId = pe.evidenceId
 
                               WHERE pe.promotionRequestId =
@@ -89,7 +89,7 @@ class AdminDashboardController
 
                           AND NOT EXISTS (
                               SELECT 1
-                              FROM promotionPlacements pp
+                              FROM promotionplacements pp
 
                               WHERE pp.promotionRequestId =
                                     pr.promotionRequestId

@@ -46,7 +46,7 @@ class RecommendationModel
             LEFT JOIN resources AS res
                 ON r.resourceId = res.resourceId
 
-            LEFT JOIN learningTopics AS t
+            LEFT JOIN learningtopics AS t
                 ON res.topicId = t.topicId
 
             WHERE r.recommendationStatus = 'pending'
@@ -141,7 +141,7 @@ class RecommendationModel
                 // The unique recommendationId constraint prevents
                 // a second reward for the same recommendation.
                 $points = $this->db->prepare("
-                    INSERT INTO pointTransactions (
+                    INSERT INTO pointtransactions (
                         userId,
                         recommendationId,
                         points,
@@ -242,7 +242,7 @@ class RecommendationModel
                 $identifierHash = hash('sha256', $guestToken);
 
                 $guestStmt = $this->db->prepare("
-                    INSERT INTO guestIdentifiers (identifierHash)
+                    INSERT INTO guestidentifiers (identifierHash)
                     VALUES (:identifierHash)
                     ON DUPLICATE KEY UPDATE
                         lastSeenAt = CURRENT_TIMESTAMP
@@ -254,7 +254,7 @@ class RecommendationModel
 
                 $findGuest = $this->db->prepare("
                     SELECT guestId
-                    FROM guestIdentifiers
+                    FROM guestidentifiers
                     WHERE identifierHash = :identifierHash
                     LIMIT 1
                 ");

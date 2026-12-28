@@ -19,7 +19,7 @@ class PromoterProfileModel
         $sql = "
             SELECT 1
             FROM users u
-            INNER JOIN userRoles ur ON ur.userId = u.userId
+            INNER JOIN userroles ur ON ur.userId = u.userId
             INNER JOIN roles r ON r.roleId = ur.roleId
             WHERE u.userId = :userId
               AND u.isActive = 1
@@ -199,14 +199,14 @@ class PromoterProfileModel
             SELECT
                 (
                     SELECT COUNT(*)
-                    FROM promotionRequests
+                    FROM promotionrequests
                     WHERE userId = :userId1
                 ) AS totalRequests,
 
                 (
                     SELECT COUNT(*)
-                    FROM promotionPlacements pp
-                    INNER JOIN promotionRequests pr
+                    FROM promotionplacements pp
+                    INNER JOIN promotionrequests pr
                         ON pr.promotionRequestId = pp.promotionRequestId
                     WHERE pr.userId = :userId2
                       AND pp.placementStatus IN (
@@ -218,10 +218,10 @@ class PromoterProfileModel
 
                 (
                     SELECT COUNT(DISTINCT pe.evidenceId)
-                    FROM paymentEvidence pe
-                    INNER JOIN promotionRequests pr
+                    FROM paymentevidence pe
+                    INNER JOIN promotionrequests pr
                         ON pr.promotionRequestId = pe.promotionRequestId
-                    INNER JOIN paymentVerifications pv
+                    INNER JOIN paymentverifications pv
                         ON pv.evidenceId = pe.evidenceId
                     WHERE pr.userId = :userId3
                       AND pv.verificationStatus = 'pending'
@@ -240,7 +240,7 @@ class PromoterProfileModel
                         ),
                         0
                     )
-                    FROM pointTransactions
+                    FROM pointtransactions
                     WHERE userId = :userId4
                 ) AS contributorPoints
         ";
@@ -288,7 +288,7 @@ class PromoterProfileModel
 
                 (
                     SELECT placementStatus
-                    FROM promotionPlacements
+                    FROM promotionplacements
                     WHERE promotionRequestId = pr.promotionRequestId
                     ORDER BY placementId DESC
                     LIMIT 1
@@ -296,7 +296,7 @@ class PromoterProfileModel
 
                 (
                     SELECT startDate
-                    FROM promotionPlacements
+                    FROM promotionplacements
                     WHERE promotionRequestId = pr.promotionRequestId
                     ORDER BY placementId DESC
                     LIMIT 1
@@ -304,23 +304,23 @@ class PromoterProfileModel
 
                 (
                     SELECT verificationStatus
-                    FROM paymentVerifications pv
-                    INNER JOIN paymentEvidence pe
+                    FROM paymentverifications pv
+                    INNER JOIN paymentevidence pe
                         ON pe.evidenceId = pv.evidenceId
                     WHERE pe.promotionRequestId = pr.promotionRequestId
                     ORDER BY pv.verificationId DESC
                     LIMIT 1
                 ) AS verificationStatus
 
-            FROM promotionRequests pr
+            FROM promotionrequests pr
 
             LEFT JOIN resources r
                 ON r.resourceId = pr.resourceId
 
-            LEFT JOIN learningTopics lt
+            LEFT JOIN learningtopics lt
                 ON lt.topicId = r.topicId
 
-            LEFT JOIN promotionPackages pp
+            LEFT JOIN promotionpackages pp
                 ON pp.packageId = pr.packageId
 
             WHERE pr.userId = :userId

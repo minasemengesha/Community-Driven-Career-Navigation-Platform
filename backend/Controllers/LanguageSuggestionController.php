@@ -213,7 +213,7 @@ class LanguageSuggestionController
             $identifierHash = hash('sha256', $token);
 
             $insertGuest = $this->pdo->prepare(
-                "INSERT INTO guestIdentifiers (identifierHash)
+                "INSERT INTO guestidentifiers (identifierHash)
                  VALUES (:identifierHash)
                  ON DUPLICATE KEY UPDATE
                     lastSeenAt = CURRENT_TIMESTAMP"
@@ -225,7 +225,7 @@ class LanguageSuggestionController
 
             $findGuest = $this->pdo->prepare(
                 "SELECT guestId
-                 FROM guestIdentifiers
+                 FROM guestidentifiers
                  WHERE identifierHash = :identifierHash
                  LIMIT 1"
             );

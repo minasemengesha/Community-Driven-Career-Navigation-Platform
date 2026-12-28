@@ -26,12 +26,12 @@ class LanguageSuggestionModel
                 s.createdAt,
                 (
                     SELECT COUNT(*)
-                    FROM languageSuggestionVotes v
+                    FROM languagesuggestionvotes v
                     WHERE v.suggestionId = s.suggestionId
                 ) AS voteCount,
                 CASE WHEN EXISTS (
                     SELECT 1
-                    FROM languageSuggestionVotes v
+                    FROM languagesuggestionvotes v
                     WHERE v.suggestionId = s.suggestionId
                       AND (
                         (:viewerUserId IS NOT NULL
@@ -41,7 +41,7 @@ class LanguageSuggestionModel
                          AND v.guestId = :viewerGuestIdMatch)
                       )
                 ) THEN 1 ELSE 0 END AS hasVoted
-             FROM languageSuggestions s
+             FROM languagesuggestions s
              WHERE s.suggestionStatus = 'pending'
              ORDER BY voteCount DESC, s.createdAt ASC"
         );
@@ -70,7 +70,7 @@ class LanguageSuggestionModel
 
         try {
             $query = $this->pdo->prepare(
-                "INSERT INTO languageSuggestions
+                "INSERT INTO languagesuggestions
                     (languageName, suggestedByUserId, suggestedByGuestId)
                  VALUES
                     (:languageName, :userId, :guestId)"
@@ -125,7 +125,7 @@ class LanguageSuggestionModel
 
             $suggestionQuery = $this->pdo->prepare(
                 "SELECT suggestionId
-                 FROM languageSuggestions
+                 FROM languagesuggestions
                  WHERE suggestionId = :suggestionId
                    AND suggestionStatus = 'pending'
                  FOR UPDATE"
@@ -145,7 +145,7 @@ class LanguageSuggestionModel
             }
 
             $voteQuery = $this->pdo->prepare(
-                "INSERT INTO languageSuggestionVotes
+                "INSERT INTO languagesuggestionvotes
                     (suggestionId, userId, guestId)
                  VALUES
                     (:suggestionId, :userId, :guestId)"
@@ -212,10 +212,10 @@ class LanguageSuggestionModel
                 s.suggestedByGuestId,
                 (
                     SELECT COUNT(*)
-                    FROM languageSuggestionVotes v
+                    FROM languagesuggestionvotes v
                     WHERE v.suggestionId = s.suggestionId
                 ) AS voteCount
-             FROM languageSuggestions s
+             FROM languagesuggestions s
              WHERE s.suggestionStatus = 'pending'
              ORDER BY voteCount DESC, s.createdAt ASC"
         );
@@ -246,7 +246,7 @@ class LanguageSuggestionModel
 
             $find = $this->pdo->prepare(
                 "SELECT suggestionId, languageName
-                 FROM languageSuggestions
+                 FROM languagesuggestions
                  WHERE suggestionId = :id
                    AND suggestionStatus = 'pending'
                  FOR UPDATE"
@@ -268,7 +268,7 @@ class LanguageSuggestionModel
                 // Do not duplicate an existing directory topic.
                 $topicCheck = $this->pdo->prepare(
                     "SELECT topicId
-                     FROM learningTopics
+                     FROM learningtopics
                      WHERE topicName = :name
                      LIMIT 1"
                 );
@@ -279,7 +279,7 @@ class LanguageSuggestionModel
 
                 if (!$topicCheck->fetchColumn()) {
                     $insertTopic = $this->pdo->prepare(
-                        "INSERT INTO learningTopics (topicName)
+                        "INSERT INTO learningtopics (topicName)
                          VALUES (:name)"
                     );
 
@@ -290,7 +290,7 @@ class LanguageSuggestionModel
             }
 
             $update = $this->pdo->prepare(
-                "UPDATE languageSuggestions
+                "UPDATE languagesuggestions
                  SET suggestionStatus = :status
                  WHERE suggestionId = :id
                    AND suggestionStatus = 'pending'"
@@ -331,7 +331,7 @@ class LanguageSuggestionModel
     {
         $query = $this->pdo->query(
             "SELECT topicId, topicName
-             FROM learningTopics
+             FROM learningtopics
              ORDER BY topicName ASC"
         );
 
@@ -345,7 +345,7 @@ class LanguageSuggestionModel
     {
         try {
             $query = $this->pdo->prepare(
-                "INSERT INTO learningTopics (topicName)
+                "INSERT INTO learningtopics (topicName)
                  VALUES (:name)"
             );
 

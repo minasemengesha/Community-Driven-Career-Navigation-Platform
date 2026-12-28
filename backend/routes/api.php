@@ -415,10 +415,12 @@ if ($path === '/api/admin/languages') {
 if ($path === '/api/language-suggestions') {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $languageSuggestionController->index();
+        exit;
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $languageSuggestionController->store();
+        exit;
     }
 
     header('Allow: GET, POST');
@@ -427,6 +429,7 @@ if ($path === '/api/language-suggestions') {
         'success' => false,
         'message' => 'Method not allowed.'
     ]);
+    exit;
 }
 
 // POST /api/language-suggestions/{id}/vote

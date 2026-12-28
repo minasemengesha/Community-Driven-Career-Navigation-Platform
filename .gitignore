@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+/private-config.php
 
 # Runtime logs
 /php-errors.log

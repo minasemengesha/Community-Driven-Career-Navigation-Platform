@@ -1,3 +1,27 @@
 RewriteEngine On
+# Block direct access to private credentials.
+<Files "private-config.php">
+    Require all denied
+</Files>
+
+# Prevent direct web access to private application directories.
+RewriteRule ^(?:backend|vendor|database|docs|\.git)(?:/|$) - [F,L,NC]
+
+# Protect private configuration, database exports, logs and development files.
+RewriteRule ^(?:composer\.(?:json|lock)|rightGuideDB(?:-hosting)?\.sql|php-errors\.log|router\.php|test-db\.php|start-project\.bat)$ - [F,L,NC]
+
+# Protect environment and backup files.
+RewriteRule (^|/)\.env(?:\..*)?$ - [F,L,NC]
+RewriteRule \.(?:ini|log|sql|bak|old|zip)$ - [F,L,NC]
+
+# Payment evidence must only be accessed through the authenticated API.
 RewriteRule ^public/uploads/payment-evidence(?:/|$) - [F,L,NC]
-RewriteRule ^frontend/pages/staff/custemer-support-agent-dashboard\.html$ /frontend/pages/staff/custemer-support-agent-dashboard.php [R=302,L]
+
+# Route staff dashboards through the role-protected PHP controller.
+RewriteRule ^frontend/pages/staff/(?:admin-dashboard|owner-dashboard|owner-dashbord|custemer-support-agent-dashboard)\.html$ staff-dashboard.php [L,QSA]
+
+# Route API requests through the existing API entry point.
+RewriteRule ^api(?:/.*)?$ public/index.php [L,QSA]
+
+# Homepage.
+RewriteRule ^$ /frontend/index.html [R=302,L]

@@ -120,7 +120,7 @@ class VoteModel
                 // Find previously awarded voting points.
                 $awardedQuery = $this->pdo->prepare(
                     "SELECT COALESCE(SUM(points), 0)
-                     FROM pointTransactions
+                     FROM pointtransactions
                      WHERE userId = :userId
                        AND transactionType = 'award'
                        AND recommendationId IS NULL
@@ -137,7 +137,7 @@ class VoteModel
 
                 if ($newPoints > 0) {
                     $pointQuery = $this->pdo->prepare(
-                        "INSERT INTO pointTransactions
+                        "INSERT INTO pointtransactions
                             (userId, recommendationId, points,
                              transactionType, description)
                          VALUES

@@ -93,7 +93,7 @@ public function usernameExists(string $username): bool
     {
         $stmt = $this->db->prepare(
             'SELECT r.roleName
-             FROM userRoles ur
+             FROM userroles ur
              INNER JOIN roles r
                 ON ur.roleId = r.roleId
              WHERE ur.userId = :userId
@@ -168,7 +168,7 @@ public function usernameExists(string $username): bool
 
             // Assign the role through the junction table.
             $assignmentStmt = $this->db->prepare(
-                'INSERT INTO userRoles (userId, roleId)
+                'INSERT INTO userroles (userId, roleId)
                  VALUES (:userId, :roleId)'
             );
 
@@ -247,7 +247,7 @@ public function createRegisteredUser(
 
         // Assign the selected role to the new user.
         $assignStmt = $this->db->prepare(
-            'INSERT INTO userRoles (userId, roleId)
+            'INSERT INTO userroles (userId, roleId)
              VALUES (:userId, :roleId)'
         );
 
@@ -287,7 +287,7 @@ public function createRegisteredUser(
                     SEPARATOR ","
                 ) AS roles
              FROM users u
-             INNER JOIN userRoles ur
+             INNER JOIN userroles ur
                 ON u.userId = ur.userId
              INNER JOIN roles r
                 ON ur.roleId = r.roleId
@@ -435,7 +435,7 @@ public function getProfileStats(int $userId): array
                     ),
                     0
                 )
-                FROM pointTransactions
+                FROM pointtransactions
                 WHERE userId = :pointsUserId
             ) AS points,
 
@@ -635,7 +635,7 @@ public function updateStaffStatus(
 
         $roleStmt = $this->db->prepare(
             'SELECT r.roleName
-             FROM userRoles ur
+             FROM userroles ur
              INNER JOIN roles r
                 ON r.roleId = ur.roleId
              WHERE ur.userId = :userId

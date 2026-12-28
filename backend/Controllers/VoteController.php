@@ -90,7 +90,7 @@ class VoteController
 
             try {
                 $query = $this->pdo->prepare(
-                    "INSERT INTO guestIdentifiers
+                    "INSERT INTO guestidentifiers
                         (identifierHash)
                      VALUES
                         (:identifierHash)
@@ -104,7 +104,7 @@ class VoteController
 
                 $findGuest = $this->pdo->prepare(
                     "SELECT guestId
-                     FROM guestIdentifiers
+                     FROM guestidentifiers
                      WHERE identifierHash = :identifierHash"
                 );
 
