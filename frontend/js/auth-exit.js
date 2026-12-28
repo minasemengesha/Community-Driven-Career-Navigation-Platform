@@ -27,11 +27,13 @@
 
             const result = await response.json();
 
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || "Logout failed.");
-            }
+if (!response.ok || !result.success) {
+    throw new Error(result.message || "Logout failed.");
+}
 
-            window.location.replace(exitLink.href);
+window.RightGuideAuth?.clearSessionCache?.();
+
+window.location.replace(exitLink.href);
         } catch (error) {
             exitLink.dataset.loggingOut = "false";
             alert(error.message || "Unable to log out. Please try again.");

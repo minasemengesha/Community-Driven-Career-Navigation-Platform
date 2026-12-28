@@ -1102,17 +1102,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
                 description: pendingRecommendation.description
             };
 
-            if (asGuest) {
-                const token = createGuestToken();
-
-                if (!token) {
-                    throw new Error(
-                        "A guest ID could not be created. Please try again."
-                    );
-                }
-
-                payload.guestToken = token;
-            }
+            // Guest recommendations are anonymous and receive no guest token.
 
             const response = await fetch("/api/recommendations", {
                 method: "POST",
@@ -1226,7 +1216,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
                 return;
             }
 
-            const url = new URL(normalizedUrl);
+            const url = new URL(rawUrl);
 
             const hostname = url.hostname
                 .toLowerCase()
@@ -1268,7 +1258,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
 
             pendingRecommendation = {
                 title: title,
-                url: normalizedUrl,
+                url: url.href,
                 description: descriptionWithLanguage,
                 kind: selectedResourceKind(),
                 language: languageName
@@ -1279,46 +1269,20 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
                     title + " · " + translate(languageName);
             }
 
-            // Check the real PHP authentication session.
+            let authenticated = false;
             try {
-                const response = await fetch("/api/auth/session", {
-                    method: "GET",
-                    headers: {
-                        "Accept": "application/json"
-                    },
-                    credentials: "same-origin"
-                });
-
-                if (!response.ok) {
-                    throw new Error("Unable to check your login session.");
-                }
-
-                const session = await response.json();
-
-                if (session.authenticated) {
-                    await submitRecommendation(false);
-                    return;
-                }
-
-                if (!recommendationAuthDialog) {
-                    throw new Error(
-                        "The sign-in options are unavailable."
-                    );
-                }
-
-                recommendationAuthDialog.showModal();
-
+                const session = await window.RightGuideAuth.getSession();
+                authenticated = Boolean(session && session.authenticated);
             } catch (error) {
-                console.error("Recommendation session check failed:", error);
-
-                pendingRecommendation = null;
-
-                setFormStatus(
-                    error.message ||
-                    "Unable to check your login session. Please try again.",
-                    "is-error"
-                );
+                console.error("Could not check authentication:", error);
             }
+
+            if (authenticated) {
+                await submitRecommendation(false);
+            } else if (recommendationAuthDialog && !recommendationAuthDialog.open) {
+                recommendationAuthDialog.showModal();
+            }
+            return;
         });
     }
 
@@ -1379,44 +1343,36 @@ if (resourceGrid) resourceGrid.addEventListener("click", async function (event) 
     voteStatus.className = "form-status";
 
     // Check the real PHP authentication session.
-    try {
-        const response = await fetch("/api/auth/session", {
-            method: "GET",
-            headers: {
-                "Accept": "application/json"
-            },
-            credentials: "same-origin"
-        });
+try {
+    if (!window.RightGuideAuth) {
+        throw new Error("Authentication service is unavailable.");
+    }
 
-        if (!response.ok) {
-            throw new Error("Unable to check login session.");
+    const session = await window.RightGuideAuth.getSession();
+
+    if (session.authenticated) {
+        // Registered user: show registered voting only.
+        voteAsRegistered.hidden = false;
+        voteLoginLink.hidden = true;
+        voteRegisterLink.hidden = true;
+        continueAsGuest.hidden = true;
+
+    } else {
+        // Guest: preserve existing guest-voting behavior.
+        voteAsRegistered.hidden = true;
+        voteLoginLink.hidden = false;
+        voteRegisterLink.hidden = false;
+        continueAsGuest.hidden = false;
+
+        const voterKey = currentVoterKey();
+
+        if (hasVoted(resource.id, voterKey)) {
+            renderRecommendations();
+            return;
         }
+    }
 
-        const session = await response.json();
-
-        if (session.authenticated) {
-            // Registered user: show registered voting only.
-            voteAsRegistered.hidden = false;
-            voteLoginLink.hidden = true;
-            voteRegisterLink.hidden = true;
-            continueAsGuest.hidden = true;
-
-        } else {
-            // Guest: preserve existing guest-voting behavior.
-            voteAsRegistered.hidden = true;
-            voteLoginLink.hidden = false;
-            voteRegisterLink.hidden = false;
-            continueAsGuest.hidden = false;
-
-            const voterKey = currentVoterKey();
-
-            if (hasVoted(resource.id, voterKey)) {
-                renderRecommendations();
-                return;
-            }
-        }
-
-    } catch (error) {
+} catch (error) {
         console.error("Session check failed:", error);
 
         // If session checking fails, don't assume the user is logged in.

@@ -213,7 +213,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         <a class="drawer-link" href="submit-promotions.html" data-i18n="dSubmitProof">Submit payment proof</a>
         <a class="drawer-link" href="../referrals/refer-user.html">Submit free promotion details</a>
         <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" id="myProfileLink" href="pages/profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
+        <a class="drawer-link" id="myProfileLink" href="../profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
         <span class="drawer-label">RightGuide</span>
         <a class="drawer-link" href="../../index.html#recommendations" data-i18n="exploreRes">Explore resources</a>
         <a class="drawer-link" href="../../index.html#recommendSection" data-i18n="addRec">Add a recommendation</a>
@@ -492,6 +492,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
         </nav>
     </footer>
 
+    <script src="../../js/auth.js" defer></script>
     <script src="../../js/new-promotion.js" defer></script>
     <script>
 (() => {
@@ -591,18 +592,29 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
   const authDesc = document.getElementById("authPromptDesc");
   const authCloseBtn = document.getElementById("authPromptClose");
 
-  async function isLoggedIn() {
-  try {
-    const response = await fetch("/api/promoter/profile", {
-      method: "GET",
-      credentials: "same-origin",
-      headers: { "Accept": "application/json" }
-    });
+async function getCurrentSession() {
+    try {
+        return await window.RightGuideAuth.getSession();
+    } catch (error) {
+        console.error("Authentication check failed:", error);
+        return null;
+    }
+}
 
-    return response.ok;
-  } catch (error) {
-    return false;
-  }
+async function isLoggedIn() {
+    const session = await getCurrentSession();
+    return session?.authenticated === true;
+}
+
+async function isPromoter() {
+    const session = await getCurrentSession();
+
+    const roles = Array.isArray(session?.user?.roles)
+        ? session.user.roles
+        : [];
+
+    return session?.authenticated === true &&
+        roles.includes("promoter");
 }
 
   function updateAuthModalText() {
@@ -816,10 +828,23 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
 
     /* open proposal pop-up when clicking the link in Section 2 */
     const form = document.getElementById("newPromotionForm");
-    document.getElementById("openProposalLink")?.addEventListener("click", event => {
-      event.preventDefault();
-      openProposalModal();
-    });
+document.getElementById("openProposalLink")?.addEventListener("click", async event => {
+    event.preventDefault();
+
+    // Visitors must log in before submitting a paid promotion.
+    if (!(await isLoggedIn())) {
+        openAuthModal("proposal");
+        return;
+    }
+
+    // Paid promotion submissions are reserved for Promoters.
+    if (!(await isPromoter())) {
+        alert("Only accounts with the Promoter role can submit paid promotion requests.");
+        return;
+    }
+
+    openProposalModal();
+});
     proposalCloseBtn?.addEventListener("click", closeProposalModal);
     proposalCancelBtn?.addEventListener("click", closeProposalModal);
     proposalModal?.addEventListener("click", event => {

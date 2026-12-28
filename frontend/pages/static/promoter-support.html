@@ -150,7 +150,7 @@
         <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
         <a class="drawer-link" href="../referrals/refer-user.html">Submit free promotion details</a>
         <span class="drawer-label">Accounts</span>
-        <a class="drawer-link" id="myProfileLink" href="pages/profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
+        <a class="drawer-link" id="myProfileLink" href="../profiles/user-profile.html" data-requires-auth="profile">My Profile</a>
         <span class="drawer-label" data-i18n="lblInfoSupport">Information &amp; support</span>
         <a class="drawer-link" href="../static/contact.html" data-i18n="contact">Contact</a>
         <a class="drawer-link" href="../static/privacy.html" data-i18n="privacy">Privacy</a>
@@ -449,19 +449,68 @@
         const authDesc = $('authPromptDesc');
         const authCloseBtn = $('authPromptClose');
 
-        const isLoggedIn = () => {
-            try {
-                return Boolean(
-                    localStorage.getItem('rightguide-user') ||
-                    localStorage.getItem('rightguide-token') ||
-                    localStorage.getItem('rg-user') ||
-                    localStorage.getItem('rg_user') ||
-                    localStorage.getItem('authToken')
-                );
-            } catch (error) {
-                return false;
-            }
-        };
+        const getAuthSession = async () => {
+    const response = await fetch('/api/auth/session', {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin'
+    });
+
+    if (!response.ok) {
+        throw new Error('Unable to verify authentication session.');
+    }
+
+    const data = await response.json();
+    return {
+        authenticated: data.authenticated === true,
+        user: data.user || null
+    };
+};
+
+const getProfileDestination = (user) => {
+    const roles = Array.isArray(user?.roles)
+        ? user.roles
+        : [user?.role || ''];
+
+    const normalized = roles.map(role => {
+        const value = String(role).trim().toLowerCase();
+
+        if (['owner', 'system_owner'].includes(value)) return 'owner';
+        if (['admin', 'administrator'].includes(value)) return 'admin';
+
+        if ([
+            'customer_support_agent',
+            'support_agent',
+            'customer_support',
+            'customer-support',
+            'customer support',
+            'support',
+            'agent'
+        ].includes(value)) return 'support';
+
+        if (value === 'promoter') return 'promoter';
+        return value === 'registered_user' || value === 'registered'
+            || value === 'user' || value === 'learner' ? 'user' : null;
+    }).filter(Boolean);
+
+    if (roles.some(role => ['owner', 'system_owner'].includes(String(role).toLowerCase()))) {
+        return '../staff/owner-dashboard.html?openProfile=1';
+    }
+
+    if (normalized.includes('admin')) {
+        return '../staff/admin-dashboard.html?openProfile=1';
+    }
+
+    if (normalized.includes('support')) {
+        return '../staff/custemer-support-agent-dashboard.html?openProfile=1';
+    }
+
+    if (normalized.includes('promoter')) {
+        return '../profiles/promoter-profile.html';
+    }
+
+    return '../profiles/user-profile.html';
+};
 
         const updateAuthModalText = () => {
             const dict = dictionary[currentLang] || dictionary.en;
@@ -536,14 +585,26 @@
 
         // Auth prompt modal for User Profile & Promoter Profile inside hamburger menu.
         document.querySelectorAll('[data-requires-auth]').forEach((link) => {
-            link.addEventListener('click', (event) => {
-                if (!isLoggedIn()) {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                    openAuthModal(link.dataset.requiresAuth);
-                }
-            }, true);
-        });
+    link.addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeDrawerIfOpen();
+
+        try {
+            const session = await getAuthSession();
+
+            if (!session.authenticated) {
+                openAuthModal(link.dataset.requiresAuth);
+                return;
+            }
+
+            window.location.href = getProfileDestination(session.user);
+        } catch (error) {
+            console.error('Profile authentication check failed:', error);
+            alert('Unable to verify your login session. Please try again.');
+        }
+    }, true);
+});
 
         authCloseBtn?.addEventListener('click', closeAuthModal);
         authModal?.addEventListener('click', (event) => {

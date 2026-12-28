@@ -150,18 +150,6 @@ private function validateCsrfToken(): void
                 ]);
             }
 
-        } else {
-            $guestToken = $input['guestToken'] ?? null;
-
-            if (
-                !is_string($guestToken) ||
-                !preg_match('/^[a-f0-9]{32}$/', $guestToken)
-            ) {
-                Response::json(400, [
-                    'success' => false,
-                    'message' => 'A valid guest identity is required.'
-                ]);
-            }
         }
 
         try {

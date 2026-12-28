@@ -197,7 +197,8 @@ support_agent:
         return notice;
     };
 
-    window.RightGuideAuth = Object.freeze({
+window.RightGuideAuth = Object.freeze(
+    Object.assign(window.RightGuideAuth || {}, {
         getStaffUserData: () => {
             try {
                 const raw =
@@ -211,7 +212,8 @@ support_agent:
 
         clearStaffUserData: clearNonStaffState,
         notifyStaffAccountChange
-    });
+    })
+);
 
     // Show or hide password.
     passwordToggle?.addEventListener("click", () => {
@@ -280,6 +282,7 @@ support_agent:
             }
 
             const role = normalizeRole(data.role);
+            window.RightGuideAuth?.clearSessionCache?.();
 
             if (isStaffRole(role)) {
                 storeStaffUserData(
@@ -411,6 +414,7 @@ support_agent:
             }
 
             redirectForRole(finalRole);
+            window.RightGuideAuth?.clearSessionCache?.();
 
         } catch (error) {
             setStatus(otpStatus, error.message, true);
