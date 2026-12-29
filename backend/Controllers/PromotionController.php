@@ -796,8 +796,13 @@ public function uploadPaymentEvidence(): void
             ['options' => ['min_range' => 1]]
         );
 
-        if ($requestId === false) {
-            $verificationCode = $_POST['verificationCode'] ?? null;
+if ($requestId === false) {
+    Response::json(422, [
+        'message' => 'Select a valid approved promotion request.',
+    ]);
+}
+
+$verificationCode = $_POST['verificationCode'] ?? null;
 
 if (
     !is_string($verificationCode)
@@ -807,7 +812,6 @@ if (
         'message' => 'Enter the valid 12-digit payment verification ID.',
     ]);
 }
-        }
 
         $file = $_FILES['receipt'] ?? null;
         if (!is_array($file)) {
