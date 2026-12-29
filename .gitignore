@@ -34,3 +34,5 @@ Thumbs.db
 
 # Database backups
 /database/schema_backup.sql
+# Database backup exports
+/rightGuideDB*.sql
