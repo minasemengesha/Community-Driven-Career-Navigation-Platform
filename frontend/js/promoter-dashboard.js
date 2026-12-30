@@ -89,7 +89,7 @@
             }
         });
     }
-
+// Shows only the promotion cards that match the selected filter.
     function applyFilter(filter) {
         let visibleCount = 0;
 

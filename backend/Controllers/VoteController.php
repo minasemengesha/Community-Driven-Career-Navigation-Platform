@@ -16,9 +16,7 @@ class VoteController
     ) {
     }
 
-    /**
-     * POST /api/votes
-     */
+   // Handles vote requests from registered users and guests.
     public function store(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -90,7 +88,7 @@ class VoteController
 
             try {
                 $query = $this->pdo->prepare(
-                    "INSERT INTO guestIdentifiers
+                    "INSERT INTO guestidentifiers
                         (identifierHash)
                      VALUES
                         (:identifierHash)
@@ -104,7 +102,7 @@ class VoteController
 
                 $findGuest = $this->pdo->prepare(
                     "SELECT guestId
-                     FROM guestIdentifiers
+                     FROM guestidentifiers
                      WHERE identifierHash = :identifierHash"
                 );
 
@@ -144,7 +142,7 @@ class VoteController
 
         // Determine whether the account qualifies for points.
         $roles = $sessionUser['roles'] ?? [];
-
+// Checks whether the logged-in user is eligible to receive voting points.
         $isRegisteredUser = (
             $userId !== null &&
             is_array($roles) &&

@@ -282,6 +282,7 @@
     async function loadProfile() {
         try {
             const data = await apiRequest(`${API}/profile`);
+            // Saves the security token used for later profile requests.
             csrfToken = data.csrf_token || "";
 
             const profile = data.profile;
@@ -568,7 +569,7 @@
 
             if (photoInitials) photoInitials.hidden = true;
             if (removePhotoButton) removePhotoButton.hidden = false;
-
+// Prepares the selected photo for uploading to the server.
             const formData = new FormData();
             formData.append("photo", file);
 

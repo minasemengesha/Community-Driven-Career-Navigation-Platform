@@ -37,7 +37,7 @@ class AuthController
 
         return 'registered_user';
     }
-
+// Handles user login, checks account details, and starts the correct session.
     public function login(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -182,11 +182,7 @@ $_SESSION['auth_user'] = [
     /**
      * Register a new public user account.
      */
-
-/**
- * Start public user registration with email verification.
- * The account is created only after the OTP is verified.
- */
+// Validates registration details and sends an email verification code.
 public function register(): never
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -504,10 +500,7 @@ $_SESSION['auth_user'] = [
         ]);
     }
 
-
-/**
- * Verify registration OTP and create the new account.
- */
+// Verifies the registration code and creates the new user account.
 public function verifyRegistrationOtp(): never
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

@@ -68,6 +68,7 @@
     }
 
     function isYouTubeUrl(url) {
+        // Removes unnecessary parts of the URL to make comparison easier.
         const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
         return hostname === "youtube.com" || hostname.endsWith(".youtube.com");
     }
@@ -134,7 +135,7 @@
             setStatus(descriptionStatus, "This is a YouTube link. Go back and choose YouTube channel.", "is-error");
             return;
         }
-
+// Checks whether this resource has already been recommended.
         const duplicate = findDuplicate(normalizedUrl);
         if (duplicate) {
             setStatus(descriptionStatus, "This resource is already recommended. Return to the recommendations page to find it and vote.", "is-success");

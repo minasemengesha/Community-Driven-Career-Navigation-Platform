@@ -35,12 +35,7 @@ private function validateCsrfToken(): void
             'message' => 'Invalid security token.'
         ]);
     }
-}
-    /**
-     * GET /api/resources
-     *
-     * Retrieve published resources with optional filters.
-     */
+}// Gets published resources and applies the selected filters.
     public function index(): void
     {
         try {
@@ -347,11 +342,7 @@ public function voteAsGuest(int $resourceId): void
     }
 }
 
-/**
- * POST /api/resources/{id}/vote/user
- *
- * Record a vote from an authenticated registered user.
- */
+// Checks the logged-in user and records their vote for a resource.
 public function voteAsUser(int $resourceId): void
 {
     try {
@@ -474,11 +465,7 @@ public function adminIndex(): void
         ]);
     }
 }
-/**
- * POST /api/admin/resources
- *
- * Create and immediately publish a resource from the admin dashboard.
- */
+// Validates the resource details and publishes a new resource from the admin dashboard.
 public function adminCreate(): void
 {
     try {

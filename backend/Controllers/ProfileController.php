@@ -14,8 +14,7 @@ class ProfileController
     {
         $this->users = $users;
     }
-
-    // Get the logged-in user's profile
+// Gets the logged-in user's profile and account statistics.
     public function show(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -316,7 +315,7 @@ public function removePhoto(): never
         'message' => 'Profile photo removed successfully.'
     ]);
 }
-    // Upload the logged-in user's profile photo
+    // Validates the uploaded image and saves it as the user's profile photo.
 public function uploadPhoto(): never
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

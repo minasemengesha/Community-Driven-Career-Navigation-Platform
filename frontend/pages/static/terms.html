@@ -105,15 +105,18 @@
                 <span>RightGuide</span>
             </a>
         </div>
+        <!-- Navigation links to the main sections of the website -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations" data-i18n="navExplore">Explore</a>
             <a href="../../index.html#recommendSection" data-i18n="navRecommend">Recommend</a>
             <a href="../../index.html#newLanguageSection" data-i18n="navAddLang">Add Language</a>
             <a href="../../pages/promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
+        <!-- Contains language selection, page settings, and account links -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria"><option value="en">EN</option><option value="am">አማ</option></select>
+           <!-- Allows users to change the language and appearance of the website -->
             <div class="settings-wrap">
                 <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
                 <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
@@ -127,10 +130,12 @@
             <a class="join-link" href="../auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
+    <!-- Button used to open the navigation menu on smaller screens -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
+    <!-- Contains navigation links for mobile users -->
     <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
@@ -170,15 +175,16 @@
             </div>
         </div>
     </div>
-
+<!-- Main container for the Terms and Conditions page -->
     <div class="rg-page-shell">
+        <!-- Introduces the terms and explains why users should read them -->
         <section class="rg-hero-banner" aria-labelledby="terms-heading">
             <span class="rg-badge rg-badge--info">RightGuide</span>
             <h1 id="terms-heading" data-i18n="heroTitle">Terms and Conditions</h1>
             <p data-i18n="heroSubtitle">Please read these terms before using RightGuide. They explain the rules for using our career resource discovery and recommendation platform.</p>
             <p data-i18n-html="lastUpdatedHtml"><strong>Last updated:</strong> November 2026</p>
         </section>
-
+<!-- Contains all the rules and conditions for using RightGuide -->
         <main>
             <article class="rg-card" aria-label="RightGuide terms and conditions" data-i18n-aria="termsCardAria">
                 <section aria-labelledby="agreement">
@@ -233,7 +239,7 @@
             </article>
         </main>
     </div>
-
+<!-- Footer with copyright information and useful website links -->
     <footer class="rg-footer">
         <p data-i18n="footerCopy">© 2026 Community-Driven Career Navigation Platform</p>
         <div class="rg-footer-links">
@@ -244,8 +250,9 @@
             <a href="about.html" data-i18n="fAbout">About</a>
         </div>
     </footer>
-
+<!-- Loads the homepage JavaScript used by this page -->
     <script src="../../js/homepage.js" defer></script>
+    <!-- Handles page settings, language changes, and profile authentication -->
     <script defer>
     (() => {
         const root = document.documentElement;

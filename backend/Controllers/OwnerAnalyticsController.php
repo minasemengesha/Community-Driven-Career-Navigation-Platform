@@ -14,10 +14,7 @@ class OwnerAnalyticsController
     public function __construct(private OwnerAnalyticsModel $analytics)
     {
     }
-
-    /**
-     * Ensure the current user is authenticated and has the verified owner role.
-     */
+// Checks that the current user is a verified owner.
     private function requireOwner(): void
     {
         $authUser = $_SESSION['auth_user'] ?? null;
@@ -72,10 +69,7 @@ class OwnerAnalyticsController
 
         return null;
     }
-
-    /**
-     * GET /api/analytics/owner-reports?report_type=...&date_from=...&date_to=...
-     */
+// Validates the report filters and returns the requested analytics data.
     public function reports(): void
     {
         $this->requireOwner();

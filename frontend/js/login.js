@@ -1,4 +1,6 @@
-﻿(function () {
+﻿// This file handles user login and staff account verification.
+(function () {
+    // Gets the login forms and other elements used on this page.
     const loginForm = document.getElementById("loginForm");
     const rolePromptPanel = document.getElementById("rolePromptPanel");
     const otpForm = document.getElementById("staffOtpForm");
@@ -11,26 +13,27 @@
     const backToLogin = document.getElementById("backToLogin");
     const passwordInput = document.getElementById("password");
     const passwordToggle = document.querySelector(".password-toggle");
-
+// Stops the script if the required forms are not available.
     if (!loginForm || !otpForm) {
         return;
     }
-
+// Stores the keys used to save staff information in the browser.
     const STAFF_STORAGE_KEY = "rg_staff_user_data";
     const ACCOUNT_NOTICES_KEY = "rg_staff_account_notices";
+    // These staff roles receive notifications about staff account changes.
     const NOTIFIED_STAFF_ROLES = [
         "admin",
         "owner",
         "customer_support_agent"
     ];
-
+// Sets the page where promoters are redirected after login.
     const promotionCenterUrl =
         loginForm.dataset.promotionCenterUrl ||
         "../promotions/promotion-center.html";
-
+// Sets the homepage address for ordinary users.
     const homeUrl =
         loginForm.dataset.homeUrl || "../../index.html";
-
+// Connects each staff role to its correct dashboard page.
     const staffDashboardRoutes = {
         owner: "../staff/owner-dashboard.html",
         system_owner: "../staff/owner-dashboard.html",
@@ -41,7 +44,7 @@ customer_support_agent:
 support_agent:
     "../staff/custemer-support-agent-dashboard.html"
     };
-
+// Changes different role names into the standard role names used by the system.
     const normalizeRole = (rawRole) => {
         const role = String(rawRole || "").trim().toLowerCase();
 
@@ -51,10 +54,10 @@ support_agent:
 
         return role;
     };
-
+// Checks whether the given role belongs to a staff account.
     const isStaffRole = (role) =>
         Boolean(staffDashboardRoutes[role]);
-
+// Checks the server response format before reading the returned data.
     const readJson = async (response) => {
         const contentType =
             response.headers.get("content-type") || "";
@@ -67,7 +70,7 @@ support_agent:
 
         return response.json();
     };
-
+// Displays success or error messages on the login page.
     const setStatus = (element, message, isError) => {
         if (!element) return;
 
@@ -78,7 +81,7 @@ support_agent:
         );
     };
 
-    // Store staff account information.
+   // Saves staff account information after a successful login.
     const storeStaffUserData = (payload, identifier) => {
         const canonicalRole = normalizeRole(payload.role);
 
@@ -107,11 +110,11 @@ support_agent:
 
         return staffRecord;
     };
-
+// Removes saved staff information when it is no longer needed.
     const clearNonStaffState = () => {
         sessionStorage.removeItem(STAFF_STORAGE_KEY);
     };
-
+// Shows the selected form and hides the other login panels.
     const showPanel = (targetPanel) => {
         loginForm.hidden = targetPanel !== loginForm;
 
@@ -122,7 +125,7 @@ support_agent:
 
         otpForm.hidden = targetPanel !== otpForm;
     };
-
+// Sends each user to the page that matches their account role.
     const redirectForRole = (rawRole, answeredPromoterYes) => {
         const role = normalizeRole(rawRole);
 
@@ -141,7 +144,7 @@ support_agent:
         window.location.assign(homeUrl);
     };
 
-    // Staff account change notifications.
+    // Creates notifications when staff accounts are created or deleted.
     const notifyStaffAccountChange = ({
         action,
         targetRole,
@@ -167,7 +170,7 @@ support_agent:
             recipients: [...NOTIFIED_STAFF_ROLES],
             timestamp: new Date().toISOString()
         };
-
+// Saves the staff account notification in browser storage.
         try {
             const existingRaw =
                 sessionStorage.getItem(ACCOUNT_NOTICES_KEY);
@@ -187,7 +190,7 @@ support_agent:
         } catch (_err) {
             // Ignore storage quota errors.
         }
-
+// Notifies other parts of the website about the staff account change.
         window.dispatchEvent(
             new CustomEvent("rightguide:staff-account-change", {
                 detail: notice
@@ -196,7 +199,7 @@ support_agent:
 
         return notice;
     };
-
+// Makes the staff account functions available to other JavaScript files.
 window.RightGuideAuth = Object.freeze(
     Object.assign(window.RightGuideAuth || {}, {
         getStaffUserData: () => {
@@ -215,7 +218,7 @@ window.RightGuideAuth = Object.freeze(
     })
 );
 
-    // Show or hide password.
+  // Allows users to show or hide their password while typing.
     passwordToggle?.addEventListener("click", () => {
         const showPassword =
             passwordInput.type === "password";
@@ -232,31 +235,28 @@ window.RightGuideAuth = Object.freeze(
         );
     });
 
-    // ==========================================
-    // LOGIN FORM
-    // ==========================================
-
+   // Handles the login form when the user submits their details.
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         setStatus(loginStatus, "", false);
-
+// Checks that all required login fields contain valid information.
         if (!loginForm.checkValidity()) {
             loginForm.reportValidity();
             return;
         }
-
+// Gets the submit button so it can be disabled during login.
         const submitButton =
             loginForm.querySelector('button[type="submit"]');
 
         submitButton.disabled = true;
-
+// Collects the information entered in the login form.
         const formData = new FormData(loginForm);
 
         const submittedIdentifier = String(
             formData.get("username") || ""
         ).trim();
-
+// Starts the login request and handles possible errors.
         try {
             // CORRECT LOGIN ENDPOINT.
             const response = await fetch(
@@ -280,10 +280,10 @@ window.RightGuideAuth = Object.freeze(
                     data.message || "Unable to log in."
                 );
             }
-
+// Gets the user's role and clears any old session information.
             const role = normalizeRole(data.role);
             window.RightGuideAuth?.clearSessionCache?.();
-
+// Saves account information for staff users only.
             if (isStaffRole(role)) {
                 storeStaffUserData(
                     data,
@@ -293,7 +293,7 @@ window.RightGuideAuth = Object.freeze(
                 clearNonStaffState();
             }
 
-            // Display OTP panel for staff accounts.
+          // Opens the OTP form when staff login requires email verification.
             if (data.requiresOtp || data.requiresOTP) {
                 showPanel(otpForm);
 
@@ -308,36 +308,33 @@ window.RightGuideAuth = Object.freeze(
 
                 return;
             }
-
+// Uses the redirect address returned by the backend for ordinary users.
             if (data.redirectUrl && !isStaffRole(role)) {
                 window.location.assign(data.redirectUrl);
                 return;
             }
 
             redirectForRole(role);
-
+// Displays an error if the login request does not succeed.
         } catch (error) {
             setStatus(loginStatus, error.message, true);
-
+// Enables the login button again after the request finishes.
         } finally {
             submitButton.disabled = false;
         }
     });
 
-    // ==========================================
-    // PROMOTER SELECTION
-    // ==========================================
-
+    // Redirects the user to the promotion center when they choose to become a promoter.
     promoterYesBtn?.addEventListener("click", () => {
         clearNonStaffState();
         redirectForRole("promoter", true);
     });
-
+// Continues with the normal registered user homepage.
     promoterNoBtn?.addEventListener("click", () => {
         clearNonStaffState();
         redirectForRole("registered_user", false);
     });
-
+// Returns the user to the login form from the role selection panel.
     backFromRolePrompt?.addEventListener("click", () => {
         clearNonStaffState();
 
@@ -349,15 +346,12 @@ window.RightGuideAuth = Object.freeze(
         document.getElementById("username")?.focus();
     });
 
-    // ==========================================
-    // OTP VERIFICATION FORM
-    // ==========================================
-
+   // Handles the OTP form when a staff member submits the verification code.
     otpForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         setStatus(otpStatus, "", false);
-
+// Checks that the OTP form has valid information before sending it.
         if (!otpForm.checkValidity()) {
             otpForm.reportValidity();
             return;
@@ -367,7 +361,7 @@ window.RightGuideAuth = Object.freeze(
             otpForm.querySelector('button[type="submit"]');
 
         submitButton.disabled = true;
-
+// Sends the verification code to the backend for checking.
         try {
             // CORRECT OTP VERIFICATION ENDPOINT.
             const response = await fetch(
@@ -394,14 +388,14 @@ window.RightGuideAuth = Object.freeze(
                     "Unable to verify the code."
                 );
             }
-
+// Gets the staff information saved during the login process.
             const existingStaff =
                 window.RightGuideAuth.getStaffUserData();
 
             const finalRole = normalizeRole(
                 data.role || existingStaff?.role
             );
-
+// Updates the saved staff information after successful verification.
             if (isStaffRole(finalRole)) {
                 storeStaffUserData(
                     {
@@ -412,22 +406,19 @@ window.RightGuideAuth = Object.freeze(
                     existingStaff?.email || ""
                 );
             }
-
+// Redirects the verified staff member to the correct dashboard.
             redirectForRole(finalRole);
             window.RightGuideAuth?.clearSessionCache?.();
-
+// Displays an error if the verification code is incorrect or the request fails.
         } catch (error) {
             setStatus(otpStatus, error.message, true);
-
+// Enables the OTP button again after verification finishes.
         } finally {
             submitButton.disabled = false;
         }
     });
 
-    // ==========================================
-    // RETURN TO LOGIN FROM OTP PANEL
-    // ==========================================
-
+   // Allows staff members to return to the login form from OTP verification.
     backToLogin?.addEventListener("click", () => {
         clearNonStaffState();
 

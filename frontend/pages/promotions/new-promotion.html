@@ -12,11 +12,43 @@
     <link rel="stylesheet" href="../../css/new-promotion.css">
     <style>
 /* ===== Public header: language, settings, log in, sign up (matches main page) ===== */
-.promotion-header{position:sticky;top:0;z-index:100}
-.promotion-header .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:nowrap}
-.rg-control{min-height:38px;padding:0 11px;border:1px solid var(--color-border,#e5e7eb);border-radius:11px;background:var(--color-surface,#fff);color:var(--color-text,#202638);display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
-.rg-control:hover{border-color:#5964bd}
-.rg-language{min-width:58px}.rg-gear{width:38px;padding:0;font-size:17px}
+.promotion-header{
+    position:sticky;
+    top:0;
+    z-index:100
+}
+.promotion-header .header-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:9px;
+    flex-wrap:nowrap}
+.rg-control{
+    min-height:38px;
+    padding:0 11px;
+    border:1px solid var(--color-border,#e5e7eb);
+    border-radius:11px;
+    background:var(--color-surface,#fff);
+    color:var(--color-text,#202638);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font:inherit;
+    font-size:13px;
+    text-decoration:none;
+    cursor:pointer
+}
+.rg-control:hover{
+    border-color:#5964bd
+}
+.rg-language{
+    min-width:58px
+}
+.rg-gear{
+    width:38px;
+    padding:0;
+    font-size:17px
+}
 .rg-login{font-weight:650;border-color:transparent;background:transparent}
 .rg-register{background:#111827;color:#fff;border-color:#111827;border-radius:13px;font-weight:700;padding:0 17px}
 .rg-register:hover{background:#29334a;color:#fff;border-color:#29334a}
@@ -29,148 +61,11 @@
 .rg-setting-row input[type="checkbox"]{width:18px;height:18px}
 html.rg-reduce-motion *,html.rg-reduce-motion *:before,html.rg-reduce-motion *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 html.rg-large-text body{zoom:1.1}
-
-/* ===== Requirements: smart checker + rule groups ===== */
-.req-intro{margin:0 0 18px;font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
-.req-checker{display:grid;gap:16px;margin-bottom:18px;padding:18px;border:1px solid var(--color-border,#e5e7eb);border-radius:16px;background:var(--color-page,#f6f7fb)}
-.req-controls{display:flex;flex-wrap:wrap;gap:16px 28px}
-.req-control{display:grid;gap:7px}
-.req-control-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted,#667085)}
-.seg{display:inline-flex;padding:3px;border:1px solid var(--color-border,#d5d9e5);border-radius:12px;background:var(--color-surface,#fff)}
-.seg-btn{min-height:36px;padding:0 15px;border:0;border-radius:9px;background:transparent;color:var(--color-text,#202638);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
-.seg-btn:hover{color:var(--color-primary,#4c56a6)}
-.seg-btn.is-selected{background:#e5ebff;color:#3446a3}
-.req-panel{padding:16px 18px;border-radius:14px;background:var(--color-surface,#fff);border:1px solid var(--color-border,#e5e7eb)}
-.req-category-tag{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#e5ebff;color:#3446a3;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.req-panel h3{margin:0 0 6px;font-size:18px;color:var(--color-text,#202638)}
-.req-panel p{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--color-muted,#667085)}
-.req-panel h4{margin:0 0 8px;font-size:13px;color:var(--color-text,#202638)}
-.req-checklist,.req-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.req-checklist li,.req-list li{position:relative;padding-left:27px;font-size:14px;line-height:1.55;color:var(--color-text,#30394b)}
-.req-checklist li:before,.req-list li:before{content:"\2713";position:absolute;left:0;top:1px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#e3f6ea;color:#17653a;font-size:11px;font-weight:800}
-.req-groups{display:grid;gap:10px}
-.req-group{border:1px solid var(--color-border,#e5e7eb);border-radius:14px;background:var(--color-surface,#fff)}
-.req-group summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px;font-weight:750;color:var(--color-text,#202638)}
-.req-group summary::-webkit-details-marker{display:none}
-.req-group summary:after{content:"+";flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--color-page,#f2f4f8);font-weight:700}
-.req-group[open] summary:after{content:"\2212"}
-.req-group-body{padding:0 16px 16px}
-.req-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
-.req-outcome{padding:12px 14px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb)}
-.req-outcome strong{display:block;margin-bottom:5px}
-.req-outcome span.out-text{display:block;font-size:13px;line-height:1.5;color:var(--color-muted,#667085)}
-.out-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:750}
-.out-ok{background:#e3f6ea;color:#17653a}.out-bad{background:#fde4e4;color:#9b1c1c}.out-warn{background:#fff2d6;color:#8a5a00}
-.req-note{margin:0;font-size:13px;line-height:1.6;color:var(--color-muted,#667085)}
-
-/* ===== Consistent full width across all page sections ===== */
-.promotion-hero,
-.requirements-card,
-.promotion-form,
-.promotion-form > .form-section{width:100%;max-width:100%;box-sizing:border-box}
-.proposal-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
-.proposal-overview-card{padding:14px 16px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb)}
-.proposal-overview-card strong{display:block;margin-bottom:4px;font-size:14px;color:var(--color-text,#202638)}
-.proposal-overview-card span{display:block;font-size:13px;line-height:1.5;color:var(--color-muted,#667085)}
-.proposal-confirm-block{display:grid;gap:14px;margin-top:16px}
-.proposal-submit-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-
-/* ===== Promotion options: 3 columns ===== */
-.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
-.promotion-column{border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb);border-radius:16px;padding:16px;min-width:0}
-.promotion-column h3{margin:2px 0 5px;font-size:18px;color:var(--color-text,#202638)}
-.promotion-column .column-description{color:var(--color-muted,#667085);font-size:12px;min-height:36px;line-height:1.5;margin:0 0 12px}
-.promotion-column .plan-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.promotion-column .plan-card{position:relative;display:block;cursor:pointer;padding:13px;border:1px solid var(--color-border,#e5e7eb);border-radius:12px;background:var(--color-surface,#fff);color:var(--color-text,#202638);transition:border-color .15s,box-shadow .15s}
-.promotion-column .plan-card:has(.plan-radio:checked){border-color:#635bce;box-shadow:0 0 0 2px rgba(99,91,206,.13)}
-.promotion-column .plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.promotion-column .plan-location{font-weight:700;font-size:13px}
-.promotion-column .plan-choice{font-size:11px;color:var(--color-muted,#667085)}
-.promotion-column .plan-description{display:block;color:var(--color-muted,#667085);font-size:12px;line-height:1.45;margin:7px 0}
-.promotion-column .plan-price{display:flex;align-items:baseline;gap:5px;margin-top:8px}
-.promotion-column .plan-price strong{font-size:20px}
-.promotion-column .plan-price span{font-size:11px;color:var(--color-muted,#667085)}
-.promotion-column .plan-radio{margin:0 5px 0 0;accent-color:#6259ce}
-.custom-level-row{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
-.custom-level-row input[type="number"]{width:85px;padding:7px;border:1px solid var(--color-border,#d5d9e5);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-text,#202638);font:inherit}
-.custom-level-price{font-weight:750;font-size:14px}
-
-@media(max-width:900px){.plan-grid,.req-outcomes,.proposal-overview-grid{grid-template-columns:1fr}.promotion-column .column-description{min-height:0}}
-@media(max-width:680px){.promotion-header .desktop-nav{display:none}.promotion-header .header-actions{gap:5px}.rg-control{min-height:35px;padding:0 8px;font-size:12px}.rg-gear{width:35px}.rg-register{padding:0 10px}.req-checker{padding:14px}.seg-btn{padding:0 11px}}
-
-/* ===== Night mode ===== */
-body.rg-dark{--color-page:#111827;--color-surface:#1c2638;--color-text:#edf1f8;--color-muted:#aab5c7;--color-border:#344156;--color-primary:#aab3ff;background:#111827;color:#edf1f8}
-body.rg-dark .rg-navbar,body.rg-dark .site-header{background:#151f30;border-color:#344156}
-body.rg-dark .desktop-nav a,body.rg-dark .brand{color:#edf1f8}
-body.rg-dark .rg-control{background:#1c2638;color:#edf1f8;border-color:#344156}
-body.rg-dark .rg-login{background:transparent;border-color:transparent}
-body.rg-dark .rg-register{background:#edf1f8;color:#172033;border-color:#edf1f8}
-body.rg-dark .menu-drawer,body.rg-dark .menu-toggle{background:#182131;color:#edf1f8;border-color:#354155}
-body.rg-dark .drawer-link{color:#edf1f8}
-body.rg-dark .requirements-card,body.rg-dark .form-section,body.rg-dark .price-summary,body.rg-dark .after-approval-note,body.rg-dark .confirmation-check,body.rg-dark .plan-card{background:#1c2638;border-color:#344156;color:#edf1f8}
-body.rg-dark .requirements-card :is(h2,h3,h4),body.rg-dark .form-section :is(h2,h3),body.rg-dark .form-field>span:first-child,body.rg-dark .price-summary strong,body.rg-dark .plan-card .plan-price strong,body.rg-dark .plan-card .plan-details strong,body.rg-dark .after-approval-note strong,.proposal-overview-card strong{color:#edf1f8}
-body.rg-dark .requirements-card :is(p,li),body.rg-dark .form-section p,body.rg-dark .plan-card :is(.plan-location,.plan-choice,.plan-description,.plan-details,.plan-sample),body.rg-dark .summary-label,body.rg-dark .field-help,body.rg-dark .confirmation-check span,body.rg-dark .proposal-overview-card span{color:#c3ccdd}
-body.rg-dark .form-field :is(input,select,textarea){background:#151f30;color:#edf1f8;border-color:#344156}
-body.rg-dark .req-checker,body.rg-dark .promotion-column,body.rg-dark .req-outcome,body.rg-dark .proposal-overview-card{background:#172235;border-color:#344156}
-body.rg-dark .custom-level-row input[type="number"]{background:#151f30;color:#edf1f8;border-color:#344156}
-body.rg-dark .req-panel,body.rg-dark .req-group,body.rg-dark .seg{background:#1c2638;border-color:#344156;color:#edf1f8}
-body.rg-dark .seg-btn{color:#edf1f8}
-body.rg-dark .seg-btn.is-selected,body.rg-dark .req-category-tag{background:#2c3a66;color:#cdd5ff}
-body.rg-dark .req-checklist li,body.rg-dark .req-list li{color:#dbe2f0}
-body.rg-dark .req-checklist li:before,body.rg-dark .req-list li:before{background:#1e4430;color:#8fe0b0}
-body.rg-dark .req-group summary:after{background:#263349;color:#edf1f8}
-body:not(.rg-dark) .proposal-overview-card strong{color:var(--color-text,#202638)}
-
-/* Put menu toggle, backdrop, and drawer above .promotion-header (z-index: 100) */
-.menu-toggle{z-index:110}
-.menu-backdrop{z-index:140}
-.menu-drawer{z-index:150}
-
-@media(max-width:680px){
-  .promotion-header .header-start{padding-left:48px}
-}
-
-/* ===== Proposal pop-up modal (full form content of the last section) ===== */
-.rg-proposal-modal{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.rg-proposal-modal[hidden]{display:none}
-.rg-proposal-dialog{position:relative;width:min(760px,100%);max-height:90vh;overflow-y:auto;padding:28px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.26)}
-.rg-proposal-head{padding-right:42px;margin-bottom:16px}
-.rg-proposal-head h2{margin:4px 0 6px;font-size:21px;font-weight:800;color:var(--color-text,#111827)}
-.rg-proposal-head p{margin:0;font-size:13px;line-height:1.55;color:var(--color-muted,#6b7280)}
-.rg-proposal-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;padding:12px 16px;margin-bottom:18px;border-radius:12px;border:1px solid var(--color-border,#e5e7eb);background:var(--color-page,#f6f7fb);font-size:13px}
-.rg-proposal-summary strong{color:var(--color-text,#111827)}
-.rg-proposal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
-.rg-proposal-dialog .confirmation-check{margin-top:16px}
-@media(max-width:600px){.rg-proposal-dialog{padding:20px}.rg-proposal-actions .rg-auth-btn{width:100%}}
-body.rg-dark .rg-proposal-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
-body.rg-dark .rg-proposal-head h2,body.rg-dark .rg-proposal-summary strong{color:#edf1f8}
-body.rg-dark .rg-proposal-head p,body.rg-dark .rg-proposal-summary{color:#c3ccdd}
-body.rg-dark .rg-proposal-summary{background:#172235;border-color:#344156}
-
-/* ===== Auth prompt modal (for protected links & proposal submission) ===== */
-.rg-auth-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.rg-auth-modal[hidden]{display:none}
-.rg-auth-dialog{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb);box-shadow:0 24px 60px rgba(15,23,42,.24)}
-.rg-auth-close{position:absolute;top:18px;right:18px;width:34px;height:34px;border:1px solid var(--color-border,#e5e7eb);border-radius:10px;background:var(--color-surface,#fff);color:var(--color-text,#374151);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
-.rg-auth-close:hover{border-color:#94a3b8}
-.rg-auth-dialog h2{margin:0 42px 10px 0;font-size:21px;font-weight:800;line-height:1.3;color:var(--color-text,#111827)}
-.rg-auth-dialog p{margin:0 0 22px;font-size:14px;line-height:1.6;color:var(--color-muted,#6b7280)}
-.rg-auth-actions{display:grid;gap:10px}
-.rg-auth-btn{min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
-.rg-auth-btn-primary{background:#1e3a8a;color:#fff;border:1px solid #1e3a8a}
-.rg-auth-btn-primary:hover{background:#172e6e;border-color:#172e6e;color:#fff}
-.rg-auth-btn-secondary{background:var(--color-surface,#fff);color:var(--color-text,#111827);border:1px solid var(--color-border,#e5e7eb)}
-.rg-auth-btn-secondary:hover{background:var(--color-page,#f8fafc);border-color:#cbd5e1}
-body.rg-dark .rg-auth-dialog{background:#1c2638;border-color:#344156;color:#edf1f8}
-body.rg-dark .rg-auth-dialog h2{color:#edf1f8}
-body.rg-dark .rg-auth-dialog p{color:#c3ccdd}
-body.rg-dark .rg-auth-close{background:#151f30;border-color:#344156;color:#edf1f8}
-body.rg-dark .rg-auth-btn-secondary{background:#151f30;border-color:#344156;color:#edf1f8}
-body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
     </style>
 </head>
 <body>
     <a class="skip-link" href="#newPromotionMain" data-i18n="skip">Skip to promotion form</a>
+   <!-- Main website header with logo and navigation links --> 
     <header class="rg-navbar site-header promotion-header">
         <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home">
@@ -178,12 +73,14 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                 <span>RightGuide</span>
             </a>
         </div>
+        <!-- Links to the main sections of the website -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations" data-i18n="explore">Explore</a>
             <a href="../../index.html#recommendSection" data-i18n="recommend">Recommend</a>
             <a href="promotion-center.html" data-i18n="promoCenter">Promotion Center</a>
             <a href="submit-promotions.html" data-i18n="promoProof">Promotion Proof</a>
         </nav>
+        <!-- Contains language selection, display settings, and account links -->
         <div class="header-actions">
             <label class="sr-only" for="languageSwitcher" data-i18n="selectLanguage">Select language</label>
             <select class="rg-control rg-language" id="languageSwitcher"><option value="en">EN</option><option value="am">አማ</option></select>
@@ -191,6 +88,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             <a class="rg-control rg-login" href="../auth/login.html" data-i18n="login">Log in</a>
             <a class="rg-control rg-register" href="../auth/register.html" data-i18n="register">Sign up</a>
         </div>
+        <!-- Allows users to change the appearance and accessibility settings -->
         <div class="rg-settings" id="settingsPanel" hidden>
             <h2 data-i18n="settings">Display settings</h2>
             <div class="rg-setting-row"><label for="themeSwitcher" data-i18n="appearance">Appearance</label><select id="themeSwitcher"><option value="light" data-i18n="day">Day mode</option><option value="dark" data-i18n="night">Night mode</option></select></div>
@@ -198,11 +96,11 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             <div class="rg-setting-row"><label for="textToggle" data-i18n="largeText">Larger text</label><input type="checkbox" id="textToggle"></div>
         </div>
     </header>
-
+<!-- Button for opening the navigation menu on small screens -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
-    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <!-- Contains navigation links for mobile users -->
     <aside class="menu-drawer" id="siteMenu" aria-label="Promotion menu" aria-hidden="true">
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
@@ -241,8 +139,9 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             </div>
         </div>
     </div>
-
+<!-- Main content of the new promotion page -->
     <main class="rg-page-shell new-promotion-shell" id="newPromotionMain">
+       <!-- Introduces the promotion request process to users -->
         <section class="promotion-hero" aria-labelledby="newPromotionTitle">
             <div>
                 <p class="page-eyebrow" data-i18n="heroEyebrow">Create a promotion request</p>
@@ -250,7 +149,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                 <p data-i18n="heroText">Review the quality requirements, choose a placement, and send your channel or website for review.</p>
             </div>
         </section>
-
+<!-- Explains the conditions that a resource must meet before promotion -->
         <section class="requirements-card" aria-labelledby="requirementsTitle" id="requirements">
             <div class="requirements-heading">
                 <div>
@@ -261,7 +160,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             </div>
 
             <p class="req-intro" data-i18n="reqIntro">Every website or YouTube channel follows the same verification standard, whether it is submitted organically or put up for promotion. Pick your resource type below to see what applies to you.</p>
-
+<!-- Helps users check requirements based on resource type and learner access -->
             <div class="req-checker">
                 <div class="req-controls">
                     <div class="req-control" role="group" aria-labelledby="reqTypeLabel">
@@ -287,7 +186,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                     <ul class="req-checklist" id="reqChecklist"></ul>
                 </div>
             </div>
-
+<!-- Groups the source checks, listing standards, and review outcomes -->
             <div class="req-groups">
                 <details class="req-group" open>
                     <summary data-i18n="srcCheck">Source check</summary>
@@ -323,8 +222,9 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             <p class="requirements-footnote" data-i18n="reqFootnote">Each request is reviewed before a placement is approved. If approved, you’ll receive a separate setup link for the required bank details and verification proof.</p>
             <a class="hero-secondary-link" href="../referrals/refer-user.html"><span data-i18n="promoteByPoint">Promte by point</span> <span aria-hidden="true">&rarr;</span></a>
         </section>
-
+<!-- Main form for creating a new paid promotion request. -->
         <form class="promotion-form" id="newPromotionForm" action="#" method="post">
+            <!-- Allows users to choose where their resource will be promoted -->
             <section class="form-section" aria-labelledby="placementTitle">
                 <div class="form-section-heading"><span class="step-number" aria-hidden="true">1</span><div><p class="page-eyebrow" data-i18n="choosePlacement">Choose a promotion type</p><h2 id="placementTitle" data-i18n="promotionOptions">Promotion options</h2><p data-i18n="promotionOptionsHelp">Choose one placement and duration or level. The total updates automatically.</p></div></div>
                 <fieldset class="plan-fieldset"><legend class="sr-only" data-i18n="chooseOne">Choose one promotion option</legend>
@@ -363,7 +263,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                 <div class="price-summary" aria-live="polite" aria-atomic="true"><div><span class="summary-label" data-i18n="selectedPlacement">Selected placement</span><strong id="selectedPlanName">Browse Page — Level 1</strong></div><div class="summary-price"><strong id="selectedPlanPrice">120,000 ETB</strong><span id="selectedPlanDuration">Level 1</span></div></div>
             </section>
 
-            <!-- Merged Section 2: Summary card matching section width + link to open full proposal pop-up -->
+<!-- Section for entering details about the website or YouTube channel -->
             <section class="form-section" aria-labelledby="resourceTitle" id="ChannelOrWebsiteDetails">
                 <div class="form-section-heading">
                     <span class="step-number" aria-hidden="true">2</span>
@@ -372,8 +272,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                         <h2 id="resourceTitle" data-i18n="proposalSectionTitle">Detailed information about a channel or website for a proposal</h2>
                         <p data-i18n="resText">These details help the review team assess the resource, place it in the right category, and prepare your proposal.</p>
                     </div>
-                </div>
-
+                </div><!-- Gives users an overview of the information needed for their proposal -->
                 <div class="proposal-overview-grid">
                     <div class="proposal-overview-card">
                         <strong data-i18n="overviewCard1Title">Channel or website details</strong>
@@ -415,7 +314,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                         <span><span data-i18n="selectedPlacement">Selected placement</span>: <strong id="propPlacement">Browse Page — Level 1</strong></span>
                         <span><strong id="propPrice">120,000 ETB</strong> (<span id="propDuration">Level 1</span>)</span>
                     </div>
-
+<!-- Input fields for the resource name, URL, type, topic, and description -->
                     <div class="resource-form-grid">
                         <label class="form-field">
                             <span data-i18n="resName">Resource name</span>
@@ -459,9 +358,9 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
                             <textarea name="description" rows="4" maxlength="600" placeholder="What can learners study, and what makes this resource useful?" data-i18n-placeholder="descPh"></textarea>
                             <span class="field-help" data-i18n="descHelp">Up to 600 characters. Do not include private account or payment details.</span>
                         </label>
-                    </div>
-
+                    </div><!-- User confirms that the submitted information is correct -->
                     <label class="confirmation-check">
+                        <!-- The promoter must confirm the resource details before submitting. -->
                         <input type="checkbox" id="confirmRequirements" name="confirmRequirements" required>
                         <span data-i18n="confirmText">I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
                     </label>
@@ -470,7 +369,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
    aria-live="polite"
    style="margin: 12px 0; font-size: 14px;">
 </p>
-
+<!-- Buttons for cancelling or submitting the promotion request -->
                     <div class="rg-proposal-actions">
                         <button class="rg-auth-btn rg-auth-btn-secondary" id="proposalCancelBtn" type="button" data-i18n="cancelBtn">Cancel</button>
                         <button class="rg-auth-btn rg-auth-btn-primary" id="proposalSubmitBtn" type="submit" data-i18n="submitBtn">Submit promotion request</button>
@@ -479,7 +378,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             </div>
         </form>
     </main>
-
+<!-- Footer containing copyright information and useful page links -->
     <footer class="page-wrap rg-footer site-footer">
         <span data-i18n="copyright">© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="footer-links" aria-label="Footer navigation">
@@ -491,7 +390,7 @@ body.rg-dark .rg-auth-btn-secondary:hover{background:#233047}
             <a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
-
+<!-- Loads authentication and promotion form functionality -->
     <script src="../../js/auth.js" defer></script>
     <script src="../../js/new-promotion.js" defer></script>
     <script>

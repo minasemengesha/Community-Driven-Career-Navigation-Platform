@@ -12,10 +12,7 @@ class NotificationModel
         private PDO $pdo
     ) {
     }
-
-    /**
-     * Retrieve notifications belonging to one user.
-     */
+// Gets all notifications belonging to a specific user.
     public function getByUserId(int $userId): array
     {
         $query = $this->pdo->prepare("
@@ -37,9 +34,7 @@ class NotificationModel
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Count unread notifications belonging to one user.
-     */
+  // Counts how many notifications the user has not read yet.
     public function countUnread(int $userId): int
     {
         $query = $this->pdo->prepare("

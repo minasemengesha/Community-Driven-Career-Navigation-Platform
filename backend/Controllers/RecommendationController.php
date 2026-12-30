@@ -58,11 +58,7 @@ private function validateCsrfToken(): void
             ]);
         }
     }
-
-    /**
-     * POST /api/recommendations
-     * Submit a recommendation as a registered user or guest.
-     */
+// Validates and saves a new resource recommendation from a user.
     public function submit(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -230,9 +226,7 @@ private function validateCsrfToken(): void
         }
     }
 
-    /**
-     * PUT /api/admin/recommendations/{id}/review
-     */
+  // Processes the administrator's decision to approve or reject a recommendation.
     public function review(int $recommendationId): void
     {
         $this->requireAdmin();

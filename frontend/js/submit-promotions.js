@@ -140,7 +140,7 @@
                 );
                 return false;
             }
-
+// Keeps only promotion requests that are eligible for payment evidence.
             const eligibleRequests = (Array.isArray(payload.history) ? payload.history : [])
                 .filter(function (request) {
                     const requestId = String(request.promotionRequestId || "");
@@ -305,12 +305,31 @@ formData.append("verificationCode", verificationCode);
 formData.append("receipt", file);
 formData.append("verificationConsent", verificationConsent.checked ? "true" : "false");
 
-        fetch("/api/promoter/payment-evidence", {
-            method: "POST",
-            headers: { Accept: "application/json" },
-            credentials: "same-origin",
-            body: formData
-        })
+fetch("/api/promoter/profile", {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "same-origin"
+})
+.then(async function (tokenResponse) {
+    // Reads the session token before uploading the payment evidence.
+    const tokenPayload = await tokenResponse.json().catch(() => ({}));
+
+    if (!tokenResponse.ok || !tokenPayload.csrf_token) {
+        throw new Error(
+            tokenPayload.message || "Could not verify your session. Please log in again."
+        );
+    }
+
+    return fetch("/api/promoter/payment-evidence", {
+        method: "POST",
+        headers: {
+            Accept: "application/json",
+            "X-CSRF-Token": tokenPayload.csrf_token
+        },
+        credentials: "same-origin",
+        body: formData
+    });
+})
             .then(async function (response) {
                 const payload = await response.json().catch(function () {
                     return {};

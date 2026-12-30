@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+    <!-- This section contains the page information and links to the stylesheets. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -92,7 +93,9 @@
         html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
     </style>
 </head>
+<!-- The visible content of the RightGuide homepage starts here. -->
 <body>
+    <!-- This header contains the logo, navigation links, language option, and account buttons. -->
     <header class="rg-navbar site-header">
         <div class="header-start">
             <a class="brand" href="index.html" aria-label="RightGuide home">
@@ -100,12 +103,14 @@
                 <span>RightGuide</span>
             </a>
         </div>
+        <!-- These links help users move directly to the main sections of the homepage. -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="#recommendations-title">Explore</a>
             <a href="#recommendHeading">Recommend</a>
             <a href="#newLanguageHeading">Add Language</a>
             <a href="pages/promotions/promotion-center.html">Promotion Center</a>
         </nav>
+        <!-- Users can change the language, adjust page settings, or access their account here. -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language">
@@ -125,10 +130,12 @@
             <a class="join-link" id="headerSignupLink" href="pages/auth/register.html?source=header&next=home">Sign up</a>
         </div>
     </header>
+    <!-- This button opens the navigation menu on smaller screens. -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
+    <!-- This side menu provides navigation links when the mobile menu is opened. -->
     <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
         <div class="drawer-top">
             <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
@@ -157,7 +164,7 @@
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
 
-    <!-- Auth / Non-staff role prompt modal (for My Profile & post-login non-staff routing) -->
+    <!-- This modal gives users login and registration options when they try to open their profile without being logged in. -->
     <div class="rg-auth-modal" id="authPromptModal" role="dialog" aria-modal="true" aria-labelledby="authPromptTitle" hidden>
         <div class="rg-auth-dialog">
             <button class="rg-auth-close" id="authPromptClose" type="button" aria-label="Close">&times;</button>
@@ -170,15 +177,16 @@
                 <a class="rg-auth-btn rg-auth-btn-secondary" id="authPromptSignup" href="pages/auth/register.html?source=my-profile&next=profile">Sign up</a>
             </div>
 
-            <!-- Shown ONLY to non-staff users after login when differentiating Promoter vs Registered User -->
+          <!-- These buttons allow a logged-in user to choose the correct profile type. -->
             <div class="rg-auth-actions" id="authPromoterQuestionActions" hidden>
                 <button class="rg-auth-btn rg-auth-btn-primary" id="choosePromoterBtn" type="button">Yes, I am a promoter</button>
                 <button class="rg-auth-btn rg-auth-btn-secondary" id="chooseUserBtn" type="button">No, I am a registered user</button>
             </div>
         </div>
     </div>
-
+<!-- This is the main area that contains the homepage sections. -->
     <main class="page-wrap rg-page-shell">
+        <!-- This is the welcome section that introduces RightGuide and its main purpose. -->
         <section class="rg-hero-banner hero" aria-labelledby="hero-title">
             <div class="hero-copy">
                 <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Your next skill starts here</span>
@@ -198,14 +206,14 @@
                 <span class="orbit-core">✦</span>
             </div>
         </section>
-
+<!-- This section highlights that the platform is built on shared community knowledge. -->
         <div class="trust-row" aria-label="Community powered">
             <div class="avatar-stack" aria-hidden="true">
                 <span class="avatar">A</span><span class="avatar">M</span><span class="avatar">J</span><span class="avatar">S</span>
             </div>
             <span>Built on shared knowledge from <strong>learners like you</strong></span>
         </div>
-
+<!-- This section displays learning resources recommended by the community. -->
         <section class="section recommendation-section" id="recommendations" aria-labelledby="recommendations-title">
             <div class="section-heading">
                 <div>
@@ -223,6 +231,7 @@
                 <div class="recommendation-landing-actions">
                 </div>
             </div>
+            <!-- Users can filter resources by type and programming language or search by name. -->
             <div class="recommendation-controls" aria-label="Filter learning resources">
                 <fieldset class="resource-kind-select">
                     <legend>What are you looking for?</legend>
@@ -246,9 +255,11 @@
                     <input id="resourceSearch" type="search" placeholder="Search channels or websites..." aria-label="Search recommendations">
                 </label>
             </div>
+            <!-- JavaScript loads the recommended resources into this container. -->
             <div class="recommendation-grid" id="recommendationGrid" aria-live="polite"></div>
             <p class="empty-state" id="emptyState" hidden>No recommendations match these filters. Try another language or search term.</p>
             <p class="demo-note" id="demoNote" role="status">Community votes are saved locally in this browser preview.</p>
+            <!-- This form allows users to share a new learning channel with the community. -->
             <section class="recommend-submit" id="recommendSection" aria-labelledby="recommendHeading">
                 <div class="recommend-submit-heading">
                     <span class="recommend-submit-mark" aria-hidden="true">+</span>
@@ -258,6 +269,7 @@
                         <p>Provide the resource name and URL. A short description is optional.</p>
                     </div>
                 </div>
+                <!-- The form collects the resource name, URL, programming language, and description. -->
                 <form class="recommend-form" id="recommendationForm">
                     <label class="control-field">
                         <span>Resource name</span>
@@ -288,6 +300,7 @@
                     </div>
                 </form>
             </section>
+            <!-- Users can suggest new programming languages that are not yet in the platform. -->
             <section class="recommend-submit" id="newLanguageSection" aria-labelledby="newLanguageHeading">
                 <div class="recommend-submit-heading">
                     <span class="recommend-submit-mark" aria-hidden="true">+</span>
@@ -298,7 +311,9 @@
                     </div>
                 </div>
                 <p class="demo-note">Community suggestions are saved for review. Votes are recorded in the database.</p>
+                <!-- Existing language suggestions are displayed here so users can vote for them. -->
                 <div class="recommendation-grid" id="languageSuggestionList" aria-live="polite"></div>
+              <!-- Form for suggesting a new programming language title. -->
                 <form class="recommend-form" id="languageTitleForm">
                     <label class="control-field form-wide">
                         <span>Programming language title</span>
@@ -311,7 +326,7 @@
                 </form>
             </section>
         </section>
-
+<!-- This section displays promoted learning channels from the promotion system. -->
         <section class="spotlight-section" id="featured" aria-labelledby="featured-title">
             <div class="section-heading">
                 <div>
@@ -321,12 +336,13 @@
                 </div>
                 <a class="text-link" href="pages/promotions/promotion-center.html">Promote your channel <span aria-hidden="true">→</span></a>
             </div>
+            <!-- JavaScript loads the promoted channels into this container. -->
             <div class="spotlight-grid" id="spotlightGrid" aria-live="polite">
                 <p class="spotlight-empty">Loading promoted channels...</p>
             </div>
         </section>
     </main>
-
+    <!-- This dialog asks users to log in, register, or continue as a guest before submitting a recommendation. -->
     <dialog id="recommendationAuthDialog" aria-labelledby="recommendationAuthTitle">
         <div class="dialog-content vote-dialog-content">
             <div class="dialog-close-row"><button class="dialog-close" id="recommendationAuthClose" type="button" aria-label="Close sign-in options">&times;</button></div>
@@ -342,7 +358,7 @@
             <p class="form-status" id="recommendationAuthStatus" role="status" aria-live="polite"></p>
         </div>
     </dialog>
-
+    <!-- This dialog gives users different options for continuing with a community vote. -->
     <dialog id="voteDialog" aria-labelledby="voteDialogTitle">
         <div class="dialog-content vote-dialog-content">
             <div class="dialog-close-row">
@@ -369,7 +385,7 @@
             <p class="form-status" id="voteStatus" role="status" aria-live="polite"></p>
         </div>
     </dialog>
-
+    <!-- The footer contains the copyright information and important website links. -->
     <footer class="page-wrap rg-footer site-footer">
         <span>© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="footer-links" aria-label="Footer navigation">
@@ -381,6 +397,7 @@
             <a href="pages/static/terms.html">Terms &amp; Conditions</a>
         </nav>
     </footer>
+    <!-- These JavaScript files handle authentication and homepage functionality. -->
     <script src="js/auth.js" defer></script>
     <script src="js/homepage.js" defer></script>
     <script defer>

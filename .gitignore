@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+/private-config.php
 
 # Runtime logs
 /php-errors.log
@@ -33,3 +34,5 @@ Thumbs.db
 
 # Database backups
 /database/schema_backup.sql
+# Database backup exports
+/rightGuideDB*.sql

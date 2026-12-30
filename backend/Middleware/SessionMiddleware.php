@@ -7,6 +7,7 @@ class SessionMiddleware
 {
     public static function start(): void
     {
+        // Prevents starting a new session when one is already active.
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
@@ -16,7 +17,7 @@ class SessionMiddleware
                 'Cannot start session because response headers have already been sent.'
             );
         }
-
+// Sets the cookie options to help protect the user session.
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',

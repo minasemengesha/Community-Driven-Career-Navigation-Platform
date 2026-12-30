@@ -799,7 +799,7 @@ $('password-form')?.addEventListener('submit', async event => {
             document.getElementById("promotion-count").textContent = ready;
         }
 
-
+// Loads promotion requests that are ready for admin scheduling.
 async function loadAdminPromotions() {
     const list = document.getElementById("promotion-list");
     if (!list) return;
@@ -1362,7 +1362,7 @@ async function loadAdminSuggestions() {
 }
 
 loadBrowseResources();
-
+// Filters recommendations using the selected status and search text.
         function filterRecommendations() {
             const query = document.getElementById("recommendation-search").value.trim().toLowerCase();
             const status = document.getElementById("recommendation-filter").value;

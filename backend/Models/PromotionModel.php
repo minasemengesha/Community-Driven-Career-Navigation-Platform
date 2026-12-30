@@ -29,12 +29,12 @@ class PromotionModel
                 pp.packageName,
                 pr.requestedAt,
                 pr.promotionStatus
-            FROM promotionRequests pr
+            FROM promotionrequests pr
             INNER JOIN users u
                 ON u.userId = pr.userId
             INNER JOIN resources r
                 ON r.resourceId = pr.resourceId
-            INNER JOIN promotionPackages pp
+            INNER JOIN promotionpackages pp
                 ON pp.packageId = pr.packageId
             WHERE pr.promotionType = 'paid'
             ORDER BY pr.requestedAt DESC, pr.promotionRequestId DESC
@@ -83,7 +83,7 @@ public function listAdminEligiblePromotions(): array
             pv.verificationId,
             pv.verifiedAt,
             pv.verificationNote
-        FROM promotionRequests pr
+        FROM promotionrequests pr
 
         INNER JOIN users u
             ON u.userId = pr.userId
@@ -91,22 +91,22 @@ public function listAdminEligiblePromotions(): array
         INNER JOIN resources r
             ON r.resourceId = pr.resourceId
 
-        INNER JOIN promotionPackages pp
+        INNER JOIN promotionpackages pp
             ON pp.packageId = pr.packageId
 
-        INNER JOIN paymentEvidence pe
+        INNER JOIN paymentevidence pe
             ON pe.evidenceId = (
                 SELECT pe2.evidenceId
-                FROM paymentEvidence pe2
+                FROM paymentevidence pe2
                 WHERE pe2.promotionRequestId = pr.promotionRequestId
                 ORDER BY pe2.uploadedAt DESC, pe2.evidenceId DESC
                 LIMIT 1
             )
 
-        INNER JOIN paymentVerifications pv
+        INNER JOIN paymentverifications pv
             ON pv.verificationId = (
                 SELECT MAX(pv2.verificationId)
-                FROM paymentVerifications pv2
+                FROM paymentverifications pv2
                 WHERE pv2.evidenceId = pe.evidenceId
             )
 
@@ -116,7 +116,7 @@ public function listAdminEligiblePromotions(): array
 
           AND NOT EXISTS (
               SELECT 1
-              FROM promotionPlacements existingPlacement
+              FROM promotionplacements existingPlacement
               WHERE existingPlacement.promotionRequestId =
                     pr.promotionRequestId
           )
@@ -202,6 +202,7 @@ public function scheduleAdminPromotion(
     $endSql = $end->format('Y-m-d H:i:s');
 
     try {
+       // Starts a transaction to save the payment verification result.
         $this->db->beginTransaction();
 
         // Lock and validate the promotion request and its package.
@@ -212,8 +213,8 @@ public function scheduleAdminPromotion(
                 pr.promotionType,
                 pr.promotionStatus,
                 pp.advertisementFormat
-            FROM promotionRequests pr
-            INNER JOIN promotionPackages pp
+            FROM promotionrequests pr
+            INNER JOIN promotionpackages pp
                 ON pp.packageId = pr.packageId
             WHERE pr.promotionRequestId = :requestId
             LIMIT 1
@@ -245,7 +246,7 @@ public function scheduleAdminPromotion(
         // Find the newest payment evidence.
         $evidenceStmt = $this->db->prepare("
             SELECT evidenceId
-            FROM paymentEvidence
+            FROM paymentevidence
             WHERE promotionRequestId = :requestId
             ORDER BY uploadedAt DESC, evidenceId DESC
             LIMIT 1
@@ -263,7 +264,7 @@ public function scheduleAdminPromotion(
         // Check the latest decision for that evidence.
         $verificationStmt = $this->db->prepare("
             SELECT verificationStatus
-            FROM paymentVerifications
+            FROM paymentverifications
             WHERE evidenceId = :evidenceId
             ORDER BY verificationId DESC
             LIMIT 1
@@ -280,7 +281,7 @@ public function scheduleAdminPromotion(
         // Prevent duplicate placements.
         $existingStmt = $this->db->prepare("
             SELECT placementId
-            FROM promotionPlacements
+            FROM promotionplacements
             WHERE promotionRequestId = :requestId
             LIMIT 1
         ");
@@ -295,7 +296,7 @@ public function scheduleAdminPromotion(
 
         // Admin scheduling creates a scheduled placement, not an active one.
         $insertStmt = $this->db->prepare("
-            INSERT INTO promotionPlacements (
+            INSERT INTO promotionplacements (
                 promotionRequestId,
                 placementLocation,
                 startDate,
@@ -369,33 +370,33 @@ public function listActiveHomePagePromotions(): array
             r.resourceUrl,
             r.resourceType,
             t.topicName
-        FROM promotionPlacements pl
+        FROM promotionplacements pl
 
-        INNER JOIN promotionRequests pr
+        INNER JOIN promotionrequests pr
             ON pr.promotionRequestId = pl.promotionRequestId
 
-        INNER JOIN promotionPackages pp
+        INNER JOIN promotionpackages pp
             ON pp.packageId = pr.packageId
 
         INNER JOIN resources r
             ON r.resourceId = pr.resourceId
 
-        LEFT JOIN learningTopics t
+        LEFT JOIN learningtopics t
             ON t.topicId = r.topicId
 
-        INNER JOIN paymentEvidence pe
+        INNER JOIN paymentevidence pe
             ON pe.evidenceId = (
                 SELECT pe2.evidenceId
-                FROM paymentEvidence pe2
+                FROM paymentevidence pe2
                 WHERE pe2.promotionRequestId = pr.promotionRequestId
                 ORDER BY pe2.uploadedAt DESC, pe2.evidenceId DESC
                 LIMIT 1
             )
 
-        INNER JOIN paymentVerifications pv
+        INNER JOIN paymentverifications pv
             ON pv.verificationId = (
                 SELECT MAX(pv2.verificationId)
-                FROM paymentVerifications pv2
+                FROM paymentverifications pv2
                 WHERE pv2.evidenceId = pe.evidenceId
             )
 
@@ -452,14 +453,14 @@ public function listActiveHomePagePromotions(): array
                 pv.verificationNote,
                 pv.verifiedAt,
                 pv.agentId
-            FROM paymentEvidence pe
-            INNER JOIN promotionRequests pr
+            FROM paymentevidence pe
+            INNER JOIN promotionrequests pr
                 ON pr.promotionRequestId = pe.promotionRequestId
             INNER JOIN users u
                 ON u.userId = pr.userId
             INNER JOIN resources r
                 ON r.resourceId = pr.resourceId
-            INNER JOIN promotionPackages pp
+            INNER JOIN promotionpackages pp
                 ON pp.packageId = pr.packageId
             LEFT JOIN (
                 SELECT
@@ -468,12 +469,12 @@ public function listActiveHomePagePromotions(): array
                     verification.verificationStatus,
                     verification.verificationNote,
                     verification.verifiedAt
-                FROM paymentVerifications verification
+                FROM paymentverifications verification
                 INNER JOIN (
                     SELECT
                         evidenceId,
                         MAX(verificationId) AS verificationId
-                    FROM paymentVerifications
+                    FROM paymentverifications
                     GROUP BY evidenceId
                 ) latest
                     ON latest.verificationId = verification.verificationId
@@ -529,7 +530,7 @@ public function createPaymentEvidence(
                 promotionStatus,
                 paymentVerificationCode,
                 paymentVerificationCodeUsedAt
-            FROM promotionRequests
+            FROM promotionrequests
             WHERE promotionRequestId = :requestId
               AND userId = :userId
             FOR UPDATE
@@ -591,14 +592,14 @@ public function createPaymentEvidence(
             SELECT COALESCE(
                 (
                     SELECT pv.verificationStatus
-                    FROM paymentVerifications pv
+                    FROM paymentverifications pv
                     WHERE pv.evidenceId = pe.evidenceId
                     ORDER BY pv.verificationId DESC
                     LIMIT 1
                 ),
                 'pending'
             ) AS verificationStatus
-            FROM paymentEvidence pe
+            FROM paymentevidence pe
             WHERE pe.promotionRequestId = :requestId
             ORDER BY pe.evidenceId DESC
             LIMIT 1
@@ -623,7 +624,7 @@ public function createPaymentEvidence(
         }
 
         $evidenceStmt = $this->db->prepare("
-            INSERT INTO paymentEvidence (
+            INSERT INTO paymentevidence (
                 promotionRequestId,
                 filePath
             ) VALUES (
@@ -639,7 +640,7 @@ public function createPaymentEvidence(
         $evidenceId = (int) $this->db->lastInsertId();
 
         $verificationStmt = $this->db->prepare("
-            INSERT INTO paymentVerifications (
+            INSERT INTO paymentverifications (
                 evidenceId,
                 agentId,
                 verificationStatus,
@@ -659,7 +660,7 @@ public function createPaymentEvidence(
 
         $uploadedAtStmt = $this->db->prepare("
             SELECT uploadedAt
-            FROM paymentEvidence
+            FROM paymentevidence
             WHERE evidenceId = :evidenceId
         ");
         $uploadedAtStmt->execute([
@@ -720,8 +721,8 @@ pr.promotionType,
 pr.promotionStatus,
 pr.paymentVerificationCode,
 pr.paymentVerificationCodeUsedAt
-FROM paymentEvidence pe
-INNER JOIN promotionRequests pr
+FROM paymentevidence pe
+INNER JOIN promotionrequests pr
 ON pr.promotionRequestId = pe.promotionRequestId
 WHERE pe.evidenceId = :evidenceId
 FOR UPDATE
@@ -774,7 +775,7 @@ return [
 // Prevent a second final decision for the same evidence.
 $decisionStmt = $this->db->prepare("
 SELECT verificationId
-FROM paymentVerifications
+FROM paymentverifications
 WHERE evidenceId = :evidenceId
 AND verificationStatus IN ('verified', 'rejected')
 LIMIT 1
@@ -796,7 +797,7 @@ return [
 // Find the pending verification record.
 $pendingStmt = $this->db->prepare("
 SELECT verificationId
-FROM paymentVerifications
+FROM paymentverifications
 WHERE evidenceId = :evidenceId
 ORDER BY verificationId DESC
 LIMIT 1
@@ -810,7 +811,7 @@ $pendingVerificationId = $pendingStmt->fetchColumn();
 
 if ($pendingVerificationId !== false) {
 $updateStmt = $this->db->prepare("
-UPDATE paymentVerifications
+UPDATE paymentverifications
 SET
 agentId = :agentId,
 verificationStatus = :status,
@@ -835,7 +836,7 @@ throw new RuntimeException(
 $verificationId = (string) $pendingVerificationId;
 } else {
 $insertStmt = $this->db->prepare("
-INSERT INTO paymentVerifications (
+INSERT INTO paymentverifications (
 evidenceId,
 agentId,
 verificationStatus,
@@ -862,7 +863,7 @@ $verificationId = (string) $this->db->lastInsertId();
 // Consume the ID only after successful payment verification.
 if ($promotionType === 'paid' && $status === 'verified') {
 $consumeCodeStmt = $this->db->prepare("
-UPDATE promotionRequests
+UPDATE promotionrequests
 SET paymentVerificationCodeUsedAt = CURRENT_TIMESTAMP
 WHERE promotionRequestId = :requestId
 AND paymentVerificationCodeUsedAt IS NULL
@@ -916,7 +917,7 @@ $notificationStmt->execute([
 
 $timeStmt = $this->db->prepare("
 SELECT verifiedAt
-FROM paymentVerifications
+FROM paymentverifications
 WHERE verificationId = :verificationId
 ");
 $timeStmt->execute([
@@ -959,7 +960,7 @@ throw $e;
     {
         $stmt = $this->db->prepare("
             SELECT filePath
-            FROM paymentEvidence
+            FROM paymentevidence
             WHERE evidenceId = :evidenceId
         ");
         $stmt->execute([
@@ -989,7 +990,7 @@ public function decidePromotionRequest(
 
         $statusStmt = $this->db->prepare("
             SELECT userId, promotionType, promotionStatus
-            FROM promotionRequests
+            FROM promotionrequests
             WHERE promotionRequestId = :requestId
             FOR UPDATE
         ");
@@ -1024,7 +1025,7 @@ public function decidePromotionRequest(
 
                 $checkStmt = $this->db->prepare("
                     SELECT 1
-                    FROM promotionRequests
+                    FROM promotionrequests
                     WHERE paymentVerificationCode = :code
                     LIMIT 1
                 ");
@@ -1044,7 +1045,7 @@ public function decidePromotionRequest(
         }
 
         $updateStmt = $this->db->prepare("
-            UPDATE promotionRequests
+            UPDATE promotionrequests
             SET
                 promotionStatus = :newStatus,
                 paymentVerificationCode = :verificationCode
@@ -1122,15 +1123,15 @@ public function listAdminPointsPromotions(): array
                             ELSE 0
                         END
                     )
-                    FROM pointTransactions pt
+                    FROM pointtransactions pt
                     WHERE pt.userId = pr.userId
                 ),
                 0
             ) AS availablePoints
-        FROM promotionRequests pr
+        FROM promotionrequests pr
         INNER JOIN users u ON u.userId = pr.userId
         INNER JOIN resources r ON r.resourceId = pr.resourceId
-        LEFT JOIN learningTopics lt ON lt.topicId = r.topicId
+        LEFT JOIN learningtopics lt ON lt.topicId = r.topicId
         WHERE pr.promotionType = 'points'
           AND pr.promotionStatus = 'pending'
         ORDER BY pr.requestedAt ASC, pr.promotionRequestId ASC
@@ -1160,7 +1161,7 @@ public function decidePointsPromotionRequest(
 
         $requestStmt = $this->db->prepare("
             SELECT promotionRequestId, userId, promotionType, promotionStatus
-            FROM promotionRequests
+            FROM promotionrequests
             WHERE promotionRequestId = :requestId
             FOR UPDATE
         ");
@@ -1207,7 +1208,7 @@ public function decidePointsPromotionRequest(
                     ),
                     0
                 )
-                FROM pointTransactions
+                FROM pointtransactions
                 WHERE userId = :userId
             ");
             $balanceStmt->execute(['userId' => $userId]);
@@ -1221,7 +1222,7 @@ public function decidePointsPromotionRequest(
             }
 
             $transactionStmt = $this->db->prepare("
-                INSERT INTO pointTransactions
+                INSERT INTO pointtransactions
                 (
                     userId,
                     recommendationId,
@@ -1244,7 +1245,7 @@ public function decidePointsPromotionRequest(
         }
 
         $updateStmt = $this->db->prepare("
-            UPDATE promotionRequests
+            UPDATE promotionrequests
             SET promotionStatus = :status
             WHERE promotionRequestId = :requestId
               AND promotionType = 'points'
@@ -1290,7 +1291,7 @@ public function cancelPointsPromotionRequest(
 
         $stmt = $this->db->prepare("
             SELECT promotionRequestId, promotionStatus
-            FROM promotionRequests
+            FROM promotionrequests
             WHERE promotionRequestId = :requestId
               AND userId = :userId
               AND promotionType = 'points'
@@ -1312,7 +1313,7 @@ public function cancelPointsPromotionRequest(
         }
 
         $update = $this->db->prepare("
-            UPDATE promotionRequests
+            UPDATE promotionrequests
             SET promotionStatus = 'cancelled'
             WHERE promotionRequestId = :requestId
               AND userId = :userId
@@ -1431,7 +1432,7 @@ public function createPointsPromotionRequest(
                 ),
                 0
             )
-            FROM pointTransactions
+            FROM pointtransactions
             WHERE userId = :userId
         ");
         $pointsStmt->execute(['userId' => $userId]);
@@ -1447,7 +1448,7 @@ public function createPointsPromotionRequest(
         // Find the selected programming topic.
         $topicStmt = $this->db->prepare("
             SELECT topicId
-            FROM learningTopics
+            FROM learningtopics
             WHERE topicName = :topicName
             LIMIT 1
         ");
@@ -1471,7 +1472,7 @@ public function createPointsPromotionRequest(
 
 $categoryStmt = $this->db->prepare("
     SELECT categoryId
-    FROM resourceCategories
+    FROM resourcecategories
     WHERE categoryName = :categoryName
     LIMIT 1
 ");
@@ -1493,7 +1494,7 @@ if (!$categoryId) {
 
         $packageStmt = $this->db->prepare("
             SELECT packageId, advertisementFormat, durationDays, feeAmount
-            FROM promotionPackages
+            FROM promotionpackages
             WHERE packageName = :packageName
             LIMIT 1
         ");
@@ -1503,7 +1504,7 @@ if (!$categoryId) {
 
         if (!$package) {
             $insertPackage = $this->db->prepare("
-                INSERT INTO promotionPackages
+                INSERT INTO promotionpackages
                 (
                     packageName,
                     advertisementFormat,
@@ -1577,7 +1578,7 @@ if (!$categoryId) {
 
         // Save the points-based request with zero fee.
         $promotionStmt = $this->db->prepare("
-            INSERT INTO promotionRequests
+            INSERT INTO promotionrequests
             (
                 userId,
                 resourceId,
@@ -1644,7 +1645,7 @@ if (!in_array($resourceType, ['website', 'youtube'], true)) {
 
             $topicStmt = $this->db->prepare("
                 SELECT topicId
-                FROM learningTopics
+                FROM learningtopics
                 WHERE topicName = :topicName
                 LIMIT 1
             ");
@@ -1675,7 +1676,7 @@ if (!in_array($resourceType, ['website', 'youtube'], true)) {
                 : 'Tutorial Website';
 $categoryStmt = $this->db->prepare("
     SELECT categoryId
-    FROM resourceCategories
+    FROM resourcecategories
     WHERE categoryName = :categoryName
     LIMIT 1
 ");
@@ -1700,7 +1701,7 @@ if (!$categoryId) {
             // 4. Find or create the corresponding package.
             $packageStmt = $this->db->prepare("
                 SELECT packageId
-                FROM promotionPackages
+                FROM promotionpackages
                 WHERE packageName = :packageName
                 LIMIT 1
             ");
@@ -1713,7 +1714,7 @@ if (!$categoryId) {
 
             if (!$packageId) {
                 $insertPackage = $this->db->prepare("
-                    INSERT INTO promotionPackages
+                    INSERT INTO promotionpackages
                     (
                         packageName,
                         advertisementFormat,
@@ -1781,7 +1782,7 @@ if (!$categoryId) {
 
             // 6. Save the promotion request as pending.
             $promotionStmt = $this->db->prepare("
-                INSERT INTO promotionRequests
+                INSERT INTO promotionrequests
                 (
                     userId,
                     resourceId,

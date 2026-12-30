@@ -12,10 +12,7 @@ class OwnerAnalyticsModel
     public function __construct(private PDO $db)
     {
     }
-
-    /**
-     * Build the Owner analytics report payload for a validated YYYY-MM range.
-     */
+// Collects the data needed to generate the owner's analytics report.
     public function getReport(
         string $reportType,
         string $fromMonth,
@@ -187,10 +184,7 @@ class OwnerAnalyticsModel
         return $map;
     }
 
-    /**
-     * Retrieve promotion requests and their payment verification status.
-     * Uses EXISTS subquery so multiple verification entries never double-count revenue.
-     */
+  // Gets promotion requests and checks their payment verification status.
     private function getPromotionReport(string $startDateTime, string $endDateTimeExclusive): array
     {
         $stmt = $this->db->prepare(
@@ -205,7 +199,7 @@ class OwnerAnalyticsModel
                 DATE_FORMAT(pr.requestedAt, '%Y-%m') AS requestedMonth,
                 (
                     SELECT pp.placementLocation
-                    FROM promotionPlacements pp
+                    FROM promotionplacements pp
                     WHERE pp.promotionRequestId = pr.promotionRequestId
                     ORDER BY pp.startDate DESC, pp.placementId DESC
                     LIMIT 1
@@ -213,28 +207,28 @@ class OwnerAnalyticsModel
                 CASE
                     WHEN EXISTS (
                         SELECT 1
-                        FROM paymentEvidence pe
-                        INNER JOIN paymentVerifications pv
+                        FROM paymentevidence pe
+                        INNER JOIN paymentverifications pv
                             ON pv.evidenceId = pe.evidenceId
                         WHERE pe.promotionRequestId = pr.promotionRequestId
                           AND pv.verificationStatus = 'verified'
                     ) THEN 'verified'
                     WHEN EXISTS (
                         SELECT 1
-                        FROM paymentEvidence pe
-                        INNER JOIN paymentVerifications pv
+                        FROM paymentevidence pe
+                        INNER JOIN paymentverifications pv
                             ON pv.evidenceId = pe.evidenceId
                         WHERE pe.promotionRequestId = pr.promotionRequestId
                           AND pv.verificationStatus = 'rejected'
                     ) THEN 'rejected'
                     WHEN EXISTS (
                         SELECT 1
-                        FROM paymentEvidence pe
+                        FROM paymentevidence pe
                         WHERE pe.promotionRequestId = pr.promotionRequestId
                     ) THEN 'pending'
                     ELSE 'unsubmitted'
                 END AS paymentVerificationStatus
-             FROM promotionRequests pr
+             FROM promotionrequests pr
              INNER JOIN resources r
                 ON r.resourceId = pr.resourceId
              LEFT JOIN users u
@@ -361,7 +355,7 @@ class OwnerAnalyticsModel
                 lt.topicName,
                 COUNT(v.voteId) AS voteCount
              FROM resources r
-             INNER JOIN learningTopics lt
+             INNER JOIN learningtopics lt
                 ON lt.topicId = r.topicId
              LEFT JOIN votes v
                 ON v.resourceId = r.resourceId
