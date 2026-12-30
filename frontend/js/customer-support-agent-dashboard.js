@@ -602,7 +602,7 @@
             if (!response.ok || !Array.isArray(requests)) {
                 throw new Error("The promotion queue response was invalid.");
             }
-
+// Checks that every promotion request contains the required information.
             const hasInvalidRequest = requests.some((request) => (
                 !request
                 || typeof request.requestId !== "string"
@@ -945,7 +945,7 @@
                     payload?.message || "The payment decision could not be saved."
                 );
             }
-
+// Makes sure the server returned the expected payment verification result.
             if (
                 String(payload.evidenceId) !== evidenceId
                 || payload.verificationStatus !== verificationStatus

@@ -29,7 +29,7 @@ use Models\VoteModel;
 use Models\LanguageSuggestionModel;
 use Models\NotificationModel;
 
-// Handle browser preflight requests.
+// Handles browser preflight requests before processing API calls.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
@@ -51,7 +51,7 @@ spl_autoload_register(static function (string $class) use ($baseDir): void {
 // Start the session.
 SessionMiddleware::start();
 
-// Connect to the database.
+// Establishes the database connection and handles connection errors.
 $dbConfig = require $baseDir . '/config/database.php';
 try {
     $pdo = Database::connect($dbConfig);
@@ -63,7 +63,7 @@ try {
     ]);
 }
 
-// Initialize models.
+// Creates the models and controllers needed to handle application requests.
 $userModel = new UserModel($pdo);
 $resourceModel = new ResourceModel($pdo);
 $promoterProfileModel = new PromoterProfileModel($pdo);
@@ -107,7 +107,7 @@ $languageSuggestionController = new LanguageSuggestionController(
 $notificationController = new NotificationController(
     $notificationModel
 );
-// Resolve requested API path.
+// Identifies the requested API endpoint so the correct route can be executed.
 $uriPath = parse_url(
     $_SERVER['REQUEST_URI'] ?? '/',
     PHP_URL_PATH

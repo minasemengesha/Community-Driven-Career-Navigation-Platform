@@ -150,7 +150,7 @@
         if (requiredElement) {
             requiredElement.textContent = `${REQUIRED_POINTS} pts`;
         }
-
+// Checks whether the user has enough points to submit a promotion request.
         const eligible = availablePoints >= REQUIRED_POINTS;
 
         if (eligibilityElement) {
@@ -335,7 +335,7 @@
                 historyResult.history ||
                 historyResult.data?.history ||
                 [];
-
+// Keeps only the promotion requests submitted using points.
             const pointsRequests = history.filter(
                 (request) => request.promotionType === "points"
             );

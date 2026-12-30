@@ -130,9 +130,9 @@ class VoteModel
                 $awardedQuery->execute([
                     ':userId' => $userId
                 ]);
-
+// Checks how many voting points the user has already received.
                 $alreadyAwarded = (int) $awardedQuery->fetchColumn();
-
+// Calculates the additional points the user can receive.
                 $newPoints = $earnedPoints - $alreadyAwarded;
 
                 if ($newPoints > 0) {

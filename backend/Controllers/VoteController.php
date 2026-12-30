@@ -16,9 +16,7 @@ class VoteController
     ) {
     }
 
-    /**
-     * POST /api/votes
-     */
+   // Handles vote requests from registered users and guests.
     public function store(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -144,7 +142,7 @@ class VoteController
 
         // Determine whether the account qualifies for points.
         $roles = $sessionUser['roles'] ?? [];
-
+// Checks whether the logged-in user is eligible to receive voting points.
         $isRegisteredUser = (
             $userId !== null &&
             is_array($roles) &&

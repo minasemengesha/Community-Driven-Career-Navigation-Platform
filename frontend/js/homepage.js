@@ -701,7 +701,7 @@ function readGuestToken() {
         return null;
     }
 }
-
+// Creates and saves a unique guest token when a visitor needs to vote.
 function createGuestToken() {
     try {
         if (guestToken && /^[a-f0-9]{32}$/.test(guestToken)) {
@@ -774,7 +774,7 @@ function createGuestToken() {
         element.textContent = translate(text);
         return element;
     }
-
+// Builds a resource card with its information, details, and voting button.
     function createResourceCard(resource, voterKey) {
         const card = document.createElement("article");
         card.className = "recommendation-card";
@@ -882,7 +882,7 @@ if (safeResourceUrl) {
         card.appendChild(footer);
         return card;
     }
-
+// Filters the resources and displays the ones that match the selected options.
     function renderRecommendations() {
         const kind = selectedResourceKind();
         const language = languageFilter.value;
@@ -913,7 +913,7 @@ const visibleResources = resources.filter(function (resource) {
         });
         emptyState.hidden = visibleResources.length > 0;
     }
-
+// Opens or closes the mobile navigation menu.
 function setMenuOpen(isOpen) {
     siteMenu.classList.toggle("is-open", isOpen);
     menuBackdrop.classList.toggle("is-open", isOpen);
@@ -999,7 +999,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
     });
     if (languageFilter) languageFilter.addEventListener("change", renderRecommendations);
     if (resourceSearch) resourceSearch.addEventListener("input", renderRecommendations);
-
+// Changes the form heading and button text based on the selected resource type.
     function updateRecommendationFormLabels() {
         if (!recommendHeading || !recommendSubmit) return;
         const isChannel = selectedResourceKind() === "youtube";
@@ -1012,7 +1012,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
             resourceName.placeholder = isChannel ? "e.g. Corey Schafer" : "e.g. MDN Web Docs";
         }
     }
-
+// Saves the selected resource type so it can be restored later.
     function saveResourceKind(kind) {
         try {
             localStorage.setItem("rightguide-preferred-resource-kind", kind);
@@ -1022,7 +1022,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
             }
         }
     }
-
+// Loads the user's previously selected resource type from browser storage.
     function restoreResourceKind() {
         if (!resourceGrid) return;
         try {
@@ -1038,7 +1038,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
             }
         }
     }
-
+// Standardizes a resource URL before checking whether it already exists.
     function normalizeUrl(value) {
         const url = new URL(value);
         if (url.protocol !== "http:" && url.protocol !== "https:") {
@@ -1048,7 +1048,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
         const pathname = url.pathname.replace(/\/+$/, "") || "/";
         return hostname + (url.port ? ":" + url.port : "") + pathname + url.search;
     }
-
+// Checks whether the submitted resource is already in the resource list.
     function findDuplicate(url) {
         return resources.find(function (resource) {
             try {
@@ -1083,7 +1083,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
             "is-success"
         );
     }
-
+// Sends a new resource recommendation to the backend for review.
     async function submitRecommendation(asGuest) {
         if (!pendingRecommendation) return;
 
@@ -1323,7 +1323,7 @@ if (menuToggle && menuClose && menuBackdrop && siteMenu) {
             // so they can reopen the form and submit again.
         });
     }
-    
+    // Handles clicks on resource voting buttons and checks the user's login status.
 if (resourceGrid) resourceGrid.addEventListener("click", async function (event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -1387,9 +1387,7 @@ try {
 
     voteDialog.showModal();
 });
-
-
-
+// Allows visitors without an account to vote using their guest token.
 if (continueAsGuest) {
     continueAsGuest.addEventListener("click", async function () {
         if (!pendingResourceId) return;
@@ -1500,7 +1498,7 @@ demoNote.textContent = historySaved
     });
 }
 
-
+// Sends a vote from a logged-in user to the backend.
 if (voteAsRegistered) {
     voteAsRegistered.addEventListener("click", async function () {
         if (!pendingResourceId) return;
@@ -1578,7 +1576,7 @@ if (voteAsRegistered) {
         }
     });
 
-
+// Handles new programming language suggestions submitted by visitors.
 if (languageTitleForm) {
     languageTitleForm.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -1680,7 +1678,7 @@ if (languageTitleForm) {
         }
     });
 }
-
+// Handles votes on programming language suggestions.
 if (languageSuggestionList) {
     languageSuggestionList.addEventListener("click", async function (event) {
         const target = event.target;
@@ -1760,7 +1758,7 @@ if (languageSuggestionList) {
     });
 }
 
-
+// Shows or hides the additional details of promoted resources.
 if (spotlightGrid) {
     spotlightGrid.addEventListener("click", function (event) {
         if (!(event.target instanceof Element)) return;
@@ -1787,7 +1785,7 @@ if (spotlightGrid) {
         description.hidden = isExpanded;
     });
 }
-
+// Applies the saved language and loads the homepage data when the page starts.
     applyLanguage(activeLanguage);
     if (!languagePreferenceAvailable && demoNote) {
         demoNote.textContent = translate("Your language preference could not be saved in this browser.");
@@ -1807,7 +1805,7 @@ if (languageSuggestionList) {
     loadLanguageSuggestions();
 }
     if (recommendationForm) updateRecommendationFormLabels();
-
+// Changes the website language and saves the user's language preference.
     if (languageSelector) languageSelector.addEventListener("change", function () {
         applyLanguage(languageSelector.value);
         try {

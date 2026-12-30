@@ -13,10 +13,7 @@ class AdminDashboardController
     public function __construct(private PDO $db)
     {
     }
-
-    /**
-     * Allow only authenticated and verified administrators.
-     */
+// Checks that the user is verified and has administrator access.
     private function requireAdmin(): void
     {
         $authUser = $_SESSION['auth_user'] ?? null;
@@ -36,9 +33,7 @@ class AdminDashboardController
         }
     }
 
-    /**
-     * Retrieve the Admin Dashboard overview statistics.
-     */
+    // Gets the statistics displayed on the admin dashboard.
     public function overview(): void
     {
         $this->requireAdmin();

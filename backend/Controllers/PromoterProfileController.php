@@ -74,9 +74,7 @@ class PromoterProfileController
         return $data;
     }
 
-    /**
-     * GET /api/promoter/profile
-     */
+  // Gets the promoter's profile information.
 public function showProfile(): void
 {
     $userId = $this->requirePromoter();
@@ -262,10 +260,7 @@ public function showProfile(): void
             'history' => $this->promoterModel->getPromotionHistory($userId),
         ]);
     }
-
-    /**
-     * POST /api/promoter/profile
-     */
+// Uploads and saves the promoter's profile photo.
     public function uploadPhoto(): void
     {
         $userId = $this->requirePromoter();

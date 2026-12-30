@@ -11,9 +11,7 @@ class PromoterProfileModel
     {
     }
 
-    /**
-     * Check whether the user is an active promoter.
-     */
+ // Checks whether the user has an active promoter role.
     public function isActivePromoter(int $userId): bool
     {
         $sql = "
@@ -190,9 +188,7 @@ class PromoterProfileModel
         ]);
     }
 
-    /**
-     * Retrieve promoter dashboard statistics.
-     */
+// Gets the promoter's requests, placements, and account statistics.
     public function getOverview(int $userId): array
     {
         $sql = "

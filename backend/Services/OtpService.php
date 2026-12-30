@@ -10,6 +10,7 @@ class OtpService
 {
     public static function normalizeRole(string $rawRole): string
     {
+        // Converts the role name to lowercase and removes extra spaces.
         $role = strtolower(trim($rawRole));
 
         return match ($role) {
@@ -53,6 +54,7 @@ class OtpService
         $mail = new PHPMailer(true);
 
         try {
+            
             $mail->isSMTP();
             $mail->Host = $config['host'];
             $mail->SMTPAuth = true;

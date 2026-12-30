@@ -98,7 +98,7 @@ public function submitPromotion(
             );
         }
 
-        // URL validation.
+      // Makes sure the resource URL is valid and uses HTTP or HTTPS.
         if (
             !filter_var($url, FILTER_VALIDATE_URL) ||
             !in_array(
@@ -118,7 +118,7 @@ public function submitPromotion(
             'website' => 'website',
             'youtube' => 'youtube_channel'
         ];
-
+// Checks that the user has confirmed the promotion requirements.
         if (!isset($resourceTypes[$resourceType])) {
             throw new InvalidArgumentException(
                 'Please select a valid resource type.'

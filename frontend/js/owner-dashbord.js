@@ -471,7 +471,7 @@ if (dateToInput && !dateToInput.value) {
     async function loadOwnerReports(event) {
         if (event) event.preventDefault();
         if (!dateFromInput || !dateToInput) return;
-
+// Gets the selected date range for the analytics report.
         const from = dateFromInput.value;
         const to = dateToInput.value;
 
@@ -940,6 +940,7 @@ if (headerProfileImage && headerProfileInitials) {
     async function toggleStaffStatus(button) {
         const userId = button.dataset.userId;
         const currentlyActive = button.dataset.status === "active";
+        // Changes the staff account to the opposite of its current status.
         const targetIsActive = !currentlyActive;
 
         if (!userId) return;

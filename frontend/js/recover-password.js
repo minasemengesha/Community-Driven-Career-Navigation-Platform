@@ -59,7 +59,7 @@
                         }
                     }
                 );
-
+// Reads the server response before checking the verification result.
                 const responseText = await response.text();
                 let result;
 
@@ -140,6 +140,7 @@
                 otpStep.hidden = true;
 
                 setTimeout(() => {
+                    // Returns the user to the login page after resetting the password.
                     window.location.href = 'login.html';
                 }, 2000);
 

@@ -101,12 +101,7 @@ public function listAdminEligiblePromotions(): void
             'message' => 'Unable to retrieve eligible promotions.',
         ]);
     }
-}
-
-    /**
-     * POST /api/admin/promotions/placements
-     * Schedule an eligible paid promotion.
-     */
+}// Allows the admin to schedule an approved promotion.
     public function scheduleAdminPromotion(): void
     {
         $this->requireAdmin();
@@ -1312,9 +1307,7 @@ public function createPointsPromotion(): void
         ]);
     }
 }
-    /**
-     * POST /api/promoter/promotions
-     */
+   // Submits a new paid promotion request from a promoter.
     public function create(): void
     {
         $userId = $this->requirePromoter();

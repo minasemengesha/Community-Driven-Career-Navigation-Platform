@@ -202,6 +202,7 @@ public function scheduleAdminPromotion(
     $endSql = $end->format('Y-m-d H:i:s');
 
     try {
+       // Starts a transaction to save the payment verification result.
         $this->db->beginTransaction();
 
         // Lock and validate the promotion request and its package.

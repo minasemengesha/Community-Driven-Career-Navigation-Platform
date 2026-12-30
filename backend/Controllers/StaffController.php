@@ -104,10 +104,7 @@ class StaffController
             ]);
         }
     }
-
-    /**
-     * Create an Admin or Customer Support Agent account.
-     */
+// Creates a new staff account.
     public function create(): void
     {
         $this->requireOwner();
@@ -238,10 +235,7 @@ class StaffController
         ]);
     }
 
-    /**
-     * Activate or deactivate an eligible staff account (admin or customer_support_agent).
-     * PUT /api/owner/staff/{userId}/status
-     */
+  // Updates the status of a staff account.
     public function updateStatus(int $targetUserId): void
     {
         $ownerId = $this->requireOwner();

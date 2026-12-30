@@ -13,7 +13,7 @@ class LanguageSuggestionModel
         private PDO $pdo
     ) {
     }
-
+// Gets pending language suggestions and their vote information.
     public function getPendingSuggestions(
         ?int $userId,
         ?int $guestId
@@ -104,7 +104,7 @@ class LanguageSuggestionModel
             ];
         }
     }
-
+// Records a user's or guest's vote for a language suggestion.
     public function castVote(
         int $suggestionId,
         ?int $userId,

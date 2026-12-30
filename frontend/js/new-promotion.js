@@ -169,7 +169,7 @@ function showStatus(message, isError) {
         form.addEventListener("submit", async function (event) {
 
             event.preventDefault();
-
+// Prevents the form from being submitted more than once at a time.
             if (isSubmitting) return;
 
             // ----------------------------------
@@ -325,7 +325,7 @@ try {
         },
         credentials: "same-origin"
     });
-
+// Reads the session token needed to protect the promotion request.
     const tokenResult = await tokenResponse.json();
 
     if (!tokenResponse.ok || !tokenResult.csrf_token) {

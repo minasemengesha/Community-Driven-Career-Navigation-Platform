@@ -53,10 +53,7 @@ class LanguageSuggestionController
             )
         ]);
     }
-
-    /**
-     * POST /api/language-suggestions
-     */
+// Validates the language name and saves a new suggestion.
     public function store(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -166,10 +163,7 @@ class LanguageSuggestionController
         Response::json(200, $result);
     }
 
-    /**
-     * Resolve the current registered user or guest identity.
-     * Never accept a user ID supplied by the browser.
-     */
+   // Identifies whether the request comes from a registered user or a guest.
     private function resolveIdentity(
         array $data,
         bool $requireGuestToken
@@ -292,10 +286,7 @@ class LanguageSuggestionController
             )
         ]);
     }
-
-    /**
-     * PUT /api/admin/language-suggestions/{id}/review
-     */
+// Allows an administrator to approve or reject a language suggestion.
     public function adminReview(int $suggestionId): void
     {
         $this->requireAdmin();

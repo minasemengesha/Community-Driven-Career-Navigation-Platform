@@ -222,7 +222,7 @@ html.rg-large-text body{zoom:1.1}
             <p class="requirements-footnote" data-i18n="reqFootnote">Each request is reviewed before a placement is approved. If approved, you’ll receive a separate setup link for the required bank details and verification proof.</p>
             <a class="hero-secondary-link" href="../referrals/refer-user.html"><span data-i18n="promoteByPoint">Promte by point</span> <span aria-hidden="true">&rarr;</span></a>
         </section>
-<!-- Main form for selecting and submitting a promotion request -->
+<!-- Main form for creating a new paid promotion request. -->
         <form class="promotion-form" id="newPromotionForm" action="#" method="post">
             <!-- Allows users to choose where their resource will be promoted -->
             <section class="form-section" aria-labelledby="placementTitle">
@@ -360,6 +360,7 @@ html.rg-large-text body{zoom:1.1}
                         </label>
                     </div><!-- User confirms that the submitted information is correct -->
                     <label class="confirmation-check">
+                        <!-- The promoter must confirm the resource details before submitting. -->
                         <input type="checkbox" id="confirmRequirements" name="confirmRequirements" required>
                         <span data-i18n="confirmText">I confirm that the resource details are accurate and that the link follows the promotion requirements.</span>
                     </label>

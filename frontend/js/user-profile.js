@@ -211,6 +211,7 @@ if (!memberAvatar.querySelector("img")) {
         notificationList.setAttribute("aria-busy", "true");
 
         try {
+            // Gets the notifications belonging to the logged-in user.
             const response = await fetch("/api/notifications", {
                 method: "GET",
                 credentials: "include",
@@ -610,7 +611,7 @@ document.getElementById("memberUsername").textContent =
         photoStatus.textContent = "Please choose a photo first.";
         return;
     }
-
+// Prepares the selected profile photo to be sent to the server.
     const formData = new FormData();
     formData.append("profilePhoto", file);
 

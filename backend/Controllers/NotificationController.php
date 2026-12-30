@@ -6,7 +6,7 @@ namespace Controllers;
 
 use Core\Response;
 use Models\NotificationModel;
-
+// Validates the construct
 class NotificationController
 {
     public function __construct(
@@ -14,9 +14,7 @@ class NotificationController
     ) {
     }
 
-    /**
-     * GET /api/notifications
-     */
+ // Gets the notifications and unread count for the logged-in user.
     public function index(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -44,9 +42,7 @@ class NotificationController
         ]);
     }
 
-    /**
-     * PUT /api/notifications/{id}/read
-     */
+   // Marks a specific notification as read after checking the user's access.
     public function markAsRead(int $notificationId): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
@@ -90,10 +86,7 @@ class NotificationController
             'message' => 'Notification marked as read.'
         ]);
     }
-
-    /**
-     * PUT /api/notifications/read-all
-     */
+// Marks all notifications belonging to the logged-in user as read.
     public function markAllAsRead(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {

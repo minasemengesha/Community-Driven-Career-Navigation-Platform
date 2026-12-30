@@ -238,7 +238,7 @@ public function voteAsGuest(int $resourceId, string $guestToken): bool
     if ($resourceId <= 0 || !preg_match('/^[a-f0-9]{32}$/', $guestToken)) {
         throw new \InvalidArgumentException('Invalid resource ID or guest token.');
     }
-
+// Creates a secure hash to identify the guest voter.
     $identifierHash = hash('sha256', $guestToken);
 
     try {
@@ -455,7 +455,7 @@ public function createAdminResource(array $data): int
             'intval',
             $lockStmt->fetchAll(PDO::FETCH_COLUMN)
         );
-
+// Counts existing resources before assigning the new display position.
         $totalResources = count($existingIds);
         $newRank = (int) ($data['resourceRank'] ?? 0);
 

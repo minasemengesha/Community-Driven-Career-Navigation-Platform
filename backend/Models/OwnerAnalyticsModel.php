@@ -12,10 +12,7 @@ class OwnerAnalyticsModel
     public function __construct(private PDO $db)
     {
     }
-
-    /**
-     * Build the Owner analytics report payload for a validated YYYY-MM range.
-     */
+// Collects the data needed to generate the owner's analytics report.
     public function getReport(
         string $reportType,
         string $fromMonth,
@@ -187,10 +184,7 @@ class OwnerAnalyticsModel
         return $map;
     }
 
-    /**
-     * Retrieve promotion requests and their payment verification status.
-     * Uses EXISTS subquery so multiple verification entries never double-count revenue.
-     */
+  // Gets promotion requests and checks their payment verification status.
     private function getPromotionReport(string $startDateTime, string $endDateTimeExclusive): array
     {
         $stmt = $this->db->prepare(

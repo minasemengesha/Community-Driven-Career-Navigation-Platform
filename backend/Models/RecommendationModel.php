@@ -238,7 +238,7 @@ class RecommendationModel
                         'Invalid guest identity token.'
                     );
                 }
-
+// Protects the guest identity by storing a hashed token.
                 $identifierHash = hash('sha256', $guestToken);
 
                 $guestStmt = $this->db->prepare("
@@ -299,7 +299,7 @@ class RecommendationModel
                 ':submittedUrl' => $url,
                 ':description' => $description
             ]);
-
+// Gets the ID of the newly saved recommendation.
             $recommendationId = (int) $this->db->lastInsertId();
 
             $this->db->commit();

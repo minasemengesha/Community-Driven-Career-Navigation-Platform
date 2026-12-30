@@ -140,7 +140,7 @@
                 );
                 return false;
             }
-
+// Keeps only promotion requests that are eligible for payment evidence.
             const eligibleRequests = (Array.isArray(payload.history) ? payload.history : [])
                 .filter(function (request) {
                     const requestId = String(request.promotionRequestId || "");
@@ -311,6 +311,7 @@ fetch("/api/promoter/profile", {
     credentials: "same-origin"
 })
 .then(async function (tokenResponse) {
+    // Reads the session token before uploading the payment evidence.
     const tokenPayload = await tokenResponse.json().catch(() => ({}));
 
     if (!tokenResponse.ok || !tokenPayload.csrf_token) {

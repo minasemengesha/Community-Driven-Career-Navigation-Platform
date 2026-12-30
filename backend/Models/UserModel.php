@@ -457,7 +457,7 @@ public function getProfileStats(int $userId): array
         'votesUserId' => $userId,
         'recommendationsUserId' => $userId,
     ]);
-
+// Gets the user's points, votes, and recommendations from the database.
     $stats = $stmt->fetch(PDO::FETCH_ASSOC);
 
     return [
@@ -651,7 +651,7 @@ public function updateStaffStatus(
         if (in_array('owner', $roles, true) || in_array('system_owner', $roles, true)) {
             throw new RuntimeException('Owner accounts cannot be deactivated or modified here.', 403);
         }
-
+// Allows only administrator and support agent accounts to be updated.
         $eligibleStaffRoles = ['admin', 'customer_support_agent'];
         $isEligibleStaff = array_intersect($eligibleStaffRoles, $roles) !== [];
 
