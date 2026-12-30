@@ -1,4 +1,6 @@
+// This file contains the main JavaScript functions used on the homepage.
 (function () {
+    // Get the homepage elements that will be used by the JavaScript functions.
     const menuToggle = document.getElementById("menuToggle");
     const menuClose = document.getElementById("menuClose");
     const menuBackdrop = document.getElementById("menuBackdrop");
@@ -30,6 +32,7 @@
     const voteLoginLink = document.getElementById("voteLoginLink");
     const voteRegisterLink = document.getElementById("voteRegisterLink");
     const languageSelector = document.getElementById("languageSelector");
+    // Stores the English and Amharic text used when changing the website language.
     const translations = {
         "RightGuide | Find your next learning path": "RightGuide | ቀጣይ የመማሪያ መንገድዎን ያግኙ",
         "Discover community-recommended programming resources and find your next learning path with RightGuide.": "በማህበረሰቡ የተመከሩ የፕሮግራሚንግ መማሪያ ምንጮችን ያግኙ እና ቀጣይ የመማሪያ መንገድዎን ከRightGuide ጋር ይጀምሩ።",
@@ -289,7 +292,7 @@
     
     let resources = [];
     window.RightGuideResources = resources;
-
+// Converts resource data from the API into the format used by the homepage.
 function mapResource(item) {
     const languageMap = {
         "javascript": "javascript",
@@ -327,7 +330,7 @@ function mapResource(item) {
     };
 }
 
-
+// Gets the published learning resources from the backend and displays them.
 async function loadResources() {
     if (!resourceGrid) return;
 
@@ -376,7 +379,7 @@ async function loadResources() {
         }
     }
 }
-
+// Loads the active promoted resources that appear on the homepage.
 async function loadHomePagePromotions() {
     if (!spotlightGrid) return;
 
@@ -518,11 +521,11 @@ let pendingResourceId = null;
 let pendingRecommendation = null;
 let guestToken = null;
 let voteState = { counts: {}, voters: {} };
-
+// Removes extra spaces and makes language titles easier to compare.
 function normalizeLanguageTitle(value) {
     return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
-
+// Creates a card showing a suggested programming language and its votes.
 function createLanguageSuggestionCard(suggestion) {
     const card = document.createElement("article");
     card.className = "recommendation-card";
@@ -572,7 +575,7 @@ function createLanguageSuggestionCard(suggestion) {
 
     return card;
 }
-
+// Displays the available programming language suggestions on the page.
 function renderLanguageSuggestions() {
     if (!languageSuggestionList) return;
 
@@ -594,7 +597,7 @@ function renderLanguageSuggestions() {
         );
     });
 }
-
+// Gets language suggestions from the backend and updates the suggestion list.
 async function loadLanguageSuggestions() {
     if (!languageSuggestionList) return;
 
@@ -657,7 +660,7 @@ async function loadLanguageSuggestions() {
         voteStatus.textContent = translate(message);
         voteStatus.classList.add("is-error");
     }
-
+// Reads the saved voting information from the browser storage.
     function readVoteState() {
         try {
             const raw = localStorage.getItem("rightguide-resource-vote-state");
@@ -674,7 +677,7 @@ async function loadLanguageSuggestions() {
         }
     }
 
-
+// Gets the saved guest token used to identify a visitor when voting.
 function readGuestToken() {
     try {
         const storedToken = localStorage.getItem(
