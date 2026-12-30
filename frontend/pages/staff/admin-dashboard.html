@@ -114,6 +114,7 @@
                 <span>RightGuide <span class="rg-badge rg-badge--info">Admin</span></span>
             </a>
         </div>
+        <!-- Navigation links to the different sections of the admin dashboard -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="#overview">Overview</a>
             <a href="#recommendations">Recommend</a>
@@ -125,6 +126,7 @@
             <a href="#static-pages">Pages</a>
             <a href="#audit-log">Log</a>
         </nav>
+        <!-- Contains language selection, page settings, profile, and exit options -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language">
@@ -155,7 +157,7 @@
             <a class="join-link" href="../../index.html" data-auth-exit>Exit</a>
         </div>
     </header>
-
+<!-- Button that opens the navigation menu on smaller screens -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
@@ -198,7 +200,7 @@
         <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
-
+<!-- Main area containing the administrator dashboard and its sections -->
     <main class="rg-page-shell admin-main" id="overview">
         <section class="rg-hero-banner admin-hero" aria-labelledby="admin-title">
             <div>
@@ -211,7 +213,7 @@
                 <span id="current-date"></span>
             </div>
         </section>
-
+<!-- Displays a quick summary of important platform activities -->
         <section class="rg-stats-grid" aria-label="Activity overview">
             <article class="rg-stat-card admin-stat">
                 <div>
@@ -295,6 +297,7 @@
                 </div>
                 <span class="rg-badge rg-badge--info">Browse Directory Builder</span>
             </div>
+            <!-- Form for adding or preparing a resource for the Browse directory -->
             <form class="admin-card" id="browse-box-form">
                 <input id="browse-edit-id" type="hidden" value="">
                 <div class="admin-form-grid">
@@ -378,6 +381,7 @@
                 <span class="rg-badge rg-badge--success">Directory active</span>
             </div>
             <div class="admin-card">
+                <!-- Table showing published resources and their management options -->
                 <div class="rg-table-wrap">
                     <table class="rg-table admin-table">
                         <thead>
@@ -412,7 +416,7 @@
         </div>
         <span class="rg-badge rg-badge--info">20 points per approval</span>
     </div>
-
+<!-- Displays free promotion requests submitted by registered users -->
     <div class="admin-promo-list" id="free-promotion-list">
         <p class="admin-inline-note">Loading free promotion requests...</p>
     </div>
@@ -429,6 +433,7 @@
 </p>                </div>
                 <a class="rg-btn rg-btn-secondary" href="../promotions/promotion-center.html#promotions">View promotions</a>
             </div>
+            <!-- Displays approved and payment-verified promotions waiting for scheduling -->
             <div class="admin-promo-list" id="promotion-list">
                 <p class="admin-inline-note">
                     Loading eligible promotions...
@@ -444,6 +449,7 @@
                     <p>Review user-submitted title requests, prepare them, and publish them into Browse so users can vote on resources.</p>
                 </div>
             </div>
+            <!-- Separates user title requests from the active directory language list -->
             <div class="admin-two-col">
                 <div class="admin-card">
                     <h3 class="owner-panel-title" style="margin:0 0 12px">User-submitted title requests</h3>
@@ -493,6 +499,7 @@
                 <span class="rg-badge rg-badge--info">Site-wide popups</span>
             </div>
             <div class="admin-two-col">
+                <!-- Form for creating and scheduling website announcements -->
                 <form class="admin-card" id="announcement-form">
                     <h3 class="owner-panel-title" style="margin:0 0 12px">Create / schedule announcement</h3>
                     <div class="admin-form-grid admin-form-grid--2">
@@ -534,7 +541,7 @@
                         <button class="rg-btn rg-btn-primary" type="submit">Save announcement</button>
                     </div>
                 </form>
-
+<!-- Displays announcements with options to publish or archive them -->
                 <div class="admin-promo-list" id="announcement-list">
                     <article class="admin-card admin-promo" data-ann-status="published">
                         <div>
@@ -617,6 +624,7 @@
                 </div>
                 <span class="rg-badge rg-badge--info">Excludes promotion pages</span>
             </div>
+            <!-- Form for updating the content of selected static website pages -->
             <form class="admin-card" id="static-page-form">
                 <div class="admin-form-grid admin-form-grid--2">
                     <div class="rg-field">
@@ -654,6 +662,7 @@
                 </div>
                 <span class="rg-badge rg-badge--info">Audit trail</span>
             </div>
+          <!-- Contains the table of actions performed by administrators -->
             <div class="admin-card">
                 <div class="rg-table-wrap">
                     <table class="rg-table admin-table">
@@ -775,7 +784,7 @@
     </div>
 
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
-
+<!-- Footer with copyright information and links to important pages -->
     <footer class="page-wrap rg-footer site-footer">
         <span>© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="footer-links" aria-label="Footer navigation">
@@ -786,6 +795,7 @@
             <a href="../static/terms.html">Terms &amp; Conditions</a>
         </nav>
     </footer>
+    <!-- Loads the scripts for the homepage, admin dashboard, and authentication -->
     <script src="../../js/homepage.js" defer></script>
     <script src="../../js/admin-dashbord.js" defer></script>
     <script src="../../js/auth-exit.js" defer></script>

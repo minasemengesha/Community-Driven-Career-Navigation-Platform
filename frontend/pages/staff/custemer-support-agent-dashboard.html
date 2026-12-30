@@ -73,6 +73,7 @@
                 <span>RightGuide <span class="rg-badge rg-badge--info">Customer Support</span></span>
             </a>
         </div>
+        <!-- Navigation links to the main sections of the support dashboard -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="#overview">Overview</a>
             <a href="#tab-promotions">Requests</a>
@@ -82,6 +83,7 @@
             <a href="#promotion-pages">Pages</a>
             <a href="#audit-log">Log</a>
         </nav>
+        <!-- Contains language selection, page settings, profile, and exit options -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language">
@@ -110,7 +112,7 @@
             <a class="join-link" href="../../index.html" data-auth-exit>Exit</a>
         </div>
     </header>
-
+<!-- Button used to open the navigation menu on small screens -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
     <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
@@ -147,7 +149,7 @@
         <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
     </aside>
-
+<!-- Main area containing the customer support dashboard sections -->
     <main class="rg-page-shell support-main" id="overview">
         <section class="section-heading" aria-labelledby="page-title">
             <div>
@@ -158,12 +160,13 @@
                 </p>
             </div>
         </section>
-
+<!-- Displays messages after support agents perform an action -->
         <p class="rg-alert rg-alert--info support-toast" id="supportNotice" role="status" aria-live="polite" hidden></p>
 
         <!-- Overview Section -->
         <section id="tab-overview" class="support-section" aria-labelledby="overview-heading">
             <h2 id="overview-heading">Overview</h2>
+            <!-- Shows a quick summary of payment and support ticket activities -->
             <div class="rg-stats-grid">
                 <article class="rg-stat-card">
                     <span class="rg-stat-label">Pending Payments</span>
@@ -195,7 +198,7 @@
                 </div>
                 <span class="rg-badge rg-badge--info">Step 1 · Part 1</span>
             </div>
-
+<!-- Allows the agent to search and filter promotion requests -->
             <form class="support-filters" aria-label="Promotion filters" action="#" method="get">
                 <div class="filter-field">
                     <label class="rg-label" for="promo-search">Search promotions</label>
@@ -224,7 +227,7 @@
                     <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
                 </div>
             </form>
-
+<!-- Table showing user support requests and available response actions -->
             <div class="rg-table-wrap" role="region" aria-label="Promotion records" tabindex="0">
                 <table class="rg-table">
                     <caption class="sr-only">Promotion requests and channel reviews</caption>
@@ -286,7 +289,7 @@
                     <button class="rg-btn rg-btn-secondary" type="reset">Reset</button>
                 </div>
             </form>
-
+<!-- Table showing payment evidence and its verification status -->
             <div class="rg-table-wrap" role="region" aria-label="Payment records" tabindex="0">
                 <table class="rg-table">
                     <caption class="sr-only">Promotion payment verification records</caption>
@@ -434,7 +437,7 @@
                 </div>
                 <span class="rg-badge rg-badge--success">Read-only</span>
             </div>
-
+<!-- Displays announcement information and current status for reference -->
             <div class="rg-table-wrap" role="region" aria-label="Announcement status records" tabindex="0">
                 <table class="rg-table">
                     <caption class="sr-only">Current platform announcements and statuses</caption>
@@ -494,7 +497,7 @@
                 </div>
                 <span class="rg-badge rg-badge--info">Support managed</span>
             </div>
-
+<!-- Groups the forms for updating the three promotion pages -->
             <div class="support-pages-grid">
                 <form class="support-page-card" data-page-form="Promotion Center">
                     <div class="support-page-fields">
@@ -578,7 +581,7 @@
                 <li>Ticket TKT-2091 moved to In Progress by Support Agent.</li>
                 <li>New promotion request PRM-3018 submitted by Dawit Tadesse.</li>
             </ul>
-
+<div class="rg-table-wrap"..
             <div class="rg-table-wrap" role="region" aria-label="Support audit log records" tabindex="0">
                 <table class="rg-table">
                     <caption class="sr-only">Customer support agent activity and audit log</caption>
@@ -708,7 +711,7 @@
             <div id="supportDialogBody"></div>
         </div>
     </dialog>
-
+<!-- Footer with copyright information and support-related links -->
     <footer class="page-wrap rg-footer site-footer">
         <span>© 2026 RightGuide · Customer Support Operations</span>
         <nav class="rg-footer-links" aria-label="Footer navigation">
@@ -718,7 +721,7 @@
             <a href="../static/terms.html">Terms &amp; Conditions</a>
         </nav>
     </footer>
-
+<!-- Loads the scripts for the homepage, support dashboard, and authentication -->
     <script src="../../js/homepage.js" defer></script>
     <script src="../../js/customer-support-agent-dashboard.js" defer></script>
     <script src="../../js/auth-exit.js" defer></script>

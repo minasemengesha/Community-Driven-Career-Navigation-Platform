@@ -171,6 +171,7 @@
             <span>RightGuide <span class="rg-badge rg-badge--info">System Owner</span></span>
         </a>
     </div>
+    <!-- Navigation links to the main sections of the owner dashboard -->
     <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#overview">Overview</a>
         <a href="#performance">Performance</a>
@@ -179,6 +180,7 @@
         <a href="#top-voted-resources">Top Resources</a>
         <a href="#staff-management">Manage Staff</a>
     </nav>
+    <!-- Contains language selection, page settings, profile, and exit options -->
     <div class="header-actions">
         <label class="sr-only" for="languageSelector">Language</label>
         <select class="language-select" id="languageSelector" aria-label="Select language">
@@ -203,7 +205,7 @@
         <a class="join-link" href="../../index.html" data-auth-exit>Exit</a>
     </div>
 </header>
-
+<!-- Button used to open the navigation menu on smaller screens -->
 <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
 <div class="menu-backdrop" id="menuBackdrop"></div>
 <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
@@ -239,7 +241,7 @@
     <a class="drawer-link" href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
     <div class="drawer-note">Learn together. Share the resources that helped you get there.</div>
 </aside>
-
+<!-- Main area containing platform reports and staff management -->
 <main class="rg-page-shell owner-main" id="overview">
     <section class="rg-hero-banner owner-hero" aria-labelledby="owner-title">
         <div>
@@ -252,7 +254,7 @@
             <span class="rg-badge rg-badge--success">Owner access</span>
         </div>
     </section>
-
+<!-- Allows the owner to select the period used for platform reports -->
     <section class="owner-card" aria-label="Report date range">
         <form class="owner-report-filter" id="report-range">
             <div class="rg-field"><label class="rg-label" for="date-from">From</label><input class="rg-input" id="date-from" name="dateFrom" type="month" value="" required></div>
@@ -262,14 +264,14 @@
         <p class="owner-report-period">Report period: <strong id="period-label">Loading...</strong></p>
         <p class="owner-muted" id="report-status-message" role="status" aria-live="polite"></p>
     </section>
-
+<!-- Shows important platform figures such as revenue, users, and costs -->
     <section class="owner-stats-grid" aria-label="Key platform metrics">
         <article class="owner-stat"><div class="owner-stat-top"><span class="owner-stat-label">Verified promotion revenue</span><span class="owner-stat-icon">ETB</span></div><div class="owner-stat-value" id="revenue-total">ETB 0</div><div class="owner-stat-note">Paid promotions with verified payments</div></article>
         <article class="owner-stat"><div class="owner-stat-top"><span class="owner-stat-label">New users</span><span class="owner-stat-icon">+</span></div><div class="owner-stat-value" id="new-users-total">0</div><div class="owner-stat-note">Registered during selected period</div></article>
         <article class="owner-stat"><div class="owner-stat-top"><span class="owner-stat-label">Platform engagement</span><span class="owner-stat-icon">↗</span></div><div class="owner-stat-value" id="interactions-total">0</div><div class="owner-stat-note">Resource votes recorded during period</div></article>
         <article class="owner-stat"><div class="owner-stat-top"><span class="owner-stat-label">System costs</span><span class="owner-stat-icon">−</span></div><div class="owner-stat-value" id="cost-total">ETB 0</div><div class="owner-stat-note">Recorded operating costs</div></article>
     </section>
-
+<!-- Displays monthly platform engagement and community growth -->
     <section class="owner-section" id="performance" aria-labelledby="performance-title">
         <div class="owner-section-heading"><div><h2 id="performance-title">Monthly platform performance</h2><p>Growth and engagement trends across the selected reporting period.</p></div><span class="rg-badge rg-badge--info">Monthly view</span></div>
         <div class="owner-report-grid">
@@ -282,7 +284,7 @@
             </article>
         </div>
     </section>
-
+<!-- Shows a monthly summary of users, votes, revenue, and system costs -->
     <section class="owner-section" id="report" aria-labelledby="monthly-report-title">
         <article class="owner-card"><h3 class="owner-panel-title" id="monthly-report-title">Monthly report</h3><p class="owner-panel-copy">Read-only summary of user growth, engagement, verified revenue, and system costs.</p>
             <div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Month</th><th>New users</th><th>Votes</th><th>Verified revenue</th><th>System costs</th></tr></thead><tbody id="monthly-report-rows">
@@ -290,14 +292,14 @@
             </tbody></table></div>
         </article>
     </section>
-
+<!-- Displays promotion revenue based on verified payments -->
     <section class="owner-section" id="promotions" aria-labelledby="promotions-title">
         <div class="owner-section-heading"><div><h2 id="promotions-title">Promotion revenue report</h2><p>Only verified promotion payments count as cash revenue.</p></div><span class="rg-badge rg-badge--success">Read-only</span></div>
         <article class="owner-card"><div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Promotion / resource</th><th>Placement</th><th>Type</th><th>Payment status</th><th>Fee</th><th>Requested</th></tr></thead><tbody id="promotion-report-rows">
             <tr><td colspan="6">Loading promotion report...</td></tr>
         </tbody></table></div><p class="owner-muted">Points-based placements are separate and do not count as cash revenue.</p></article>
     </section>
-
+<!-- Shows recorded operating costs and revenue after expenses -->
     <section class="owner-section" id="costs" aria-labelledby="costs-title">
         <div class="owner-section-heading"><div><h2 id="costs-title">System costs</h2><p>Recorded operating costs for the selected period.</p></div><span class="rg-badge rg-badge--info" id="costs-status-badge">Database source</span></div>
         <div class="owner-cost-grid">
@@ -308,14 +310,14 @@
         </div>
         <div class="owner-note" id="system-costs-note" hidden></div>
     </section>
-
+<!-- Lists the most popular published resources based on votes -->
     <section class="owner-section" id="top-voted-resources" aria-labelledby="top-resources-title">
         <div class="owner-section-heading"><div><h2 id="top-resources-title">Top-voted resources</h2><p>Most popular published resources during the selected reporting period.</p></div><span class="rg-badge rg-badge--info">Read-only</span></div>
         <article class="owner-card"><div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Rank</th><th>Resource</th><th>Topic</th><th>Votes</th></tr></thead><tbody id="top-resources-rows">
             <tr><td colspan="4">Loading top-voted resources...</td></tr>
         </tbody></table></div></article>
     </section>
-
+<!-- Allows the owner to create and manage administrator and support accounts -->
     <section class="owner-section" id="staff-management" aria-labelledby="staff-management-title">
         <div class="owner-section-heading"><div><h2 id="staff-management-title">Staff management</h2><p>Create and review the staff accounts that help operate RightGuide.</p></div><span class="rg-badge rg-badge--info">Owner only</span></div>
         <div class="owner-staff-grid">
@@ -346,13 +348,14 @@
                 <div class="owner-note">Never send temporary passwords through public channels. Provide credentials securely.</div>
             </article>
         </div>
+        <!-- Displays existing staff accounts and their current status -->
         <article class="owner-card"><div class="owner-section-heading"><div><h3 class="owner-panel-title">Staff accounts</h3><p class="owner-panel-copy">Current staff accounts operating RightGuide.</p></div><button class="rg-btn rg-btn-secondary" id="refresh-staff-button" type="button">Refresh list</button></div>
             <div class="owner-table-wrap"><table class="rg-table owner-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="staff-list">
                 <tr><td colspan="6">Loading staff accounts...</td></tr>
             </tbody></table></div>
         </article>
     </section>
-
+<!-- Explains that dashboard data comes from protected owner APIs -->
     <div class="owner-note">Reports and staff management operations are loaded from authenticated, Owner-authorized database APIs.</div>
 </main>
 
@@ -465,13 +468,15 @@
         </div>
     </div>
 </div>
-
+<!-- Displays messages after profile or staff management actions -->
 <div class="owner-toast" id="owner-toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Footer with copyright information and useful website links -->
 <footer class="page-wrap rg-footer site-footer">
     <span>© 2026 RightGuide · Learn together, grow together.</span>
     <nav class="footer-links" aria-label="Footer navigation"><a href="../static/about.html">About</a><a href="../static/help.html">Help</a><a href="../static/contact.html">Contact</a><a href="../static/privacy.html">Privacy</a><a href="../static/terms.html">Terms &amp; Conditions</a></nav>
 </footer>
-
+<!-- Handles page settings, profile popups, and language translation -->
 <script src="../../js/homepage.js" defer></script>
 <script src="../../js/owner-dashbord.js" defer></script>
 <script>

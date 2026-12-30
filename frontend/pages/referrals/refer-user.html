@@ -61,6 +61,7 @@
     </style>
 </head>
 <body>
+  <!-- Main website header with the RightGuide logo and navigation -->
     <header class="rg-navbar site-header referral-header">
         <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home" data-i18n-aria="homeAria">
@@ -68,14 +69,14 @@
                 <span>RightGuide</span>
             </a>
         </div>
-
+<!-- Navigation links to the main sections of the website -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
             <a href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
             <a href="../../index.html#newLanguageHeading" data-i18n="navAddLang">Add Language</a>
             <a href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
-
+<!-- Contains language selection, page settings, and account links -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria">
@@ -84,6 +85,7 @@
             </select>
             <div class="settings-wrap">
                 <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
+               <!-- Allows users to change the page appearance and text settings -->
                 <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
                     <h2 data-i18n="pageSettings">Page settings</h2>
                     <label class="settings-option" for="themeToggle"><span data-i18n="darkMode">Dark mode</span><input id="themeToggle" type="checkbox" role="switch"></label>
@@ -95,11 +97,12 @@
             <a class="join-link" href="../auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
-
+<!-- Button for opening the navigation menu on small screens -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="submitRequest" data-i18n-aria="submitRequest" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
+   <!-- Mobile menu with links to website pages and user accounts -->
     <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true">
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
@@ -213,7 +216,7 @@
             </div>
         </div>
     </div>
-
+<!-- Main content of the free promotion request page -->
     <main class="page-wrap rg-page-shell referral-page">
         <section class="section-heading">
             <div>
@@ -225,12 +228,13 @@
                 </p>
             </div>
         </section>
-
+<!-- Explains the rules and requirements for requesting a free promotion -->
         <section class="referral-panel" aria-labelledby="rules-heading">
             <h2 id="rules-heading" data-i18n="rulesHeading">Eligibility Rules, Content Standards &amp; Promotion Terms</h2>
             <p data-i18n="rulesSub">Please review the requirements before submitting your 20-point free promotion request.</p>
-
+<!-- Groups the rules that users must follow before submitting a request -->
             <div class="rules-grid">
+              <!-- Explains how users earn points and use them for free promotion -->
                 <article class="rule-box">
                     <h3 data-i18n="rule1Title">1. How Points &amp; Free Promotion Work</h3>
                     <ul>
@@ -239,7 +243,7 @@
                         <li data-i18n-html="rule1Li3"><strong>20 points are deducted only after the Administrator approves your request.</strong> Pending, cancelled, and rejected requests do not deduct points.</li>
                     </ul>
                 </article>
-
+<!-- Shows the content standards required for a promoted resource -->
                 <article class="rule-box">
                     <h3 data-i18n="rule2Title">2. Channel Details &amp; Content Standards</h3>
                     <ul>
@@ -316,6 +320,7 @@
        role="status" aria-live="polite" hidden></p>
 </section>
 </main>
+<!-- Footer with copyright information and useful website links -->
     <footer class="page-wrap rg-footer site-footer">
         <span data-i18n="copyright">© 2026 RightGuide · Learn together, grow together.</span>
         <nav class="rg-footer-links" aria-label="Footer navigation">
@@ -327,6 +332,7 @@
             <a href="../static/terms.html" data-i18n="terms">Terms &amp; Conditions</a>
         </nav>
     </footer>
+    <!-- Loads authentication and free promotion request functionality -->
     <script src="../../js/auth.js" defer></script>
     <script src="../../js/homepage.js" defer></script>
     <script src="../../js/referrals.js" defer></script>
@@ -661,7 +667,7 @@
     setLanguage(storedLang());
     languageSelect?.addEventListener("change", event => setLanguage(event.target.value));
 
-    /* Free promotion request pop-up modal triggers */
+  <!-- Button that opens the free promotion request form -->
     openFreePromoModalBtn?.addEventListener("click", openFreePromoModal);
     freePromoModalClose?.addEventListener("click", closeFreePromoModal);
     freePromoModalCancel?.addEventListener("click", closeFreePromoModal);

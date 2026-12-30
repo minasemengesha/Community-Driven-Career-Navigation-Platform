@@ -105,18 +105,21 @@
                 <span>RightGuide</span>
             </a>
         </div>
+        <!-- Navigation links to the main sections of the website -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations" data-i18n="navExplore">Explore</a>
             <a href="../../index.html#recommendSection" data-i18n="navRecommend">Recommend</a>
             <a href="../../index.html#newLanguageSection" data-i18n="navAddLang">Add Language</a>
             <a href="../../pages/promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
+        <!-- Contains language selection, page settings, and account links -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria">
                 <option value="en">EN</option>
                 <option value="am">አማ</option>
             </select>
+            <!-- Allows users to change the language and appearance of the website -->
             <div class="settings-wrap">
                 <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Page settings" title="Page settings" data-i18n-aria="pageSettings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
                 <section class="settings-panel" id="settingsPanel" aria-label="Page settings" hidden>
@@ -130,24 +133,12 @@
             <a class="join-link" href="../../pages/auth/register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
-
+<!-- Button used to open the navigation menu on smaller screens -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
-    <div class="menu-backdrop" id="menuBackdrop"></div>
-    <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
-        <div class="drawer-top">
-            <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
-            <button class="drawer-close" id="menuClose" type="button" aria-label="Close menu" data-i18n-aria="closeMenu">&times;</button>
-        </div>
-        <span class="drawer-label" data-i18n="lblDiscover">Discover</span>
-        <a class="drawer-link" href="../../index.html#recommendations-title" data-i18n="navExplore">Explore</a>
-        <a class="drawer-link" href="../../index.html#recommendHeading" data-i18n="navRecommend">Recommend</a>
-        <a class="drawer-link" href="../../index.html#newLanguageHeading" data-i18n="dAddLang">Add language</a>
-        <a class="drawer-link" href="../../index.html#featured" data-i18n="dPromotedCh">Promoted channels</a>
-        <span class="drawer-label" data-i18n="lblPromotions">Promotions</span>
-        <a class="drawer-link" href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
-        <a class="drawer-link" href="../promotions/new-promotion.html" data-i18n="dNewPromoDetails">New promotion details</a>
+    <div class="menu-backd
+    
         <a class="drawer-link" href="../promotions/submit-promotions.html" data-i18n="dSubmitProof">Submit promotion proof</a>
         <a class="drawer-link" href="../referrals/refer-user.html">Submit free promotion details</a>
         <span class="drawer-label">Accounts</span>
@@ -174,15 +165,17 @@
             </div>
         </div>
     </div>
-
+<!-- Main container for the content of the About Us page -->
     <div class="rg-page-shell">
+        <!-- Introduces RightGuide and explains its main purpose -->
         <section class="rg-hero-banner" aria-labelledby="about-heading">
             <span class="rg-badge rg-badge--info" data-i18n="heroBadge">About RightGuide</span>
             <h1 id="about-heading" data-i18n="heroTitle">Discover the right learning resources</h1>
             <p data-i18n="heroSubtitle">RightGuide is a community-driven platform that helps learners find useful educational websites and YouTube channels.</p>
         </section>
-
+<!-- Contains information about the platform, its mission, and its goals -->
         <main>
+            <!-- Explains what RightGuide does and how learners can use it -->
             <section class="rg-card" aria-labelledby="about-us-heading" style="margin-bottom: var(--space-6);">
                 <h2 id="about-us-heading" class="rg-section-title" data-i18n="aboutCardTitle">About RightGuide</h2>
                 <p class="rg-card-body" data-i18n="aboutCardP1">
@@ -197,7 +190,7 @@
                     submitted resources are reviewed before being added to the collection.
                 </p>
             </section>
-
+<!-- Describes the main mission of the RightGuide platform -->
             <section class="rg-card" aria-labelledby="mission-heading" style="margin-bottom: var(--space-6);">
                 <h2 id="mission-heading" class="rg-section-title" data-i18n="missionTitle">Our mission</h2>
                 <p class="rg-card-body" data-i18n="missionText">
@@ -206,7 +199,7 @@
                     personal growth.
                 </p>
             </section>
-
+<!-- Describes the future goal of the RightGuide platform -->
             <section class="rg-card" aria-labelledby="vision-heading" style="margin-bottom: var(--space-6);">
                 <h2 id="vision-heading" class="rg-section-title" data-i18n="visionTitle">Our vision</h2>
                 <p class="rg-card-body" data-i18n="visionText">
@@ -215,7 +208,7 @@
                     and goals.
                 </p>
             </section>
-
+<!-- Lists the main objectives that the platform aims to achieve -->
             <section class="rg-card" aria-labelledby="objectives-heading">
                 <h2 id="objectives-heading" class="rg-section-title" data-i18n="objectivesTitle">Our objectives</h2>
                 <ul class="rg-topic-list">
@@ -227,7 +220,7 @@
             </section>
         </main>
     </div>
-
+<!-- Footer with copyright information and links to other pages -->
     <footer class="rg-footer">
         <p style="margin: 0;" data-i18n="footerCopy">© 2026 Community-Driven Career Navigation Platform</p>
         <div class="rg-footer-links">
@@ -238,7 +231,7 @@
             <a href="promoter-support.html" data-i18n="promoterSupport">Promoter Support</a>
         </div>
     </footer>
-
+<!-- Loads the JavaScript files needed for the page functionality -->
     <script src="../../js/homepage.js" defer></script>
     <script defer>
     (() => {

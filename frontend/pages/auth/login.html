@@ -109,7 +109,9 @@
         html[data-theme="dark"] .rg-auth-btn-secondary:hover{background:#2a3852}
     </style>
 </head>
+<!-- This is the main body of the login page. -->
 <body class="auth-page">
+    <!-- This header provides navigation links and account settings. -->
     <header class="rg-navbar site-header">
         <div class="header-start">
             <a class="brand" href="../../index.html" aria-label="RightGuide home" data-i18n-aria="homeAria">
@@ -117,12 +119,14 @@
                 <span>RightGuide</span>
             </a>
         </div>
+        <!-- These links help users navigate to different parts of RightGuide. -->
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="../../index.html#recommendations" data-i18n="navExplore">Explore</a>
             <a href="../../index.html#recommendSection" data-i18n="navRecommend">Recommend</a>
             <a href="../../index.html#newLanguageSection" data-i18n="navAddLang">Add Language</a>
             <a href="../promotions/promotion-center.html" data-i18n="navPromoCenter">Promotion Center</a>
         </nav>
+        <!-- Users can change the language, adjust settings, or open account pages here. -->
         <div class="header-actions">
             <label class="sr-only" for="languageSelector" data-i18n="langLabel">Language</label>
             <select class="language-select" id="languageSelector" aria-label="Select language" data-i18n-aria="selectLangAria">
@@ -142,11 +146,12 @@
             <a class="join-link" href="register.html" data-i18n="signup">Sign up</a>
         </div>
     </header>
-
+<!-- This button opens the navigation menu on mobile devices. -->
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria="openMenu" aria-controls="siteMenu" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
     <div class="menu-backdrop" id="menuBackdrop"></div>
+    <!-- This menu contains the main website links for smaller screens. -->
     <aside class="menu-drawer" id="siteMenu" aria-label="Site menu" aria-hidden="true" inert>
         <div class="drawer-top">
             <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">R</span><span>RightGuide</span></a>
@@ -184,9 +189,10 @@
             </div>
         </div>
     </div>
-
+<!-- This section contains the introduction and login form. -->
     <main class="auth-shell">
         <section class="auth-card" aria-label="Log in to RightGuide" data-i18n-aria="authCardAria">
+            <!-- This side introduces RightGuide and explains the benefits of having an account. -->
             <aside class="auth-intro">
                 <div>
                     <span class="auth-intro-mark" aria-hidden="true">R</span>
@@ -198,8 +204,9 @@
                     <span data-i18n="introFooter">Secure access to your account</span>
                 </div>
             </aside>
-
+<!-- This panel contains the forms used for account login and verification. -->
             <div class="auth-form-panel">
+                <!-- Users enter their username or email and password to access their accounts. -->
                 <form
                     class="auth-form"
                     id="loginForm"
@@ -215,7 +222,7 @@
                         <p data-i18n="loginSub">Enter your username or email and password to continue.</p>
                     </div>
                     <p class="form-status" id="loginStatus" role="status" aria-live="polite"></p>
-
+<!-- This field accepts the user's username or email address. -->
                     <div class="rg-field">
                         <label class="rg-label" for="username" data-i18n="usernameLabel">Username or email</label>
                         <input
@@ -229,7 +236,7 @@
                             required
                         >
                     </div>
-
+<!-- This field accepts the account password and includes a show or hide option. -->
                     <div class="rg-field">
                         <label class="rg-label" for="password" data-i18n="passwordLabel">Password</label>
                         <div class="password-wrap">
@@ -246,11 +253,11 @@
                             <button class="password-toggle" id="passwordToggleBtn" type="button" aria-controls="password" aria-label="Show password" data-i18n="showPwd" data-i18n-aria="showPwdAria">Show</button>
                         </div>
                     </div>
-
+<!-- This link allows users to recover their password if they forget it. -->
                     <div class="auth-options">
                         <a href="recover-password.html" data-i18n="forgotPwd">Forgot password?</a>
                     </div>
-
+<!-- This button submits the login form for authentication. -->
                     <button class="rg-btn rg-btn-primary auth-submit" type="submit" data-i18n="login">Log in</button>
 
                     <div class="auth-divider"><span data-i18n="newToRg">New to RightGuide?</span></div>
@@ -259,7 +266,7 @@
                         <a href="register.html" data-i18n="signup">Sign up</a>
                     </p>
                 </form>
-
+<!-- This panel asks users to confirm whether they are promoters or registered users. -->
                 <div
                     class="auth-form"
                     id="rolePromptPanel"
@@ -273,12 +280,13 @@
                         <p id="rolePromptDescription" data-i18n="roleDesc">Select Yes to go to the Promotion Center, or No to continue as a registered user to the Home Page.</p>
                     </div>
                     <p class="form-status" id="rolePromptStatus" role="status" aria-live="polite"></p>
+                    <!-- These buttons allow the user to select the correct account type. -->
 
                     <button class="rg-btn rg-btn-primary auth-submit" id="promoterYesBtn" type="button" data-i18n="yesBtn">Yes</button>
                     <button class="rg-btn rg-btn-secondary auth-submit" id="promoterNoBtn" type="button" data-i18n="noBtn">No</button>
                     <button class="rg-btn rg-btn-secondary auth-submit" id="backFromRolePrompt" type="button" data-i18n="backToLogin">Back to login</button>
                 </div>
-
+<!-- Staff members must enter the verification code sent to their registered email. -->
                 <form
                     class="auth-form"
                     id="staffOtpForm"
@@ -292,7 +300,7 @@
                         <p data-i18n="otpDesc">For staff accounts (Admin, Customer Support Agent, and Owner), a one-time code is sent to the email address associated with the account.</p>
                     </div>
                     <p class="form-status" id="otpStatus" role="status" aria-live="polite"></p>
-
+<!-- This field accepts the six-digit verification code sent to the staff member. -->
                     <div class="rg-field">
                         <label class="rg-label" for="staffOtp" data-i18n="otpLabel">One-time verification code</label>
                         <input
@@ -309,13 +317,14 @@
                             required
                         >
                     </div>
-
+<!-- This button checks the OTP and continues the staff login process. -->
                     <button class="rg-btn rg-btn-primary auth-submit" type="submit" data-i18n="verifyBtn">Verify and continue</button>
                     <button class="rg-btn rg-btn-secondary auth-submit" id="backToLogin" type="button" data-i18n="backToLogin">Back to login</button>
                 </form>
             </div>
         </section>
     </main>
+    <!-- These scripts handle authentication, login operations, and homepage settings. -->
     <script src="../../js/auth.js" defer></script>
     <script src="../../js/login.js" defer></script>
     <script src="../../js/homepage.js" defer></script>
